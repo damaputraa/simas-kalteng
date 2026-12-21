@@ -1,0 +1,251 @@
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+if (!function_exists('e')) {
+    function e($value)
+    {
+        return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
+    }
+}
+
+if (!function_exists('format_angka')) {
+    function format_angka($number, $decimals = 0)
+    {
+        if ($number === NULL || $number === '') {
+            return '0';
+        }
+        return number_format((float)$number, (int)$decimals, ',', '.');
+    }
+}
+
+if (!function_exists('format_tanggal_indo')) {
+    function format_tanggal_indo($datetime, $with_time = FALSE)
+    {
+        if (empty($datetime)) {
+            return '-';
+        }
+        $ts = strtotime($datetime);
+        if (!$ts) {
+            return e($datetime);
+        }
+        $bulan = array(
+            1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+            'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+        );
+        $d = date('j', $ts);
+        $m = $bulan[(int)date('n', $ts)];
+        $y = date('Y', $ts);
+        $res = $d . ' ' . $m . ' ' . $y;
+        if ($with_time) {
+            $res .= ' ' . date('H:i', $ts) . ' WIB';
+        }
+        return $res;
+    }
+}
+
+if (!function_exists('badge_verifikasi')) {
+    function badge_verifikasi($status)
+    {
+        switch ($status) {
+            case 'disetujui':
+                return '<span class="badge bg-success-subtle text-success border border-success-subtle"><i class="fa-solid fa-circle-check me-1"></i>Disetujui</span>';
+            case 'ditolak':
+                return '<span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="fa-solid fa-circle-xmark me-1"></i>Ditolak</span>';
+            default:
+                return '<span class="badge bg-warning-subtle text-dark border border-warning-subtle"><i class="fa-solid fa-clock me-1"></i>Menunggu Verifikasi</span>';
+        }
+    }
+}
+
+if (!function_exists('badge_tipologi')) {
+    function badge_tipologi($nama, $color = 'success')
+    {
+        $map = array(
+            'success'   => 'badge-simas-emerald',
+            'emerald'   => 'badge-simas-emerald',
+            'primary'   => 'badge-simas-dark',
+            'info'      => 'badge-simas-teal',
+            'warning'   => 'badge-simas-gold',
+            'gold'      => 'badge-simas-gold',
+            'secondary' => 'badge-simas-slate',
+            'dark'      => 'badge-simas-dark'
+        );
+        $cls = isset($map[$color]) ? $map[$color] : 'badge-simas-emerald';
+        return '<span class="badge ' . $cls . '">' . e($nama) . '</span>';
+    }
+}
+
+if (!function_exists('foto_url')) {
+    function foto_url($path)
+    {
+        if (!empty($path)) {
+            $clean = ltrim(str_replace('\\', '/', $path), '/');
+            if (is_file(FCPATH . $clean)) {
+                return base_url($clean);
+            }
+        }
+        return base_url('assets/img/no-photo-mosque.svg');
+    }
+}
+
+if (!function_exists('logo_pemprov_url')) {
+    function logo_pemprov_url()
+    {
+        return base_url('assets/img/logo-pemprov-kalteng.png');
+    }
+}
+
+if (!function_exists('logo_dmi_url')) {
+    function logo_dmi_url()
+    {
+        return base_url('assets/img/logo-dmi-kalteng.png');
+    }
+}
+
+if (!function_exists('image_to_base64')) {
+    function image_to_base64($relative_path)
+    {
+        $clean = ltrim(str_replace('\\', '/', (string)$relative_path), '/');
+        $full = FCPATH . $clean;
+        if (!is_file($full)) {
+            return '';
+        }
+        $ext = strtolower(pathinfo($full, PATHINFO_EXTENSION));
+        $mime_map = array(
+            'png'  => 'image/png',
+            'jpg'  => 'image/jpeg',
+            'jpeg' => 'image/jpeg',
+            'gif'  => 'image/gif',
+            'webp' => 'image/webp',
+            'svg'  => 'image/svg+xml'
+        );
+        $mime = isset($mime_map[$ext]) ? $mime_map[$ext] : 'application/octet-stream';
+        $data = file_get_contents($full);
+        return 'data:' . $mime . ';base64,' . base64_encode($data);
+    }
+}
+
+if (!function_exists('csrf_field')) {
+    function csrf_field()
+    {
+        $CI =& get_instance();
+        return '<input type="hidden" name="' . e($CI->security->get_csrf_token_name()) . '" value="' . e($CI->security->get_csrf_hash()) . '">';
+    }
+}
+
+if (!function_exists('is_logged_in')) {
+    function is_logged_in()
+    {
+        $CI =& get_instance();
+        return (bool)$CI->session->userdata('user_id');
+    }
+}
+
+if (!function_exists('current_role')) {
+    function current_role()
+    {
+        $CI =& get_instance();
+        return $CI->session->userdata('role_slug');
+    }
+}
+
+if (!function_exists('has_role')) {
+    function has_role($roles)
+    {
+        $role = current_role();
+        if (empty($role)) {
+            return FALSE;
+        }
+        if (is_array($roles)) {
+            return in_array($role, $roles, TRUE);
+        }
+        return $role === $roles;
+    }
+}
+
+if (!function_exists('is_https')) {
+    function is_https()
+    {
+        $trust_proxy = function_exists('simas_env_bool') ? simas_env_bool('TRUST_PROXY_HEADERS', FALSE) : FALSE;
+        return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+            || (isset($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443)
+            || ($trust_proxy && !empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && strtolower($_SERVER['HTTP_X_FORWARDED_PROTO']) === 'https');
+    }
+}
+
+if (!function_exists('client_ip')) {
+    function client_ip()
+    {
+        $CI =& get_instance();
+        return $CI->input->ip_address();
+    }
+}
+
+if (!function_exists('audit_log')) {
+    function audit_log($aksi, $detail = NULL, $username = NULL)
+    {
+        $CI =& get_instance();
+        $uid = (int)$CI->session->userdata('user_id');
+        $CI->db->insert('audit_log', array(
+            'user_id'    => $uid > 0 ? $uid : NULL,
+            'username'   => $username !== NULL ? mb_substr($username, 0, 120) : $CI->session->userdata('username'),
+            'aksi'       => mb_substr((string)$aksi, 0, 60),
+            'detail'     => $detail !== NULL ? mb_substr((string)$detail, 0, 500) : NULL,
+            'ip'         => client_ip(),
+            'user_agent' => mb_substr((string)$CI->input->user_agent(), 0, 255)
+        ));
+    }
+}
+
+if (!function_exists('form_guard_field')) {
+    /** Hidden honeypot + timestamp untuk form publik */
+    function form_guard_field($name)
+    {
+        $CI =& get_instance();
+        $CI->session->set_userdata('fg_' . $name, time());
+        return '<div style="position:absolute;left:-9999px;top:-9999px;" aria-hidden="true">'
+            . '<label>Jangan diisi<input type="text" name="website_url" value="" tabindex="-1" autocomplete="off"></label></div>';
+    }
+}
+
+if (!function_exists('generate_tiket')) {
+    function generate_tiket()
+    {
+        return 'SMS-' . strtoupper(bin2hex(random_bytes(4)));
+    }
+}
+
+if (!function_exists('badge_permohonan')) {
+    function badge_permohonan($status)
+    {
+        $map = array(
+            'baru'      => array('bg-info-subtle text-info-emphasis border-info-subtle', 'fa-inbox', 'Baru Masuk'),
+            'diproses'  => array('bg-warning-subtle text-warning-emphasis border-warning-subtle', 'fa-spinner', 'Diproses'),
+            'disetujui' => array('bg-success-subtle text-success border-success-subtle', 'fa-circle-check', 'Disetujui'),
+            'ditolak'   => array('bg-danger-subtle text-danger border-danger-subtle', 'fa-circle-xmark', 'Ditolak')
+        );
+        $m = isset($map[$status]) ? $map[$status] : $map['baru'];
+        return '<span class="badge border ' . $m[0] . '"><i class="fa-solid ' . $m[1] . ' me-1"></i>' . $m[2] . '</span>';
+    }
+}
+
+if (!function_exists('slugify')) {
+    function slugify($text)
+    {
+        $text = strtolower(trim((string)$text));
+        $text = preg_replace('/[^a-z0-9]+/', '-', $text);
+        return trim($text, '-') ?: 'berita';
+    }
+}
+
+if (!function_exists('strong_password_error')) {
+    /** Kebijakan password: min 8, huruf besar, kecil, angka. Return pesan error / NULL */
+    function strong_password_error($pw)
+    {
+        if (strlen($pw) < 8) return 'Password minimal 8 karakter.';
+        if (!preg_match('/[A-Z]/', $pw) || !preg_match('/[a-z]/', $pw) || !preg_match('/[0-9]/', $pw)) {
+            return 'Password harus mengandung huruf besar, huruf kecil, dan angka.';
+        }
+        return NULL;
+    }
+}

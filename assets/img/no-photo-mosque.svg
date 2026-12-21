@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Ilustrasi Masjid SIMAS Kalimantan Tengah">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F5132"/>
+      <stop offset="100%" stop-color="#198754"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFC107"/>
+      <stop offset="100%" stop-color="#D4AF37"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <g opacity="0.12" stroke="#D4AF37" stroke-width="1.5" fill="none">
+    <circle cx="400" cy="225" r="180"/>
+    <circle cx="400" cy="225" r="140"/>
+    <polygon points="400,55 440,185 570,225 440,265 400,395 360,265 230,225 360,185"/>
+  </g>
+  <!-- Stylized Mosque Silhouette -->
+  <g fill="#FFFFFF" opacity="0.92">
+    <!-- Main Dome -->
+    <path d="M310,235 C310,165 355,130 400,105 C445,130 490,165 490,235 Z"/>
+    <!-- Crescent -->
+    <circle cx="400" cy="84" r="14" fill="url(#gold)"/>
+    <circle cx="406" cy="81" r="11" fill="#136A42"/>
+    <!-- Left & Right Small Domes -->
+    <path d="M235,255 C235,215 260,198 282,186 C304,198 329,215 329,255 Z" opacity="0.85"/>
+    <path d="M471,255 C471,215 496,198 518,186 C540,198 565,215 565,255 Z" opacity="0.85"/>
+    <!-- Left Minaret -->
+    <rect x="190" y="155" width="22" height="175" rx="3"/>
+    <path d="M186,155 L201,120 L216,155 Z" fill="url(#gold)"/>
+    <!-- Right Minaret -->
+    <rect x="588" y="155" width="22" height="175" rx="3"/>
+    <path d="M584,155 L599,120 L614,155 Z" fill="url(#gold)"/>
+    <!-- Main Base -->
+    <rect x="225" y="250" width="350" height="80" rx="4"/>
+    <!-- Arches -->
+    <path d="M375,330 L375,286 C375,270 425,270 425,286 L425,330 Z" fill="#0F5132"/>
+    <path d="M280,330 L280,295 C280,282 315,282 315,295 L315,330 Z" fill="#0F5132"/>
+    <path d="M485,330 L485,295 C485,282 520,282 520,295 L520,330 Z" fill="#0F5132"/>
+  </g>
+  <rect x="160" y="330" width="480" height="8" rx="4" fill="url(#gold)"/>
+  <text x="400" y="378" text-anchor="middle" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="600" letter-spacing="2">SIMAS KALIMANTAN TENGAH</text>
+</svg>

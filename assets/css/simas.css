@@ -1,0 +1,926 @@
+/* ============================================================================
+   SIMAS KALIMANTAN TENGAH — Design System selaras simas.kemenag.go.id
+   Teal-Emerald (#003d36 / #005f54 / #00897B) + Warm Gold (#E8A820 / #C8941A)
+   Clean Light Canvas (#FFFFFF / #F0FAF9 / #FFF9EC) • Desktop, Tablet & Mobile
+   ============================================================================ */
+
+:root {
+  --simas-teal-950: #002621;
+  --simas-teal-900: #003d36;
+  --simas-teal-800: #004d44;
+  --simas-teal-700: #005f54;
+  --simas-teal-600: #00796b;
+  --simas-teal-500: #00897b;
+  --simas-mint-50:  #f0faf9;
+  --simas-mint-100: #e0f2f1;
+  --simas-gold-600: #c8941a;
+  --simas-gold-500: #e8a820;
+  --simas-gold-50:  #fff8e1;
+  --simas-cream:    #fff9ec;
+  --simas-blue-600: #0277bd;
+  --simas-terra-600:#d84315;
+  --simas-ink:      #1a2e2a;
+  --simas-muted:    #5a6e6a;
+  --simas-border:   #dce7e4;
+  --simas-radius:   1rem;
+  --simas-shadow-sm:0 4px 16px -4px rgba(0, 61, 54, 0.08);
+  --simas-shadow-md:0 14px 36px -12px rgba(0, 61, 54, 0.16);
+  --simas-shadow-lg:0 24px 48px -18px rgba(0, 40, 36, 0.24);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background-color: #ffffff;
+  color: var(--simas-ink);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Sticky Header / Navbar (Match simas.kemenag.go.id) --- */
+.simas-header {
+  position: sticky;
+  top: 0;
+  z-index: 1200;
+  background: linear-gradient(100deg, #003d36 0%, #005f54 55%, #00897b 100%);
+  box-shadow: 0 6px 24px -8px rgba(0, 40, 36, 0.35);
+}
+
+.simas-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 15% 0%, rgba(255, 255, 255, 0.08) 0%, transparent 55%),
+    radial-gradient(circle at 85% 100%, rgba(232, 168, 32, 0.13) 0%, transparent 50%);
+}
+
+.simas-header-gold-line {
+  height: 3px;
+  background: linear-gradient(90deg, transparent 0%, #e8a820 30%, #c8941a 70%, transparent 100%);
+}
+
+.simas-nav-inner {
+  min-height: 78px;
+  position: relative;
+  z-index: 2;
+}
+
+.simas-brand-bar {
+  width: 4px;
+  height: 46px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #e8a820 0%, #c8941a 100%);
+  box-shadow: 0 0 10px rgba(232, 168, 32, 0.45);
+  flex-shrink: 0;
+}
+
+.simas-brand-logos {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.simas-brand-logos img {
+  height: 44px;
+  width: 44px;
+  object-fit: contain;
+  background: rgba(255, 255, 255, 0.97);
+  border-radius: 50%;
+  padding: 3px;
+  border: 1.5px solid rgba(232, 168, 32, 0.85);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  transition: transform 0.25s ease;
+}
+
+.simas-brand-link:hover .simas-brand-logos img {
+  transform: scale(1.04);
+}
+
+.simas-brand-text .brand-main {
+  font-weight: 800;
+  font-size: 1.02rem;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+  line-height: 1.15;
+}
+
+.simas-brand-text .brand-sub {
+  font-size: 0.7rem;
+  color: #fce8a6;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+}
+
+.simas-desktop-nav .nav-item-link,
+.simas-desktop-nav .dropdown-toggle {
+  color: rgba(255, 255, 255, 0.94);
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 0.5rem 0.85rem;
+  border-radius: 0.6rem;
+  text-decoration: none;
+  border: none;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  white-space: nowrap;
+}
+
+.simas-desktop-nav .nav-item-link:hover,
+.simas-desktop-nav .nav-item-link.active,
+.simas-desktop-nav .dropdown-toggle:hover,
+.simas-desktop-nav .dropdown-toggle.active,
+.simas-desktop-nav .dropdown-toggle.show {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffe082;
+}
+
+.simas-dropdown-menu {
+  border: 1px solid var(--simas-border);
+  border-radius: 0.9rem;
+  padding: 0.5rem;
+  min-width: 245px;
+  box-shadow: var(--simas-shadow-lg);
+  margin-top: 0.6rem !important;
+  animation: simasDropIn 0.18s ease-out;
+}
+
+@keyframes simasDropIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.simas-dropdown-menu .dropdown-item {
+  border-radius: 0.55rem;
+  padding: 0.55rem 0.8rem;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--simas-ink);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.simas-dropdown-menu .dropdown-item i {
+  width: 20px;
+  text-align: center;
+  color: var(--simas-teal-500);
+}
+
+.simas-dropdown-menu .dropdown-item:hover {
+  background-color: var(--simas-mint-50);
+  color: var(--simas-teal-800);
+}
+
+/* --- Glossy Shimmer Buttons (Match simas.kemenag.go.id) --- */
+.btn-simas-shimmer {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  font-weight: 600;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-simas-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transition: transform 0.65s ease;
+  pointer-events: none;
+}
+
+.btn-simas-shimmer:hover {
+  transform: translateY(-2px);
+}
+
+.btn-simas-shimmer:hover::after {
+  transform: translateX(100%);
+}
+
+.btn-simas-gold {
+  background: linear-gradient(135deg, #e8a820 0%, #c8941a 100%);
+  color: #ffffff !important;
+  border: none;
+  box-shadow: 0 8px 20px -6px rgba(200, 148, 26, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.btn-simas-gold:hover {
+  color: #ffffff !important;
+  box-shadow: 0 12px 26px -6px rgba(200, 148, 26, 0.62);
+}
+
+.btn-simas-teal,
+.btn-simas-emerald {
+  background: linear-gradient(135deg, #00897b 0%, #005f54 100%);
+  color: #ffffff !important;
+  border: none;
+  box-shadow: 0 8px 20px -6px rgba(0, 121, 107, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.btn-simas-teal:hover,
+.btn-simas-emerald:hover {
+  color: #ffffff !important;
+  box-shadow: 0 12px 26px -6px rgba(0, 95, 84, 0.56);
+}
+
+.btn-simas-dark {
+  background: linear-gradient(135deg, #004d44 0%, #003d36 100%);
+  color: #ffffff !important;
+  border: none;
+  box-shadow: 0 8px 20px -6px rgba(0, 61, 54, 0.45);
+}
+
+.btn-simas-frost {
+  background: linear-gradient(135deg, #ffffff 0%, #f3f8f7 100%);
+  color: var(--simas-teal-700) !important;
+  border: 1px solid rgba(0, 137, 123, 0.28);
+  box-shadow: 0 4px 14px -4px rgba(0, 61, 54, 0.12);
+}
+
+.btn-simas-frost:hover {
+  border-color: var(--simas-teal-500);
+  background: #f0faf9;
+}
+
+/* --- Hero Canvas (Bright Airy SIMAS Kemenag Style) --- */
+.simas-hero-modern {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 88% 12%, rgba(232, 168, 32, 0.18) 0%, transparent 45%),
+    radial-gradient(circle at 12% 75%, rgba(0, 137, 123, 0.14) 0%, transparent 50%),
+    linear-gradient(180deg, #f3faf9 0%, #ffffff 42%, #f0faf9 100%);
+  padding: 1.5rem 0 3.25rem;
+}
+
+.simas-hero-modern::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle at 1px 1px, rgba(0, 121, 107, 0.09) 1px, transparent 0);
+  background-size: 28px 28px;
+  pointer-events: none;
+}
+
+.simas-hero-slider {
+  border-radius: 1.15rem;
+  overflow: hidden;
+  box-shadow: 0 16px 38px -14px rgba(0, 40, 36, 0.42), inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+.simas-hero-slide {
+  position: relative;
+  height: clamp(148px, 19vw, 224px);
+  background-size: cover;
+  background-position: center;
+}
+
+.simas-hero-slide-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(95deg, rgba(0, 48, 42, 0.90) 0%, rgba(0, 77, 68, 0.72) 52%, rgba(0, 77, 68, 0.22) 100%);
+  display: flex;
+  align-items: center;
+  padding: 1.25rem 1.75rem;
+  color: #ffffff;
+}
+
+.simas-headline {
+  font-size: clamp(1.75rem, 3.6vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+  color: var(--simas-ink);
+}
+
+.simas-headline-accent {
+  background: linear-gradient(95deg, #004d44 0%, #00897b 48%, #a67810 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Elevated Search Card */
+.simas-search-card {
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid rgba(0, 137, 123, 0.16);
+  border-radius: 1.25rem;
+  box-shadow: 0 20px 44px -16px rgba(0, 61, 54, 0.18), 0 2px 6px rgba(0, 61, 54, 0.04);
+}
+
+.simas-search-card .form-select,
+.simas-search-card .form-control {
+  border-radius: 0.65rem;
+  border-color: #d3e2df;
+  font-size: 0.88rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.simas-search-card .form-select:focus,
+.simas-search-card .form-control:focus {
+  border-color: var(--simas-teal-500);
+  box-shadow: 0 0 0 0.2rem rgba(0, 137, 123, 0.15);
+}
+
+.simas-quick-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.2rem;
+  border-radius: 1rem;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border: 1px solid transparent;
+}
+
+.simas-quick-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--simas-shadow-md);
+}
+
+.simas-quick-card.teal {
+  background: var(--simas-mint-50);
+  border-color: rgba(0, 137, 123, 0.2);
+  color: var(--simas-teal-900);
+}
+
+.simas-quick-card.gold {
+  background: var(--simas-gold-50);
+  border-color: rgba(200, 148, 26, 0.28);
+  color: #6b4e08;
+}
+
+.simas-quick-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+/* --- Section Backgrounds matching simas.kemenag.go.id --- */
+.simas-section-stats {
+  position: relative;
+  background: linear-gradient(180deg, #f0faf9 0%, #fbfcf8 60%, #fff9ec 100%);
+  padding: 3.75rem 0;
+}
+
+.simas-section-stats::before,
+.simas-section-summary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle at 1px 1px, rgba(0, 121, 107, 0.08) 1px, transparent 0);
+  background-size: 28px 28px;
+  pointer-events: none;
+}
+
+.simas-section-summary {
+  position: relative;
+  background: linear-gradient(180deg, #fff9ec 0%, #f8fbfc 45%, #f0faf9 100%);
+  padding: 3.75rem 0;
+}
+
+.simas-section-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--simas-teal-600);
+  background: rgba(0, 137, 123, 0.10);
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  margin-bottom: 0.65rem;
+}
+
+.simas-section-heading {
+  font-size: clamp(1.45rem, 2.4vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--simas-ink);
+}
+
+/* --- 4 Accent KPI Cards --- */
+.simas-kpi-card {
+  position: relative;
+  background: #ffffff;
+  border-radius: 1.1rem;
+  padding: 1.35rem;
+  border: 1px solid rgba(0, 61, 54, 0.08);
+  box-shadow: var(--simas-shadow-sm);
+  overflow: hidden;
+  height: 100%;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.simas-kpi-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--simas-shadow-md);
+}
+
+.simas-kpi-card::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+}
+
+.simas-kpi-card.kpi-teal::after  { background: linear-gradient(90deg, #00897b, #4db6ac); }
+.simas-kpi-card.kpi-gold::after  { background: linear-gradient(90deg, #c8941a, #ffd54f); }
+.simas-kpi-card.kpi-blue::after  { background: linear-gradient(90deg, #0277bd, #4fc3f7); }
+.simas-kpi-card.kpi-terra::after { background: linear-gradient(90deg, #d84315, #ff8a65); }
+
+.simas-kpi-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+}
+
+.kpi-teal .simas-kpi-icon  { background: linear-gradient(135deg, #e0f2f1, #b2dfdb); color: #00695c; }
+.kpi-gold .simas-kpi-icon  { background: linear-gradient(135deg, #fff8e1, #ffe082); color: #8b6914; }
+.kpi-blue .simas-kpi-icon  { background: linear-gradient(135deg, #e1f5fe, #b3e5fc); color: #0277bd; }
+.kpi-terra .simas-kpi-icon { background: linear-gradient(135deg, #fbe9e7, #ffccbc); color: #d84315; }
+
+.simas-live-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+  animation: simasPulse 1.8s infinite;
+}
+
+@keyframes simasPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50%      { transform: scale(1.25); opacity: 0.65; }
+}
+
+/* --- Ringkasan 4-Card Summary Grid --- */
+.simas-summary-card {
+  background: #ffffff;
+  border-radius: 1.15rem;
+  border: 1px solid rgba(0, 61, 54, 0.08);
+  box-shadow: var(--simas-shadow-sm);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.simas-summary-bar {
+  height: 4px;
+}
+
+.simas-tip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 0.65rem;
+  border-radius: 0.55rem;
+  text-decoration: none;
+  color: var(--simas-ink);
+  font-size: 0.86rem;
+  transition: background-color 0.15s ease;
+}
+
+.simas-tip-row:hover {
+  background-color: var(--simas-mint-50);
+  color: var(--simas-teal-800);
+}
+
+.simas-color-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* --- Page Banner (Sub-pages) --- */
+.simas-page-banner {
+  position: relative;
+  background: linear-gradient(115deg, #003d36 0%, #005f54 60%, #00796b 100%);
+  color: #ffffff;
+  padding: 2rem 0;
+  border-bottom: 3px solid var(--simas-gold-500);
+  overflow: hidden;
+}
+
+.simas-page-banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle at 1px 1px, rgba(232, 168, 32, 0.15) 1px, transparent 0);
+  background-size: 24px 24px;
+  pointer-events: none;
+}
+
+/* --- Badges --- */
+.badge-simas-id {
+  font-family: 'Consolas', 'Courier New', monospace;
+  background-color: var(--simas-mint-50);
+  color: var(--simas-teal-800);
+  border: 1px solid rgba(0, 137, 123, 0.3);
+  font-weight: 700;
+  font-size: 0.77rem;
+  letter-spacing: 0.35px;
+  padding: 0.3em 0.65em;
+  border-radius: 0.45rem;
+  display: inline-block;
+}
+
+.badge-simas-emerald { background-color: #00897b; color: #ffffff; }
+.badge-simas-dark    { background-color: #004d44; color: #ffffff; }
+.badge-simas-teal    { background-color: #0277bd; color: #ffffff; }
+.badge-simas-gold    { background-color: #e8a820; color: #002621; font-weight: 700; }
+.badge-simas-slate   { background-color: #546e7a; color: #ffffff; }
+
+/* --- Mosque / News / Gallery Cards --- */
+.simas-mosque-card {
+  background: #ffffff;
+  border: 1px solid var(--simas-border);
+  border-radius: 1rem;
+  overflow: hidden;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.simas-mosque-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--simas-shadow-md);
+}
+
+.simas-mosque-thumb {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: var(--simas-teal-900);
+  overflow: hidden;
+}
+
+.simas-mosque-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.38s ease;
+}
+
+.simas-mosque-card:hover .simas-mosque-thumb img {
+  transform: scale(1.05);
+}
+
+.simas-thumb-badges {
+  position: absolute;
+  top: 0.65rem;
+  left: 0.65rem;
+  right: 0.65rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.4rem;
+}
+
+/* --- CTA Onboarding Section --- */
+.simas-cta-banner {
+  background: linear-gradient(125deg, #003d36 0%, #005f54 55%, #00796b 100%);
+  border-radius: 1.4rem;
+  color: #ffffff;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--simas-shadow-lg);
+}
+
+.simas-cta-banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 90% 10%, rgba(232, 168, 32, 0.25) 0%, transparent 45%),
+    radial-gradient(circle at 10% 90%, rgba(255, 255, 255, 0.08) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.simas-req-card {
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 0.9rem;
+  padding: 1rem;
+  height: 100%;
+  backdrop-filter: blur(4px);
+}
+
+/* --- Facility Pills & Detail Gallery --- */
+.simas-facility-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  background: #ffffff;
+  border: 1px solid var(--simas-border);
+  border-radius: 0.7rem;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
+.simas-facility-pill i {
+  width: 32px;
+  height: 32px;
+  border-radius: 0.55rem;
+  background: var(--simas-mint-50);
+  color: var(--simas-teal-700);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.simas-carousel-img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--simas-teal-900);
+}
+
+/* --- Map Containers & Color-Coded Pins --- */
+.simas-map-embed {
+  height: 470px;
+  width: 100%;
+  border-radius: 0.9rem;
+  border: 1px solid var(--simas-border);
+  z-index: 1;
+}
+
+.simas-map-fullscreen {
+  height: calc(100vh - 220px);
+  min-height: 520px;
+  width: 100%;
+  border-radius: 1rem;
+  border: 1px solid var(--simas-border);
+  z-index: 1;
+}
+
+.simas-map-detail {
+  height: 340px;
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid var(--simas-border);
+  z-index: 1;
+}
+
+.simas-map-picker {
+  height: 360px;
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 2px solid rgba(0, 137, 123, 0.35);
+  z-index: 1;
+}
+
+.marker-cluster-small,
+.marker-cluster-medium,
+.marker-cluster-large {
+  background-color: rgba(0, 137, 123, 0.28) !important;
+}
+
+.marker-cluster-small div,
+.marker-cluster-medium div,
+.marker-cluster-large div {
+  background-color: #004d44 !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  border: 2px solid #e8a820;
+}
+
+.simas-pin {
+  width: 32px;
+  height: 32px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
+  border: 2px solid #ffffff;
+}
+
+.simas-pin i {
+  transform: rotate(45deg);
+  color: #ffffff;
+  font-size: 0.8rem;
+}
+
+.simas-legend-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid var(--simas-border);
+  color: var(--simas-ink);
+}
+
+/* --- Statistics Table --- */
+.simas-table-stat thead th {
+  background-color: var(--simas-teal-800);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  vertical-align: middle;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.simas-drilldown-row {
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.simas-drilldown-row:hover {
+  background-color: var(--simas-mint-50) !important;
+}
+
+/* --- Footer --- */
+.simas-footer {
+  background: linear-gradient(180deg, #003d36 0%, #002621 100%);
+  color: rgba(255, 255, 255, 0.85);
+  border-top: 3px solid var(--simas-gold-500);
+}
+
+.simas-footer a {
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.simas-footer a:hover {
+  color: #ffe082;
+}
+
+/* --- Admin Panel Layout --- */
+.admin-wrapper {
+  display: flex;
+  min-height: 100vh;
+}
+
+.admin-sidebar {
+  width: 274px;
+  background: linear-gradient(180deg, #003d36 0%, #002621 100%);
+  color: #ffffff;
+  flex-shrink: 0;
+  border-right: 3px solid var(--simas-gold-500);
+}
+
+.admin-sidebar .nav-link {
+  color: rgba(255, 255, 255, 0.84);
+  font-weight: 500;
+  font-size: 0.88rem;
+  padding: 0.6rem 0.95rem;
+  border-radius: 0.6rem;
+  margin-bottom: 0.15rem;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.admin-sidebar .nav-link:hover,
+.admin-sidebar .nav-link.active {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffe082;
+}
+
+.admin-sidebar .nav-section-label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: rgba(255, 224, 130, 0.72);
+  padding: 0.85rem 0.95rem 0.3rem;
+  font-weight: 700;
+}
+
+.admin-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: #f4f7f6;
+}
+
+.admin-topbar {
+  background: #ffffff;
+  border-bottom: 1px solid var(--simas-border);
+  padding: 0.75rem 1.25rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.admin-content {
+  padding: 1.5rem;
+  flex: 1;
+}
+
+.simas-stat-card {
+  background: #ffffff;
+  border: 1px solid var(--simas-border);
+  border-radius: 1rem;
+  padding: 1.25rem;
+  box-shadow: var(--simas-shadow-sm);
+  height: 100%;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.simas-stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--simas-shadow-md);
+}
+
+.simas-stat-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+
+/* --- Login Page --- */
+.simas-login-bg {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 18% 20%, rgba(232, 168, 32, 0.24) 0%, transparent 42%),
+    radial-gradient(circle at 85% 85%, rgba(0, 137, 123, 0.42) 0%, transparent 48%),
+    linear-gradient(135deg, #002621 0%, #004d44 55%, #00695c 100%);
+}
+
+/* --- Reveal Animation (progressive & accessible) --- */
+.simas-reveal {
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+
+.simas-reveal.is-hidden {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .simas-reveal.is-hidden { opacity: 1; transform: none; }
+  .btn-simas-shimmer::after { display: none; }
+}
+
+/* --- Responsive Polishing (Tablet & Mobile) --- */
+@media (max-width: 1199.98px) {
+  .simas-nav-inner { min-height: 68px; }
+  .simas-brand-logos img { height: 38px; width: 38px; }
+  .simas-brand-bar { height: 38px; }
+}
+
+@media (max-width: 991.98px) {
+  .admin-sidebar-desktop { display: none; }
+  .admin-content { padding: 1rem; }
+  .simas-map-embed { height: 380px; }
+}
+
+@media (max-width: 575.98px) {
+  .simas-brand-logos img { height: 34px; width: 34px; }
+  .simas-brand-text .brand-main { font-size: 0.92rem; }
+  .simas-brand-bar { display: none; }
+  .simas-hero-slide-overlay { padding: 1rem; }
+  .simas-section-stats,
+  .simas-section-summary { padding: 2.5rem 0; }
+}
