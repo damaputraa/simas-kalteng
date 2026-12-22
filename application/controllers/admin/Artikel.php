@@ -14,7 +14,7 @@ class Artikel extends Admin_Controller
     {
         $this->render_admin('admin/artikel/index', array(
             'active_menu' => 'artikel',
-            'page_title'  => 'Kelola Info Terkini / Berita - SIMAS Kalteng',
+            'page_title'  => 'Kelola Info Terkini / Berita',
             'items'       => $this->Konten_model->berita_admin_list()
         ));
     }
@@ -85,7 +85,7 @@ class Artikel extends Admin_Controller
 
         $this->render_admin('admin/artikel/form', array(
             'active_menu' => 'artikel',
-            'page_title'  => ($item ? 'Edit' : 'Tambah') . ' Info Terkini - SIMAS Kalteng',
+            'page_title'  => ($item ? 'Edit' : 'Tambah') . ' Info Terkini',
             'item'        => $item,
             'errors'      => $errors
         ));

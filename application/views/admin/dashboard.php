@@ -1,197 +1,441 @@
 <?php
-$hour = (int)date('G');
-$greeting = ($hour < 11) ? 'Selamat Pagi' : (($hour < 15) ? 'Selamat Siang' : (($hour < 18) ? 'Selamat Sore' : 'Selamat Malam'));
-$can_verify = in_array($current_user->role_slug, array('super_admin', 'admin_kabkota'), TRUE);
-$pct_approved = $stats_all['total_semua'] > 0
-    ? round(($stats_all['status_disetujui'] / $stats_all['total_semua']) * 100)
-    : 0;
+$role      = $current_user->role_slug;
+$is_super  = ($role === 'super_admin');
+$is_kab    = ($role === 'admin_kabkota');
+$is_masjid = ($role === 'admin_masjid');
 ?>
 
-<!-- Clean Executive Page Header -->
-<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+<div class="adm-page-head">
   <div>
-    <div class="small text-muted fw-semibold mb-1"><?= $greeting ?>, <?= e($current_user->nama_lengkap) ?></div>
-    <h1 class="h4 fw-bold mb-0" style="letter-spacing:-0.02em;">Ringkasan Operasional</h1>
+    <h1 class="adm-page-title">Selamat datang, <?= e($current_user->nama_lengkap) ?></h1>
+    <p class="adm-page-sub">
+      <?php if ($is_super): ?>
+        Command Center <strong class="text-dark">PW DMI Prov Kalteng</strong> &mdash; Kontrol penuh 14 Kabupaten/Kota Kalimantan Tengah.
+      <?php elseif ($is_kab): ?>
+        Dashboard Agregat <strong class="text-dark">PD DMI <?= e($current_user->kabupaten_nama) ?></strong> &mdash; Mode terbatas (statistik wilayah &amp; pengumuman daerah, tanpa data sensitif).
+      <?php else: ?>
+        Workspace <strong class="text-dark"><?= e($my_masjid ? $my_masjid->nama : 'Masjid Binaan') ?></strong> &mdash; Kelola profil, SDM kaum/marbot, buku kas, jadwal, dan pengajuan masjid Anda.
+      <?php endif; ?>
+    </p>
   </div>
-  <div class="d-flex flex-wrap gap-2">
-    <a href="<?= site_url('admin/rumah-ibadah/tambah') ?>" class="btn btn-adm-primary btn-sm px-3 py-2">
-      <i class="fa-solid fa-plus me-1"></i>Tambah Masjid / Mushalla
-    </a>
-    <?php if ($can_verify): ?>
-      <a href="<?= site_url('admin/laporan') ?>" class="btn btn-adm-ghost btn-sm px-3 py-2">
-        <i class="fa-solid fa-file-export me-1"></i>Export Laporan
-      </a>
+  <div class="adm-page-actions">
+    <?php if ($is_super): ?>
+      <a href="<?= site_url('admin/pengumuman') ?>" class="btn btn-adm-ghost btn-sm"><i class="fa-solid fa-bullhorn"></i>Kirim Pengumuman</a>
+      <a href="<?= site_url('admin/rumah-ibadah/tambah') ?>" class="btn btn-adm-primary btn-sm"><i class="fa-solid fa-plus"></i>Tambah Masjid</a>
+    <?php elseif ($is_kab): ?>
+      <a href="<?= site_url('admin/pengumuman') ?>" class="btn btn-adm-primary btn-sm"><i class="fa-solid fa-bullhorn"></i>Kirim Pengumuman Daerah</a>
+      <a href="<?= site_url('admin/laporan') ?>" class="btn btn-adm-ghost btn-sm"><i class="fa-solid fa-file-export"></i>Export Rekap</a>
+    <?php elseif ($is_masjid && $my_masjid): ?>
+      <a href="<?= e(masjid_public_url($my_masjid)) ?>" target="_blank" class="btn btn-adm-ghost btn-sm"><i class="fa-solid fa-globe"></i>Halaman Publik</a>
+      <a href="<?= site_url('admin/pengajuan/tambah') ?>" class="btn btn-adm-primary btn-sm"><i class="fa-solid fa-file-arrow-up"></i>Buat Pengajuan</a>
     <?php endif; ?>
   </div>
 </div>
 
-<!-- 4 Clickable Executive KPI Cards -->
-<div class="row g-3 mb-4">
-  <div class="col-sm-6 col-xl-3">
-    <a href="<?= site_url('admin/rumah-ibadah') ?>" class="adm-kpi">
-      <div class="d-flex justify-content-between align-items-start mb-3">
-        <span class="small fw-semibold text-muted">Total Masjid</span>
-        <span class="adm-kpi-icon" style="background:#ebf6f4; color:#005f54;"><i class="fa-solid fa-mosque"></i></span>
+<!-- Pengumuman Terbaru Banner (Untuk PD DMI Kab/Kota & Admin Masjid) -->
+<?php if (!$is_super && !empty($pengumuman)): ?>
+  <div class="adm-card adm-card-accent mb-4">
+    <div class="adm-card-head py-3">
+      <h2 class="adm-card-title" style="color:var(--adm-brand);"><i class="fa-solid fa-bullhorn"></i>Pengumuman Terbaru PW DMI / PD DMI</h2>
+      <a href="<?= site_url('admin/pengumuman') ?>" class="btn btn-adm-ghost btn-sm">Lihat Semua (<?= count($pengumuman) ?>) &rarr;</a>
+    </div>
+    <div class="adm-card-body py-3">
+      <div class="d-grid gap-2">
+        <?php foreach (array_slice($pengumuman, 0, 2) as $pg): ?>
+          <div class="adm-announce-item">
+            <div class="d-flex align-items-center gap-2 min-w-0 flex-grow-1">
+              <?= badge_prioritas($pg->prioritas) ?>
+              <?php if ((int)$pg->is_read === 0 && (int)$pg->created_by !== (int)$current_user->id): ?>
+                <span class="badge bg-danger text-white">Baru</span>
+              <?php endif; ?>
+              <a href="<?= site_url('admin/pengumuman#pg-' . (int)$pg->id) ?>" class="fw-semibold text-dark text-decoration-none text-truncate min-w-0"><?= e($pg->judul) ?></a>
+            </div>
+            <span class="text-muted flex-shrink-0" style="font-size:0.76rem;"><?= e(format_tanggal_indo($pg->created_at)) ?></span>
+          </div>
+        <?php endforeach; ?>
       </div>
-      <div class="adm-kpi-val tabular-nums mb-1"><?= format_angka($stats_all['total_masjid']) ?></div>
-      <div class="small text-muted mt-auto">
-        <span class="fw-semibold text-success"><?= format_angka($stats_approved['total_masjid']) ?></span> tayang di portal publik
-      </div>
-    </a>
+    </div>
   </div>
+<?php endif; ?>
 
-  <div class="col-sm-6 col-xl-3">
-    <a href="<?= site_url('admin/rumah-ibadah') ?>" class="adm-kpi">
-      <div class="d-flex justify-content-between align-items-start mb-3">
-        <span class="small fw-semibold text-muted">Total Mushalla</span>
-        <span class="adm-kpi-icon" style="background:#fef7e6; color:#b88212;"><i class="fa-solid fa-star-and-crescent"></i></span>
-      </div>
-      <div class="adm-kpi-val tabular-nums mb-1"><?= format_angka($stats_all['total_mushalla']) ?></div>
-      <div class="small text-muted mt-auto">
-        <span class="fw-semibold" style="color:#b88212;"><?= format_angka($stats_approved['total_mushalla']) ?></span> tayang di portal publik
-      </div>
-    </a>
-  </div>
-
-  <div class="col-sm-6 col-xl-3">
-    <a href="<?= site_url($can_verify ? 'admin/verifikasi' : 'admin/rumah-ibadah?status=menunggu') ?>" class="adm-kpi">
-      <div class="d-flex justify-content-between align-items-start mb-3">
-        <span class="small fw-semibold text-muted">Menunggu Verifikasi</span>
-        <span class="adm-kpi-icon" style="background:#fffbeb; color:#d97706;"><i class="fa-solid fa-clock"></i></span>
-      </div>
-      <div class="adm-kpi-val tabular-nums mb-1"><?= format_angka($stats_all['status_menunggu']) ?></div>
-      <div class="small text-muted mt-auto">
-        <?= $can_verify ? 'Klik untuk meninjau antrean &rarr;' : 'Menunggu persetujuan Kankemenag' ?>
-      </div>
-    </a>
-  </div>
-
-  <div class="col-sm-6 col-xl-3">
-    <a href="<?= site_url('admin/permohonan') ?>" class="adm-kpi">
-      <div class="d-flex justify-content-between align-items-start mb-3">
-        <span class="small fw-semibold text-muted">Tingkat Publikasi</span>
-        <span class="adm-kpi-icon" style="background:#f0f9ff; color:#0284c7;"><i class="fa-solid fa-circle-check"></i></span>
-      </div>
-      <div class="d-flex align-items-baseline gap-2 mb-2">
-        <span class="adm-kpi-val tabular-nums"><?= $pct_approved ?>%</span>
-        <span class="small text-muted">(<?= format_angka($stats_all['status_disetujui']) ?>/<?= format_angka($stats_all['total_semua']) ?>)</span>
-      </div>
-      <div class="progress mt-auto" style="height:5px;">
-        <div class="progress-bar" style="width:<?= $pct_approved ?>%; background:#005f54;"></div>
-      </div>
-    </a>
-  </div>
-</div>
-
-<!-- Chart + Actionable Work Queue -->
-<div class="row g-3 mb-4">
-  <div class="col-xl-7">
-    <div class="card h-100">
-      <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <div>
-          <h2 class="h6 fw-bold mb-0"><?= e($chart_title) ?></h2>
-          <small class="text-muted">Perbandingan jumlah Masjid dan Mushalla pada lingkup akun Anda</small>
-        </div>
-        <div class="adm-pill-tabs" role="group" aria-label="Mode grafik">
-          <button type="button" class="adm-pill-tab active" data-chart-mode="vertical">Vertikal</button>
-          <button type="button" class="adm-pill-tab" data-chart-mode="stacked">Bertumpuk</button>
+<?php if ($is_masjid): ?>
+  <!-- ==================== DASHBOARD ADMIN MASJID (DKM / TAKMIR) ==================== -->
+  <?php if (!$my_masjid): ?>
+    <div class="alert alert-warning">
+      <i class="fa-solid fa-triangle-exclamation me-2"></i>
+      Akun Anda belum terhubung ke data Masjid/Mushalla. Hubungi Sekretariat PW DMI Prov Kalteng (0536 123456).
+    </div>
+  <?php else: ?>
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-xl-3">
+        <div class="adm-stat-card">
+          <div class="adm-stat-top">
+            <span class="adm-stat-label">Status Profil Masjid</span>
+            <span class="adm-stat-icon teal"><i class="fa-solid fa-mosque"></i></span>
+          </div>
+          <div class="my-1"><?= badge_verifikasi($my_masjid->status_verifikasi) ?></div>
+          <div class="adm-stat-foot">Kode: <code><?= e($my_masjid->kode_registrasi) ?></code></div>
         </div>
       </div>
-      <div class="card-body">
-        <div style="position:relative; height:310px;">
-          <canvas id="adminDashChart"></canvas>
+      <div class="col-sm-6 col-xl-3">
+        <div class="adm-stat-card">
+          <div class="adm-stat-top">
+            <span class="adm-stat-label">Data SDM &amp; Marbot</span>
+            <span class="adm-stat-icon blue"><i class="fa-solid fa-people-group"></i></span>
+          </div>
+          <div class="adm-stat-value" data-countup="<?= (int)$my_sdm_count ?>"><?= format_angka($my_sdm_count) ?></div>
+          <div class="adm-stat-foot"><a href="<?= site_url('admin/sdm') ?>">Kelola / Impor SDM &rarr;</a></div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="adm-stat-card">
+          <div class="adm-stat-top">
+            <span class="adm-stat-label">Saldo Buku Kas</span>
+            <span class="adm-stat-icon gold"><i class="fa-solid fa-wallet"></i></span>
+          </div>
+          <div class="adm-stat-value" style="font-size:1.38rem;"><?= format_rupiah($my_kas ? $my_kas['saldo'] : 0) ?></div>
+          <div class="adm-stat-foot"><a href="<?= site_url('admin/kas') ?>">Catat Pemasukan / Keluar &rarr;</a></div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="adm-stat-card">
+          <div class="adm-stat-top">
+            <span class="adm-stat-label">Pengajuan Masjid</span>
+            <span class="adm-stat-icon slate"><i class="fa-solid fa-file-arrow-up"></i></span>
+          </div>
+          <div class="adm-stat-value" data-countup="<?= count($my_pengajuan) ?>"><?= count($my_pengajuan) ?></div>
+          <div class="adm-stat-foot"><a href="<?= site_url('admin/pengajuan') ?>">Lihat Status &amp; LPJ &rarr;</a></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Akses Cepat Pengelola Masjid -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3">
+        <a href="<?= site_url('admin/masjid-saya') ?>" class="adm-quick-tile">
+          <span class="adm-stat-icon teal"><i class="fa-solid fa-mosque"></i></span>
+          <div class="min-w-0">
+            <div class="fw-bold small text-truncate">Profil &amp; Legalitas</div>
+            <div class="text-muted text-truncate" style="font-size:0.75rem;">Identitas, foto &amp; SK</div>
+          </div>
+        </a>
+      </div>
+      <div class="col-6 col-lg-3">
+        <a href="<?= site_url('admin/sdm/tambah') ?>" class="adm-quick-tile">
+          <span class="adm-stat-icon blue"><i class="fa-solid fa-user-plus"></i></span>
+          <div class="min-w-0">
+            <div class="fw-bold small text-truncate">Tambah SDM / Marbot</div>
+            <div class="text-muted text-truncate" style="font-size:0.75rem;">Imam, takmir &amp; kaum</div>
+          </div>
+        </a>
+      </div>
+      <div class="col-6 col-lg-3">
+        <a href="<?= site_url('admin/kas') ?>" class="adm-quick-tile">
+          <span class="adm-stat-icon gold"><i class="fa-solid fa-coins"></i></span>
+          <div class="min-w-0">
+            <div class="fw-bold small text-truncate">Catat Kas Masjid</div>
+            <div class="text-muted text-truncate" style="font-size:0.75rem;">Infak &amp; pengeluaran</div>
+          </div>
+        </a>
+      </div>
+      <div class="col-6 col-lg-3">
+        <a href="<?= site_url('admin/kegiatan') ?>" class="adm-quick-tile">
+          <span class="adm-stat-icon emerald"><i class="fa-solid fa-calendar-plus"></i></span>
+          <div class="min-w-0">
+            <div class="fw-bold small text-truncate">Jadwal &amp; Khutbah</div>
+            <div class="text-muted text-truncate" style="font-size:0.75rem;">Agenda rutin masjid</div>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="adm-card h-100">
+          <div class="adm-card-head">
+            <h2 class="adm-card-title"><i class="fa-solid fa-file-arrow-up text-success"></i>Pengajuan &amp; Bantuan Terbaru</h2>
+            <a href="<?= site_url('admin/pengajuan/tambah') ?>" class="btn btn-adm-primary btn-sm"><i class="fa-solid fa-plus"></i>Ajukan Baru</a>
+          </div>
+          <div class="adm-card-body">
+            <?php if (empty($my_pengajuan)): ?>
+              <div class="adm-empty">
+                <div class="adm-empty-icon"><i class="fa-regular fa-folder-open"></i></div>
+                <div class="fw-semibold text-dark small mb-1">Belum ada pengajuan tercatat</div>
+                <div class="small">Ajukan proposal program, bantuan, atau rekomendasi secara daring.</div>
+              </div>
+            <?php else: ?>
+              <div class="d-grid gap-2">
+                <?php foreach ($my_pengajuan as $pj): ?>
+                  <a href="<?= site_url('admin/pengajuan/tinjau/' . (int)$pj->id) ?>" class="adm-ticket-item">
+                    <div class="adm-ticket-head">
+                      <code><?= e($pj->kode_tiket) ?></code>
+                      <?= badge_pengajuan($pj->status) ?>
+                    </div>
+                    <div class="adm-ticket-title"><?= e($pj->judul) ?></div>
+                    <div class="adm-ticket-meta"><?= e($pj->kategori) ?> &bull; <?= e(format_tanggal_indo($pj->created_at)) ?></div>
+                  </a>
+                <?php endforeach; ?>
+              </div>
+            <?php endif; ?>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="adm-card h-100">
+          <div class="adm-card-head">
+            <h2 class="adm-card-title"><i class="fa-solid fa-calendar-days" style="color:var(--adm-warning);"></i>Jadwal Kegiatan &amp; Khutbah</h2>
+            <a href="<?= site_url('admin/kegiatan') ?>" class="btn btn-adm-ghost btn-sm">Kelola</a>
+          </div>
+          <div class="adm-card-body">
+            <?php if (empty($my_kegiatan)): ?>
+              <div class="adm-empty">
+                <div class="adm-empty-icon"><i class="fa-regular fa-calendar"></i></div>
+                <div class="fw-semibold text-dark small mb-1">Belum ada jadwal kegiatan</div>
+                <div class="small">Tambahkan jadwal khutbah Jumat atau kajian rutin masjid.</div>
+              </div>
+            <?php else: ?>
+              <div class="d-grid gap-2">
+                <?php foreach ($my_kegiatan as $kg): ?>
+                  <div class="adm-ticket-item">
+                    <div class="adm-ticket-head">
+                      <span class="badge bg-success-subtle text-success border"><?= e($kg->kategori) ?></span>
+                      <span class="text-muted" style="font-size:0.76rem;"><i class="fa-regular fa-calendar me-1"></i><?= e(format_tanggal_indo($kg->tanggal)) ?></span>
+                    </div>
+                    <div class="adm-ticket-title"><?= e($kg->judul) ?></div>
+                    <?php if ($kg->penceramah || $kg->waktu): ?>
+                      <div class="adm-ticket-meta">
+                        <?= $kg->penceramah ? 'Pengisi: ' . e($kg->penceramah) : '' ?>
+                        <?= ($kg->penceramah && $kg->waktu) ? ' &bull; ' : '' ?>
+                        <?= $kg->waktu ? e($kg->waktu) : '' ?>
+                      </div>
+                    <?php endif; ?>
+                  </div>
+                <?php endforeach; ?>
+              </div>
+            <?php endif; ?>
+          </div>
+        </div>
+      </div>
+    </div>
+  <?php endif; ?>
+
+<?php elseif ($is_kab): ?>
+  <!-- ==================== DASHBOARD PD DMI KAB/KOTA (MODE TERBATAS AGREGAT) ==================== -->
+  <div class="alert alert-info small mb-4">
+    <i class="fa-solid fa-shield-halved me-2"></i>
+    <strong>Kebijakan Privasi &amp; Mode Terbatas PD DMI Kabupaten/Kota:</strong>
+    Akses Anda menampilkan statistik agregat wilayah <strong><?= e($current_user->kabupaten_nama) ?></strong> dan kanal pengiriman pengumuman ke Admin Masjid. Data sensitif per masjid (NIK pengurus, rekening bank, SK/sertifikat, lampiran RAB) hanya dapat diakses oleh Admin Masjid pemilik dan Super Admin PW DMI Prov Kalteng.
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+      <div class="adm-stat-card">
+        <div class="adm-stat-top">
+          <span class="adm-stat-label">Masjid Terdata</span>
+          <span class="adm-stat-icon teal"><i class="fa-solid fa-mosque"></i></span>
+        </div>
+        <div class="adm-stat-value" data-countup="<?= (int)$stats_all['total_masjid'] ?>"><?= format_angka($stats_all['total_masjid']) ?></div>
+        <div class="adm-stat-foot">Wilayah <?= e($current_user->kabupaten_nama) ?></div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="adm-stat-card">
+        <div class="adm-stat-top">
+          <span class="adm-stat-label">Mushalla Terdata</span>
+          <span class="adm-stat-icon gold"><i class="fa-solid fa-star-and-crescent"></i></span>
+        </div>
+        <div class="adm-stat-value" data-countup="<?= (int)$stats_all['total_mushalla'] ?>"><?= format_angka($stats_all['total_mushalla']) ?></div>
+        <div class="adm-stat-foot">Terverifikasi: <strong><?= format_angka($stats_approved['total_mushalla']) ?></strong></div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="adm-stat-card">
+        <div class="adm-stat-top">
+          <span class="adm-stat-label">Kondisi Perlu Renovasi</span>
+          <span class="adm-stat-icon slate"><i class="fa-solid fa-screwdriver-wrench"></i></span>
+        </div>
+        <div class="adm-stat-value" data-countup="<?= (int)($stats_all['kondisi_ringan'] + $stats_all['kondisi_berat']) ?>"><?= format_angka($stats_all['kondisi_ringan'] + $stats_all['kondisi_berat']) ?></div>
+        <div class="adm-stat-foot">Ringan: <?= (int)$stats_all['kondisi_ringan'] ?> &bull; Berat: <?= (int)$stats_all['kondisi_berat'] ?></div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="adm-stat-card">
+        <div class="adm-stat-top">
+          <span class="adm-stat-label">Total Pengajuan Wilayah</span>
+          <span class="adm-stat-icon blue"><i class="fa-solid fa-chart-pie"></i></span>
+        </div>
+        <div class="adm-stat-value" data-countup="<?= (int)($kab_pengajuan ? $kab_pengajuan['total'] : 0) ?>"><?= format_angka($kab_pengajuan ? $kab_pengajuan['total'] : 0) ?></div>
+        <div class="adm-stat-foot"><a href="<?= site_url('admin/pengajuan') ?>">Lihat Rekap Agregat &rarr;</a></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="adm-card h-100">
+        <div class="adm-card-head">
+          <h2 class="adm-card-title"><i class="fa-solid fa-chart-column text-success"></i><?= e($chart_title) ?></h2>
+        </div>
+        <div class="adm-card-body">
+          <div style="position:relative; height:300px;"><canvas id="admBarChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="adm-card h-100">
+        <div class="adm-card-head">
+          <h2 class="adm-card-title"><i class="fa-solid fa-table-list text-success"></i>Rekap per Kecamatan</h2>
+          <a href="<?= site_url('admin/laporan') ?>" class="btn btn-adm-ghost btn-sm"><i class="fa-solid fa-file-export"></i>Export</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle adm-table mb-0 small">
+            <thead>
+              <tr>
+                <th>Kecamatan</th>
+                <th class="text-end">Masjid</th>
+                <th class="text-end">Mushalla</th>
+                <th class="text-end">Layak</th>
+              </tr>
+            </thead>
+            <tbody>
+              <?php if (empty($kab_agg_rows)): ?>
+                <tr><td colspan="4" class="text-center py-4 text-muted">Belum ada data kecamatan.</td></tr>
+              <?php else: foreach ($kab_agg_rows as $ar): ?>
+                <tr>
+                  <td class="fw-semibold text-dark"><?= e($ar->kecamatan_nama) ?></td>
+                  <td class="text-end tabular-nums"><?= (int)$ar->total_masjid ?></td>
+                  <td class="text-end tabular-nums"><?= (int)$ar->total_mushalla ?></td>
+                  <td class="text-end tabular-nums fw-bold" style="color:var(--adm-success);"><?= (int)$ar->kondisi_layak ?></td>
+                </tr>
+              <?php endforeach; endif; ?>
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Tabbed Actionable Work Queue -->
-  <div class="col-xl-5">
-    <div class="card h-100 d-flex flex-column">
-      <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <div class="adm-pill-tabs" role="tablist">
-          <button class="adm-pill-tab active" data-bs-toggle="tab" data-bs-target="#wqVerif" type="button">
-            Verifikasi <span class="badge bg-light text-dark border ms-1"><?= count($pending_items) ?></span>
-          </button>
-          <button class="adm-pill-tab" data-bs-toggle="tab" data-bs-target="#wqTiket" type="button">
-            Permohonan <span class="badge bg-light text-dark border ms-1"><?= count($open_tickets) ?></span>
-          </button>
-          <button class="adm-pill-tab" data-bs-toggle="tab" data-bs-target="#wqLog" type="button">
-            Aktivitas
-          </button>
+<?php else: ?>
+  <!-- ==================== DASHBOARD SUPER ADMIN (PW DMI PROV KALTENG) ==================== -->
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+      <div class="adm-stat-card">
+        <div class="adm-stat-top">
+          <span class="adm-stat-label">Total Masjid &amp; Mushalla</span>
+          <span class="adm-stat-icon teal"><i class="fa-solid fa-mosque"></i></span>
+        </div>
+        <div class="adm-stat-value" data-countup="<?= (int)$stats_all['total_semua'] ?>"><?= format_angka($stats_all['total_semua']) ?></div>
+        <div class="adm-stat-foot">Masjid: <strong class="text-dark"><?= format_angka($stats_all['total_masjid']) ?></strong> &bull; Mushalla: <strong class="text-dark"><?= format_angka($stats_all['total_mushalla']) ?></strong></div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="adm-stat-card">
+        <div class="adm-stat-top">
+          <span class="adm-stat-label">Antrean Verifikasi</span>
+          <span class="adm-stat-icon gold"><i class="fa-solid fa-clipboard-check"></i></span>
+        </div>
+        <div class="adm-stat-value" data-countup="<?= (int)$stats_all['status_menunggu'] ?>"><?= format_angka($stats_all['status_menunggu']) ?></div>
+        <div class="adm-stat-foot"><a href="<?= site_url('admin/verifikasi') ?>">Tinjau antrean &rarr;</a></div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="adm-stat-card">
+        <div class="adm-stat-top">
+          <span class="adm-stat-label">Pengajuan Masuk</span>
+          <span class="adm-stat-icon blue"><i class="fa-solid fa-inbox"></i></span>
+        </div>
+        <div class="adm-stat-value" data-countup="<?= (int)$pengajuan_open ?>"><?= format_angka($pengajuan_open) ?></div>
+        <div class="adm-stat-foot"><a href="<?= site_url('admin/pengajuan') ?>">Proses berkas &rarr;</a></div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="adm-stat-card">
+        <div class="adm-stat-top">
+          <span class="adm-stat-label">SDM &amp; Marbot Terdata</span>
+          <span class="adm-stat-icon slate"><i class="fa-solid fa-people-group"></i></span>
+        </div>
+        <div class="adm-stat-value" data-countup="<?= (int)$sys_counts['sdm'] ?>"><?= format_angka($sys_counts['sdm']) ?></div>
+        <div class="adm-stat-foot">User: <strong class="text-dark"><?= (int)$sys_counts['users'] ?></strong> &bull; Program DMI: <strong class="text-dark"><?= (int)$sys_counts['program'] ?></strong></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Akses Cepat Super Admin -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <a href="<?= site_url('admin/sdm') ?>" class="adm-quick-tile">
+        <span class="adm-stat-icon teal"><i class="fa-solid fa-people-group"></i></span>
+        <div class="min-w-0">
+          <div class="fw-bold small text-truncate">SDM &amp; Marbot</div>
+          <div class="text-muted text-truncate" style="font-size:0.75rem;">Impor / Ekspor Excel</div>
+        </div>
+      </a>
+    </div>
+    <div class="col-6 col-lg-3">
+      <a href="<?= site_url('admin/program') ?>" class="adm-quick-tile">
+        <span class="adm-stat-icon rose"><i class="fa-brands fa-youtube"></i></span>
+        <div class="min-w-0">
+          <div class="fw-bold small text-truncate">Program PW DMI</div>
+          <div class="text-muted text-truncate" style="font-size:0.75rem;">Video &amp; YouTube</div>
+        </div>
+      </a>
+    </div>
+    <div class="col-6 col-lg-3">
+      <a href="<?= site_url('admin/users') ?>" class="adm-quick-tile">
+        <span class="adm-stat-icon blue"><i class="fa-solid fa-users-gear"></i></span>
+        <div class="min-w-0">
+          <div class="fw-bold small text-truncate">Manajemen User</div>
+          <div class="text-muted text-truncate" style="font-size:0.75rem;">Kontrol 3 role RBAC</div>
+        </div>
+      </a>
+    </div>
+    <div class="col-6 col-lg-3">
+      <a href="<?= site_url('admin/laporan') ?>" class="adm-quick-tile">
+        <span class="adm-stat-icon gold"><i class="fa-solid fa-file-export"></i></span>
+        <div class="min-w-0">
+          <div class="fw-bold small text-truncate">Laporan &amp; Export</div>
+          <div class="text-muted text-truncate" style="font-size:0.75rem;">Excel &amp; PDF resmi</div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="adm-card h-100">
+        <div class="adm-card-head">
+          <h2 class="adm-card-title"><i class="fa-solid fa-chart-column text-success"></i><?= e($chart_title) ?></h2>
+          <a href="<?= site_url('admin/laporan') ?>" class="btn btn-adm-ghost btn-sm"><i class="fa-solid fa-file-lines"></i>Laporan Lengkap</a>
+        </div>
+        <div class="adm-card-body">
+          <div style="position:relative; height:320px;"><canvas id="admBarChart"></canvas></div>
         </div>
       </div>
-
-      <div class="card-body p-0 tab-content flex-grow-1" style="max-height:360px; overflow-y:auto;">
-        <!-- Tab 1: Pending Verification -->
-        <div class="tab-pane fade show active" id="wqVerif">
-          <?php if (empty($pending_items)): ?>
-            <div class="text-center py-5 px-3 text-muted small">
-              <i class="fa-regular fa-circle-check fa-2x mb-2 text-success opacity-75"></i>
-              <div class="fw-semibold text-dark">Semua data sudah diverifikasi</div>
-              <div>Tidak ada pengajuan yang menunggu saat ini.</div>
-            </div>
-          <?php else: ?>
-            <div class="list-group list-group-flush">
-              <?php foreach (array_slice($pending_items, 0, 6) as $pi): ?>
-                <div class="list-group-item px-3 py-3 d-flex justify-content-between align-items-center gap-2">
-                  <div class="min-width-0">
-                    <div class="fw-semibold text-truncate"><?= e($pi->nama) ?></div>
-                    <div class="small text-muted text-truncate">
-                      Kec. <?= e($pi->kecamatan_nama) ?>, <?= e($pi->kabupaten_nama) ?>
-                    </div>
-                  </div>
-                  <?php if ($can_verify): ?>
-                    <a href="<?= site_url('admin/verifikasi/tinjau/' . (int)$pi->id) ?>" class="btn btn-adm-primary btn-sm flex-shrink-0">Tinjau</a>
-                  <?php else: ?>
-                    <a href="<?= site_url('admin/rumah-ibadah/detail/' . (int)$pi->id) ?>" class="btn btn-adm-ghost btn-sm flex-shrink-0">Detail</a>
-                  <?php endif; ?>
-                </div>
-              <?php endforeach; ?>
-            </div>
-          <?php endif; ?>
+    </div>
+    <div class="col-lg-4">
+      <div class="adm-card h-100">
+        <div class="adm-card-head">
+          <h2 class="adm-card-title"><i class="fa-solid fa-inbox text-primary"></i>Pengajuan Baru Masuk</h2>
+          <a href="<?= site_url('admin/pengajuan') ?>" class="small fw-semibold text-decoration-none">Semua &rarr;</a>
         </div>
-
-        <!-- Tab 2: Open Service Requests -->
-        <div class="tab-pane fade" id="wqTiket">
+        <div class="adm-card-body">
           <?php if (empty($open_tickets)): ?>
-            <div class="text-center py-5 px-3 text-muted small">
-              <i class="fa-solid fa-inbox fa-2x mb-2 opacity-50"></i>
-              <div>Belum ada permohonan layanan baru.</div>
+            <div class="adm-empty">
+              <div class="adm-empty-icon"><i class="fa-regular fa-circle-check"></i></div>
+              <div class="fw-semibold text-dark small mb-1">Semua pengajuan telah diproses</div>
+              <div class="small">Tidak ada pengajuan baru menunggu tinjauan saat ini.</div>
             </div>
           <?php else: ?>
-            <div class="list-group list-group-flush">
+            <div class="d-grid gap-2">
               <?php foreach ($open_tickets as $tk): ?>
-                <div class="list-group-item px-3 py-3 d-flex justify-content-between align-items-center gap-2">
-                  <div class="min-width-0">
-                    <div class="d-flex align-items-center gap-2">
-                      <span class="badge-simas-id"><?= e($tk->kode_tiket) ?></span>
-                      <span class="badge <?= $tk->tipe === 'bantuan' ? 'badge-simas-gold' : 'badge-simas-emerald' ?>"><?= $tk->tipe === 'bantuan' ? 'Bantuan' : 'Daftar' ?></span>
-                    </div>
-                    <div class="fw-semibold text-truncate mt-1"><?= e($tk->nama_rumah_ibadah) ?></div>
-                    <div class="small text-muted"><?= e($tk->pemohon_nama) ?></div>
+                <a href="<?= site_url('admin/pengajuan/tinjau/' . (int)$tk->id) ?>" class="adm-ticket-item">
+                  <div class="adm-ticket-head">
+                    <code><?= e($tk->kode_tiket) ?></code>
+                    <?= badge_pengajuan($tk->status) ?>
                   </div>
-                  <a href="<?= site_url('admin/permohonan/tinjau/' . (int)$tk->id) ?>" class="btn btn-adm-ghost btn-sm flex-shrink-0">Proses</a>
-                </div>
-              <?php endforeach; ?>
-            </div>
-          <?php endif; ?>
-        </div>
-
-        <!-- Tab 3: Recent Verification Logs -->
-        <div class="tab-pane fade" id="wqLog">
-          <?php if (empty($recent_logs)): ?>
-            <div class="text-center py-5 text-muted small">Belum ada riwayat aktivitas.</div>
-          <?php else: ?>
-            <div class="list-group list-group-flush">
-              <?php foreach ($recent_logs as $lg): ?>
-                <a href="<?= site_url('admin/rumah-ibadah/detail/' . (int)$lg->rumah_ibadah_id) ?>" class="list-group-item list-group-item-action px-3 py-2 small">
-                  <div class="d-flex justify-content-between align-items-center gap-2">
-                    <strong class="text-truncate text-dark"><?= e($lg->rumah_ibadah_nama) ?></strong>
-                    <span class="badge bg-light text-secondary border text-uppercase" style="font-size:0.68rem;"><?= e($lg->aksi) ?></span>
-                  </div>
-                  <div class="text-muted text-truncate"><?= e($lg->catatan) ?></div>
-                  <div class="text-muted" style="font-size:0.72rem;"><?= e($lg->actor_nama ?: 'Sistem') ?> &bull; <?= e(format_tanggal_indo($lg->created_at, TRUE)) ?></div>
+                  <div class="adm-ticket-title"><?= e($tk->judul) ?></div>
+                  <div class="adm-ticket-meta"><i class="fa-solid fa-mosque me-1"></i><?= e($tk->nama_masjid) ?></div>
                 </a>
               <?php endforeach; ?>
             </div>
@@ -200,76 +444,85 @@ $pct_approved = $stats_all['total_semua'] > 0
       </div>
     </div>
   </div>
-</div>
-
-<?php if ($current_user->role_slug === 'super_admin' && !empty($sys_counts)): ?>
-  <!-- Compact Super Admin Portal Overview Strip -->
-  <div class="row g-3">
-    <div class="col-6 col-md-3">
-      <a href="<?= site_url('admin/users') ?>" class="adm-kpi py-3 flex-row align-items-center justify-content-between">
-        <div><div class="small text-muted">Akun Pengguna</div><div class="h5 fw-bold mb-0 tabular-nums"><?= (int)$sys_counts['users'] ?></div></div>
-        <i class="fa-solid fa-users-gear text-muted"></i>
-      </a>
-    </div>
-    <div class="col-6 col-md-3">
-      <a href="<?= site_url('admin/artikel') ?>" class="adm-kpi py-3 flex-row align-items-center justify-content-between">
-        <div><div class="small text-muted">Info Terkini</div><div class="h5 fw-bold mb-0 tabular-nums"><?= (int)$sys_counts['berita'] ?></div></div>
-        <i class="fa-solid fa-newspaper text-muted"></i>
-      </a>
-    </div>
-    <div class="col-6 col-md-3">
-      <a href="<?= site_url('admin/pesan') ?>" class="adm-kpi py-3 flex-row align-items-center justify-content-between">
-        <div><div class="small text-muted">Pesan Belum Dibaca</div><div class="h5 fw-bold mb-0 tabular-nums"><?= (int)$sys_counts['pesan'] ?></div></div>
-        <i class="fa-solid fa-envelope text-muted"></i>
-      </a>
-    </div>
-    <div class="col-6 col-md-3">
-      <a href="<?= site_url('admin/audit') ?>" class="adm-kpi py-3 flex-row align-items-center justify-content-between">
-        <div><div class="small text-muted">Audit Keamanan</div><div class="small fw-semibold" style="color:var(--adm-brand);">Lihat Log &rarr;</div></div>
-        <i class="fa-solid fa-shield-halved text-muted"></i>
-      </a>
-    </div>
-  </div>
 <?php endif; ?>
 
-<?php
+<?php if (!$is_masjid):
 $page_script = '<script>
 $(function() {
-  var ctx = document.getElementById("adminDashChart");
-  if (!ctx) return;
-
-  var dashChart = new Chart(ctx, {
-    type: "bar",
-    data: {
-      labels: ' . json_encode($chart_labels) . ',
-      datasets: [
-        { label: "Masjid", data: ' . json_encode($chart_masjid) . ', backgroundColor: "#005f54", borderRadius: 5, maxBarThickness: 28 },
-        { label: "Mushalla", data: ' . json_encode($chart_mushalla) . ', backgroundColor: "#d99b1e", borderRadius: 5, maxBarThickness: 28 }
-      ]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { position: "top", align: "end", labels: { boxWidth: 12, usePointStyle: true, pointStyle: "circle" } }
+  var el = document.getElementById("admBarChart");
+  if (el) {
+    new Chart(el, {
+      type: "bar",
+      data: {
+        labels: ' . json_encode($chart_labels) . ',
+        datasets: [
+          {
+            label: "Masjid",
+            data: ' . json_encode($chart_masjid) . ',
+            backgroundColor: "#00695c",
+            hoverBackgroundColor: "#004d40",
+            borderRadius: 6,
+            maxBarThickness: 28
+          },
+          {
+            label: "Mushalla",
+            data: ' . json_encode($chart_mushalla) . ',
+            backgroundColor: "#d99212",
+            hoverBackgroundColor: "#b4760a",
+            borderRadius: 6,
+            maxBarThickness: 28
+          }
+        ]
       },
-      scales: {
-        x: { grid: { display: false }, stacked: false },
-        y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "#eef2f4" }, stacked: false }
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        plugins: {
+          legend: {
+            position: "top",
+            align: "end",
+            labels: {
+              usePointStyle: true,
+              pointStyle: "circle",
+              padding: 16,
+              color: "#334155",
+              font: { family: "Plus Jakarta Sans, sans-serif", size: 12, weight: "600" }
+            }
+          },
+          tooltip: {
+            backgroundColor: "#0f172a",
+            titleFont: { family: "Plus Jakarta Sans, sans-serif", size: 12, weight: "700" },
+            bodyFont: { family: "Plus Jakarta Sans, sans-serif", size: 12 },
+            padding: 11,
+            cornerRadius: 8
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: {
+              color: "#475569",
+              font: { family: "Plus Jakarta Sans, sans-serif", size: 11 },
+              maxRotation: 38,
+              minRotation: 0
+            }
+          },
+          y: {
+            beginAtZero: true,
+            border: { display: false },
+            grid: { color: "#e9eef4" },
+            ticks: {
+              precision: 0,
+              color: "#526275",
+              font: { family: "Plus Jakarta Sans, sans-serif", size: 11 }
+            }
+          }
+        }
       }
-    }
-  });
-
-  $("[data-chart-mode]").on("click", function() {
-    var mode = $(this).data("chart-mode");
-    $("[data-chart-mode]").removeClass("active");
-    $(this).addClass("active");
-    var stacked = (mode === "stacked");
-    dashChart.options.scales.x.stacked = stacked;
-    dashChart.options.scales.y.stacked = stacked;
-    dashChart.update();
-  });
+    });
+  }
 });
 </script>';
 $this->load->vars(array('page_script' => $page_script));
-?>
+endif; ?>

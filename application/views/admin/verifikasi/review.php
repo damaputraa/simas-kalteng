@@ -1,12 +1,14 @@
-<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+<div class="adm-page-head">
   <div>
-    <div class="d-flex align-items-center gap-2 mb-1">
-      <span class="badge-simas-id"><?= e($record->nomor_id_simas) ?></span>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+      <span class="badge-simas-id"><?= e($record->kode_registrasi) ?></span>
       <?= badge_verifikasi($record->status_verifikasi) ?>
     </div>
-    <h1 class="h4 fw-bold mb-0" style="letter-spacing:-0.02em;">Tinjau Verifikasi: <?= e($record->nama) ?></h1>
+    <h1 class="adm-page-title">Tinjau Verifikasi: <?= e($record->nama) ?></h1>
   </div>
-  <a href="<?= site_url('admin/verifikasi') ?>" class="btn btn-adm-ghost btn-sm px-3">&larr; Kembali ke Antrean</a>
+  <div class="adm-page-actions">
+    <a href="<?= site_url('admin/verifikasi') ?>" class="btn btn-adm-ghost btn-sm">&larr; Kembali ke Antrean</a>
+  </div>
 </div>
 
 <div class="row g-4">
@@ -40,21 +42,23 @@
     </div>
 
     <div class="card">
-      <div class="card-header"><h2 class="h6 fw-bold mb-0">Riwayat Verifikasi</h2></div>
+      <div class="card-header"><h2 class="adm-card-title">Riwayat Verifikasi</h2></div>
       <div class="card-body p-0">
+        <div class="table-responsive">
         <table class="table table-sm small mb-0">
           <thead><tr><th>Waktu</th><th>Aksi</th><th>Petugas</th><th>Catatan</th></tr></thead>
           <tbody>
             <?php foreach ($record->logs as $lg): ?>
               <tr>
                 <td class="text-muted text-nowrap"><?= e(format_tanggal_indo($lg->created_at, TRUE)) ?></td>
-                <td><span class="badge bg-light text-dark border text-uppercase"><?= e($lg->aksi) ?></span></td>
+                <td><span class="badge badge-simas-slate text-uppercase"><?= e($lg->aksi) ?></span></td>
                 <td><?= e($lg->actor_nama ?: '-') ?></td>
                 <td class="text-muted"><?= e($lg->catatan) ?></td>
               </tr>
             <?php endforeach; ?>
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   </div>
@@ -68,7 +72,7 @@
           <input type="hidden" name="decision" id="verifDecisionInput" value="setujui">
           <div class="mb-3">
             <label for="catatanVerif" class="form-label small">Catatan Verifikasi / Alasan Penolakan</label>
-            <textarea name="catatan" id="catatanVerif" rows="4" class="form-control" placeholder="Wajib diisi bila menolak agar Operator KUA mengetahui bagian yang perlu diperbaiki..."><?= e($record->catatan_verifikasi) ?></textarea>
+            <textarea name="catatan" id="catatanVerif" rows="4" class="form-control" placeholder="Wajib diisi bila menolak agar Admin Masjid mengetahui bagian yang perlu diperbaiki..."><?= e($record->catatan_verifikasi) ?></textarea>
             <div id="catatanErr" class="invalid-feedback">Catatan alasan penolakan wajib diisi terlebih dahulu.</div>
           </div>
           <div class="d-grid gap-2">
@@ -76,7 +80,7 @@
               <i class="fa-solid fa-circle-check me-2"></i>Setujui &amp; Publikasikan
             </button>
             <button type="button" id="btnRejectVerif" class="btn btn-outline-danger py-2 fw-semibold">
-              <i class="fa-solid fa-circle-xmark me-2"></i>Tolak &amp; Kembalikan ke KUA
+              <i class="fa-solid fa-circle-xmark me-2"></i>Tolak &amp; Minta Perbaikan
             </button>
           </div>
         </form>
@@ -102,7 +106,7 @@ $(function() {
     $("#catatanVerif").removeClass("is-invalid");
     $("#verifDecisionInput").val("tolak");
     var $f = $("#formVerifDecision");
-    $f.attr("data-confirm", "Pengajuan ini akan ditolak dan dikembalikan kepada Operator KUA untuk diperbaiki.")
+    $f.attr("data-confirm", "Pengajuan ini akan ditolak dan dikembalikan kepada Admin Masjid untuk diperbaiki.")
       .attr("data-confirm-title", "Tolak Pengajuan?")
       .attr("data-confirm-btn", "Ya, Tolak");
     $f.trigger("submit");

@@ -14,7 +14,7 @@ class Tentang extends Public_Controller
     {
         $data = array(
             'active_menu' => 'tentang',
-            'page_title'  => 'Tentang & Panduan - SIMAS Kalimantan Tengah',
+            'page_title'  => 'Tentang & Panduan - PW DMI Prov Kalteng',
             'tipologis'   => $this->Master_model->get_tipologi(),
             'stats'       => $this->Rumah_ibadah_model->get_summary_stats(NULL, TRUE)
         );

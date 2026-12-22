@@ -1,45 +1,44 @@
 </main>
 
-<!-- Official 4-Column Footer matching simas.kemenag.go.id -->
+<!-- Official 4-Column Footer PW DMI Prov Kalteng -->
 <footer class="simas-footer pt-5 pb-4 mt-auto">
   <div class="container-xxl px-3 px-lg-4">
     <div class="row g-4 pb-4 border-bottom border-light border-opacity-25">
       <div class="col-lg-4">
         <div class="d-flex align-items-center gap-3 mb-3">
           <div class="simas-brand-logos">
-            <img src="<?= e(logo_pemprov_url()) ?>" alt="Logo Pemprov Kalimantan Tengah">
-            <img src="<?= e(logo_dmi_url()) ?>" alt="Logo DMI Kalimantan Tengah">
+            <img src="<?= e(logo_dmi_url()) ?>" alt="Logo PW DMI Prov Kalteng" style="background:#fff; border-radius:50%; padding:2px;">
           </div>
           <div>
-            <h5 class="fw-bold text-white mb-0">SIMAS Kalimantan Tengah</h5>
-            <small style="color:#ffe082;">Sistem Informasi Masjid &amp; Mushalla</small>
+            <h5 class="fw-bold text-white mb-0">PW DMI Prov Kalteng</h5>
+            <small style="color:#ffe082;">Dewan Masjid Indonesia Kalimantan Tengah</small>
           </div>
         </div>
         <p class="small opacity-75 mb-0" style="line-height:1.7;">
-          Sinergi Pemerintah Provinsi Kalimantan Tengah, Kanwil Kementerian Agama Provinsi Kalimantan Tengah, dan Dewan Masjid Indonesia (DMI) Provinsi Kalimantan Tengah dalam menyajikan informasi terpadu Masjid dan Mushalla se-Kalimantan Tengah.
+          Portal resmi Pimpinan Wilayah Dewan Masjid Indonesia Provinsi Kalimantan Tengah (PW DMI Prov Kalteng) dalam menyajikan direktori Masjid &amp; Mushalla, pendataan SDM takmir/marbot, program kemakmuran masjid, dan layanan pengajuan daring di 14 Kabupaten/Kota.
         </p>
       </div>
 
       <div class="col-6 col-md-4 col-lg-2">
-        <h6 class="fw-bold text-uppercase small mb-3" style="color:#ffe082; letter-spacing:0.06em;">Data &amp; Layanan</h6>
+        <h6 class="fw-bold text-uppercase small mb-3" style="color:#ffe082; letter-spacing:0.06em;">Direktori</h6>
         <ul class="list-unstyled small d-grid gap-2">
           <li><a href="<?= site_url('profil/masjid') ?>">Profil Masjid</a></li>
           <li><a href="<?= site_url('profil/mushalla') ?>">Profil Mushalla</a></li>
           <li><a href="<?= site_url('statistik') ?>">Statistik</a></li>
           <li><a href="<?= site_url('peta') ?>">Peta Sebaran</a></li>
-          <li><a href="<?= site_url('galeri') ?>">Galeri</a></li>
-          <li><a href="<?= site_url('profil/cek-id') ?>">Cek ID SIMAS</a></li>
+          <li><a href="<?= site_url('galeri') ?>">Galeri Foto</a></li>
+          <li><a href="<?= site_url('program') ?>">Program PW DMI</a></li>
         </ul>
       </div>
 
       <div class="col-6 col-md-4 col-lg-2">
-        <h6 class="fw-bold text-uppercase small mb-3" style="color:#ffe082; letter-spacing:0.06em;">Informasi</h6>
+        <h6 class="fw-bold text-uppercase small mb-3" style="color:#ffe082; letter-spacing:0.06em;">Layanan &amp; Info</h6>
         <ul class="list-unstyled small d-grid gap-2">
-          <li><a href="<?= site_url('layanan/bantuan') ?>">Permohonan Bantuan</a></li>
-          <li><a href="<?= site_url('layanan/daftar') ?>">Daftar Masjid/Mushalla</a></li>
+          <li><a href="<?= site_url('pengajuan') ?>">Pengajuan &amp; Berkas</a></li>
+          <li><a href="<?= site_url('pengajuan/cek-status') ?>">Cek Status Pengajuan</a></li>
           <li><a href="<?= site_url('unduh-data') ?>">Unduh Data</a></li>
           <li><a href="<?= site_url('info-terkini') ?>">Info Terkini</a></li>
-          <li><a href="<?= site_url('tentang') ?>">Tentang</a></li>
+          <li><a href="<?= site_url('tentang') ?>">Tentang PW DMI</a></li>
           <li><a href="<?= site_url('faq') ?>">FAQ</a></li>
           <li><a href="<?= site_url('kontak') ?>">Kontak Kami</a></li>
         </ul>
@@ -50,23 +49,23 @@
         <ul class="list-unstyled small d-grid gap-2 opacity-85">
           <li class="d-flex gap-2">
             <i class="fa-solid fa-location-dot mt-1" style="color:#e8a820;"></i>
-            <span>Bidang Bimas Islam Kanwil Kemenag Prov. Kalteng &amp; PW DMI Kalteng<br>Jl. Brigjen Katamso No. 3, Palangka Raya, Kalimantan Tengah 73111</span>
+            <span><strong>PW DMI Prov Kalteng</strong><br>Jl. G. Obos (Kompleks Gedung MUI Prov. Kalteng)<br>Palangka Raya, Kalimantan Tengah 73111</span>
           </li>
           <li class="d-flex gap-2">
             <i class="fa-solid fa-phone mt-1" style="color:#e8a820;"></i>
-            <span>(0536) 3221647 &bull; Layanan Operator KUA se-Kalteng</span>
+            <span>0536 123456 &bull; Sekretariat PW DMI Prov Kalteng</span>
           </li>
           <li class="d-flex gap-2">
             <i class="fa-solid fa-envelope mt-1" style="color:#e8a820;"></i>
-            <a href="mailto:simas@kalteng.kemenag.go.id">simas@kalteng.kemenag.go.id</a>
+            <a href="mailto:kalteng@dmikalteng.com">kalteng@dmikalteng.com</a>
           </li>
         </ul>
       </div>
     </div>
 
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-center pt-3 small opacity-75 gap-2">
-      <div>&copy; <?= date('Y') ?> <strong>SIMAS Kalimantan Tengah</strong> &mdash; Pemprov Kalteng, Kanwil Kemenag &amp; DMI Kalteng.</div>
-      <div>Mengadopsi Standar SIMAS Ditjen Bimas Islam Kemenag RI</div>
+      <div>&copy; <?= date('Y') ?> <strong>PW DMI Prov Kalteng</strong> &mdash; Pimpinan Wilayah Dewan Masjid Indonesia Provinsi Kalimantan Tengah.</div>
+      <div>Memakmurkan dan Dimakmurkan Masjid</div>
     </div>
   </div>
 </footer>

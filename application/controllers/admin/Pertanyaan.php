@@ -14,7 +14,7 @@ class Pertanyaan extends Admin_Controller
     {
         $this->render_admin('admin/pertanyaan/index', array(
             'active_menu' => 'pertanyaan',
-            'page_title'  => 'Kelola FAQ - SIMAS Kalteng',
+            'page_title'  => 'Kelola FAQ',
             'items'       => $this->Konten_model->faq_all()
         ));
     }

@@ -8,6 +8,10 @@ class Rumah_ibadah_model extends CI_Model
         if (!is_array($scope)) {
             return;
         }
+        if (!empty($scope['rumah_ibadah_id'])) {
+            $this->db->where($alias . '.id', (int)$scope['rumah_ibadah_id']);
+            return;
+        }
         if (!empty($scope['kabupaten_kota_id'])) {
             $this->db->where($alias . '.kabupaten_kota_id', (int)$scope['kabupaten_kota_id']);
         }
@@ -39,6 +43,9 @@ class Rumah_ibadah_model extends CI_Model
         if (!empty($filters['status_tanah_id'])) {
             $this->db->where($alias . '.status_tanah_id', (int)$filters['status_tanah_id']);
         }
+        if (!empty($filters['kondisi_fisik']) && in_array($filters['kondisi_fisik'], array('Layak', 'Renovasi Ringan', 'Rusak Berat'), TRUE)) {
+            $this->db->where($alias . '.kondisi_fisik', $filters['kondisi_fisik']);
+        }
         if (!empty($filters['status_verifikasi']) && in_array($filters['status_verifikasi'], array('menunggu', 'disetujui', 'ditolak'), TRUE)) {
             $this->db->where($alias . '.status_verifikasi', $filters['status_verifikasi']);
         }
@@ -46,7 +53,7 @@ class Rumah_ibadah_model extends CI_Model
             $q = trim($filters['q']);
             $this->db->group_start()
                 ->like($alias . '.nama', $q)
-                ->or_like($alias . '.nomor_id_simas', $q)
+                ->or_like($alias . '.kode_registrasi', $q)
                 ->or_like($alias . '.alamat', $q)
                 ->or_like($alias . '.nama_ketua_takmir', $q)
                 ->group_end();
@@ -56,7 +63,7 @@ class Rumah_ibadah_model extends CI_Model
     private function _base_join()
     {
         $this->db->select(
-            'ri.*, t.nama AS tipologi_nama, t.kode_simas AS tipologi_kode, t.badge_color AS tipologi_badge, t.warna AS tipologi_warna, ' .
+            'ri.*, t.nama AS tipologi_nama, t.kode_dmi AS tipologi_kode, t.badge_color AS tipologi_badge, t.warna AS tipologi_warna, ' .
             'k.nama AS kabupaten_nama, k.kode AS kabupaten_kode, ' .
             'kc.nama AS kecamatan_nama, kl.nama AS kelurahan_nama, kl.jenis AS kelurahan_jenis, ' .
             'st.nama AS status_tanah_nama, ' .
@@ -73,49 +80,73 @@ class Rumah_ibadah_model extends CI_Model
     }
 
     /**
-     * Auto-generate 15-digit SIMAS Registration Number:
-     * Format: [01|02].[kode_tipologi].21.[kode_kab].[kode_kec].[6-digit seq]
-     * Example: 01.4.21.01.01.000001
+     * Auto-generate Kode Registrasi PW DMI Prov Kalteng:
+     * Format: DMI-[kode_kab]-[4-digit seq], contoh: DMI-62.71-0015
      */
-    public function generate_nomor_simas($jenis, $tipologi_id, $kabupaten_kota_id, $kecamatan_id)
+    public function generate_kode_registrasi($kabupaten_kota_id)
     {
-        $prefix_jenis = ($jenis === 'Mushalla') ? '02' : '01';
-        $tip = $this->db->get_where('tipologi', array('id' => (int)$tipologi_id))->row();
         $kab = $this->db->get_where('kabupaten_kota', array('id' => (int)$kabupaten_kota_id))->row();
-        $kec = $this->db->get_where('kecamatan', array('id' => (int)$kecamatan_id))->row();
-        $prov = $this->db->get_where('provinsi', array('kode' => '62'))->row();
+        $kode_kab = ($kab && !empty($kab->kode)) ? $kab->kode : '62.00';
+        $prefix = 'DMI-' . $kode_kab . '-';
 
-        $kode_tip  = $tip ? $tip->kode_simas : '4';
-        $kode_prov = $prov ? $prov->kode_simas : '21';
-        $kode_kab  = $kab ? str_pad($kab->kode_simas, 2, '0', STR_PAD_LEFT) : '01';
-        $kode_kec  = $kec ? str_pad($kec->kode_simas, 2, '0', STR_PAD_LEFT) : '01';
-
-        $base_pattern = $prefix_jenis . '.' . $kode_tip . '.' . $kode_prov . '.' . $kode_kab . '.' . $kode_kec . '.';
-
-        $this->db->select('nomor_id_simas');
-        $this->db->from('rumah_ibadah');
-        $this->db->like('nomor_id_simas', $base_pattern, 'after');
-        $this->db->order_by('nomor_id_simas', 'DESC');
-        $this->db->limit(1);
+        $this->db->select('kode_registrasi')
+            ->from('rumah_ibadah')
+            ->like('kode_registrasi', $prefix, 'after')
+            ->order_by('kode_registrasi', 'DESC')
+            ->limit(1);
         $last = $this->db->get()->row();
 
-        $next_seq = 1;
-        if ($last && !empty($last->nomor_id_simas)) {
-            $parts = explode('.', $last->nomor_id_simas);
-            $last_num = (int)end($parts);
-            $next_seq = $last_num + 1;
+        $next = 1;
+        if ($last && !empty($last->kode_registrasi)) {
+            $parts = explode('-', $last->kode_registrasi);
+            $next = (int)end($parts) + 1;
         }
-
-        // Ensure strict uniqueness even if manual numbers exist
         do {
-            $candidate = $base_pattern . str_pad((string)$next_seq, 6, '0', STR_PAD_LEFT);
-            $exists = $this->db->where('nomor_id_simas', $candidate)->count_all_results('rumah_ibadah');
-            if ($exists > 0) {
-                $next_seq++;
-            }
+            $candidate = $prefix . str_pad((string)$next, 4, '0', STR_PAD_LEFT);
+            $exists = $this->db->where('kode_registrasi', $candidate)->count_all_results('rumah_ibadah');
+            if ($exists > 0) $next++;
         } while ($exists > 0);
 
         return $candidate;
+    }
+
+    public function generate_unique_slug($nama, $exclude_id = NULL)
+    {
+        $base = slugify($nama);
+        $slug = $base;
+        $i = 2;
+        while (TRUE) {
+            $this->db->where('slug', $slug);
+            if ($exclude_id) {
+                $this->db->where('id !=', (int)$exclude_id);
+            }
+            if ((int)$this->db->count_all_results('rumah_ibadah') === 0) {
+                return $slug;
+            }
+            $slug = $base . '-' . $i;
+            $i++;
+        }
+    }
+
+    public function get_dropdown_list($scope = NULL)
+    {
+        $this->db->select('ri.id, ri.kode_registrasi, ri.nama, ri.jenis, ri.kabupaten_kota_id, ri.kecamatan_id, k.nama AS kabupaten_nama');
+        $this->db->from('rumah_ibadah ri');
+        $this->db->join('kabupaten_kota k', 'k.id = ri.kabupaten_kota_id', 'inner');
+        $this->_apply_scope($scope, 'ri');
+        $this->db->order_by('k.nama', 'ASC');
+        $this->db->order_by('ri.nama', 'ASC');
+        return $this->db->get()->result();
+    }
+
+    public function get_by_slug($slug, $only_approved = TRUE)
+    {
+        $this->db->select('id')->from('rumah_ibadah')->where('slug', trim((string)$slug));
+        if ($only_approved) {
+            $this->db->where('status_verifikasi', 'disetujui');
+        }
+        $row = $this->db->get()->row();
+        return $row ? $this->get_detail((int)$row->id, $only_approved) : NULL;
     }
 
     public function get_detail($id, $only_approved = FALSE)
@@ -163,14 +194,22 @@ class Rumah_ibadah_model extends CI_Model
         return $row;
     }
 
-    public function find_by_nomor_simas($nomor_id, $only_approved = TRUE)
+    // --- Data Sensitif Masjid (STRICT: Super Admin & Admin Masjid Pemilik SAJA) ---
+    public function get_sensitif($rumah_ibadah_id)
     {
-        $this->_base_join();
-        $this->db->where('ri.nomor_id_simas', trim($nomor_id));
-        if ($only_approved) {
-            $this->db->where('ri.status_verifikasi', 'disetujui');
+        return $this->db->get_where('masjid_sensitif', array('rumah_ibadah_id' => (int)$rumah_ibadah_id))->row();
+    }
+
+    public function save_sensitif($rumah_ibadah_id, $data, $user_id = NULL)
+    {
+        $id = (int)$rumah_ibadah_id;
+        $data['updated_by'] = $user_id;
+        $exists = $this->db->where('rumah_ibadah_id', $id)->count_all_results('masjid_sensitif') > 0;
+        if ($exists) {
+            return $this->db->where('rumah_ibadah_id', $id)->update('masjid_sensitif', $data);
         }
-        return $this->db->get()->row();
+        $data['rumah_ibadah_id'] = $id;
+        return $this->db->insert('masjid_sensitif', $data);
     }
 
     public function get_summary_stats($scope = NULL, $only_approved = TRUE)
@@ -184,11 +223,13 @@ class Rumah_ibadah_model extends CI_Model
             'status_menunggu'  => 0,
             'status_disetujui' => 0,
             'status_ditolak'   => 0,
+            'kondisi_layak'    => 0,
+            'kondisi_ringan'   => 0,
+            'kondisi_berat'    => 0,
             'tipologi_masjid'  => array(),
             'tipologi_mushalla'=> array()
         );
 
-        // Totals by jenis
         $this->db->select('ri.jenis, COUNT(*) AS jml, COALESCE(SUM(ri.daya_tampung), 0) AS total_kapasitas');
         $this->db->from('rumah_ibadah ri');
         if ($only_approved) {
@@ -206,7 +247,6 @@ class Rumah_ibadah_model extends CI_Model
         }
         $stats['total_semua'] = $stats['total_masjid'] + $stats['total_mushalla'];
 
-        // Distinct Kab/Kota represented
         $this->db->select('COUNT(DISTINCT ri.kabupaten_kota_id) AS jml_kab');
         $this->db->from('rumah_ibadah ri');
         if ($only_approved) {
@@ -216,7 +256,7 @@ class Rumah_ibadah_model extends CI_Model
         $kab_row = $this->db->get()->row();
         $stats['total_kabkota'] = $kab_row ? (int)$kab_row->jml_kab : 0;
 
-        // Status counts (for admin dashboard)
+        // Status verifikasi counts
         $this->db->select('ri.status_verifikasi, COUNT(*) AS jml');
         $this->db->from('rumah_ibadah ri');
         $this->_apply_scope($scope, 'ri');
@@ -228,16 +268,31 @@ class Rumah_ibadah_model extends CI_Model
             }
         }
 
-        // Tipologi breakdown (all 10 typologies zero-filled)
+        // Kondisi fisik counts
+        $this->db->select('ri.kondisi_fisik, COUNT(*) AS jml');
+        $this->db->from('rumah_ibadah ri');
+        $this->_apply_scope($scope, 'ri');
+        $this->db->group_by('ri.kondisi_fisik');
+        foreach ($this->db->get()->result() as $kr) {
+            if ($kr->kondisi_fisik === 'Layak') $stats['kondisi_layak'] = (int)$kr->jml;
+            elseif ($kr->kondisi_fisik === 'Renovasi Ringan') $stats['kondisi_ringan'] = (int)$kr->jml;
+            elseif ($kr->kondisi_fisik === 'Rusak Berat') $stats['kondisi_berat'] = (int)$kr->jml;
+        }
+
+        // Tipologi breakdown
         $cond = array();
         if ($only_approved) {
             $cond[] = "ri.status_verifikasi = 'disetujui'";
         }
-        if (is_array($scope) && !empty($scope['kabupaten_kota_id'])) {
-            $cond[] = 'ri.kabupaten_kota_id = ' . (int)$scope['kabupaten_kota_id'];
-        }
-        if (is_array($scope) && !empty($scope['kecamatan_id'])) {
-            $cond[] = 'ri.kecamatan_id = ' . (int)$scope['kecamatan_id'];
+        if (is_array($scope) && !empty($scope['rumah_ibadah_id'])) {
+            $cond[] = 'ri.id = ' . (int)$scope['rumah_ibadah_id'];
+        } else {
+            if (is_array($scope) && !empty($scope['kabupaten_kota_id'])) {
+                $cond[] = 'ri.kabupaten_kota_id = ' . (int)$scope['kabupaten_kota_id'];
+            }
+            if (is_array($scope) && !empty($scope['kecamatan_id'])) {
+                $cond[] = 'ri.kecamatan_id = ' . (int)$scope['kecamatan_id'];
+            }
         }
         $join_extra = !empty($cond) ? (' AND ' . implode(' AND ', $cond)) : '';
 
@@ -246,8 +301,7 @@ class Rumah_ibadah_model extends CI_Model
                 LEFT JOIN rumah_ibadah ri ON ri.tipologi_id = t.id {$join_extra}
                 GROUP BY t.id, t.jenis, t.nama, t.badge_color, t.urutan
                 ORDER BY t.jenis ASC, t.urutan ASC";
-        $tip_rows = $this->db->query($sql)->result();
-        foreach ($tip_rows as $tr) {
+        foreach ($this->db->query($sql)->result() as $tr) {
             if ($tr->jenis === 'Masjid') {
                 $stats['tipologi_masjid'][] = $tr;
             } else {
@@ -256,6 +310,29 @@ class Rumah_ibadah_model extends CI_Model
         }
 
         return $stats;
+    }
+
+    /**
+     * Rekap agregat per kecamatan khusus mode terbatas PD DMI Kab/Kota
+     * (Tanpa mengekspos PII / nomor rekening / dokumen sensitif)
+     */
+    public function get_kabkota_aggregate_summary($kabupaten_kota_id)
+    {
+        $sql = "SELECT kc.id, kc.nama AS kecamatan_nama,
+                    SUM(CASE WHEN ri.jenis = 'Masjid' THEN 1 ELSE 0 END) AS total_masjid,
+                    SUM(CASE WHEN ri.jenis = 'Mushalla' THEN 1 ELSE 0 END) AS total_mushalla,
+                    COUNT(ri.id) AS total_semua,
+                    SUM(CASE WHEN ri.status_verifikasi = 'disetujui' THEN 1 ELSE 0 END) AS terverifikasi,
+                    SUM(CASE WHEN ri.kondisi_fisik = 'Layak' THEN 1 ELSE 0 END) AS kondisi_layak,
+                    SUM(CASE WHEN ri.kondisi_fisik = 'Renovasi Ringan' THEN 1 ELSE 0 END) AS kondisi_ringan,
+                    SUM(CASE WHEN ri.kondisi_fisik = 'Rusak Berat' THEN 1 ELSE 0 END) AS kondisi_berat,
+                    COALESCE(SUM(ri.daya_tampung), 0) AS total_daya_tampung
+                FROM kecamatan kc
+                LEFT JOIN rumah_ibadah ri ON ri.kecamatan_id = kc.id
+                WHERE kc.kabupaten_kota_id = ?
+                GROUP BY kc.id, kc.nama
+                ORDER BY kc.nama ASC";
+        return $this->db->query($sql, array((int)$kabupaten_kota_id))->result();
     }
 
     public function get_chart_per_kabupaten($scope = NULL, $only_approved = TRUE)
@@ -286,9 +363,6 @@ class Rumah_ibadah_model extends CI_Model
         return $this->db->query($sql)->result();
     }
 
-    /**
-     * Full cross-tabulation statistics per Kabupaten/Kota by Tipologi
-     */
     public function get_rekap_per_kabupaten($only_approved = TRUE)
     {
         $tipologis = $this->db->order_by('jenis', 'ASC')->order_by('urutan', 'ASC')->get('tipologi')->result();
@@ -321,11 +395,8 @@ class Rumah_ibadah_model extends CI_Model
             foreach ($tipologis as $t) {
                 $val = isset($matrix[(int)$k->id][(int)$t->id]) ? $matrix[(int)$k->id][(int)$t->id] : 0;
                 $item['tipologi'][(int)$t->id] = $val;
-                if ($t->jenis === 'Masjid') {
-                    $item['total_masjid'] += $val;
-                } else {
-                    $item['total_mushalla'] += $val;
-                }
+                if ($t->jenis === 'Masjid') $item['total_masjid'] += $val;
+                else $item['total_mushalla'] += $val;
                 $item['total_semua'] += $val;
             }
             $rows[] = $item;
@@ -334,9 +405,6 @@ class Rumah_ibadah_model extends CI_Model
         return array('tipologis' => $tipologis, 'rows' => $rows);
     }
 
-    /**
-     * Drill-down cross-tabulation statistics per Kecamatan within a Kabupaten/Kota
-     */
     public function get_rekap_per_kecamatan($kabupaten_kota_id, $only_approved = TRUE)
     {
         $tipologis = $this->db->order_by('jenis', 'ASC')->order_by('urutan', 'ASC')->get('tipologi')->result();
@@ -373,11 +441,8 @@ class Rumah_ibadah_model extends CI_Model
             foreach ($tipologis as $t) {
                 $val = isset($matrix[(int)$kc->id][(int)$t->id]) ? $matrix[(int)$kc->id][(int)$t->id] : 0;
                 $item['tipologi'][(int)$t->id] = $val;
-                if ($t->jenis === 'Masjid') {
-                    $item['total_masjid'] += $val;
-                } else {
-                    $item['total_mushalla'] += $val;
-                }
+                if ($t->jenis === 'Masjid') $item['total_masjid'] += $val;
+                else $item['total_mushalla'] += $val;
                 $item['total_semua'] += $val;
             }
             $rows[] = $item;
@@ -386,9 +451,6 @@ class Rumah_ibadah_model extends CI_Model
         return array('tipologis' => $tipologis, 'rows' => $rows);
     }
 
-    /**
-     * Level 3 drill-down: per Kelurahan/Desa in a Kecamatan
-     */
     public function get_rekap_per_kelurahan($kecamatan_id, $only_approved = TRUE)
     {
         $extra = $only_approved ? " AND ri.status_verifikasi = 'disetujui'" : '';
@@ -414,6 +476,7 @@ class Rumah_ibadah_model extends CI_Model
         $cov['kelurahan'] = array((int)$row->c, (int)$this->db->count_all('kelurahan'));
         $pg = $this->db->select('COALESCE(SUM(jumlah_pengurus),0) AS pengurus', FALSE)->where('status_verifikasi', 'disetujui')->get('rumah_ibadah')->row();
         $cov['pengurus'] = (int)$pg->pengurus;
+        $cov['sdm_terdata'] = (int)$this->db->where('is_active', 1)->count_all_results('sdm_masjid');
         return $cov;
     }
 
@@ -429,7 +492,7 @@ class Rumah_ibadah_model extends CI_Model
 
     public function get_gallery($limit = 12, $offset = 0, $jenis = '')
     {
-        $this->db->select('f.id, f.file_path, f.caption, ri.id AS rumah_ibadah_id, ri.nama, ri.jenis, ri.nomor_id_simas, k.nama AS kabupaten_nama');
+        $this->db->select('f.id, f.file_path, f.caption, ri.id AS rumah_ibadah_id, ri.slug, ri.nama, ri.jenis, ri.kode_registrasi, k.nama AS kabupaten_nama');
         $this->db->from('rumah_ibadah_foto f');
         $this->db->join('rumah_ibadah ri', 'ri.id = f.rumah_ibadah_id', 'inner');
         $this->db->join('kabupaten_kota k', 'k.id = ri.kabupaten_kota_id', 'inner');
@@ -483,13 +546,10 @@ class Rumah_ibadah_model extends CI_Model
         return (int)$this->db->count_all_results();
     }
 
-    /**
-     * Server-side DataTables engine (works for both Public Directory & Admin RBAC Tables)
-     */
     public function get_datatables($params, $scope = NULL, $only_approved = FALSE)
     {
         $columns = array(
-            0 => 'ri.nomor_id_simas',
+            0 => 'ri.kode_registrasi',
             1 => 'ri.nama',
             2 => 't.nama',
             3 => 'k.nama',
@@ -501,7 +561,6 @@ class Rumah_ibadah_model extends CI_Model
         $filters = isset($params['filters']) && is_array($params['filters']) ? $params['filters'] : array();
         $search_value = isset($params['search']['value']) ? trim($params['search']['value']) : '';
 
-        // 1. Total records within scope
         $this->db->from('rumah_ibadah ri');
         if ($only_approved) {
             $this->db->where('ri.status_verifikasi', 'disetujui');
@@ -512,7 +571,6 @@ class Rumah_ibadah_model extends CI_Model
         }
         $records_total = (int)$this->db->count_all_results();
 
-        // 2. Filtered count
         $this->db->from('rumah_ibadah ri');
         $this->db->join('tipologi t', 't.id = ri.tipologi_id', 'inner');
         $this->db->join('kabupaten_kota k', 'k.id = ri.kabupaten_kota_id', 'inner');
@@ -527,7 +585,7 @@ class Rumah_ibadah_model extends CI_Model
         if ($search_value !== '') {
             $this->db->group_start()
                 ->like('ri.nama', $search_value)
-                ->or_like('ri.nomor_id_simas', $search_value)
+                ->or_like('ri.kode_registrasi', $search_value)
                 ->or_like('ri.alamat', $search_value)
                 ->or_like('k.nama', $search_value)
                 ->or_like('kc.nama', $search_value)
@@ -537,7 +595,6 @@ class Rumah_ibadah_model extends CI_Model
         }
         $records_filtered = (int)$this->db->count_all_results();
 
-        // 3. Fetch paginated rows
         $this->_base_join();
         if ($only_approved) {
             $this->db->where('ri.status_verifikasi', 'disetujui');
@@ -547,7 +604,7 @@ class Rumah_ibadah_model extends CI_Model
         if ($search_value !== '') {
             $this->db->group_start()
                 ->like('ri.nama', $search_value)
-                ->or_like('ri.nomor_id_simas', $search_value)
+                ->or_like('ri.kode_registrasi', $search_value)
                 ->or_like('ri.alamat', $search_value)
                 ->or_like('k.nama', $search_value)
                 ->or_like('kc.nama', $search_value)
@@ -556,7 +613,6 @@ class Rumah_ibadah_model extends CI_Model
                 ->group_end();
         }
 
-        // Ordering
         $order_col_idx = isset($params['order'][0]['column']) ? (int)$params['order'][0]['column'] : 1;
         $order_dir = isset($params['order'][0]['dir']) && strtolower($params['order'][0]['dir']) === 'desc' ? 'DESC' : 'ASC';
         $order_col = isset($columns[$order_col_idx]) ? $columns[$order_col_idx] : 'ri.created_at';
@@ -580,7 +636,7 @@ class Rumah_ibadah_model extends CI_Model
     public function get_map_markers($filters = array(), $only_approved = TRUE)
     {
         $this->db->select(
-            'ri.id, ri.nomor_id_simas, ri.jenis, ri.nama, ri.alamat, ri.latitude, ri.longitude, ri.daya_tampung, ri.foto_utama, t.warna AS tipologi_warna, ' .
+            'ri.id, ri.kode_registrasi, ri.slug, ri.jenis, ri.nama, ri.alamat, ri.latitude, ri.longitude, ri.daya_tampung, ri.kondisi_fisik, ri.foto_utama, t.warna AS tipologi_warna, ' .
             't.nama AS tipologi_nama, k.nama AS kabupaten_nama, kc.nama AS kecamatan_nama, kl.nama AS kelurahan_nama'
         );
         $this->db->from('rumah_ibadah ri');
@@ -631,7 +687,7 @@ class Rumah_ibadah_model extends CI_Model
 
     public function get_recent_activity($scope = NULL, $limit = 8)
     {
-        $this->db->select('lv.*, ri.nama AS rumah_ibadah_nama, ri.nomor_id_simas, ri.jenis, u.nama_lengkap AS actor_nama');
+        $this->db->select('lv.*, ri.nama AS rumah_ibadah_nama, ri.kode_registrasi, ri.jenis, u.nama_lengkap AS actor_nama');
         $this->db->from('log_verifikasi lv');
         $this->db->join('rumah_ibadah ri', 'ri.id = lv.rumah_ibadah_id', 'inner');
         $this->db->join('users u', 'u.id = lv.user_id', 'left');
@@ -641,11 +697,12 @@ class Rumah_ibadah_model extends CI_Model
         return $this->db->get()->result();
     }
 
-    // --- Write Operations ---
-
     public function create($data, $fasilitas_ids = array(), $user_id = NULL, $catatan = NULL)
     {
         $this->db->trans_start();
+        if (empty($data['slug'])) {
+            $data['slug'] = $this->generate_unique_slug($data['nama']);
+        }
         $data['created_by'] = $user_id;
         $data['updated_by'] = $user_id;
         $this->db->insert('rumah_ibadah', $data);
@@ -659,7 +716,7 @@ class Rumah_ibadah_model extends CI_Model
             'aksi'            => ($data['status_verifikasi'] === 'disetujui') ? 'setujui' : 'ajukan',
             'status_sebelum'  => NULL,
             'status_sesudah'  => $data['status_verifikasi'],
-            'catatan'         => $catatan ? $catatan : 'Pengajuan data baru Masjid/Mushalla.'
+            'catatan'         => $catatan ? $catatan : 'Input data baru Masjid/Mushalla.'
         ));
         $this->db->trans_complete();
 
@@ -680,7 +737,7 @@ class Rumah_ibadah_model extends CI_Model
             'user_id'         => $user_id,
             'aksi'            => 'perbarui',
             'status_sebelum'  => $status_before,
-            'status_sesudah'  => $status_after ? $status_after : 'menunggu',
+            'status_sesudah'  => $status_after ? $status_after : 'disetujui',
             'catatan'         => $catatan ? $catatan : 'Pembaruan data profil Masjid/Mushalla.'
         ));
         $this->db->trans_complete();
@@ -763,13 +820,10 @@ class Rumah_ibadah_model extends CI_Model
     }
 
     // --- Photo Management ---
-
     public function add_photo($rumah_ibadah_id, $file_path, $caption = NULL, $is_primary = FALSE, $user_id = NULL)
     {
         $count = $this->db->where('rumah_ibadah_id', (int)$rumah_ibadah_id)->count_all_results('rumah_ibadah_foto');
-        if ($count === 0) {
-            $is_primary = TRUE;
-        }
+        if ($count === 0) $is_primary = TRUE;
         if ($is_primary) {
             $this->db->where('rumah_ibadah_id', (int)$rumah_ibadah_id)->update('rumah_ibadah_foto', array('is_primary' => 0));
             $this->db->where('id', (int)$rumah_ibadah_id)->update('rumah_ibadah', array('foto_utama' => $file_path));
@@ -797,9 +851,8 @@ class Rumah_ibadah_model extends CI_Model
             'id' => (int)$photo_id,
             'rumah_ibadah_id' => (int)$rumah_ibadah_id
         ))->row();
-        if (!$photo) {
-            return FALSE;
-        }
+        if (!$photo) return FALSE;
+
         $this->db->where('rumah_ibadah_id', (int)$rumah_ibadah_id)->update('rumah_ibadah_foto', array('is_primary' => 0));
         $this->db->where('id', (int)$photo_id)->update('rumah_ibadah_foto', array('is_primary' => 1));
         $this->db->where('id', (int)$rumah_ibadah_id)->update('rumah_ibadah', array('foto_utama' => $photo->file_path));
@@ -808,14 +861,6 @@ class Rumah_ibadah_model extends CI_Model
 
     public function delete_photo($photo_id, $rumah_ibadah_id)
     {
-        $photo = $this->db->get_where('rumah_ibadah_foto', array(
-            'id' => (int)$photo_id,
-            'rumah_ibadah_id' => (int)$rumah_ibadah_id
-        ))->row();
-        if (!$photo) {
-            return FALSE;
-        }
-
         $seed_files = array(
             'assets/uploads/rumah_ibadah/masjid-raya-darussalam.jpg',
             'assets/uploads/rumah_ibadah/masjid-kubah-kecubung.jpg',
@@ -823,20 +868,20 @@ class Rumah_ibadah_model extends CI_Model
             'assets/uploads/rumah_ibadah/mushalla-kalteng.jpg'
         );
 
+        $photo = $this->db->get_where('rumah_ibadah_foto', array(
+            'id' => (int)$photo_id,
+            'rumah_ibadah_id' => (int)$rumah_ibadah_id
+        ))->row();
+        if (!$photo) return FALSE;
+
         $this->db->where('id', (int)$photo_id)->delete('rumah_ibadah_foto');
         if (!in_array($photo->file_path, $seed_files, TRUE)) {
             $full = FCPATH . ltrim($photo->file_path, '/');
-            if (is_file($full)) {
-                @unlink($full);
-            }
+            if (is_file($full)) @unlink($full);
         }
 
-        // Reassign primary photo if deleted photo was primary
         if ((int)$photo->is_primary === 1) {
-            $next = $this->db->where('rumah_ibadah_id', (int)$rumah_ibadah_id)
-                ->order_by('urutan', 'ASC')
-                ->limit(1)
-                ->get('rumah_ibadah_foto')->row();
+            $next = $this->db->where('rumah_ibadah_id', (int)$rumah_ibadah_id)->order_by('id', 'ASC')->limit(1)->get('rumah_ibadah_foto')->row();
             if ($next) {
                 $this->set_primary_photo($next->id, $rumah_ibadah_id);
             } else {

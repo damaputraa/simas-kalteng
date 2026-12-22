@@ -15,7 +15,7 @@ class Peta extends Public_Controller
         $jenis = $this->input->get('jenis');
         $data = array(
             'active_menu'    => 'data',
-            'page_title'     => 'Peta Sebaran Masjid & Mushalla - SIMAS Kalimantan Tengah',
+            'page_title'     => 'Peta Sebaran Masjid & Mushalla - PW DMI Prov Kalteng',
             'kabupatens'     => $this->Wilayah_model->get_all_kabupaten(),
             'tipologis'      => $this->Master_model->get_tipologi(),
             'status_tanah'   => $this->Master_model->get_status_tanah(),

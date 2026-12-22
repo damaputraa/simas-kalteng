@@ -5,15 +5,18 @@ $route['default_controller'] = 'beranda';
 $route['404_override'] = '';
 $route['translate_uri_dashes'] = FALSE;
 
-// Public Portal Routes
+// ============================================================================
+// PUBLIC PORTAL ROUTES — PW DMI PROV KALTENG
+// ============================================================================
 $route['beranda']                       = 'beranda/index';
+$route['masjid/(:any)']                 = 'profil/by_slug/$1';
 $route['profil/masjid']                 = 'profil/masjid';
 $route['profil/mushalla']               = 'profil/mushalla';
 $route['profil/cari']                   = 'profil/cari';
 $route['profil/detail/(:num)']          = 'profil/detail/$1';
 $route['profil/cetak/(:num)']           = 'profil/cetak/$1';
-$route['profil/cek-id']                 = 'profil/cek_id';
 
+$route['program']                       = 'program/index';
 $route['statistik']                     = 'statistik/index';
 $route['statistik/kabupaten/(:num)']    = 'statistik/kabupaten/$1';
 $route['statistik/kecamatan/(:num)']    = 'statistik/kecamatan/$1';
@@ -21,11 +24,10 @@ $route['statistik/kecamatan/(:num)']    = 'statistik/kecamatan/$1';
 $route['peta']                          = 'peta/index';
 $route['tentang']                       = 'tentang/index';
 
-// Layanan publik & konten
-$route['layanan/daftar']                = 'layanan/daftar';
-$route['layanan/cek-pendaftaran']       = 'layanan/cek_pendaftaran';
-$route['layanan/bantuan']               = 'layanan/bantuan';
-$route['layanan/cek-bantuan']           = 'layanan/cek_bantuan';
+// Pengajuan online & kirim berkas (tanpa perlu login / dari masyarakat & DKM)
+$route['pengajuan']                     = 'pengajuan/index';
+$route['pengajuan/cek-status']          = 'pengajuan/cek_status';
+
 $route['info-terkini']                  = 'berita/index';
 $route['info-terkini/(:any)']           = 'berita/detail/$1';
 $route['unduh-data']                    = 'unduh/index';
@@ -34,25 +36,6 @@ $route['unduh-data/csv']                = 'unduh/csv';
 $route['galeri']                        = 'galeri/index';
 $route['faq']                           = 'faq/index';
 $route['kontak']                        = 'kontak/index';
-$route['api/cek-nomor']                 = 'api/cek_nomor';
-
-// Admin: layanan, konten, keamanan
-$route['admin/permohonan']                  = 'admin/permohonan/index';
-$route['admin/permohonan/tinjau/(:num)']    = 'admin/permohonan/tinjau/$1';
-$route['admin/permohonan/proses/(:num)']    = 'admin/permohonan/proses/$1';
-$route['admin/artikel']                     = 'admin/artikel/index';
-$route['admin/artikel/tambah']              = 'admin/artikel/form';
-$route['admin/artikel/edit/(:num)']         = 'admin/artikel/form/$1';
-$route['admin/artikel/hapus/(:num)']        = 'admin/artikel/hapus/$1';
-$route['admin/pertanyaan']                  = 'admin/pertanyaan/index';
-$route['admin/pertanyaan/simpan']           = 'admin/pertanyaan/simpan';
-$route['admin/pertanyaan/hapus/(:num)']     = 'admin/pertanyaan/hapus/$1';
-$route['admin/pesan']                       = 'admin/pesan/index';
-$route['admin/pesan/baca/(:num)']           = 'admin/pesan/baca/$1';
-$route['admin/pesan/hapus/(:num)']          = 'admin/pesan/hapus/$1';
-$route['admin/audit']                       = 'admin/audit/index';
-$route['admin/akun']                        = 'admin/akun/index';
-$route['admin/akun/password']               = 'admin/akun/password';
 
 // Public & AJAX JSON API Routes
 $route['api/kecamatan/(:num)']          = 'api/kecamatan/$1';
@@ -67,11 +50,15 @@ $route['login']                         = 'auth/login';
 $route['auth/login']                    = 'auth/login';
 $route['auth/logout']                   = 'auth/logout';
 
-// Admin Panel Routes (Multi-Role RBAC)
+// ============================================================================
+// ADMIN PANEL ROUTES (3-Role RBAC: Super Admin, PD DMI Kab/Kota, Admin Masjid)
+// ============================================================================
 $route['admin']                                = 'admin/dashboard/index';
 $route['admin/dashboard']                      = 'admin/dashboard/index';
 $route['admin/quick-search']                   = 'admin/dashboard/quick_search';
 
+// Manajemen Masjid & Mushalla (Super Admin: full; Admin Masjid: masjid sendiri; PD DMI: ringkasan agregat)
+$route['admin/masjid-saya']                    = 'admin/rumah_ibadah/masjid_saya';
 $route['admin/rumah-ibadah']                   = 'admin/rumah_ibadah/index';
 $route['admin/rumah-ibadah/datatables']        = 'admin/rumah_ibadah/datatables';
 $route['admin/rumah-ibadah/tambah']            = 'admin/rumah_ibadah/create';
@@ -80,37 +67,98 @@ $route['admin/rumah-ibadah/detail/(:num)']     = 'admin/rumah_ibadah/detail/$1';
 $route['admin/rumah-ibadah/hapus/(:num)']      = 'admin/rumah_ibadah/delete/$1';
 $route['admin/rumah-ibadah/foto-utama/(:num)'] = 'admin/rumah_ibadah/set_primary_photo/$1';
 $route['admin/rumah-ibadah/foto-hapus/(:num)'] = 'admin/rumah_ibadah/delete_photo/$1';
+$route['admin/rumah-ibadah/dokumen/(:num)/(:any)'] = 'admin/rumah_ibadah/download_dokumen/$1/$2';
 
+// Data SDM & Pengurus / Kaum / Marbot (Super Admin & Admin Masjid; Export/Import/Template)
+$route['admin/sdm']                            = 'admin/sdm/index';
+$route['admin/sdm/tambah']                     = 'admin/sdm/form';
+$route['admin/sdm/edit/(:num)']                = 'admin/sdm/form/$1';
+$route['admin/sdm/hapus/(:num)']               = 'admin/sdm/hapus/$1';
+$route['admin/sdm/export-excel']               = 'admin/sdm/export_excel';
+$route['admin/sdm/export-csv']                 = 'admin/sdm/export_csv';
+$route['admin/sdm/template-excel']             = 'admin/sdm/template_excel';
+$route['admin/sdm/template-csv']               = 'admin/sdm/template_csv';
+$route['admin/sdm/import']                     = 'admin/sdm/import';
+
+// Buku Kas Digital Masjid (Super Admin & Admin Masjid)
+$route['admin/kas']                            = 'admin/kas/index';
+$route['admin/kas/simpan']                     = 'admin/kas/simpan';
+$route['admin/kas/hapus/(:num)']               = 'admin/kas/hapus/$1';
+$route['admin/kas/export-excel']               = 'admin/kas/export_excel';
+
+// Jadwal Kegiatan & Khutbah Masjid (Super Admin & Admin Masjid)
+$route['admin/kegiatan']                       = 'admin/kegiatan/index';
+$route['admin/kegiatan/simpan']                = 'admin/kegiatan/simpan';
+$route['admin/kegiatan/hapus/(:num)']          = 'admin/kegiatan/hapus/$1';
+
+// Pengumuman Web (Broadcast PW DMI & PD DMI ke Admin Kab/Kota & Admin Masjid)
+$route['admin/pengumuman']                     = 'admin/pengumuman/index';
+$route['admin/pengumuman/simpan']              = 'admin/pengumuman/simpan';
+$route['admin/pengumuman/baca/(:num)']         = 'admin/pengumuman/baca/$1';
+$route['admin/pengumuman/hapus/(:num)']        = 'admin/pengumuman/hapus/$1';
+$route['admin/pengumuman/lampiran/(:num)']     = 'admin/pengumuman/lampiran/$1';
+
+// Pengajuan Online, Berkas & LPJ (Super Admin: full; Admin Masjid: ajukan + LPJ; PD DMI: rekap agregat)
+$route['admin/pengajuan']                      = 'admin/pengajuan/index';
+$route['admin/pengajuan/tambah']               = 'admin/pengajuan/tambah';
+$route['admin/pengajuan/tinjau/(:num)']        = 'admin/pengajuan/tinjau/$1';
+$route['admin/pengajuan/proses/(:num)']        = 'admin/pengajuan/proses/$1';
+$route['admin/pengajuan/lpj/(:num)']           = 'admin/pengajuan/lpj/$1';
+$route['admin/pengajuan/berkas/(:num)']        = 'admin/pengajuan/download_berkas/$1';
+$route['admin/pengajuan/file/(:num)/(:any)']   = 'admin/pengajuan/download_file/$1/$2';
+
+// Program PW DMI Prov Kalteng (YouTube - Super Admin)
+$route['admin/program']                        = 'admin/program/index';
+$route['admin/program/tambah']                 = 'admin/program/form';
+$route['admin/program/edit/(:num)']            = 'admin/program/form/$1';
+$route['admin/program/hapus/(:num)']           = 'admin/program/hapus/$1';
+
+// Verifikasi Final Profil Masjid (Super Admin)
 $route['admin/verifikasi']                     = 'admin/verifikasi/index';
 $route['admin/verifikasi/tinjau/(:num)']       = 'admin/verifikasi/review/$1';
 $route['admin/verifikasi/proses/(:num)']       = 'admin/verifikasi/process/$1';
 
-$route['admin/master/wilayah']                 = 'admin/master/wilayah';
-$route['admin/master/kabupaten-simpan']        = 'admin/master/save_kabupaten';
-$route['admin/master/kabupaten-hapus/(:num)']  = 'admin/master/delete_kabupaten/$1';
-$route['admin/master/kecamatan-simpan']        = 'admin/master/save_kecamatan';
-$route['admin/master/kecamatan-hapus/(:num)']  = 'admin/master/delete_kecamatan/$1';
-$route['admin/master/kelurahan-simpan']        = 'admin/master/save_kelurahan';
-$route['admin/master/kelurahan-hapus/(:num)']  = 'admin/master/delete_kelurahan/$1';
-
-$route['admin/master/tipologi']                = 'admin/master/tipologi';
-$route['admin/master/tipologi-simpan']         = 'admin/master/save_tipologi';
-$route['admin/master/tipologi-hapus/(:num)']   = 'admin/master/delete_tipologi/$1';
-
-$route['admin/master/fasilitas']               = 'admin/master/fasilitas';
-$route['admin/master/fasilitas-simpan']        = 'admin/master/save_fasilitas';
-$route['admin/master/fasilitas-hapus/(:num)']  = 'admin/master/delete_fasilitas/$1';
-
-$route['admin/master/status-tanah']            = 'admin/master/status_tanah';
-$route['admin/master/status-tanah-simpan']     = 'admin/master/save_status_tanah';
+// Master Data (Super Admin)
+$route['admin/master/wilayah']                   = 'admin/master/wilayah';
+$route['admin/master/kabupaten-simpan']          = 'admin/master/save_kabupaten';
+$route['admin/master/kabupaten-hapus/(:num)']    = 'admin/master/delete_kabupaten/$1';
+$route['admin/master/kecamatan-simpan']          = 'admin/master/save_kecamatan';
+$route['admin/master/kecamatan-hapus/(:num)']    = 'admin/master/delete_kecamatan/$1';
+$route['admin/master/kelurahan-simpan']          = 'admin/master/save_kelurahan';
+$route['admin/master/kelurahan-hapus/(:num)']    = 'admin/master/delete_kelurahan/$1';
+$route['admin/master/tipologi']                  = 'admin/master/tipologi';
+$route['admin/master/tipologi-simpan']           = 'admin/master/save_tipologi';
+$route['admin/master/tipologi-hapus/(:num)']     = 'admin/master/delete_tipologi/$1';
+$route['admin/master/fasilitas']                 = 'admin/master/fasilitas';
+$route['admin/master/fasilitas-simpan']          = 'admin/master/save_fasilitas';
+$route['admin/master/fasilitas-hapus/(:num)']    = 'admin/master/delete_fasilitas/$1';
+$route['admin/master/status-tanah']              = 'admin/master/status_tanah';
+$route['admin/master/status-tanah-simpan']       = 'admin/master/save_status_tanah';
 $route['admin/master/status-tanah-hapus/(:num)'] = 'admin/master/delete_status_tanah/$1';
 
+// Konten & Pengaturan (Super Admin)
+$route['admin/artikel']                        = 'admin/artikel/index';
+$route['admin/artikel/tambah']                 = 'admin/artikel/form';
+$route['admin/artikel/edit/(:num)']            = 'admin/artikel/form/$1';
+$route['admin/artikel/hapus/(:num)']           = 'admin/artikel/hapus/$1';
+$route['admin/pertanyaan']                     = 'admin/pertanyaan/index';
+$route['admin/pertanyaan/simpan']              = 'admin/pertanyaan/simpan';
+$route['admin/pertanyaan/hapus/(:num)']        = 'admin/pertanyaan/hapus/$1';
+$route['admin/pesan']                          = 'admin/pesan/index';
+$route['admin/pesan/baca/(:num)']              = 'admin/pesan/baca/$1';
+$route['admin/pesan/hapus/(:num)']             = 'admin/pesan/hapus/$1';
 $route['admin/users']                          = 'admin/users/index';
 $route['admin/users/tambah']                   = 'admin/users/create';
 $route['admin/users/edit/(:num)']              = 'admin/users/edit/$1';
 $route['admin/users/hapus/(:num)']             = 'admin/users/delete/$1';
 $route['admin/users/toggle/(:num)']            = 'admin/users/toggle/$1';
+$route['admin/audit']                          = 'admin/audit/index';
 
+// Laporan (Super Admin: lengkap; PD DMI Kab/Kota: rekap statistik agregat saja)
 $route['admin/laporan']                        = 'admin/laporan/index';
 $route['admin/laporan/export-excel']           = 'admin/laporan/export_excel';
 $route['admin/laporan/export-pdf']             = 'admin/laporan/export_pdf';
+
+// Keamanan Akun (Semua role)
+$route['admin/akun']                           = 'admin/akun/index';
+$route['admin/akun/password']                  = 'admin/akun/password';

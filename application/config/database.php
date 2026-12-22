@@ -73,13 +73,25 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 $active_group = 'default';
 $query_builder = TRUE;
 
+$is_local_env = (PHP_SAPI === 'cli');
+if (!$is_local_env && isset($_SERVER['HTTP_HOST'])) {
+	$h = strtolower(preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST']));
+	$is_local_env = in_array($h, array('localhost', '127.0.0.1', '::1'), TRUE)
+		|| substr($h, -5) === '.test'
+		|| substr($h, -6) === '.local';
+}
+
+$db_prefix = ($is_local_env && function_exists('simas_env') && simas_env('LOCAL_DB_NAME', '') !== '')
+	? 'LOCAL_DB_'
+	: 'DB_';
+
 $db['default'] = array(
 	'dsn'	=> '',
-	'hostname' => function_exists('simas_env') ? simas_env('DB_HOST', 'localhost') : 'localhost',
-	'port'     => function_exists('simas_env') ? (int)simas_env('DB_PORT', 3306) : 3306,
-	'username' => function_exists('simas_env') ? simas_env('DB_USER', 'root') : 'root',
-	'password' => function_exists('simas_env') ? simas_env('DB_PASS', '') : '',
-	'database' => function_exists('simas_env') ? simas_env('DB_NAME', 'simas_kalteng') : 'simas_kalteng',
+	'hostname' => function_exists('simas_env') ? simas_env($db_prefix . 'HOST', 'localhost') : 'localhost',
+	'port'     => function_exists('simas_env') ? (int)simas_env($db_prefix . 'PORT', 3306) : 3306,
+	'username' => function_exists('simas_env') ? simas_env($db_prefix . 'USER', 'root') : 'root',
+	'password' => function_exists('simas_env') ? simas_env($db_prefix . 'PASS', '') : '',
+	'database' => function_exists('simas_env') ? simas_env($db_prefix . 'NAME', 'dmi_kalteng') : 'dmi_kalteng',
 	'dbdriver' => 'mysqli',
 	'dbprefix' => '',
 	'pconnect' => FALSE,

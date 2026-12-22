@@ -26,8 +26,8 @@ class Unduh extends Public_Controller
     {
         $filters = $this->_filters();
         $this->render('public/unduh', array(
-            'active_menu' => 'unduh',
-            'page_title'  => 'Unduh Data - SIMAS Kalimantan Tengah',
+            'active_menu' => 'pengajuan',
+            'page_title'  => 'Unduh Data - PW DMI Prov Kalteng',
             'filters'     => $filters,
             'jumlah'      => $this->Rumah_ibadah_model->count_public_list($filters),
             'kabupatens'  => $this->Wilayah_model->get_all_kabupaten(),
@@ -41,7 +41,6 @@ class Unduh extends Public_Controller
     private function _rows()
     {
         $rows = $this->Rumah_ibadah_model->get_for_export($this->_filters(), NULL);
-        // batasi 5000 baris untuk menjaga performa unduhan publik
         return array_slice($rows, 0, 5000);
     }
 
@@ -49,17 +48,21 @@ class Unduh extends Public_Controller
     {
         $rows = $this->_rows();
         $this->load->library('Xlsx_exporter');
-        $headers = array('No', 'Nomor ID SIMAS', 'Jenis', 'Tipologi', 'Nama', 'Tahun Berdiri', 'Alamat', 'Kelurahan/Desa', 'Kecamatan', 'Kabupaten/Kota', 'Status Tanah', 'Daya Tampung', 'Latitude', 'Longitude');
+        $headers = array('No', 'Kode Registrasi', 'Jenis', 'Tipologi', 'Nama Masjid/Mushalla', 'Tahun Berdiri', 'Kondisi Fisik', 'Alamat', 'Kelurahan/Desa', 'Kecamatan', 'Kabupaten/Kota', 'Status Tanah', 'Daya Tampung', 'Latitude', 'Longitude');
         $data = array();
         foreach ($rows as $i => $r) {
-            $data[] = array($i + 1, $r->nomor_id_simas, $r->jenis, $r->tipologi_nama, $r->nama, $r->tahun_berdiri ? (int)$r->tahun_berdiri : '', $r->alamat,
-                $r->kelurahan_nama, $r->kecamatan_nama, $r->kabupaten_nama, $r->status_tanah_nama ?: '-', (int)$r->daya_tampung,
-                $r->latitude ? (string)$r->latitude : '', $r->longitude ? (string)$r->longitude : '');
+            $data[] = array(
+                $i + 1, $r->kode_registrasi, $r->jenis, $r->tipologi_nama, $r->nama,
+                $r->tahun_berdiri ? (int)$r->tahun_berdiri : '', $r->kondisi_fisik,
+                $r->alamat, $r->kelurahan_nama, $r->kecamatan_nama, $r->kabupaten_nama,
+                $r->status_tanah_nama ?: '-', (int)$r->daya_tampung,
+                $r->latitude ? (string)$r->latitude : '', $r->longitude ? (string)$r->longitude : ''
+            );
         }
         $this->xlsx_exporter->download(
-            'Data-Masjid-Mushalla-Kalteng-' . date('Ymd') . '.xlsx',
-            'DATA MASJID & MUSHALLA PROVINSI KALIMANTAN TENGAH',
-            'Sumber: SIMAS Kalimantan Tengah - diunduh ' . format_tanggal_indo(date('Y-m-d H:i:s'), TRUE),
+            'Data-Masjid-Mushalla-PW-DMI-Kalteng-' . date('Ymd') . '.xlsx',
+            'DATA MASJID & MUSHALLA - PW DMI PROV KALTENG',
+            'Sumber: PW DMI Prov Kalteng - diunduh ' . format_tanggal_indo(date('Y-m-d H:i:s'), TRUE),
             $headers, $data
         );
     }
@@ -69,19 +72,22 @@ class Unduh extends Public_Controller
         $rows = $this->_rows();
         if (ob_get_length()) { @ob_end_clean(); }
         header('Content-Type: text/csv; charset=utf-8');
-        header('Content-Disposition: attachment; filename="Data-Masjid-Mushalla-Kalteng-' . date('Ymd') . '.csv"');
+        header('Content-Disposition: attachment; filename="Data-Masjid-Mushalla-PW-DMI-Kalteng-' . date('Ymd') . '.csv"');
         header('X-Content-Type-Options: nosniff');
         $out = fopen('php://output', 'w');
         fwrite($out, "\xEF\xBB\xBF");
-        fputcsv($out, array('Nomor ID SIMAS', 'Jenis', 'Tipologi', 'Nama', 'Tahun Berdiri', 'Alamat', 'Kelurahan/Desa', 'Kecamatan', 'Kabupaten/Kota', 'Status Tanah', 'Daya Tampung', 'Latitude', 'Longitude'));
+        fputcsv($out, array('Kode Registrasi', 'Jenis', 'Tipologi', 'Nama Masjid/Mushalla', 'Tahun Berdiri', 'Kondisi Fisik', 'Alamat', 'Kelurahan/Desa', 'Kecamatan', 'Kabupaten/Kota', 'Status Tanah', 'Daya Tampung', 'Latitude', 'Longitude'));
         foreach ($rows as $r) {
-            // cegah CSV/formula injection
             $safe = function ($v) {
                 $v = (string)$v;
                 return (strlen($v) && in_array($v[0], array('=', '+', '-', '@', "\t", "\r"), TRUE)) ? "'" . $v : $v;
             };
-            fputcsv($out, array($safe($r->nomor_id_simas), $r->jenis, $safe($r->tipologi_nama), $safe($r->nama), $r->tahun_berdiri, $safe($r->alamat),
-                $safe($r->kelurahan_nama), $safe($r->kecamatan_nama), $safe($r->kabupaten_nama), $safe($r->status_tanah_nama), $r->daya_tampung, $r->latitude, $r->longitude));
+            fputcsv($out, array(
+                $safe($r->kode_registrasi), $r->jenis, $safe($r->tipologi_nama), $safe($r->nama),
+                $r->tahun_berdiri, $safe($r->kondisi_fisik), $safe($r->alamat),
+                $safe($r->kelurahan_nama), $safe($r->kecamatan_nama), $safe($r->kabupaten_nama),
+                $safe($r->status_tanah_nama), $r->daya_tampung, $r->latitude, $r->longitude
+            ));
         }
         fclose($out);
         exit;

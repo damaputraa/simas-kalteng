@@ -7,7 +7,7 @@
   <meta name="csrf-name" content="<?= e($csrf_name) ?>">
   <meta name="csrf-hash" content="<?= e($csrf_hash) ?>">
   <title><?= e($page_title) ?></title>
-  <link rel="icon" type="image/png" href="<?= e(logo_pemprov_url()) ?>">
+  <link rel="icon" type="image/png" href="<?= e(logo_dmi_url()) ?>">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,30 +23,29 @@
 </head>
 <body class="d-flex flex-column min-vh-100">
 
-<!-- Sticky Header matching simas.kemenag.go.id -->
+<!-- Sticky Header PW DMI Prov Kalteng -->
 <header class="simas-header">
   <div class="container-xxl px-3 px-lg-4">
     <div class="simas-nav-inner d-flex align-items-center justify-content-between gap-3">
-      <!-- Brand: Gold Accent Bar + Logo Pemprov Kalteng & Logo DMI Kalteng -->
+      <!-- Brand: Single Circular DMI Logo + PW DMI Prov Kalteng -->
       <a href="<?= site_url() ?>" class="simas-brand-link d-flex align-items-center gap-2 text-decoration-none">
         <span class="simas-brand-bar" aria-hidden="true"></span>
         <span class="simas-brand-logos">
-          <img src="<?= e(logo_pemprov_url()) ?>" alt="Logo Pemerintah Provinsi Kalimantan Tengah" title="Pemerintah Provinsi Kalimantan Tengah">
-          <img src="<?= e(logo_dmi_url()) ?>" alt="Logo DMI Provinsi Kalimantan Tengah" title="Dewan Masjid Indonesia Provinsi Kalimantan Tengah">
+          <img src="<?= e(logo_dmi_url()) ?>" alt="Logo PW DMI Prov Kalteng" title="PW DMI Prov Kalteng" style="background:#fff; border-radius:50%; padding:2px;">
         </span>
         <span class="simas-brand-text ms-1">
-          <span class="brand-main d-block">SIMAS Kalimantan Tengah</span>
-          <span class="brand-sub d-none d-sm-block">Sistem Informasi Masjid &amp; Mushalla</span>
+          <span class="brand-main d-block">PW DMI Prov Kalteng</span>
+          <span class="brand-sub d-none d-sm-block">Dewan Masjid Indonesia Kalimantan Tengah</span>
         </span>
       </a>
 
-      <!-- Centered Desktop Dropdown Navigation (matching simas.kemenag.go.id) -->
+      <!-- Centered Desktop Dropdown Navigation -->
       <nav class="simas-desktop-nav d-none d-xl-flex align-items-center gap-1" aria-label="Navigasi utama">
         <a href="<?= site_url() ?>" class="nav-item-link <?= ($active_menu === 'beranda') ? 'active' : '' ?>">Beranda</a>
 
         <div class="dropdown">
           <button class="dropdown-toggle <?= ($active_menu === 'data') ? 'active' : '' ?>" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-            Data Masjid/Mushalla
+            Direktori Masjid
           </button>
           <ul class="dropdown-menu simas-dropdown-menu">
             <li><a class="dropdown-item" href="<?= site_url('profil/masjid') ?>"><i class="fa-solid fa-mosque"></i>Profil Masjid</a></li>
@@ -54,33 +53,31 @@
             <li><a class="dropdown-item" href="<?= site_url('statistik') ?>"><i class="fa-solid fa-chart-column"></i>Statistik Kalteng</a></li>
             <li><a class="dropdown-item" href="<?= site_url('peta') ?>"><i class="fa-solid fa-map-location-dot"></i>Peta Sebaran</a></li>
             <li><a class="dropdown-item" href="<?= site_url('galeri') ?>"><i class="fa-solid fa-images"></i>Galeri Foto</a></li>
-            <li><hr class="dropdown-divider"></li>
-            <li><a class="dropdown-item" href="<?= site_url('profil/cek-id') ?>"><i class="fa-solid fa-qrcode"></i>Cek ID Masjid / Mushalla</a></li>
           </ul>
         </div>
 
+        <a href="<?= site_url('program') ?>" class="nav-item-link <?= ($active_menu === 'program') ? 'active' : '' ?>">Program DMI</a>
+
         <div class="dropdown">
-          <button class="dropdown-toggle <?= ($active_menu === 'bantuan') ? 'active' : '' ?>" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-            Bantuan &amp; Layanan
+          <button class="dropdown-toggle <?= ($active_menu === 'pengajuan') ? 'active' : '' ?>" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            Pengajuan &amp; Layanan
           </button>
           <ul class="dropdown-menu simas-dropdown-menu">
-            <li><a class="dropdown-item" href="<?= site_url('layanan/bantuan') ?>"><i class="fa-solid fa-hand-holding-heart"></i>Permohonan Bantuan</a></li>
-            <li><a class="dropdown-item" href="<?= site_url('layanan/cek-bantuan') ?>"><i class="fa-solid fa-circle-check"></i>Cek Status Bantuan</a></li>
+            <li><a class="dropdown-item" href="<?= site_url('pengajuan') ?>"><i class="fa-solid fa-file-arrow-up"></i>Pengajuan &amp; Kirim Berkas</a></li>
+            <li><a class="dropdown-item" href="<?= site_url('pengajuan/cek-status') ?>"><i class="fa-solid fa-magnifying-glass"></i>Cek Status Pengajuan</a></li>
             <li><hr class="dropdown-divider"></li>
-            <li><a class="dropdown-item" href="<?= site_url('layanan/daftar') ?>"><i class="fa-solid fa-file-signature"></i>Daftar Masjid / Mushalla</a></li>
-            <li><a class="dropdown-item" href="<?= site_url('layanan/cek-pendaftaran') ?>"><i class="fa-solid fa-magnifying-glass"></i>Cek Status Pendaftaran</a></li>
+            <li><a class="dropdown-item" href="<?= site_url('unduh-data') ?>"><i class="fa-solid fa-download"></i>Unduh Data Terbuka</a></li>
           </ul>
         </div>
 
         <a href="<?= site_url('info-terkini') ?>" class="nav-item-link <?= ($active_menu === 'berita') ? 'active' : '' ?>">Info Terkini</a>
-        <a href="<?= site_url('unduh-data') ?>" class="nav-item-link <?= ($active_menu === 'unduh') ? 'active' : '' ?>">Unduh Data</a>
 
         <div class="dropdown">
           <button class="dropdown-toggle <?= ($active_menu === 'tentang') ? 'active' : '' ?>" type="button" data-bs-toggle="dropdown" aria-expanded="false">
             Tentang
           </button>
           <ul class="dropdown-menu simas-dropdown-menu">
-            <li><a class="dropdown-item" href="<?= site_url('tentang') ?>"><i class="fa-solid fa-circle-info"></i>Tentang &amp; Panduan</a></li>
+            <li><a class="dropdown-item" href="<?= site_url('tentang') ?>"><i class="fa-solid fa-circle-info"></i>Tentang PW DMI Kalteng</a></li>
             <li><a class="dropdown-item" href="<?= site_url('faq') ?>"><i class="fa-solid fa-circle-question"></i>FAQ</a></li>
             <li><a class="dropdown-item" href="<?= site_url('kontak') ?>"><i class="fa-solid fa-envelope"></i>Kontak Kami</a></li>
           </ul>
@@ -112,9 +109,8 @@
 <div class="offcanvas offcanvas-end text-white" tabindex="-1" id="simasMobileDrawer" style="background:linear-gradient(180deg, #003d36 0%, #002621 100%); max-width:320px;">
   <div class="offcanvas-header border-bottom border-light border-opacity-25">
     <div class="d-flex align-items-center gap-2">
-      <img src="<?= e(logo_pemprov_url()) ?>" alt="" style="height:32px;width:32px;background:#fff;border-radius:50%;padding:2px;">
-      <img src="<?= e(logo_dmi_url()) ?>" alt="" style="height:32px;width:32px;background:#fff;border-radius:50%;padding:2px;">
-      <span class="fw-bold small">SIMAS Kalteng</span>
+      <img src="<?= e(logo_dmi_url()) ?>" alt="Logo PW DMI Prov Kalteng" style="height:34px;width:34px;background:#fff;border-radius:50%;padding:2px;">
+      <span class="fw-bold small">PW DMI Prov Kalteng</span>
     </div>
     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Tutup"></button>
   </div>
@@ -123,24 +119,22 @@
       <i class="fa-solid fa-house fa-fw me-2 text-warning"></i>Beranda
     </a>
 
-    <div class="text-warning text-uppercase fw-bold px-3 pt-2" style="font-size:0.7rem; letter-spacing:0.08em;">Data Masjid / Mushalla</div>
+    <div class="text-warning text-uppercase fw-bold px-3 pt-2" style="font-size:0.7rem; letter-spacing:0.08em;">Direktori Masjid</div>
     <a href="<?= site_url('profil/masjid') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-mosque fa-fw me-2 text-warning"></i>Profil Masjid</a>
     <a href="<?= site_url('profil/mushalla') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-star-and-crescent fa-fw me-2 text-warning"></i>Profil Mushalla</a>
     <a href="<?= site_url('statistik') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-chart-column fa-fw me-2 text-warning"></i>Statistik Kalteng</a>
     <a href="<?= site_url('peta') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-map-location-dot fa-fw me-2 text-warning"></i>Peta Sebaran</a>
     <a href="<?= site_url('galeri') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-images fa-fw me-2 text-warning"></i>Galeri Foto</a>
-    <a href="<?= site_url('profil/cek-id') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-qrcode fa-fw me-2 text-warning"></i>Cek ID SIMAS</a>
 
-    <div class="text-warning text-uppercase fw-bold px-3 pt-2" style="font-size:0.7rem; letter-spacing:0.08em;">Bantuan &amp; Layanan</div>
-    <a href="<?= site_url('layanan/bantuan') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-hand-holding-heart fa-fw me-2 text-warning"></i>Permohonan Bantuan</a>
-    <a href="<?= site_url('layanan/cek-bantuan') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-circle-check fa-fw me-2 text-warning"></i>Cek Status Bantuan</a>
-    <a href="<?= site_url('layanan/daftar') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-file-signature fa-fw me-2 text-warning"></i>Daftar Masjid / Mushalla</a>
-    <a href="<?= site_url('layanan/cek-pendaftaran') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-magnifying-glass fa-fw me-2 text-warning"></i>Cek Status Pendaftaran</a>
+    <div class="text-warning text-uppercase fw-bold px-3 pt-2" style="font-size:0.7rem; letter-spacing:0.08em;">Program &amp; Layanan</div>
+    <a href="<?= site_url('program') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-brands fa-youtube fa-fw me-2 text-warning"></i>Program PW DMI</a>
+    <a href="<?= site_url('pengajuan') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-file-arrow-up fa-fw me-2 text-warning"></i>Pengajuan &amp; Kirim Berkas</a>
+    <a href="<?= site_url('pengajuan/cek-status') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-magnifying-glass fa-fw me-2 text-warning"></i>Cek Status Pengajuan</a>
+    <a href="<?= site_url('unduh-data') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-download fa-fw me-2 text-warning"></i>Unduh Data Terbuka</a>
 
     <div class="text-warning text-uppercase fw-bold px-3 pt-2" style="font-size:0.7rem; letter-spacing:0.08em;">Informasi</div>
     <a href="<?= site_url('info-terkini') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-newspaper fa-fw me-2 text-warning"></i>Info Terkini</a>
-    <a href="<?= site_url('unduh-data') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-download fa-fw me-2 text-warning"></i>Unduh Data</a>
-    <a href="<?= site_url('tentang') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-circle-info fa-fw me-2 text-warning"></i>Tentang &amp; Panduan</a>
+    <a href="<?= site_url('tentang') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-circle-info fa-fw me-2 text-warning"></i>Tentang PW DMI</a>
     <a href="<?= site_url('faq') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-circle-question fa-fw me-2 text-warning"></i>FAQ</a>
     <a href="<?= site_url('kontak') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-envelope fa-fw me-2 text-warning"></i>Kontak Kami</a>
 

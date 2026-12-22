@@ -154,7 +154,9 @@ $config['subclass_prefix'] = 'MY_';
 | Note: This will NOT disable or override the CodeIgniter-specific
 |	autoloading (application/config/autoload.php)
 */
-$config['composer_autoload'] = FCPATH . 'vendor/autoload.php';
+$config['composer_autoload'] = (PHP_VERSION_ID >= 70400 && is_file(FCPATH . 'vendor/autoload.php'))
+	? FCPATH . 'vendor/autoload.php'
+	: FALSE;
 
 /*
 |--------------------------------------------------------------------------
@@ -402,7 +404,7 @@ $config['encryption_key'] = function_exists('simas_env')
 |
 */
 $config['sess_driver'] = 'files';
-$config['sess_cookie_name'] = 'simas_kalteng_session';
+$config['sess_cookie_name'] = 'dmi_kalteng_session';
 $config['sess_samesite'] = 'Lax';
 $config['sess_expiration'] = 14400;
 $simas_sess_dir = APPPATH . 'cache/sessions';
@@ -482,8 +484,8 @@ $config['global_xss_filtering'] = FALSE;
 | 'csrf_exclude_uris' = Array of URIs which ignore CSRF checks
 */
 $config['csrf_protection'] = TRUE;
-$config['csrf_token_name'] = 'simas_csrf_token';
-$config['csrf_cookie_name'] = 'simas_csrf_cookie';
+$config['csrf_token_name'] = 'dmi_csrf_token';
+$config['csrf_cookie_name'] = 'dmi_csrf_cookie';
 $config['csrf_expire'] = 7200;
 $config['csrf_regenerate'] = FALSE;
 $config['csrf_exclude_uris'] = array();

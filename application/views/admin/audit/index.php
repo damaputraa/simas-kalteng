@@ -1,26 +1,26 @@
-<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+<div class="adm-page-head">
   <div>
-    <h1 class="h4 fw-bold mb-1" style="letter-spacing:-0.02em;">Audit Log &amp; Kesiapan Produksi</h1>
-    <p class="small text-muted mb-0">Pantau status keamanan lingkungan hosting serta kronologi aktivitas sistem (200 terbaru).</p>
+    <h1 class="adm-page-title">Audit Log &amp; Kesiapan Produksi</h1>
+    <p class="adm-page-sub">Pantau status keamanan lingkungan hosting serta kronologi aktivitas sistem (200 terbaru).</p>
   </div>
 </div>
 
 <!-- Hosting Production Readiness Checklist -->
 <?php if (!empty($checks)): ?>
   <div class="card mb-4">
-    <div class="card-header d-flex justify-content-between align-items-center">
-      <h2 class="h6 fw-bold mb-0"><i class="fa-solid fa-server me-2" style="color:var(--adm-brand);"></i>Status Sistem &amp; Kesiapan Hosting</h2>
-      <span class="badge bg-light text-secondary border">PHP <?= e(PHP_VERSION) ?></span>
+    <div class="card-header">
+      <h2 class="adm-card-title"><i class="fa-solid fa-server" style="color:var(--adm-brand);"></i>Status Sistem &amp; Kesiapan Hosting</h2>
+      <span class="badge badge-simas-slate">PHP <?= e(PHP_VERSION) ?></span>
     </div>
     <div class="card-body">
-      <div class="row g-2">
+      <div class="row g-3">
         <?php foreach ($checks as $ck): ?>
           <div class="col-md-6 col-xl-4">
-            <div class="d-flex align-items-start gap-2 p-2 rounded-3 border h-100" style="background:<?= $ck['ok'] ? '#f6fbf9' : '#fffbeb' ?>;">
+            <div class="d-flex align-items-start gap-2 p-3 rounded-3 border h-100" style="background:<?= $ck['ok'] ? '#f2fbf7' : '#fffbeb' ?>; border-color:<?= $ck['ok'] ? '#bfe7d6' : '#fde68a' ?> !important;">
               <i class="fa-solid <?= $ck['ok'] ? 'fa-circle-check text-success' : 'fa-triangle-exclamation text-warning' ?> mt-1"></i>
-              <div class="small">
-                <div class="fw-semibold text-dark"><?= e($ck['label']) ?></div>
-                <div class="text-muted" style="font-size:0.76rem;"><?= e($ck['detail']) ?></div>
+              <div class="small min-w-0">
+                <div class="fw-bold text-dark"><?= e($ck['label']) ?></div>
+                <div class="text-muted text-break" style="font-size:0.77rem;"><?= e($ck['detail']) ?></div>
               </div>
             </div>
           </div>
@@ -31,9 +31,9 @@
 <?php endif; ?>
 
 <div class="card">
-  <div class="card-header d-flex justify-content-between align-items-center gap-2">
-    <span class="fw-bold small">Catatan Aktivitas Keamanan (<?= count($items) ?>)</span>
-    <input type="search" class="form-control form-control-sm" style="max-width:260px;" placeholder="Filter username, aksi, IP..." data-table-filter="#tblAudit">
+  <div class="card-header">
+    <h2 class="adm-card-title"><i class="fa-solid fa-shield-halved text-success"></i>Catatan Aktivitas Keamanan (<?= count($items) ?>)</h2>
+    <input type="search" class="form-control form-control-sm adm-data-search" style="max-width:260px;" placeholder="Filter username, aksi, IP..." data-table-filter="#tblAudit">
   </div>
   <div class="card-body p-0">
     <div class="table-responsive">

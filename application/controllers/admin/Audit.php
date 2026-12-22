@@ -26,7 +26,7 @@ class Audit extends Admin_Controller
             array(
                 'label'  => 'File Konfigurasi .env',
                 'ok'     => is_file(FCPATH . '.env'),
-                'detail' => is_file(FCPATH . '.env') ? 'Aktif & terproteksi .htaccess' : 'Belum dibuat (salin .env.example)'
+                'detail' => is_file(FCPATH . '.env') ? 'Aktif & terproteksi .htaccess' : 'Belum dibuat'
             ),
             array(
                 'label'  => 'Kunci Enkripsi Unik',
@@ -45,8 +45,8 @@ class Audit extends Admin_Controller
             ),
             array(
                 'label'  => 'Izin Tulis Folder (Sessions, Logs, Uploads)',
-                'ok'     => is_writable(APPPATH . 'cache/sessions') && is_writable(APPPATH . 'logs') && is_writable(FCPATH . 'assets/uploads/rumah_ibadah') && is_writable(FCPATH . 'assets/uploads/berita'),
-                'detail' => 'sessions, logs, uploads/rumah_ibadah, uploads/berita'
+                'ok'     => is_writable(APPPATH . 'cache/sessions') && is_writable(APPPATH . 'logs') && is_writable(FCPATH . 'assets/uploads/rumah_ibadah') && is_writable(FCPATH . 'assets/uploads/sdm') && is_writable(FCPATH . 'assets/uploads/berkas'),
+                'detail' => 'sessions, logs, uploads/rumah_ibadah, sdm, berkas'
             ),
             array(
                 'label'  => 'Ekstensi PHP & Library PDF/Excel',

@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><?php echo htmlspecialchars(strip_tags((string)$heading), ENT_QUOTES, 'UTF-8'); ?> | SIMAS Kalimantan Tengah</title>
+  <title><?php echo htmlspecialchars(strip_tags((string)$heading), ENT_QUOTES, 'UTF-8'); ?> | PW DMI Prov Kalteng</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f4f8f7; color: #1a2e2a; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }

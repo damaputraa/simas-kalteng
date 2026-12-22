@@ -22,7 +22,7 @@ class Galeri extends Public_Controller
 
         $this->render('public/galeri', array(
             'active_menu' => 'data',
-            'page_title'  => 'Galeri Masjid & Mushalla - SIMAS Kalimantan Tengah',
+            'page_title'  => 'Galeri Masjid & Mushalla - PW DMI Prov Kalteng',
             'photos'      => $this->Rumah_ibadah_model->get_gallery($per, ($page - 1) * $per, $jenis),
             'jenis'       => $jenis,
             'page'        => $page,

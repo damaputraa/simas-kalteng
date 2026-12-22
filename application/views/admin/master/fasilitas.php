@@ -1,6 +1,8 @@
-<div class="mb-3">
-  <h1 class="h4 fw-bold mb-1" style="letter-spacing:-0.02em;">Master Fasilitas Rumah Ibadah</h1>
-  <p class="small text-muted mb-0">Kelola daftar sarana prasarana beserta ikon Font Awesome 6 yang tampil pada profil publik.</p>
+<div class="adm-page-head">
+  <div>
+    <h1 class="adm-page-title">Master Fasilitas Rumah Ibadah</h1>
+    <p class="adm-page-sub">Kelola daftar sarana prasarana beserta ikon Font Awesome 6 yang tampil pada profil publik.</p>
+  </div>
 </div>
 
 <div class="row g-4">
@@ -33,7 +35,7 @@
     <div class="card">
       <div class="card-header d-flex justify-content-between align-items-center gap-2">
         <span class="fw-bold small">Daftar Fasilitas (<?= count($items) ?>)</span>
-        <input type="search" class="form-control form-control-sm" style="max-width:220px;" placeholder="Cari fasilitas..." data-table-filter="#tblFasilitas">
+        <input type="search" class="form-control form-control-sm adm-data-search" style="max-width:220px;" placeholder="Cari fasilitas..." data-table-filter="#tblFasilitas">
       </div>
       <div class="card-body p-0">
         <div class="table-responsive">
@@ -68,6 +70,7 @@ $(function() {
   $(".btn-edit-fas").on("click", function() {
     $("#fId").val($(this).data("id")); $("#fNama").val($(this).data("nama")); $("#fIkon").val($(this).data("ikon"));
     $("#fKat").val($(this).data("kat")); $("#fUrutan").val($(this).data("urutan"));
+    AdminUI.flashCard("#fId");
   });
 });
 </script>';

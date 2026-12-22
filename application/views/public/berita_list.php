@@ -1,6 +1,6 @@
 <section class="simas-page-banner">
   <div class="container-xxl px-3 px-lg-4 position-relative" style="z-index:2;">
-    <h1 class="h3 fw-bold mb-1"><i class="fa-solid fa-newspaper me-2" style="color:#ffe082;"></i>Info Terkini SIMAS Kalimantan Tengah</h1>
+    <h1 class="h3 fw-bold mb-1"><i class="fa-solid fa-newspaper me-2" style="color:#ffe082;"></i>Info Terkini PW DMI Prov Kalteng</h1>
     <p class="small opacity-85 mb-0">Berita, pengumuman resmi, dan panduan layanan kemasjidan Provinsi Kalimantan Tengah</p>
   </div>
 </section>

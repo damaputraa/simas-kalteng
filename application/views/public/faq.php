@@ -1,7 +1,7 @@
 <section class="simas-page-banner">
   <div class="container-xxl px-3 px-lg-4 position-relative" style="z-index:2;">
     <h1 class="h3 fw-bold mb-1"><i class="fa-solid fa-circle-question me-2" style="color:#ffe082;"></i>Pertanyaan yang Sering Diajukan (FAQ)</h1>
-    <p class="small opacity-85 mb-0">Jawaban cepat seputar pendataan, Nomor ID SIMAS, verifikasi, dan bantuan rumah ibadah di Kalteng</p>
+    <p class="small opacity-85 mb-0">Jawaban cepat seputar direktori masjid, pendataan SDM marbot/pengurus, pengajuan berkas, dan program PW DMI Prov Kalteng</p>
   </div>
 </section>
 
@@ -9,7 +9,7 @@
   <div class="row justify-content-center">
     <div class="col-lg-9">
       <div class="mb-4">
-        <input type="search" id="faqSearch" class="form-control form-control-lg rounded-4 shadow-sm" placeholder="Ketik kata kunci pertanyaan (misal: Nomor ID, bantuan, verifikasi)...">
+        <input type="search" id="faqSearch" class="form-control form-control-lg rounded-4 shadow-sm" placeholder="Ketik kata kunci pertanyaan (misal: pengajuan, marbot, program, alamat)...">
       </div>
 
       <div class="accordion shadow-sm rounded-4 overflow-hidden" id="faqAccordion">
@@ -31,7 +31,7 @@
 
       <div class="text-center mt-4">
         <p class="small text-muted mb-2">Masih memiliki pertanyaan lain?</p>
-        <a href="<?= site_url('kontak') ?>" class="btn btn-simas-teal btn-simas-shimmer btn-sm px-4">Hubungi Tim SIMAS Kalteng</a>
+        <a href="<?= site_url('kontak') ?>" class="btn btn-simas-teal btn-simas-shimmer btn-sm px-4">Hubungi PW DMI Prov Kalteng</a>
       </div>
     </div>
   </div>

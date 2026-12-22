@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gangguan Layanan Database | SIMAS Kalimantan Tengah</title>
+  <title>Gangguan Layanan Database | PW DMI Prov Kalteng</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f4f8f7; color: #1a2e2a; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
@@ -21,7 +21,7 @@
       <?php if (defined('ENVIRONMENT') && ENVIRONMENT !== 'production'): ?>
         <?php echo $message; ?>
       <?php else: ?>
-        Mohon maaf, sistem sedang mengalami gangguan koneksi ke basis data. Silakan coba beberapa saat lagi atau hubungi administrator SIMAS Kalimantan Tengah.
+        Mohon maaf, sistem sedang mengalami gangguan koneksi ke basis data. Silakan coba beberapa saat lagi atau hubungi administrator PW DMI Prov Kalteng.
       <?php endif; ?>
     </div>
     <a class="btn" href="/">Muat Ulang</a>

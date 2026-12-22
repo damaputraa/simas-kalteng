@@ -21,14 +21,7 @@ class Api extends Simas_Controller
 
     public function kecamatan($kabupaten_kota_id)
     {
-        $scope = NULL;
-        if ($this->input->get('scoped') === '1' && is_logged_in()) {
-            $role = current_role();
-            if ($role === 'operator_kua') {
-                $scope = array('kecamatan_id' => (int)$this->session->userdata('kecamatan_id'));
-            }
-        }
-        $rows = $this->Wilayah_model->get_kecamatan_by_kabupaten((int)$kabupaten_kota_id, $scope);
+        $rows = $this->Wilayah_model->get_kecamatan_by_kabupaten((int)$kabupaten_kota_id, NULL);
         return $this->_json(array('ok' => TRUE, 'data' => $rows));
     }
 
@@ -77,10 +70,10 @@ class Api extends Simas_Controller
         $result = $this->Rumah_ibadah_model->get_datatables($params, NULL, TRUE);
         $data = array();
         foreach ($result['rows'] as $row) {
-            $detail_url = site_url('profil/detail/' . $row->id);
-            $pdf_url = site_url('profil/cetak/' . $row->id);
+            $detail_url = masjid_public_url($row);
+            $pdf_url    = site_url('profil/cetak/' . $row->id);
             $data[] = array(
-                '<span class="badge-simas-id">' . e($row->nomor_id_simas) . '</span>',
+                '<span class="badge-simas-id">' . e($row->kode_registrasi) . '</span>',
                 '<div class="d-flex align-items-center gap-2">'
                 . '<img src="' . e(foto_url($row->foto_utama)) . '" alt="' . e($row->nama) . '" class="rounded" style="width:48px;height:36px;object-fit:cover;" loading="lazy">'
                 . '<div>'
@@ -108,25 +101,6 @@ class Api extends Simas_Controller
     }
 
     /**
-     * Cek Nomor ID SIMAS (untuk form bantuan) - hanya data terverifikasi
-     */
-    public function cek_nomor()
-    {
-        $nomor = trim((string)$this->input->get('nomor_id'));
-        if (!preg_match('/^[0-9.]{10,25}$/', $nomor)) {
-            return $this->_json(array('ok' => FALSE, 'message' => 'Format Nomor ID tidak valid.'));
-        }
-        $r = $this->Rumah_ibadah_model->find_by_nomor_simas($nomor, TRUE);
-        if (!$r) {
-            return $this->_json(array('ok' => FALSE, 'message' => 'Nomor ID tidak ditemukan / belum terverifikasi.'));
-        }
-        return $this->_json(array('ok' => TRUE, 'data' => array(
-            'nama' => $r->nama, 'jenis' => $r->jenis,
-            'wilayah' => 'Kec. ' . $r->kecamatan_nama . ', ' . $r->kabupaten_nama
-        )));
-    }
-
-    /**
      * Interactive Leaflet Map Markers JSON
      */
     public function peta_markers()
@@ -145,25 +119,25 @@ class Api extends Simas_Controller
         $markers = array();
         foreach ($rows as $r) {
             $markers[] = array(
-                'id'             => (int)$r->id,
-                'nomor_id_simas' => $r->nomor_id_simas,
-                'jenis'          => $r->jenis,
-                'nama'           => $r->nama,
-                'tipologi_nama'  => $r->tipologi_nama,
-                'warna'          => $r->tipologi_warna,
-                'alamat'         => $r->alamat,
-                'kelurahan_nama' => $r->kelurahan_nama,
-                'kecamatan_nama' => $r->kecamatan_nama,
-                'kabupaten_nama' => $r->kabupaten_nama,
-                'latitude'       => (float)$r->latitude,
-                'longitude'      => (float)$r->longitude,
-                'daya_tampung'   => (int)$r->daya_tampung,
-                'foto_url'       => foto_url($r->foto_utama),
-                'detail_url'     => site_url('profil/detail/' . $r->id)
+                'id'              => (int)$r->id,
+                'kode_registrasi' => $r->kode_registrasi,
+                'jenis'           => $r->jenis,
+                'nama'            => $r->nama,
+                'tipologi_nama'   => $r->tipologi_nama,
+                'warna'           => $r->tipologi_warna,
+                'kondisi_fisik'   => $r->kondisi_fisik,
+                'alamat'          => $r->alamat,
+                'kelurahan_nama'  => $r->kelurahan_nama,
+                'kecamatan_nama'  => $r->kecamatan_nama,
+                'kabupaten_nama'  => $r->kabupaten_nama,
+                'latitude'        => (float)$r->latitude,
+                'longitude'       => (float)$r->longitude,
+                'daya_tampung'    => (int)$r->daya_tampung,
+                'foto_url'        => foto_url($r->foto_utama),
+                'detail_url'      => masjid_public_url($r)
             );
         }
 
-        // Compute focus center if wilayah selected
         $focus = NULL;
         if (!empty($filters['kecamatan_id'])) {
             $kec = $this->Wilayah_model->get_kecamatan($filters['kecamatan_id']);
@@ -185,9 +159,6 @@ class Api extends Simas_Controller
         ));
     }
 
-    /**
-     * AJAX Drill-down Statistik per Kecamatan for a Kabupaten/Kota
-     */
     public function statistik_drilldown($kabupaten_kota_id)
     {
         $kab = $this->Wilayah_model->get_kabupaten((int)$kabupaten_kota_id);
@@ -203,4 +174,3 @@ class Api extends Simas_Controller
         ));
     }
 }
-

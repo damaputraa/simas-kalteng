@@ -43,7 +43,7 @@ class Kontak extends Public_Controller
 
         $this->render('public/kontak', array(
             'active_menu' => 'tentang',
-            'page_title'  => 'Kontak Kami - SIMAS Kalimantan Tengah',
+            'page_title'  => 'Kontak Kami - PW DMI Prov Kalteng',
             'errors'      => $errors,
             'old'         => $old,
             'sent'        => $sent

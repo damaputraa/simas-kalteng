@@ -1,6 +1,8 @@
-<div class="mb-3">
-  <h1 class="h4 fw-bold mb-1" style="letter-spacing:-0.02em;">Master Status Tanah</h1>
-  <p class="small text-muted mb-0">Kelola opsi status legalitas tanah (Wakaf, SHM, Girik/SKT, HGB, Aset Pemda).</p>
+<div class="adm-page-head">
+  <div>
+    <h1 class="adm-page-title">Master Status Tanah</h1>
+    <p class="adm-page-sub">Kelola opsi status legalitas tanah (Wakaf, SHM, Girik/SKT, HGB, Aset Pemda).</p>
+  </div>
 </div>
 
 <div class="row g-4">
@@ -56,6 +58,7 @@ $page_script = '<script>
 $(function() {
   $(".btn-edit-st").on("click", function() {
     $("#stId").val($(this).data("id")); $("#stNama").val($(this).data("nama")); $("#stKet").val($(this).data("ket"));
+    AdminUI.flashCard("#stId");
   });
 });
 </script>';

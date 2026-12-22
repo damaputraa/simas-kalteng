@@ -9,16 +9,19 @@ class Profil extends Public_Controller
         $this->load->model('Rumah_ibadah_model');
         $this->load->model('Wilayah_model');
         $this->load->model('Master_model');
+        $this->load->model('Sdm_model');
+        $this->load->model('Kas_model');
+        $this->load->model('Kegiatan_model');
     }
 
     public function masjid()
     {
-        $this->_render_list('Masjid', 'data', 'Profil Masjid Kalimantan Tengah');
+        $this->_render_list('Masjid', 'data', 'Direktori Masjid - PW DMI Prov Kalteng');
     }
 
     public function mushalla()
     {
-        $this->_render_list('Mushalla', 'data', 'Profil Mushalla Kalimantan Tengah');
+        $this->_render_list('Mushalla', 'data', 'Direktori Mushalla - PW DMI Prov Kalteng');
     }
 
     public function cari()
@@ -27,9 +30,7 @@ class Profil extends Public_Controller
         if (!in_array($jenis, array('Masjid', 'Mushalla'), TRUE)) {
             $jenis = '';
         }
-        $active = 'data';
-        $title = 'Hasil Pencarian Masjid & Mushalla - SIMAS Kalteng';
-        $this->_render_list($jenis, $active, $title);
+        $this->_render_list($jenis, 'data', 'Pencarian Masjid & Mushalla - PW DMI Prov Kalteng');
     }
 
     private function _render_list($fixed_jenis, $active_menu, $page_title)
@@ -50,7 +51,6 @@ class Profil extends Public_Controller
             $view_mode = 'table';
         }
 
-        // Pagination for Grid mode
         $page = max(1, (int)$this->input->get('page'));
         $per_page = 9;
         $total_rows = $this->Rumah_ibadah_model->count_public_list($filters);
@@ -84,13 +84,33 @@ class Profil extends Public_Controller
             show_404();
             return;
         }
+        $this->_render_detail($item);
+    }
 
-        $data = array(
+    public function by_slug($slug)
+    {
+        $item = $this->Rumah_ibadah_model->get_by_slug($slug, TRUE);
+        if (!$item) {
+            show_404();
+            return;
+        }
+        $this->_render_detail($item);
+    }
+
+    private function _render_detail($item)
+    {
+        $sdm_list   = $this->Sdm_model->get_by_masjid($item->id, TRUE);
+        $kegiatan   = $this->Kegiatan_model->list_public_by_masjid($item->id, 6);
+        $kas_summary = ((int)$item->tampilkan_kas_publik === 1) ? $this->Kas_model->get_summary($item->id) : NULL;
+
+        $this->render('public/profil_detail', array(
             'active_menu' => 'data',
-            'page_title'  => $item->nama . ' - SIMAS Kalimantan Tengah',
-            'item'        => $item
-        );
-        $this->render('public/profil_detail', $data);
+            'page_title'  => $item->nama . ' - PW DMI Prov Kalteng',
+            'item'        => $item,
+            'sdm_list'    => $sdm_list,
+            'kegiatan'    => $kegiatan,
+            'kas_summary' => $kas_summary
+        ));
     }
 
     public function cetak($id)
@@ -101,39 +121,19 @@ class Profil extends Public_Controller
             show_404();
             return;
         }
+        $sdm_list = $this->Sdm_model->get_by_masjid($item->id, TRUE);
 
         $this->load->library('Pdf_generator');
         $html = $this->load->view('pdf/profil_rumah_ibadah', array(
-            'item'         => $item,
-            'logo_pemprov' => image_to_base64('assets/img/logo-pemprov-kalteng.png'),
-            'logo_dmi'     => image_to_base64('assets/img/logo-dmi-kalteng.png'),
-            'foto_base64'  => !empty($item->foto_utama) ? image_to_base64($item->foto_utama) : '',
-            'printed_at'   => date('Y-m-d H:i:s')
+            'item'        => $item,
+            'sdm_list'    => $sdm_list,
+            'logo_dmi'    => image_to_base64('assets/img/logo-dmi-kalteng.png'),
+            'foto_base64' => !empty($item->foto_utama) ? image_to_base64($item->foto_utama) : '',
+            'printed_at'  => date('Y-m-d H:i:s')
         ), TRUE);
 
         $safe_name = preg_replace('/[^a-zA-Z0-9_-]+/', '-', strtolower($item->nama));
-        $filename = 'Profil-SIMAS-' . $item->nomor_id_simas . '-' . trim($safe_name, '-') . '.pdf';
+        $filename = 'Profil-DMI-Kalteng-' . $item->kode_registrasi . '-' . trim($safe_name, '-') . '.pdf';
         $this->pdf_generator->stream($html, $filename, 'A4', 'portrait');
-    }
-
-    public function cek_id()
-    {
-        $nomor_id = trim((string)$this->input->get('nomor_id', TRUE));
-        $result = NULL;
-        $searched = FALSE;
-
-        if ($nomor_id !== '') {
-            $searched = TRUE;
-            $result = $this->Rumah_ibadah_model->find_by_nomor_simas($nomor_id, TRUE);
-        }
-
-        $data = array(
-            'active_menu' => 'data',
-            'page_title'  => 'Cek Nomor ID SIMAS - SIMAS Kalimantan Tengah',
-            'nomor_id'    => $nomor_id,
-            'searched'    => $searched,
-            'result'      => $result
-        );
-        $this->render('public/cek_id', $data);
     }
 }

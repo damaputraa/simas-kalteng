@@ -1,6 +1,6 @@
 <?php
 /**
- * Lightweight zero-dependency .env loader for SIMAS Kalimantan Tengah.
+ * Lightweight zero-dependency .env loader for PW DMI Prov Kalteng.
  * Loaded by index.php before CodeIgniter boots so ENVIRONMENT, base_url,
  * database credentials, and security flags work seamlessly on shared hosting & VPS.
  */

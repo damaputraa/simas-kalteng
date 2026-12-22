@@ -23,7 +23,7 @@ class Master extends Admin_Controller
 
         $data = array(
             'active_menu' => 'master_wilayah',
-            'page_title'  => 'Master Data Wilayah Kalteng - SIMAS Kalteng',
+            'page_title'  => 'Master Data Wilayah Kalteng',
             'active_tab'  => $tab,
             'filter_kab'  => $filter_kab,
             'filter_kec'  => $filter_kec,
@@ -41,7 +41,7 @@ class Master extends Admin_Controller
         $id = (int)$this->input->post('id');
         $data = array(
             'kode'       => trim((string)$this->input->post('kode', TRUE)),
-            'kode_simas' => str_pad(trim((string)$this->input->post('kode_simas', TRUE)), 2, '0', STR_PAD_LEFT),
+            'kode_dmi'   => str_pad(trim((string)$this->input->post('kode_dmi', TRUE)), 2, '0', STR_PAD_LEFT),
             'nama'       => trim((string)$this->input->post('nama', TRUE)),
             'tipe'       => ($this->input->post('tipe', TRUE) === 'Kota') ? 'Kota' : 'Kabupaten',
             'latitude'   => $this->input->post('latitude') !== '' ? (float)$this->input->post('latitude') : NULL,
@@ -72,7 +72,7 @@ class Master extends Admin_Controller
         $data = array(
             'kabupaten_kota_id' => (int)$this->input->post('kabupaten_kota_id'),
             'kode'              => trim((string)$this->input->post('kode', TRUE)),
-            'kode_simas'        => str_pad(trim((string)$this->input->post('kode_simas', TRUE)), 2, '0', STR_PAD_LEFT),
+            'kode_dmi'          => str_pad(trim((string)$this->input->post('kode_dmi', TRUE)), 2, '0', STR_PAD_LEFT),
             'nama'              => trim((string)$this->input->post('nama', TRUE)),
             'latitude'          => $this->input->post('latitude') !== '' ? (float)$this->input->post('latitude') : NULL,
             'longitude'         => $this->input->post('longitude') !== '' ? (float)$this->input->post('longitude') : NULL
@@ -128,7 +128,7 @@ class Master extends Admin_Controller
     {
         $data = array(
             'active_menu' => 'master_tipologi',
-            'page_title'  => 'Master Tipologi - SIMAS Kalteng',
+            'page_title'  => 'Master Tipologi',
             'items'       => $this->Master_model->get_tipologi()
         );
         $this->render_admin('admin/master/tipologi', $data);
@@ -140,15 +140,15 @@ class Master extends Admin_Controller
         $id = (int)$this->input->post('id');
         $data = array(
             'jenis'       => ($this->input->post('jenis', TRUE) === 'Mushalla') ? 'Mushalla' : 'Masjid',
-            'kode_simas'  => trim((string)$this->input->post('kode_simas', TRUE)),
+            'kode_dmi'    => trim((string)$this->input->post('kode_dmi', TRUE)),
             'nama'        => trim((string)$this->input->post('nama', TRUE)),
             'deskripsi'   => trim((string)$this->input->post('deskripsi', TRUE)),
             'badge_color' => trim((string)$this->input->post('badge_color', TRUE)) ?: 'success',
             'warna'       => preg_match('/^#[0-9a-fA-F]{6}$/', (string)$this->input->post('warna')) ? $this->input->post('warna') : '#00897B',
             'urutan'      => max(1, (int)$this->input->post('urutan'))
         );
-        if ($data['nama'] === '' || $data['kode_simas'] === '') {
-            $this->session->set_flashdata('error', 'Nama dan Kode SIMAS Tipologi wajib diisi.');
+        if ($data['nama'] === '' || $data['kode_dmi'] === '') {
+            $this->session->set_flashdata('error', 'Nama dan Kode Tipologi wajib diisi.');
         } else {
             $this->Master_model->save_tipologi($data, $id ?: NULL);
             $this->session->set_flashdata('success', 'Data Tipologi berhasil disimpan.');
@@ -170,7 +170,7 @@ class Master extends Admin_Controller
     {
         $data = array(
             'active_menu' => 'master_fasilitas',
-            'page_title'  => 'Master Fasilitas - SIMAS Kalteng',
+            'page_title'  => 'Master Fasilitas',
             'items'       => $this->Master_model->get_fasilitas()
         );
         $this->render_admin('admin/master/fasilitas', $data);
@@ -209,7 +209,7 @@ class Master extends Admin_Controller
     {
         $data = array(
             'active_menu' => 'master_status_tanah',
-            'page_title'  => 'Master Status Tanah - SIMAS Kalteng',
+            'page_title'  => 'Master Status Tanah',
             'items'       => $this->Master_model->get_status_tanah()
         );
         $this->render_admin('admin/master/status_tanah', $data);

@@ -3,93 +3,69 @@
     <nav aria-label="breadcrumb">
       <ol class="breadcrumb small mb-2">
         <li class="breadcrumb-item"><a href="<?= site_url() ?>" class="text-warning text-decoration-none">Beranda</a></li>
-        <li class="breadcrumb-item active text-white" aria-current="page">Tentang &amp; Panduan</li>
+        <li class="breadcrumb-item active text-white" aria-current="page">Tentang PW DMI Prov Kalteng</li>
       </ol>
     </nav>
-    <h1 class="h3 fw-bold mb-1">Tentang &amp; Panduan SIMAS Kalimantan Tengah</h1>
-    <p class="small opacity-85 mb-0">Informasi layanan, format Nomor ID Nasional, klasifikasi tipologi, dan alur pendaftaran Masjid &amp; Mushalla</p>
+    <h1 class="h3 fw-bold mb-1">Tentang PW DMI Prov Kalteng</h1>
+    <p class="small opacity-85 mb-0">Pimpinan Wilayah Dewan Masjid Indonesia Provinsi Kalimantan Tengah &mdash; Tata Kelola, Layanan, dan Klasifikasi Masjid</p>
   </div>
 </section>
 
-<section class="container mt-4">
+<section class="container mt-4 mb-5">
   <div class="row g-4">
     <div class="col-lg-8">
-      <!-- Overview -->
       <div class="card border-0 shadow-sm rounded-4 mb-4">
         <div class="card-body p-4">
           <div class="d-flex align-items-center gap-3 mb-3">
-            <img src="<?= e(logo_pemprov_url()) ?>" alt="Logo Pemprov Kalteng" style="height:54px;width:54px;object-fit:contain;">
-            <img src="<?= e(logo_dmi_url()) ?>" alt="Logo DMI Kalteng" style="height:54px;width:54px;object-fit:contain;">
+            <img src="<?= e(logo_dmi_url()) ?>" alt="Logo PW DMI Prov Kalteng" style="height:60px;width:60px;object-fit:contain;">
             <div>
-              <h2 class="h5 fw-bold text-success mb-0">SIMAS Kalimantan Tengah</h2>
-              <small class="text-muted">Sistem Informasi Masjid &amp; Mushalla Provinsi Kalimantan Tengah</small>
+              <h2 class="h5 fw-bold text-success mb-0">PW DMI Prov Kalteng</h2>
+              <small class="text-muted">Pimpinan Wilayah Dewan Masjid Indonesia Provinsi Kalimantan Tengah</small>
             </div>
           </div>
           <p class="text-secondary">
-            <strong>SIMAS Kalimantan Tengah</strong> adalah sistem informasi geografis dan direktori digital rumah ibadah umat Islam di wilayah Provinsi Kalimantan Tengah yang mengadopsi standar <em>Sistem Informasi Masjid (SIMAS)</em> Direktorat Jenderal Bimbingan Masyarakat Islam Kementerian Agama RI, bersinergi dengan Pemerintah Provinsi Kalimantan Tengah dan Pimpinan Wilayah Dewan Masjid Indonesia (DMI) Kalimantan Tengah.
+            <strong>Portal Resmi PW DMI Prov Kalteng</strong> adalah sistem informasi manajemen masjid dan direktori rumah ibadah umat Islam di seluruh 14 Kabupaten/Kota Provinsi Kalimantan Tengah. Portal ini menyatukan pendataan masjid &amp; mushalla, basis data SDM takmir/imam/khatib/kaum/marbot, buku kas transparan, jadwal kajian, dokumentasi program kerja, hingga layanan pengajuan dan pengiriman berkas secara daring.
           </p>
           <p class="text-secondary mb-0">
-            Seluruh data yang ditampilkan kepada publik melalui proses verifikasi berjenjang dari tingkat <strong>KUA Kecamatan</strong> hingga <strong>Kankemenag Kabupaten/Kota</strong> dan <strong>Kanwil Kemenag Provinsi Kalimantan Tengah</strong> sehingga terjamin akurasi dan validitasnya.
+            Mengusung semangat <em>"Memakmurkan dan Dimakmurkan Masjid"</em>, pengelolaan data menerapkan tata kelola berjenjang yang aman antara <strong>PW DMI Prov Kalteng</strong>, <strong>PD DMI Kabupaten/Kota</strong>, dan <strong>Admin Masjid (DKM/Takmir)</strong>.
           </p>
         </div>
       </div>
 
-      <!-- Format 15-Digit Nomor ID -->
       <div class="card border-0 shadow-sm rounded-4 mb-4">
         <div class="card-header bg-white py-3">
-          <h2 class="h6 fw-bold text-success mb-0"><i class="fa-solid fa-barcode me-2 text-warning"></i>Struktur Nomor ID Registrasi SIMAS (15 Digit)</h2>
-        </div>
-        <div class="card-body">
-          <div class="p-3 bg-success-subtle rounded-3 text-center mb-3 border border-success-subtle">
-            <code class="fs-4 fw-bold text-success">01.4.21.01.01.000001</code>
-          </div>
-          <div class="row g-2 small">
-            <div class="col-sm-6 col-md-4"><div class="p-2 border rounded-3"><strong>01 / 02</strong><br><span class="text-muted">01 = Masjid, 02 = Mushalla</span></div></div>
-            <div class="col-sm-6 col-md-4"><div class="p-2 border rounded-3"><strong>4</strong><br><span class="text-muted">Kode Tipologi (1-6 Masjid, 1-4 Mushalla)</span></div></div>
-            <div class="col-sm-6 col-md-4"><div class="p-2 border rounded-3"><strong>21</strong><br><span class="text-muted">Kode Provinsi Kalimantan Tengah</span></div></div>
-            <div class="col-sm-6 col-md-4"><div class="p-2 border rounded-3"><strong>01</strong><br><span class="text-muted">Kode Kabupaten/Kota (01-14)</span></div></div>
-            <div class="col-sm-6 col-md-4"><div class="p-2 border rounded-3"><strong>01</strong><br><span class="text-muted">Kode Kecamatan dalam Kab/Kota</span></div></div>
-            <div class="col-sm-6 col-md-4"><div class="p-2 border rounded-3"><strong>000001</strong><br><span class="text-muted">Nomor Urut Registrasi Nasional</span></div></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Alur Pendaftaran -->
-      <div class="card border-0 shadow-sm rounded-4 mb-4">
-        <div class="card-header bg-white py-3">
-          <h2 class="h6 fw-bold text-success mb-0"><i class="fa-solid fa-diagram-project me-2 text-warning"></i>Alur Pendaftaran &amp; Verifikasi Data</h2>
+          <h2 class="h6 fw-bold text-success mb-0"><i class="fa-solid fa-sitemap me-2 text-warning"></i>Arsitektur Pengelolaan 3 Jenjang</h2>
         </div>
         <div class="card-body">
           <div class="row g-3 text-center">
             <div class="col-md-4">
               <div class="p-3 rounded-3 bg-light border h-100">
                 <div class="badge bg-success rounded-circle p-2 mb-2">1</div>
-                <h3 class="h6 fw-bold">Pengajuan ke KUA</h3>
-                <p class="small text-muted mb-0">Pengurus Takmir menyerahkan dokumen profil, foto bangunan, SK pengurus, dan status tanah ke Operator KUA Kecamatan setempat.</p>
+                <h3 class="h6 fw-bold">Admin Masjid (DKM)</h3>
+                <p class="small text-muted mb-0">Mengelola profil masjid sendiri, data SDM pengurus/kaum/marbot + foto, buku kas, jadwal kegiatan, serta pengajuan &amp; LPJ secara mandiri.</p>
               </div>
             </div>
             <div class="col-md-4">
               <div class="p-3 rounded-3 bg-light border h-100">
                 <div class="badge bg-warning text-dark rounded-circle p-2 mb-2">2</div>
-                <h3 class="h6 fw-bold">Verifikasi Kab/Kota</h3>
-                <p class="small text-muted mb-0">Admin Kankemenag Kabupaten/Kota memeriksa kelengkapan data, titik koordinat, serta menyetujui atau memberikan catatan perbaikan.</p>
+                <h3 class="h6 fw-bold">PD DMI Kab/Kota</h3>
+                <p class="small text-muted mb-0">Memantau rekap statistik agregat wilayah 1 Kab/Kota serta menyampaikan pengumuman &amp; undangan kegiatan ke DKM tanpa membuka data sensitif.</p>
               </div>
             </div>
             <div class="col-md-4">
               <div class="p-3 rounded-3 bg-light border h-100">
                 <div class="badge bg-dark text-warning rounded-circle p-2 mb-2">3</div>
-                <h3 class="h6 fw-bold">Terbit ID &amp; Publikasi</h3>
-                <p class="small text-muted mb-0">Setelah disetujui, profil resmi tayang di Portal Publik SIMAS Kalteng, tampil di Peta Sebaran, dan dapat dicetak sebagai Profil PDF resmi.</p>
+                <h3 class="h6 fw-bold">PW DMI Prov Kalteng</h3>
+                <p class="small text-muted mb-0">Super Admin tingkat provinsi untuk verifikasi final, pengelolaan program DMI, evaluasi pengajuan/bantuan, broadcast pengumuman, dan audit keamanan.</p>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Klasifikasi Tipologi -->
       <div class="card border-0 shadow-sm rounded-4">
         <div class="card-header bg-white py-3">
-          <h2 class="h6 fw-bold text-success mb-0"><i class="fa-solid fa-tags me-2 text-warning"></i>Klasifikasi Tipologi Resmi</h2>
+          <h2 class="h6 fw-bold text-success mb-0"><i class="fa-solid fa-tags me-2 text-warning"></i>Klasifikasi Tipologi Masjid &amp; Mushalla</h2>
         </div>
         <div class="card-body">
           <div class="table-responsive">
@@ -112,29 +88,30 @@
       </div>
     </div>
 
-    <!-- Right Sidebar: Cek ID Widget & Quick Contact -->
     <div class="col-lg-4">
       <div class="card border-0 shadow-sm rounded-4 mb-4 border-top border-4 border-warning">
-        <div class="card-body p-4">
-          <h3 class="h6 fw-bold text-success mb-2"><i class="fa-solid fa-qrcode me-2 text-warning"></i>Cek Keabsahan ID SIMAS</h3>
-          <p class="small text-muted">Masukkan 15-digit Nomor ID Registrasi untuk memverifikasi status keterdaftaran Masjid/Mushalla.</p>
-          <form action="<?= site_url('profil/cek-id') ?>" method="get">
-            <div class="mb-2">
-              <input type="text" name="nomor_id" class="form-control font-monospace" placeholder="01.1.21.01.01.000001" required>
-            </div>
-            <button type="submit" class="btn btn-simas-emerald w-100 btn-sm">
-              <i class="fa-solid fa-magnifying-glass me-1"></i>Periksa Nomor ID
-            </button>
-          </form>
+        <div class="card-body p-4 small">
+          <h3 class="h6 fw-bold text-success mb-3"><i class="fa-solid fa-building me-2 text-warning"></i>Sekretariat PW DMI Prov Kalteng</h3>
+          <ul class="list-unstyled d-grid gap-2 text-secondary mb-3">
+            <li><i class="fa-solid fa-location-dot me-2 text-success"></i>Jl. G. Obos (Kompleks Gedung MUI Prov. Kalteng), Palangka Raya, Kalimantan Tengah 73111</li>
+            <li><i class="fa-solid fa-phone me-2 text-success"></i>0536 123456</li>
+            <li><i class="fa-solid fa-envelope me-2 text-success"></i>kalteng@dmikalteng.com</li>
+          </ul>
+          <a href="<?= site_url('pengajuan') ?>" class="btn btn-simas-teal w-100 btn-sm mb-2">
+            <i class="fa-solid fa-file-arrow-up me-1"></i>Pengajuan &amp; Kirim Berkas
+          </a>
+          <a href="<?= site_url('program') ?>" class="btn btn-simas-frost w-100 btn-sm">
+            <i class="fa-brands fa-youtube me-1"></i>Lihat Program PW DMI
+          </a>
         </div>
       </div>
 
       <div class="card border-0 shadow-sm rounded-4">
         <div class="card-body p-4 small">
-          <h3 class="h6 fw-bold text-success mb-3"><i class="fa-solid fa-headset me-2 text-warning"></i>Bantuan &amp; Layanan Operator</h3>
-          <p class="text-muted">Bagi Pengurus Takmir yang ingin mendaftarkan atau memperbarui data Masjid/Mushalla, silakan menghubungi Operator KUA Kecamatan masing-masing atau Sekretariat Kanwil Kemenag / DMI Provinsi Kalimantan Tengah.</p>
+          <h3 class="h6 fw-bold text-success mb-2"><i class="fa-solid fa-user-shield me-2 text-warning"></i>Akses Pengurus Masjid &amp; PD DMI</h3>
+          <p class="text-muted">Pengurus Takmir (Admin Masjid) dan PD DMI Kabupaten/Kota dapat masuk ke Panel Admin untuk memperbarui data dan menerima pengumuman resmi.</p>
           <a href="<?= site_url('auth/login') ?>" class="btn btn-simas-gold btn-sm w-100">
-            <i class="fa-solid fa-right-to-bracket me-1"></i>Masuk Panel Admin / Operator KUA
+            <i class="fa-solid fa-right-to-bracket me-1"></i>Masuk Panel Admin
           </a>
         </div>
       </div>

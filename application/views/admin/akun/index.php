@@ -1,12 +1,17 @@
 <div class="row justify-content-center">
   <div class="col-lg-6">
-    <div class="mb-3">
-      <h1 class="h4 fw-bold mb-1" style="letter-spacing:-0.02em;">Keamanan Akun &amp; Password</h1>
-      <p class="small text-muted mb-0">Perbarui kata sandi secara berkala untuk menjaga keamanan akses panel admin.</p>
+    <div class="adm-page-head">
+      <div>
+        <h1 class="adm-page-title">Keamanan Akun &amp; Password</h1>
+        <p class="adm-page-sub">Perbarui kata sandi secara berkala untuk menjaga keamanan akses panel admin.</p>
+      </div>
     </div>
 
     <div class="card">
-      <div class="card-body p-4">
+      <div class="card-header">
+        <h2 class="adm-card-title"><i class="fa-solid fa-key text-success"></i>Informasi Akun &amp; Ganti Password</h2>
+      </div>
+      <div class="card-body">
         <div class="p-3 rounded-3 mb-4 small border" style="background:var(--adm-surface-alt);">
           <div class="d-flex justify-content-between py-1"><span class="text-muted">Nama Lengkap</span><strong class="text-dark"><?= e($current_user->nama_lengkap) ?></strong></div>
           <div class="d-flex justify-content-between py-1"><span class="text-muted">Username</span><code><?= e($current_user->username) ?></code></div>

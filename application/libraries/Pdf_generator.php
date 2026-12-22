@@ -3,7 +3,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 class Pdf_generator
 {
-    public function stream($html, $filename = 'dokumen-simas-kalteng.pdf', $paper = 'A4', $orientation = 'portrait', $download = FALSE)
+    public function stream($html, $filename = 'dokumen-pw-dmi-kalteng.pdf', $paper = 'A4', $orientation = 'portrait', $download = FALSE)
     {
         if (class_exists('\\Dompdf\\Dompdf')) {
             $options = new \Dompdf\Options();

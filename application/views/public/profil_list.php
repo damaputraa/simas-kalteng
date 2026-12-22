@@ -138,7 +138,7 @@ $heading_title = ($fixed_jenis === 'Masjid')
               <table id="tabelProfilPublik" class="table table-hover align-middle w-100">
                 <thead class="table-light">
                   <tr>
-                    <th>Nomor ID SIMAS</th>
+                    <th>Kode Registrasi</th>
                     <th>Nama &amp; Alamat</th>
                     <th>Tipologi</th>
                     <th>Wilayah</th>
@@ -177,9 +177,9 @@ $heading_title = ($fixed_jenis === 'Masjid')
                     </div>
                   </div>
                   <div class="p-3 d-flex flex-column flex-grow-1">
-                    <div class="mb-2"><span class="badge-simas-id"><?= e($item->nomor_id_simas) ?></span></div>
+                    <div class="mb-2"><span class="badge-simas-id"><?= e($item->kode_registrasi) ?></span></div>
                     <h3 class="h6 fw-bold mb-1">
-                      <a href="<?= site_url('profil/detail/' . (int)$item->id) ?>" class="text-decoration-none text-dark"><?= e($item->nama) ?></a>
+                      <a href="<?= e(masjid_public_url($item)) ?>" class="text-decoration-none text-dark"><?= e($item->nama) ?></a>
                     </h3>
                     <p class="small text-muted mb-2 flex-grow-1">
                       <i class="fa-solid fa-location-dot text-success me-1"></i>
@@ -187,7 +187,7 @@ $heading_title = ($fixed_jenis === 'Masjid')
                     </p>
                     <div class="d-flex justify-content-between align-items-center pt-2 border-top small">
                       <span><i class="fa-solid fa-users text-success me-1"></i><?= format_angka($item->daya_tampung) ?></span>
-                      <a href="<?= site_url('profil/detail/' . (int)$item->id) ?>" class="btn btn-simas-emerald btn-sm">Detail</a>
+                      <a href="<?= e(masjid_public_url($item)) ?>" class="btn btn-simas-emerald btn-sm">Detail</a>
                     </div>
                   </div>
                 </article>

@@ -1,12 +1,14 @@
-<div class="mb-3">
-  <h1 class="h4 fw-bold mb-1" style="letter-spacing:-0.02em;">Kotak Masuk Pesan Kontak</h1>
-  <p class="small text-muted mb-0">Pesan dan laporan pembaruan data yang dikirim pengunjung melalui halaman Kontak Kami.</p>
+<div class="adm-page-head">
+  <div>
+    <h1 class="adm-page-title">Kotak Masuk Pesan Kontak</h1>
+    <p class="adm-page-sub">Pesan dan laporan pembaruan data yang dikirim pengunjung melalui halaman Kontak Kami.</p>
+  </div>
 </div>
 
 <div class="card">
-  <div class="card-header d-flex justify-content-between align-items-center gap-2">
-    <span class="fw-bold small">Daftar Pesan (<?= count($items) ?>)</span>
-    <input type="search" class="form-control form-control-sm" style="max-width:240px;" placeholder="Cari pengirim / subjek..." data-table-filter="#tblPesan">
+  <div class="card-header">
+    <h2 class="adm-card-title"><i class="fa-solid fa-envelope text-success"></i>Daftar Pesan (<?= count($items) ?>)</h2>
+    <input type="search" class="form-control form-control-sm adm-data-search" style="max-width:240px;" placeholder="Cari pengirim / subjek..." data-table-filter="#tblPesan">
   </div>
   <div class="card-body p-0">
     <div class="table-responsive">
@@ -23,14 +25,16 @@
                 <td><div class="fw-semibold text-dark"><?= e($it->subjek) ?></div><div class="text-secondary"><?= nl2br(e($it->pesan)) ?></div></td>
                 <td><?= (int)$it->is_read === 1 ? '<span class="badge bg-light text-muted border">Dibaca</span>' : '<span class="badge bg-warning-subtle text-dark border border-warning-subtle">Baru</span>' ?></td>
                 <td class="text-center text-nowrap">
-                  <?php if ((int)$it->is_read === 0): ?>
-                    <form action="<?= site_url('admin/pesan/baca/' . (int)$it->id) ?>" method="post" class="d-inline">
-                      <?= csrf_field() ?><button type="submit" class="btn btn-adm-ghost btn-sm py-0 px-2" title="Tandai Dibaca"><i class="fa-solid fa-check"></i></button>
+                  <div class="d-inline-flex gap-1">
+                    <?php if ((int)$it->is_read === 0): ?>
+                      <form action="<?= site_url('admin/pesan/baca/' . (int)$it->id) ?>" method="post" class="d-inline">
+                        <?= csrf_field() ?><button type="submit" class="btn btn-adm-ghost adm-action-btn" title="Tandai Dibaca"><i class="fa-solid fa-check"></i></button>
+                      </form>
+                    <?php endif; ?>
+                    <form action="<?= site_url('admin/pesan/hapus/' . (int)$it->id) ?>" method="post" class="d-inline" data-confirm="Hapus pesan dari <?= e($it->nama) ?>?" data-confirm-title="Hapus Pesan?">
+                      <?= csrf_field() ?><button type="submit" class="btn btn-outline-danger adm-action-btn" title="Hapus"><i class="fa-solid fa-trash"></i></button>
                     </form>
-                  <?php endif; ?>
-                  <form action="<?= site_url('admin/pesan/hapus/' . (int)$it->id) ?>" method="post" class="d-inline" data-confirm="Hapus pesan dari <?= e($it->nama) ?>?" data-confirm-title="Hapus Pesan?">
-                    <?= csrf_field() ?><button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2" title="Hapus"><i class="fa-solid fa-trash"></i></button>
-                  </form>
+                  </div>
                 </td>
               </tr>
             <?php endforeach; ?>

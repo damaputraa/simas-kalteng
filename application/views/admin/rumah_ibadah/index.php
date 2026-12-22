@@ -1,22 +1,22 @@
-<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+<div class="adm-page-head">
   <div>
-    <h1 class="h4 fw-bold mb-1" style="letter-spacing:-0.02em;">Data Masjid &amp; Mushalla</h1>
-    <p class="small text-muted mb-0">Kelola profil, koordinat, dan status verifikasi rumah ibadah sesuai wilayah kewenangan Anda.</p>
+    <h1 class="adm-page-title"><?= !empty($is_readonly) ? 'Ringkasan Masjid &amp; Mushalla Wilayah' : 'Data Masjid &amp; Mushalla' ?></h1>
+    <p class="adm-page-sub"><?= !empty($is_readonly) ? 'Tampilan ringkas read-only wilayah Anda (tanpa akses ubah/hapus atau data sensitif).' : 'Kelola profil, koordinat, data sensitif, dan status verifikasi rumah ibadah se-Kalimantan Tengah.' ?></p>
   </div>
-  <div class="d-flex gap-2">
-    <?php if (in_array($current_user->role_slug, array('super_admin', 'admin_kabkota'), TRUE)): ?>
-      <a href="<?= site_url('admin/laporan') ?>" class="btn btn-adm-ghost btn-sm px-3 py-2">
-        <i class="fa-solid fa-file-export me-1"></i>Export
+  <div class="adm-page-actions">
+    <a href="<?= site_url('admin/laporan') ?>" class="btn btn-adm-ghost btn-sm">
+      <i class="fa-solid fa-file-export"></i>Export
+    </a>
+    <?php if (empty($is_readonly)): ?>
+      <a href="<?= site_url('admin/rumah-ibadah/tambah') ?>" class="btn btn-adm-primary btn-sm">
+        <i class="fa-solid fa-plus"></i>Tambah Data
       </a>
     <?php endif; ?>
-    <a href="<?= site_url('admin/rumah-ibadah/tambah') ?>" class="btn btn-adm-primary btn-sm px-3 py-2">
-      <i class="fa-solid fa-plus me-1"></i>Tambah Data
-    </a>
   </div>
 </div>
 
 <!-- Toolbar Card: Status Quick Tabs + Compact Filters -->
-<div class="card mb-3">
+<div class="card mb-4">
   <div class="card-body py-3">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-3 mb-3 border-bottom">
       <div class="adm-pill-tabs" id="statusPillGroup">
@@ -27,11 +27,11 @@
       </div>
       <input type="hidden" id="admStatus" value="<?= e($filter_status) ?>">
       <button type="button" id="btnResetFilters" class="btn btn-adm-ghost btn-sm">
-        <i class="fa-solid fa-rotate-left me-1"></i>Reset Filter
+        <i class="fa-solid fa-rotate-left"></i>Reset Filter
       </button>
     </div>
 
-    <div class="row g-2 align-items-end">
+    <div class="row g-3 align-items-end">
       <div class="col-6 col-md-2">
         <label class="form-label small mb-1">Tipe</label>
         <select id="admJenis" class="form-select form-select-sm">
@@ -82,7 +82,7 @@
       <table id="tabelAdminRI" class="table table-hover align-middle w-100 small">
         <thead>
           <tr>
-            <th>Nomor ID SIMAS</th>
+            <th>Kode Registrasi</th>
             <th>Nama &amp; Alamat</th>
             <th>Tipologi</th>
             <th>Wilayah</th>
@@ -144,7 +144,7 @@ $(function() {
     order: [[1, "asc"]],
     language: {
       search: "",
-      searchPlaceholder: "Cari nama, ID SIMAS, alamat...",
+      searchPlaceholder: "Cari nama, kode registrasi, alamat...",
       lengthMenu: "Tampilkan _MENU_",
       info: "_START_–_END_ dari _TOTAL_ data",
       zeroRecords: "Tidak ada data yang cocok",

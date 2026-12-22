@@ -13,7 +13,7 @@ class Akun extends Admin_Controller
     {
         $this->render_admin('admin/akun/index', array(
             'active_menu' => 'akun',
-            'page_title'  => 'Keamanan Akun Saya - SIMAS Kalteng',
+            'page_title'  => 'Keamanan Akun Saya',
             'errors'      => array()
         ));
     }
@@ -52,7 +52,7 @@ class Akun extends Admin_Controller
 
         $this->render_admin('admin/akun/index', array(
             'active_menu' => 'akun',
-            'page_title'  => 'Keamanan Akun Saya - SIMAS Kalteng',
+            'page_title'  => 'Keamanan Akun Saya',
             'errors'      => $errors
         ));
     }

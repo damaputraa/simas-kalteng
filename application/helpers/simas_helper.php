@@ -1,6 +1,24 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
+if (!function_exists('dmi_identity')) {
+    function dmi_identity($key = NULL)
+    {
+        $info = array(
+            'name'        => 'PW DMI Prov Kalteng',
+            'full_name'   => 'Pimpinan Wilayah Dewan Masjid Indonesia Provinsi Kalimantan Tengah',
+            'tagline'     => 'Memakmurkan dan Dimakmurkan Masjid di Bumi Tambun Bungai',
+            'address'     => 'Jl. G. Obos (Kompleks Gedung MUI Prov. Kalteng), Palangka Raya, Kalimantan Tengah 73111',
+            'short_addr'  => 'Jl. G. Obos (Kompleks Gedung MUI Prov. Kalteng), Palangka Raya',
+            'phone'       => '0536 123456',
+            'email'       => 'kalteng@dmikalteng.com',
+            'city'        => 'Palangka Raya, Kalimantan Tengah'
+        );
+        if ($key === NULL) return $info;
+        return isset($info[$key]) ? $info[$key] : '';
+    }
+}
+
 if (!function_exists('e')) {
     function e($value)
     {
@@ -15,6 +33,13 @@ if (!function_exists('format_angka')) {
             return '0';
         }
         return number_format((float)$number, (int)$decimals, ',', '.');
+    }
+}
+
+if (!function_exists('format_rupiah')) {
+    function format_rupiah($number)
+    {
+        return 'Rp ' . number_format((float)$number, 0, ',', '.');
     }
 }
 
@@ -43,16 +68,91 @@ if (!function_exists('format_tanggal_indo')) {
     }
 }
 
+if (!function_exists('mask_nik')) {
+    function mask_nik($nik)
+    {
+        $s = preg_replace('/\D+/', '', (string)$nik);
+        if ($s === '') return '-';
+        if (strlen($s) <= 8) return str_repeat('*', strlen($s));
+        return substr($s, 0, 4) . str_repeat('*', strlen($s) - 8) . substr($s, -4);
+    }
+}
+
+if (!function_exists('mask_phone')) {
+    function mask_phone($hp)
+    {
+        $s = trim((string)$hp);
+        if ($s === '') return '-';
+        if (strlen($s) <= 6) return str_repeat('*', strlen($s));
+        return substr($s, 0, 4) . '****' . substr($s, -3);
+    }
+}
+
+if (!function_exists('youtube_id')) {
+    function youtube_id($url)
+    {
+        $url = trim((string)$url);
+        if ($url === '') return '';
+        if (preg_match('/^[a-zA-Z0-9_-]{11}$/', $url)) {
+            return $url;
+        }
+        $patterns = array(
+            '/youtu\.be\/([a-zA-Z0-9_-]{11})/',
+            '/youtube\.com\/watch\?.*v=([a-zA-Z0-9_-]{11})/',
+            '/youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/',
+            '/youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/',
+            '/youtube\.com\/live\/([a-zA-Z0-9_-]{11})/'
+        );
+        foreach ($patterns as $p) {
+            if (preg_match($p, $url, $m)) {
+                return $m[1];
+            }
+        }
+        return '';
+    }
+}
+
+if (!function_exists('youtube_thumb')) {
+    function youtube_thumb($url_or_id, $custom_path = NULL)
+    {
+        if (!empty($custom_path)) {
+            $clean = ltrim(str_replace('\\', '/', $custom_path), '/');
+            if (is_file(FCPATH . $clean)) {
+                return base_url($clean);
+            }
+        }
+        $id = youtube_id($url_or_id);
+        if ($id !== '') {
+            return 'https://img.youtube.com/vi/' . $id . '/hqdefault.jpg';
+        }
+        return base_url('assets/img/no-photo-mosque.svg');
+    }
+}
+
 if (!function_exists('badge_verifikasi')) {
     function badge_verifikasi($status)
     {
         switch ($status) {
             case 'disetujui':
-                return '<span class="badge bg-success-subtle text-success border border-success-subtle"><i class="fa-solid fa-circle-check me-1"></i>Disetujui</span>';
+                return '<span class="badge bg-success-subtle text-success border border-success-subtle"><i class="fa-solid fa-circle-check me-1"></i>Terverifikasi</span>';
             case 'ditolak':
                 return '<span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="fa-solid fa-circle-xmark me-1"></i>Ditolak</span>';
             default:
                 return '<span class="badge bg-warning-subtle text-dark border border-warning-subtle"><i class="fa-solid fa-clock me-1"></i>Menunggu Verifikasi</span>';
+        }
+    }
+}
+
+if (!function_exists('badge_kondisi')) {
+    function badge_kondisi($kondisi)
+    {
+        switch ($kondisi) {
+            case 'Rusak Berat':
+                return '<span class="badge bg-danger-subtle text-danger border border-danger-subtle">Rusak Berat</span>';
+            case 'Renovasi Ringan':
+                return '<span class="badge bg-warning-subtle text-dark border border-warning-subtle">Renovasi Ringan</span>';
+            default:
+                return '<span class="badge bg-success-subtle text-success border border-success-subtle">Layak</span>';
         }
     }
 }
@@ -75,6 +175,36 @@ if (!function_exists('badge_tipologi')) {
     }
 }
 
+if (!function_exists('badge_pengajuan')) {
+    function badge_pengajuan($status)
+    {
+        $map = array(
+            'diajukan'   => array('bg-info-subtle text-info-emphasis border-info-subtle', 'fa-paper-plane', 'Diajukan'),
+            'verifikasi' => array('bg-warning-subtle text-warning-emphasis border-warning-subtle', 'fa-magnifying-glass', 'Verifikasi'),
+            'disetujui'  => array('bg-primary-subtle text-primary border-primary-subtle', 'fa-thumbs-up', 'Disetujui'),
+            'dicairkan'  => array('bg-success-subtle text-success border-success-subtle', 'fa-money-bill-transfer', 'Dicairkan / Menunggu LPJ'),
+            'selesai'    => array('bg-success text-white border-success', 'fa-circle-check', 'Selesai'),
+            'ditolak'    => array('bg-danger-subtle text-danger border-danger-subtle', 'fa-circle-xmark', 'Ditolak')
+        );
+        $m = isset($map[$status]) ? $map[$status] : $map['diajukan'];
+        return '<span class="badge border ' . $m[0] . '"><i class="fa-solid ' . $m[1] . ' me-1"></i>' . $m[2] . '</span>';
+    }
+}
+
+if (!function_exists('badge_prioritas')) {
+    function badge_prioritas($prioritas)
+    {
+        switch ($prioritas) {
+            case 'darurat':
+                return '<span class="badge bg-danger text-white"><i class="fa-solid fa-triangle-exclamation me-1"></i>Darurat</span>';
+            case 'penting':
+                return '<span class="badge bg-warning text-dark"><i class="fa-solid fa-star me-1"></i>Penting</span>';
+            default:
+                return '<span class="badge bg-secondary-subtle text-secondary border">Informasi</span>';
+        }
+    }
+}
+
 if (!function_exists('foto_url')) {
     function foto_url($path)
     {
@@ -88,10 +218,16 @@ if (!function_exists('foto_url')) {
     }
 }
 
-if (!function_exists('logo_pemprov_url')) {
-    function logo_pemprov_url()
+if (!function_exists('avatar_sdm_url')) {
+    function avatar_sdm_url($path)
     {
-        return base_url('assets/img/logo-pemprov-kalteng.png');
+        if (!empty($path)) {
+            $clean = ltrim(str_replace('\\', '/', $path), '/');
+            if (is_file(FCPATH . $clean)) {
+                return base_url($clean);
+            }
+        }
+        return '';
     }
 }
 
@@ -99,6 +235,20 @@ if (!function_exists('logo_dmi_url')) {
     function logo_dmi_url()
     {
         return base_url('assets/img/logo-dmi-kalteng.png');
+    }
+}
+
+if (!function_exists('masjid_public_url')) {
+    function masjid_public_url($row)
+    {
+        if (is_object($row) && !empty($row->slug)) {
+            return site_url('masjid/' . $row->slug);
+        }
+        if (is_array($row) && !empty($row['slug'])) {
+            return site_url('masjid/' . $row['slug']);
+        }
+        $id = is_object($row) ? (int)$row->id : (int)$row;
+        return site_url('profil/detail/' . $id);
     }
 }
 
@@ -198,7 +348,6 @@ if (!function_exists('audit_log')) {
 }
 
 if (!function_exists('form_guard_field')) {
-    /** Hidden honeypot + timestamp untuk form publik */
     function form_guard_field($name)
     {
         $CI =& get_instance();
@@ -211,21 +360,7 @@ if (!function_exists('form_guard_field')) {
 if (!function_exists('generate_tiket')) {
     function generate_tiket()
     {
-        return 'SMS-' . strtoupper(bin2hex(random_bytes(4)));
-    }
-}
-
-if (!function_exists('badge_permohonan')) {
-    function badge_permohonan($status)
-    {
-        $map = array(
-            'baru'      => array('bg-info-subtle text-info-emphasis border-info-subtle', 'fa-inbox', 'Baru Masuk'),
-            'diproses'  => array('bg-warning-subtle text-warning-emphasis border-warning-subtle', 'fa-spinner', 'Diproses'),
-            'disetujui' => array('bg-success-subtle text-success border-success-subtle', 'fa-circle-check', 'Disetujui'),
-            'ditolak'   => array('bg-danger-subtle text-danger border-danger-subtle', 'fa-circle-xmark', 'Ditolak')
-        );
-        $m = isset($map[$status]) ? $map[$status] : $map['baru'];
-        return '<span class="badge border ' . $m[0] . '"><i class="fa-solid ' . $m[1] . ' me-1"></i>' . $m[2] . '</span>';
+        return 'DMI-' . strtoupper(bin2hex(random_bytes(4)));
     }
 }
 
@@ -234,12 +369,11 @@ if (!function_exists('slugify')) {
     {
         $text = strtolower(trim((string)$text));
         $text = preg_replace('/[^a-z0-9]+/', '-', $text);
-        return trim($text, '-') ?: 'berita';
+        return trim($text, '-') ?: 'item';
     }
 }
 
 if (!function_exists('strong_password_error')) {
-    /** Kebijakan password: min 8, huruf besar, kecil, angka. Return pesan error / NULL */
     function strong_password_error($pw)
     {
         if (strlen($pw) < 8) return 'Password minimal 8 karakter.';

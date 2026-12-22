@@ -21,7 +21,7 @@ class Berita extends Public_Controller
 
         $this->render('public/berita_list', array(
             'active_menu' => 'berita',
-            'page_title'  => 'Info Terkini - SIMAS Kalimantan Tengah',
+            'page_title'  => 'Info Terkini - PW DMI Prov Kalteng',
             'items'       => $this->Konten_model->berita_list($per, ($page - 1) * $per, $kategori, $q),
             'kategoris'   => $this->Konten_model->berita_kategori(),
             'kategori'    => $kategori,
@@ -41,7 +41,7 @@ class Berita extends Public_Controller
         }
         $this->render('public/berita_detail', array(
             'active_menu' => 'berita',
-            'page_title'  => $item->judul . ' - SIMAS Kalimantan Tengah',
+            'page_title'  => $item->judul . ' - PW DMI Prov Kalteng',
             'item'        => $item,
             'lainnya'     => $this->Konten_model->berita_list(4, 0)
         ));

@@ -1,5 +1,5 @@
 /**
- * SIMAS Kalimantan Tengah - Frontend Utilities
+ * PW DMI Prov Kalteng - Frontend Utilities
  * - CodeIgniter CSRF auto-attach on POST AJAX
  * - Dependent Wilayah Dropdowns (Kab/Kota -> Kecamatan -> Kelurahan/Desa)
  * - Dynamic Tipologi filtering by Jenis
@@ -11,7 +11,7 @@
 
   var SimasApp = {
     baseUrl: $('meta[name="base-url"]').attr('content') || '/',
-    csrfName: $('meta[name="csrf-name"]').attr('content') || 'simas_csrf_token',
+    csrfName: $('meta[name="csrf-name"]').attr('content') || 'dmi_csrf_token',
     csrfHash: $('meta[name="csrf-hash"]').attr('content') || '',
 
     getCsrfData: function () {

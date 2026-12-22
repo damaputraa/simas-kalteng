@@ -25,7 +25,7 @@
             <div class="simas-mosque-thumb" style="cursor:pointer;" data-bs-toggle="modal" data-bs-target="#galeriLightbox"
                  data-src="<?= e(foto_url($ft->file_path)) ?>" data-title="<?= e($ft->nama) ?>"
                  data-caption="<?= e($ft->caption ?: $ft->kabupaten_nama) ?>"
-                 data-link="<?= site_url('profil/detail/' . (int)$ft->rumah_ibadah_id) ?>">
+                 data-link="<?= e(masjid_public_url($ft)) ?>">
               <img src="<?= e(foto_url($ft->file_path)) ?>" alt="<?= e($ft->nama) ?>" loading="lazy">
               <div class="simas-thumb-badges">
                 <span class="badge <?= $ft->jenis === 'Mushalla' ? 'badge-simas-gold' : 'badge-simas-emerald' ?>"><?= e($ft->jenis) ?></span>
@@ -33,7 +33,7 @@
             </div>
             <div class="p-3">
               <div class="fw-bold small text-truncate">
-                <a href="<?= site_url('profil/detail/' . (int)$ft->rumah_ibadah_id) ?>" class="text-dark text-decoration-none"><?= e($ft->nama) ?></a>
+                <a href="<?= e(masjid_public_url($ft)) ?>" class="text-dark text-decoration-none"><?= e($ft->nama) ?></a>
               </div>
               <div class="text-muted" style="font-size:0.75rem;"><?= e($ft->kabupaten_nama) ?></div>
             </div>

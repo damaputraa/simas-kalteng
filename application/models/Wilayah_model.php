@@ -38,7 +38,7 @@ class Wilayah_model extends CI_Model
 
     public function get_kecamatan($id)
     {
-        $this->db->select('kc.*, k.nama AS kabupaten_nama, k.kode_simas AS kab_kode_simas');
+        $this->db->select('kc.*, k.nama AS kabupaten_nama, k.kode_dmi AS kab_kode_dmi');
         $this->db->from('kecamatan kc');
         $this->db->join('kabupaten_kota k', 'k.id = kc.kabupaten_kota_id', 'inner');
         $this->db->where('kc.id', (int)$id);

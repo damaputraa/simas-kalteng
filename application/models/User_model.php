@@ -5,11 +5,16 @@ class User_model extends CI_Model
 {
     private function _base_select()
     {
-        $this->db->select('u.*, r.slug AS role_slug, r.nama AS role_nama, k.nama AS kabupaten_nama, kc.nama AS kecamatan_nama');
+        $this->db->select(
+            'u.*, r.slug AS role_slug, r.nama AS role_nama, ' .
+            'k.nama AS kabupaten_nama, kc.nama AS kecamatan_nama, ' .
+            'ri.nama AS masjid_nama, ri.kode_registrasi AS masjid_kode, ri.slug AS masjid_slug'
+        );
         $this->db->from('users u');
         $this->db->join('roles r', 'r.id = u.role_id', 'inner');
         $this->db->join('kabupaten_kota k', 'k.id = u.kabupaten_kota_id', 'left');
         $this->db->join('kecamatan kc', 'kc.id = u.kecamatan_id', 'left');
+        $this->db->join('rumah_ibadah ri', 'ri.id = u.rumah_ibadah_id', 'left');
     }
 
     public function get_by_login($identifier)
@@ -44,6 +49,7 @@ class User_model extends CI_Model
                 ->like('u.nama_lengkap', $q)
                 ->or_like('u.username', $q)
                 ->or_like('u.email', $q)
+                ->or_like('ri.nama', $q)
                 ->group_end();
         }
         $this->db->order_by('u.role_id', 'ASC');
@@ -75,7 +81,7 @@ class User_model extends CI_Model
     }
 
     // ---------- Proteksi brute-force ----------
-    const MAX_FAILED = 5;
+    const MAX_FAILED   = 5;
     const LOCK_MINUTES = 15;
 
     public function failed_attempts($ip, $identifier)
@@ -98,7 +104,6 @@ class User_model extends CI_Model
             'identifier' => mb_substr(mb_strtolower($identifier), 0, 120),
             'success'    => $success ? 1 : 0
         ));
-        // bersihkan data lama (> 7 hari)
         $this->db->where('created_at <', date('Y-m-d H:i:s', time() - 7 * 86400))->delete('login_attempts');
     }
 

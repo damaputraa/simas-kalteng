@@ -1,17 +1,20 @@
 /**
- * SIMAS Kalimantan Tengah — Executive Admin Panel Interactions
+ * PW DMI Prov Kalteng — Executive Admin Panel Interactions
  * - Collapsible Desktop Sidebar (persisted in localStorage)
  * - Global Command Palette (Ctrl+K) with live scoped Masjid/Mushalla search
  * - Custom Confirm Modal (replaces native browser confirm())
  * - Live Client-Side Table Filter helper ([data-table-filter])
- * - Auto-dismissing Toast Alerts
+ * - Interactive File Input Preview Pill & Drag-Drop Dropzone
+ * - Submit Button Loading State (prevents accidental double submit)
+ * - Smooth KPI Count-Up & Section Scroll-Spy
+ * - Auto-dismissing Toast Alerts & Password Strength Meter
  */
 (function (window, $) {
   'use strict';
 
   var AdminUI = {
     initSidebarToggle: function () {
-      var key = 'simas_adm_sidebar_collapsed';
+      var key = 'dmi_adm_sidebar_collapsed';
       if (window.localStorage && localStorage.getItem(key) === '1' && window.innerWidth >= 992) {
         $('body').addClass('adm-sidebar-collapsed');
       }
@@ -26,10 +29,6 @@
       });
     },
 
-    /**
-     * Intercepts any <form data-confirm="..."> or button [data-confirm-action]
-     * and displays a clean Bootstrap 5 Confirmation Modal instead of window.confirm().
-     */
     initConfirmModal: function () {
       var modalEl = document.getElementById('admConfirmModal');
       if (!modalEl) return;
@@ -68,9 +67,6 @@
       });
     },
 
-    /**
-     * Global Quick Search & Jump Command Palette (Ctrl+K / Cmd+K)
-     */
     initCommandPalette: function () {
       var modalEl = document.getElementById('admCommandModal');
       if (!modalEl) return;
@@ -101,7 +97,6 @@
         var q = $(this).val().trim();
         var ql = q.toLowerCase();
 
-        // Filter static quick-navigation links
         $staticList.find('a').each(function () {
           var txt = $(this).text().toLowerCase();
           $(this).toggle(!ql || txt.indexOf(ql) !== -1);
@@ -128,13 +123,13 @@
               for (var i = 0; i < items.length; i++) {
                 var it = items[i];
                 html += '<a href="' + SimasApp.escapeHtml(it.url) + '">' +
-                  '<div class="d-flex align-items-center gap-2 min-width-0">' +
+                  '<div class="d-flex align-items-center gap-2 min-w-0">' +
                   '<i class="fa-solid ' + (it.jenis === 'Mushalla' ? 'fa-star-and-crescent text-warning' : 'fa-mosque text-success') + '"></i>' +
-                  '<div class="text-truncate">' +
+                  '<div class="text-truncate min-w-0">' +
                   '<div class="fw-semibold text-truncate">' + SimasApp.escapeHtml(it.nama) + '</div>' +
-                  '<div class="text-muted" style="font-size:0.74rem;">' + SimasApp.escapeHtml(it.nomor_id_simas) + ' &bull; ' + SimasApp.escapeHtml(it.wilayah) + '</div>' +
+                  '<div class="text-muted text-truncate" style="font-size:0.74rem;">' + SimasApp.escapeHtml(it.kode_registrasi) + ' &bull; ' + SimasApp.escapeHtml(it.wilayah) + '</div>' +
                   '</div></div>' +
-                  '<span class="badge bg-light text-secondary border">' + SimasApp.escapeHtml(it.status) + '</span>' +
+                  '<span class="badge bg-light text-secondary border flex-shrink-0">' + SimasApp.escapeHtml(it.status) + '</span>' +
                   '</a>';
               }
               $remoteList.html(html);
@@ -146,9 +141,6 @@
       });
     },
 
-    /**
-     * Instant live filter on simple HTML tables via data-table-filter="#tableId"
-     */
     initTableFilter: function () {
       $(document).on('input', '[data-table-filter]', function () {
         var target = $(this).attr('data-table-filter');
@@ -161,9 +153,6 @@
       });
     },
 
-    /**
-     * Auto-show & auto-dismiss Bootstrap Toasts
-     */
     initToasts: function () {
       $('.adm-toast-auto').each(function () {
         var t = new bootstrap.Toast(this, { delay: 4500 });
@@ -171,9 +160,6 @@
       });
     },
 
-    /**
-     * Password strength meter for inputs with [data-pw-meter="#meterEl"]
-     */
     initPasswordMeter: function () {
       $(document).on('input', '[data-pw-meter]', function () {
         var val = $(this).val();
@@ -191,13 +177,167 @@
         if (/[^A-Za-z0-9]/.test(val)) score++;
 
         var labels = ['Sangat Lemah', 'Lemah', 'Cukup', 'Kuat', 'Sangat Kuat'];
-        var colors = ['#dc2626', '#ea580c', '#d97706', '#005f54', '#059669'];
+        var colors = ['#b91c1c', '#c2410c', '#b45309', '#005f54', '#047857'];
         var idx = Math.max(0, Math.min(4, score - 1));
         var pct = Math.min(100, score * 20);
         $target.html(
           '<div class="d-flex justify-content-between small mt-1"><span style="color:' + colors[idx] + ';font-weight:600;">Kekuatan: ' + labels[idx] + '</span></div>' +
-          '<div class="progress mt-1" style="height:4px;"><div class="progress-bar" style="width:' + pct + '%;background:' + colors[idx] + ';"></div></div>'
+          '<div class="progress mt-1" style="height:5px;border-radius:99px;"><div class="progress-bar" style="width:' + pct + '%;background:' + colors[idx] + ';border-radius:99px;"></div></div>'
         );
+      });
+    },
+
+    /**
+     * Interactive file selection badge + dropzone drag feedback
+     */
+    initFileFeedback: function () {
+      function formatSize(bytes) {
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / 1048576).toFixed(2) + ' MB';
+      }
+
+      $(document).on('change', 'input[type="file"].form-control', function () {
+        var files = this.files;
+        var $input = $(this);
+        $input.next('.adm-file-feedback').remove();
+        if (!files || !files.length) return;
+
+        var totalBytes = 0;
+        for (var i = 0; i < files.length; i++) totalBytes += files[i].size;
+        var label = files.length === 1
+          ? files[0].name + ' (' + formatSize(totalBytes) + ')'
+          : files.length + ' berkas dipilih (' + formatSize(totalBytes) + ')';
+
+        $('<div class="adm-file-feedback"><i class="fa-solid fa-paperclip"></i><span></span></div>')
+          .find('span').text(label).end()
+          .insertAfter($input);
+      });
+
+      var $dz = $('#fotoDropzone');
+      if ($dz.length) {
+        $dz.on('dragover dragenter', function (e) {
+          e.preventDefault();
+          $dz.addClass('is-dragover');
+        }).on('dragleave dragend drop', function (e) {
+          e.preventDefault();
+          $dz.removeClass('is-dragover');
+        }).on('drop', function (e) {
+          var dt = e.originalEvent && e.originalEvent.dataTransfer;
+          if (dt && dt.files && dt.files.length) {
+            var input = document.getElementById('inpFotos');
+            if (input) {
+              input.files = dt.files;
+              $(input).trigger('change');
+            }
+          }
+        });
+      }
+    },
+
+    /**
+     * Subtle loading state on POST form submission to prevent double-clicks
+     */
+    initSubmitLoading: function () {
+      $(document).on('submit', 'form[method="post"]', function () {
+        var $form = $(this);
+        if ($form.attr('data-confirm') && $form.data('confirmed') !== true) return;
+        if ($form.attr('target') === '_blank' || $form.attr('data-no-loading') === '1') return;
+
+        var $btn = $form.find('button[type="submit"]').not(':disabled').first();
+        if (!$btn.length || $btn.hasClass('btn-outline-danger')) return;
+        if (!$btn.data('orig-html')) {
+          $btn.data('orig-html', $btn.html());
+        }
+        $btn.prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin me-1"></i>Memproses...');
+      });
+
+      $(window).on('pageshow', function () {
+        $('button[type="submit"]').each(function () {
+          var orig = $(this).data('orig-html');
+          if (orig) {
+            $(this).prop('disabled', false).html(orig);
+          }
+        });
+      });
+    },
+
+    /**
+     * Smooth KPI counter animation for integer dashboard cards
+     */
+    initCountUp: function () {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      $('.adm-stat-value[data-countup]').each(function () {
+        var $el = $(this);
+        var raw = String($el.attr('data-countup') || '').replace(/[^\d]/g, '');
+        var target = parseInt(raw, 10);
+        if (isNaN(target) || target <= 0) return;
+
+        var duration = 480;
+        var start = performance.now();
+        function step(now) {
+          var progress = Math.min(1, (now - start) / duration);
+          var eased = 1 - Math.pow(1 - progress, 3);
+          var val = Math.round(target * eased);
+          $el.text(val.toLocaleString('id-ID'));
+          if (progress < 1) {
+            requestAnimationFrame(step);
+          }
+        }
+        requestAnimationFrame(step);
+      });
+    },
+
+    /**
+     * Active scroll-spy on form right-rail section navigation
+     */
+    initSectionNav: function () {
+      var $navLinks = $('.adm-section-nav a[href^="#"]');
+      if (!$navLinks.length) return;
+
+      $navLinks.on('click', function () {
+        $navLinks.removeClass('active');
+        $(this).addClass('active');
+      });
+
+      var sections = $navLinks.map(function () {
+        var id = $(this).attr('href');
+        var el = document.querySelector(id);
+        return el ? { id: id, el: el } : null;
+      }).get();
+
+      if (!sections.length) return;
+
+      $(window).on('scroll.admSpy', function () {
+        var scrollPos = $(window).scrollTop() + 130;
+        var current = sections[0].id;
+        for (var i = 0; i < sections.length; i++) {
+          if ($(sections[i].el).offset().top <= scrollPos) {
+            current = sections[i].id;
+          }
+        }
+        $navLinks.removeClass('active').filter('[href="' + current + '"]').addClass('active');
+      });
+    },
+
+    /**
+     * Flash-highlight target card when inline master edit button is clicked
+     */
+    flashCard: function (selector) {
+      var $card = $(selector).closest('.card, .adm-card');
+      if (!$card.length) return;
+      $card.removeClass('adm-flash-ring');
+      void $card[0].offsetWidth;
+      $card.addClass('adm-flash-ring');
+      if (window.innerWidth < 992) {
+        $('html, body').animate({ scrollTop: Math.max(0, $card.offset().top - 84) }, 260);
+      }
+    },
+
+    initTooltips: function () {
+      if (typeof bootstrap === 'undefined' || !bootstrap.Tooltip) return;
+      document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) {
+        new bootstrap.Tooltip(el);
       });
     }
   };
@@ -209,6 +349,11 @@
     AdminUI.initTableFilter();
     AdminUI.initToasts();
     AdminUI.initPasswordMeter();
+    AdminUI.initFileFeedback();
+    AdminUI.initSubmitLoading();
+    AdminUI.initCountUp();
+    AdminUI.initSectionNav();
+    AdminUI.initTooltips();
   });
 
   window.AdminUI = AdminUI;

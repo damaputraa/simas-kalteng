@@ -15,7 +15,7 @@ class Statistik extends Public_Controller
         $rekap = $this->Rumah_ibadah_model->get_rekap_per_kabupaten(TRUE);
         $data = array(
             'active_menu' => 'data',
-            'page_title'  => 'Statistik Masjid & Mushalla - SIMAS Kalimantan Tengah',
+            'page_title'  => 'Statistik Masjid & Mushalla - PW DMI Prov Kalteng',
             'stats'       => $this->Rumah_ibadah_model->get_summary_stats(NULL, TRUE),
             'chart_kab'   => $this->Rumah_ibadah_model->get_chart_per_kabupaten(NULL, TRUE),
             'tipologis'   => $rekap['tipologis'],
@@ -35,7 +35,7 @@ class Statistik extends Public_Controller
         $rekap = $this->Rumah_ibadah_model->get_rekap_per_kecamatan((int)$kabupaten_kota_id, TRUE);
         $data = array(
             'active_menu' => 'data',
-            'page_title'  => 'Statistik ' . $kab->nama . ' - SIMAS Kalimantan Tengah',
+            'page_title'  => 'Statistik ' . $kab->nama . ' - PW DMI Prov Kalteng',
             'kabupaten'   => $kab,
             'tipologis'   => $rekap['tipologis'],
             'rows'        => $rekap['rows']
@@ -54,7 +54,7 @@ class Statistik extends Public_Controller
         $kel_rows = $this->Rumah_ibadah_model->get_rekap_per_kelurahan((int)$kecamatan_id, TRUE);
         $data = array(
             'active_menu' => 'data',
-            'page_title'  => 'Statistik Kec. ' . $kec->nama . ' - SIMAS Kalimantan Tengah',
+            'page_title'  => 'Statistik Kec. ' . $kec->nama . ' - PW DMI Prov Kalteng',
             'kecamatan'   => $kec,
             'rows'        => $kel_rows
         );

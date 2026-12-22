@@ -32,7 +32,7 @@ class Xlsx_exporter
 
     public function download($filename, $title, $subtitle, $headers, $rows)
     {
-        $tmp = tempnam(sys_get_temp_dir(), 'simas_xlsx_');
+        $tmp = tempnam(sys_get_temp_dir(), 'dmi_xlsx_');
         $ok = $this->build_to_file($tmp, $title, $subtitle, $headers, $rows);
         if (!$ok || !is_file($tmp)) {
             show_error('Gagal membuat file Excel (.xlsx).', 500);
@@ -212,7 +212,7 @@ class Xlsx_exporter
         return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
   <sheets>
-    <sheet name="Rekap SIMAS Kalteng" sheetId="1" r:id="rId1"/>
+    <sheet name="Data PW DMI Kalteng" sheetId="1" r:id="rId1"/>
   </sheets>
 </workbook>';
     }

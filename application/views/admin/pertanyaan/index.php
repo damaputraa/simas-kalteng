@@ -1,6 +1,8 @@
-<div class="mb-3">
-  <h1 class="h4 fw-bold mb-1" style="letter-spacing:-0.02em;">Kelola FAQ Portal Publik</h1>
-  <p class="small text-muted mb-0">Atur pertanyaan dan jawaban yang tampil pada halaman FAQ publik.</p>
+<div class="adm-page-head">
+  <div>
+    <h1 class="adm-page-title">Kelola FAQ Portal Publik</h1>
+    <p class="adm-page-sub">Atur pertanyaan dan jawaban yang tampil pada halaman FAQ publik.</p>
+  </div>
 </div>
 
 <div class="row g-4">
@@ -32,7 +34,7 @@
     <div class="card">
       <div class="card-header d-flex justify-content-between align-items-center gap-2">
         <span class="fw-bold small">Daftar FAQ (<?= count($items) ?>)</span>
-        <input type="search" class="form-control form-control-sm" style="max-width:220px;" placeholder="Cari pertanyaan..." data-table-filter="#tblFaq">
+        <input type="search" class="form-control form-control-sm adm-data-search" style="max-width:220px;" placeholder="Cari pertanyaan..." data-table-filter="#tblFaq">
       </div>
       <div class="card-body p-0">
         <div class="table-responsive">
@@ -66,6 +68,7 @@ $(function() {
   $(".btn-edit-faq").on("click", function() {
     $("#fqId").val($(this).data("id")); $("#fqQ").val($(this).data("q")); $("#fqA").val($(this).data("a"));
     $("#fqU").val($(this).data("u")); $("#fqAct").prop("checked", parseInt($(this).data("act"), 10) === 1);
+    AdminUI.flashCard("#fqId");
   });
 });
 </script>';

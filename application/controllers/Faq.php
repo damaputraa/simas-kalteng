@@ -8,7 +8,7 @@ class Faq extends Public_Controller
         $this->load->model('Konten_model');
         $this->render('public/faq', array(
             'active_menu' => 'tentang',
-            'page_title'  => 'FAQ - SIMAS Kalimantan Tengah',
+            'page_title'  => 'FAQ - PW DMI Prov Kalteng',
             'faqs'        => $this->Konten_model->faq_active()
         ));
     }

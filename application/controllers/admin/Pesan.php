@@ -14,7 +14,7 @@ class Pesan extends Admin_Controller
     {
         $this->render_admin('admin/pesan/index', array(
             'active_menu' => 'pesan',
-            'page_title'  => 'Kotak Masuk Pesan Kontak - SIMAS Kalteng',
+            'page_title'  => 'Kotak Masuk Pesan Kontak',
             'items'       => $this->Konten_model->pesan_list()
         ));
     }

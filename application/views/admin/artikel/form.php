@@ -1,19 +1,24 @@
-<div class="d-flex justify-content-between align-items-end mb-3">
+<div class="adm-page-head">
   <div>
-    <h1 class="h4 fw-bold mb-1" style="letter-spacing:-0.02em;"><?= $item ? 'Edit Info Terkini' : 'Tulis Info Terkini Baru' ?></h1>
-    <p class="small text-muted mb-0">Lengkapi judul, ringkasan, isi berita, dan gambar utama.</p>
+    <h1 class="adm-page-title"><?= $item ? 'Edit Info Terkini' : 'Tulis Info Terkini Baru' ?></h1>
+    <p class="adm-page-sub">Lengkapi judul, ringkasan, isi berita, dan gambar utama.</p>
   </div>
-  <a href="<?= site_url('admin/artikel') ?>" class="btn btn-adm-ghost btn-sm px-3">&larr; Kembali</a>
+  <div class="adm-page-actions">
+    <a href="<?= site_url('admin/artikel') ?>" class="btn btn-adm-ghost btn-sm">&larr; Kembali</a>
+  </div>
 </div>
 
 <?php if (!empty($errors)): ?>
-  <div class="alert alert-danger border-0 rounded-3 small mb-3">
+  <div class="alert alert-danger small mb-4">
     <ul class="mb-0 ps-3"><?php foreach ($errors as $err): ?><li><?= e($err) ?></li><?php endforeach; ?></ul>
   </div>
 <?php endif; ?>
 
 <div class="card">
-  <div class="card-body p-4">
+  <div class="card-header">
+    <h2 class="adm-card-title"><i class="fa-solid fa-pen-nib text-success"></i>Konten Artikel / Berita</h2>
+  </div>
+  <div class="card-body">
     <form action="<?= $item ? site_url('admin/artikel/edit/' . (int)$item->id) : site_url('admin/artikel/tambah') ?>" method="post" enctype="multipart/form-data" class="row g-3">
       <?= csrf_field() ?>
       <div class="col-md-8"><label class="form-label small">Judul Berita <span class="text-danger">*</span></label><input type="text" name="judul" class="form-control" value="<?= e($item ? $item->judul : set_value('judul')) ?>" required></div>

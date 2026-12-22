@@ -1,0 +1,184 @@
+<?php
+$is_super = ($current_user->role_slug === 'super_admin');
+$qs_export = http_build_query(array_filter(array(
+    'rumah_ibadah_id' => $filters['rumah_ibadah_id'],
+    'jabatan'         => $filters['jabatan']
+)));
+?>
+
+<div class="adm-page-head">
+  <div>
+    <h1 class="adm-page-title">Data SDM, Pengurus &amp; Kaum / Marbot Masjid</h1>
+    <p class="adm-page-sub">Kelola data diri lengkap &amp; foto Takmir, Imam, Khatib, Muadzin, Kaum/Marbot, Guru TPQ &amp; Remaja Masjid (dukung Export &amp; Import Excel/CSV)</p>
+  </div>
+  <div class="adm-page-actions">
+    <div class="btn-group btn-group-sm">
+      <a href="<?= site_url('admin/sdm/export-excel') . ($qs_export ? '?' . $qs_export : '') ?>" class="btn btn-adm-ghost"><i class="fa-solid fa-file-excel text-success"></i>Excel</a>
+      <a href="<?= site_url('admin/sdm/export-csv') . ($qs_export ? '?' . $qs_export : '') ?>" class="btn btn-adm-ghost"><i class="fa-solid fa-file-csv" style="color:var(--adm-warning);"></i>CSV</a>
+    </div>
+    <button type="button" class="btn btn-adm-ghost btn-sm" data-bs-toggle="modal" data-bs-target="#modalImportSdm">
+      <i class="fa-solid fa-file-import text-primary"></i>Impor / Template
+    </button>
+    <a href="<?= site_url('admin/sdm/tambah') ?>" class="btn btn-adm-primary btn-sm">
+      <i class="fa-solid fa-user-plus"></i>Tambah SDM
+    </a>
+  </div>
+</div>
+
+<!-- Filter Bar -->
+<div class="adm-card mb-4">
+  <div class="adm-card-body py-3">
+    <form method="get" action="<?= site_url('admin/sdm') ?>" class="row g-3 align-items-end">
+      <?php if ($is_super): ?>
+        <div class="col-sm-6 col-lg-4">
+          <label class="form-label mb-1">Masjid / Mushalla</label>
+          <select name="rumah_ibadah_id" class="form-select form-select-sm">
+            <option value="">-- Semua Masjid/Mushalla --</option>
+            <?php foreach ($masjids as $m): ?>
+              <option value="<?= (int)$m->id ?>" <?= ((int)$filters['rumah_ibadah_id'] === (int)$m->id) ? 'selected' : '' ?>><?= e($m->nama) ?> (<?= e($m->kabupaten_nama) ?>)</option>
+            <?php endforeach; ?>
+          </select>
+        </div>
+      <?php endif; ?>
+      <div class="col-sm-6 col-lg-<?= $is_super ? '3' : '4' ?>">
+        <label class="form-label mb-1">Jabatan / Peran</label>
+        <select name="jabatan" class="form-select form-select-sm">
+          <option value="">-- Semua Jabatan --</option>
+          <?php foreach ($jabatan_options as $jb): ?>
+            <option value="<?= e($jb) ?>" <?= ($filters['jabatan'] === $jb) ? 'selected' : '' ?>><?= e($jb) ?></option>
+          <?php endforeach; ?>
+        </select>
+      </div>
+      <div class="col-sm-8 col-lg-<?= $is_super ? '3' : '5' ?>">
+        <label class="form-label mb-1">Cari Nama / NIK / HP</label>
+        <input type="text" name="q" class="form-control form-control-sm" value="<?= e($filters['q']) ?>" placeholder="Ketik nama, NIK, atau nomor HP...">
+      </div>
+      <div class="col-sm-4 col-lg-<?= $is_super ? '2' : '3' ?> d-flex gap-2">
+        <button type="submit" class="btn btn-adm-primary btn-sm flex-fill"><i class="fa-solid fa-filter"></i>Filter</button>
+        <a href="<?= site_url('admin/sdm') ?>" class="btn btn-adm-ghost btn-sm" title="Reset Filter">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Table -->
+<div class="adm-card">
+  <div class="adm-card-head">
+    <h2 class="adm-card-title">Daftar Personel Terdata (<?= count($items) ?> Orang)</h2>
+    <div class="d-flex gap-2 small">
+      <a href="<?= site_url('admin/sdm/template-excel') ?>" class="text-success text-decoration-none fw-semibold"><i class="fa-solid fa-download me-1"></i>Template Excel</a>
+      <span class="text-muted">|</span>
+      <a href="<?= site_url('admin/sdm/template-csv') ?>" class="text-secondary text-decoration-none fw-semibold"><i class="fa-solid fa-download me-1"></i>Template CSV</a>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle adm-table mb-0 small">
+      <thead>
+        <tr>
+          <th>Personel &amp; Foto</th>
+          <th>Jabatan</th>
+          <?php if ($is_super): ?><th>Masjid / Mushalla</th><?php endif; ?>
+          <th>Identitas (NIK / HP)</th>
+          <th>Pendidikan &amp; Sertifikasi</th>
+          <th>Masa Bakti</th>
+          <th class="text-end">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <?php if (empty($items)): ?>
+          <tr><td colspan="<?= $is_super ? 7 : 6 ?>" class="text-center py-5 text-muted">Belum ada data SDM tercatat. Klik <strong>Tambah SDM</strong> atau gunakan fitur <strong>Impor Excel/CSV</strong>.</td></tr>
+        <?php else: ?>
+          <?php foreach ($items as $s):
+            $av = avatar_sdm_url($s->foto_path);
+            $ini = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $s->nama_lengkap), 0, 2) ?: 'SD');
+          ?>
+            <tr>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <?php if ($av !== ''): ?>
+                    <img src="<?= e($av) ?>" alt="" class="rounded-circle border" style="width:40px;height:40px;object-fit:cover;">
+                  <?php else: ?>
+                    <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white flex-shrink-0" style="width:40px;height:40px;background:#00695c;font-size:0.78rem;"><?= e($ini) ?></div>
+                  <?php endif; ?>
+                  <div>
+                    <div class="fw-bold text-dark"><?= e($s->nama_lengkap) ?></div>
+                    <div class="text-muted" style="font-size:0.74rem;"><?= ($s->jenis_kelamin === 'P') ? 'Perempuan' : 'Laki-laki' ?><?= $s->alamat ? ' &bull; ' . e(mb_strimwidth($s->alamat, 0, 45, '...')) : '' ?></div>
+                  </div>
+                </div>
+              </td>
+              <td><span class="badge bg-success-subtle text-success border border-success-subtle"><?= e($s->jabatan) ?></span></td>
+              <?php if ($is_super): ?>
+                <td><div class="fw-semibold"><?= e($s->masjid_nama) ?></div><div class="text-muted" style="font-size:0.74rem;"><?= e($s->kabupaten_nama) ?></div></td>
+              <?php endif; ?>
+              <td>
+                <div class="font-monospace" style="font-size:0.78rem;">NIK: <?= e($s->nik ?: '-') ?></div>
+                <div class="text-muted" style="font-size:0.76rem;"><i class="fa-solid fa-phone me-1"></i><?= e($s->no_hp ?: '-') ?></div>
+              </td>
+              <td>
+                <div><?= e($s->pendidikan ?: '-') ?></div>
+                <?php if ($s->sertifikasi): ?><div class="text-muted" style="font-size:0.74rem;"><i class="fa-solid fa-award text-warning me-1"></i><?= e($s->sertifikasi) ?></div><?php endif; ?>
+              </td>
+              <td><?= e($s->masa_bakti ?: '-') ?></td>
+              <td class="text-end text-nowrap">
+                <div class="d-inline-flex gap-1">
+                  <a href="<?= site_url('admin/sdm/edit/' . (int)$s->id) ?>" class="btn btn-outline-success adm-action-btn" title="Edit"><i class="fa-solid fa-pen"></i></a>
+                  <form action="<?= site_url('admin/sdm/hapus/' . (int)$s->id) ?>" method="post" class="d-inline" data-confirm="Hapus data SDM <?= e($s->nama_lengkap) ?>?">
+                    <?= csrf_field() ?>
+                    <button type="submit" class="btn btn-outline-danger adm-action-btn" title="Hapus"><i class="fa-solid fa-trash"></i></button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          <?php endforeach; ?>
+        <?php endif; ?>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Import Excel / CSV SDM -->
+<div class="modal fade" id="modalImportSdm" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header">
+        <h5 class="modal-title h6 fw-bold"><i class="fa-solid fa-file-import me-2 text-success"></i>Impor Data SDM &amp; Marbot (Excel / CSV)</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+      <form action="<?= site_url('admin/sdm/import') ?>" method="post" enctype="multipart/form-data">
+        <?= csrf_field() ?>
+        <div class="modal-body small">
+          <div class="p-3 rounded-3 border bg-light mb-3">
+            <div class="fw-bold mb-1">1. Unduh Template Resmi Terlebih Dahulu</div>
+            <p class="text-muted mb-2">Isi daftar nama pengurus, imam, khatib, muadzin, dan kaum/marbot pada template lalu unggah kembali. Jika NIK sama sudah ada di masjid yang sama, data otomatis diperbarui.</p>
+            <div class="d-flex gap-2">
+              <a href="<?= site_url('admin/sdm/template-excel') ?>" class="btn btn-outline-success btn-sm"><i class="fa-solid fa-file-excel me-1"></i>Template Excel (.xlsx)</a>
+              <a href="<?= site_url('admin/sdm/template-csv') ?>" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-file-csv me-1"></i>Template CSV (.csv)</a>
+            </div>
+          </div>
+
+          <?php if ($is_super): ?>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">2. Pilih Masjid / Mushalla Tujuan <span class="text-danger">*</span></label>
+              <select name="rumah_ibadah_id" class="form-select form-select-sm" required>
+                <option value="">-- Pilih Masjid/Mushalla --</option>
+                <?php foreach ($masjids as $m): ?>
+                  <option value="<?= (int)$m->id ?>"><?= e($m->nama) ?> (<?= e($m->kabupaten_nama) ?>)</option>
+                <?php endforeach; ?>
+              </select>
+            </div>
+          <?php endif; ?>
+
+          <div class="mb-2">
+            <label class="form-label fw-semibold">Pilih Berkas Excel (.xlsx) atau CSV (.csv) <span class="text-danger">*</span></label>
+            <input type="file" name="file_import" class="form-control form-control-sm" accept=".xlsx,.csv" required>
+            <div class="form-text">Maksimal ukuran file 4 MB. Foto profil tiap personel dapat ditambahkan melalui tombol Edit setelah impor.</div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-adm-ghost btn-sm" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-adm-primary btn-sm px-3"><i class="fa-solid fa-upload me-1"></i>Mulai Impor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

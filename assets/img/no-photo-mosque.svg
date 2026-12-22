@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Ilustrasi Masjid SIMAS Kalimantan Tengah">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Ilustrasi Masjid PW DMI Prov Kalteng">
   <defs>
     <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#0F5132"/>
@@ -39,5 +39,5 @@
     <path d="M485,330 L485,295 C485,282 520,282 520,295 L520,330 Z" fill="#0F5132"/>
   </g>
   <rect x="160" y="330" width="480" height="8" rx="4" fill="url(#gold)"/>
-  <text x="400" y="378" text-anchor="middle" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="600" letter-spacing="2">SIMAS KALIMANTAN TENGAH</text>
+  <text x="400" y="378" text-anchor="middle" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="600" letter-spacing="2">PW DMI PROV KALTENG</text>
 </svg>

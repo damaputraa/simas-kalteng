@@ -1,6 +1,8 @@
-<div class="mb-3">
-  <h1 class="h4 fw-bold mb-1" style="letter-spacing:-0.02em;">Master Tipologi Masjid &amp; Mushalla</h1>
-  <p class="small text-muted mb-0">Atur klasifikasi tipologi, kode SIMAS, serta warna pin marker pada peta sebaran.</p>
+<div class="adm-page-head">
+  <div>
+    <h1 class="adm-page-title">Master Tipologi Masjid &amp; Mushalla</h1>
+    <p class="adm-page-sub">Atur klasifikasi tipologi, kode DMI, serta warna pin marker pada peta sebaran.</p>
+  </div>
 </div>
 
 <div class="row g-4">
@@ -17,8 +19,8 @@
               <select name="jenis" id="tJenis" class="form-select form-select-sm" required><option value="Masjid">Masjid</option><option value="Mushalla">Mushalla</option></select>
             </div>
             <div class="col-5">
-              <label class="form-label small">Kode SIMAS</label>
-              <input type="text" name="kode_simas" id="tKode" class="form-control form-control-sm" maxlength="2" required>
+              <label class="form-label small">Kode DMI</label>
+              <input type="text" name="kode_dmi" id="tKode" class="form-control form-control-sm" maxlength="2" required>
             </div>
           </div>
           <div class="mb-2"><label class="form-label small">Nama Tipologi</label><input type="text" name="nama" id="tNama" class="form-control form-control-sm" required></div>
@@ -46,7 +48,7 @@
     <div class="card">
       <div class="card-header d-flex justify-content-between align-items-center gap-2">
         <span class="fw-bold small">Daftar Tipologi (<?= count($items) ?>)</span>
-        <input type="search" class="form-control form-control-sm" style="max-width:220px;" placeholder="Cari tipologi..." data-table-filter="#tblTipologi">
+        <input type="search" class="form-control form-control-sm adm-data-search" style="max-width:220px;" placeholder="Cari tipologi..." data-table-filter="#tblTipologi">
       </div>
       <div class="card-body p-0">
         <div class="table-responsive">
@@ -56,7 +58,7 @@
               <?php foreach ($items as $it): ?>
                 <tr>
                   <td><span class="badge <?= $it->jenis === 'Masjid' ? 'badge-simas-emerald' : 'badge-simas-gold' ?>"><?= e($it->jenis) ?></span></td>
-                  <td class="font-monospace"><?= e($it->kode_simas) ?></td>
+                  <td class="font-monospace"><?= e($it->kode_dmi) ?></td>
                   <td>
                     <div class="d-flex align-items-center gap-2 fw-semibold text-dark">
                       <span class="simas-color-dot" style="background:<?= e($it->warna ?: '#00897B') ?>;"></span>
@@ -66,7 +68,7 @@
                   </td>
                   <td><span class="badge bg-light text-dark border"><?= (int)$it->total_digunakan ?> data</span></td>
                   <td class="text-center text-nowrap">
-                    <button type="button" class="btn btn-adm-ghost btn-sm py-0 px-2 btn-edit-tip" data-id="<?= (int)$it->id ?>" data-jenis="<?= e($it->jenis) ?>" data-kode="<?= e($it->kode_simas) ?>" data-nama="<?= e($it->nama) ?>" data-color="<?= e($it->badge_color) ?>" data-warna="<?= e($it->warna) ?>" data-urutan="<?= (int)$it->urutan ?>" data-desk="<?= e($it->deskripsi) ?>"><i class="fa-solid fa-pen"></i></button>
+                    <button type="button" class="btn btn-adm-ghost btn-sm py-0 px-2 btn-edit-tip" data-id="<?= (int)$it->id ?>" data-jenis="<?= e($it->jenis) ?>" data-kode="<?= e($it->kode_dmi) ?>" data-nama="<?= e($it->nama) ?>" data-color="<?= e($it->badge_color) ?>" data-warna="<?= e($it->warna) ?>" data-urutan="<?= (int)$it->urutan ?>" data-desk="<?= e($it->deskripsi) ?>"><i class="fa-solid fa-pen"></i></button>
                     <form action="<?= site_url('admin/master/tipologi-hapus/' . (int)$it->id) ?>" method="post" class="d-inline" data-confirm="Hapus tipologi <?= e($it->nama) ?>?" data-confirm-title="Hapus Tipologi?">
                       <?= csrf_field() ?><button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2"><i class="fa-solid fa-trash"></i></button>
                     </form>
@@ -88,6 +90,7 @@ $(function() {
     $("#tId").val($(this).data("id")); $("#tJenis").val($(this).data("jenis")); $("#tKode").val($(this).data("kode"));
     $("#tNama").val($(this).data("nama")); $("#tColor").val($(this).data("color")); $("#tWarna").val($(this).data("warna"));
     $("#tUrutan").val($(this).data("urutan")); $("#tDesk").val($(this).data("desk"));
+    AdminUI.flashCard("#tId");
   });
 });
 </script>';
