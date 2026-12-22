@@ -113,7 +113,7 @@
                   <?php if ($is_super): ?><td class="fw-semibold"><?= e($k->masjid_nama) ?></td><?php endif; ?>
                   <td><div class="fw-semibold"><?= e($k->kategori) ?></div><div class="text-muted" style="font-size:0.75rem;"><?= e($k->keterangan ?: '-') ?></div></td>
                   <td><?= ($k->jenis === 'pemasukan') ? '<span class="badge bg-success-subtle text-success">Masuk</span>' : '<span class="badge bg-danger-subtle text-danger">Keluar</span>' ?></td>
-                  <td class="text-end fw-bold <?= ($k->jenis === 'pemasukan') ? 'text-success' : 'text-danger' ?>"><?= format_rupiah($k->nominal) ?></td>
+                  <td class="text-end text-nowrap tabular-nums fw-bold <?= ($k->jenis === 'pemasukan') ? 'text-success' : 'text-danger' ?>"><?= format_rupiah($k->nominal) ?></td>
                   <td class="text-end">
                     <form action="<?= site_url('admin/kas/hapus/' . (int)$k->id) ?>" method="post" class="d-inline" data-confirm="Hapus transaksi kas ini?">
                       <?= csrf_field() ?>

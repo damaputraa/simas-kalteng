@@ -43,12 +43,12 @@ $is_masjid = ($role === 'admin_masjid');
       <div class="d-grid gap-2">
         <?php foreach (array_slice($pengumuman, 0, 2) as $pg): ?>
           <div class="adm-announce-item">
-            <div class="d-flex align-items-center gap-2 min-w-0 flex-grow-1">
+            <div class="adm-announce-main d-flex align-items-center gap-2 min-w-0 flex-grow-1">
               <?= badge_prioritas($pg->prioritas) ?>
               <?php if ((int)$pg->is_read === 0 && (int)$pg->created_by !== (int)$current_user->id): ?>
                 <span class="badge bg-danger text-white">Baru</span>
               <?php endif; ?>
-              <a href="<?= site_url('admin/pengumuman#pg-' . (int)$pg->id) ?>" class="fw-semibold text-dark text-decoration-none text-truncate min-w-0"><?= e($pg->judul) ?></a>
+              <a href="<?= site_url('admin/pengumuman#pg-' . (int)$pg->id) ?>" class="adm-announce-title fw-semibold text-dark text-decoration-none text-truncate min-w-0"><?= e($pg->judul) ?></a>
             </div>
             <span class="text-muted flex-shrink-0" style="font-size:0.76rem;"><?= e(format_tanggal_indo($pg->created_at)) ?></span>
           </div>
