@@ -13,7 +13,8 @@ class Sdm_model extends CI_Model
             'Sekretaris',
             'Bendahara',
             'Pengurus',
-            'Imam',
+            'Imam Tetap',
+            'Imam Pengganti',
             'Khatib',
             'Muadzin',
             'Marbot / Kaum',
@@ -57,7 +58,7 @@ class Sdm_model extends CI_Model
                 ->group_end();
         }
         $this->db->order_by('ri.nama', 'ASC');
-        $this->db->order_by("FIELD(s.jabatan,'Ketua Takmir','Sekretaris','Bendahara','Pengurus','Imam','Khatib','Muadzin','Marbot / Kaum','Guru Mengaji / TPQ','Remaja Masjid')", '', FALSE);
+        $this->db->order_by("FIELD(s.jabatan,'Ketua Takmir','Sekretaris','Bendahara','Pengurus','Imam Tetap','Imam Pengganti','Khatib','Muadzin','Marbot / Kaum','Guru Mengaji / TPQ','Remaja Masjid')", '', FALSE);
         $this->db->order_by('s.nama_lengkap', 'ASC');
         return $this->db->get()->result();
     }
@@ -69,7 +70,7 @@ class Sdm_model extends CI_Model
         if ($only_active) {
             $this->db->where('is_active', 1);
         }
-        $this->db->order_by("FIELD(jabatan,'Ketua Takmir','Sekretaris','Bendahara','Pengurus','Imam','Khatib','Muadzin','Marbot / Kaum','Guru Mengaji / TPQ','Remaja Masjid')", '', FALSE);
+        $this->db->order_by("FIELD(jabatan,'Ketua Takmir','Sekretaris','Bendahara','Pengurus','Imam Tetap','Imam Pengganti','Khatib','Muadzin','Marbot / Kaum','Guru Mengaji / TPQ','Remaja Masjid')", '', FALSE);
         $this->db->order_by('nama_lengkap', 'ASC');
         return $this->db->get()->result();
     }
@@ -145,12 +146,13 @@ class Sdm_model extends CI_Model
                   + (isset($map['Pengurus']) ? $map['Pengurus'] : 0);
 
         $upd = array(
-            'jumlah_pengurus'      => $pengurus,
-            'jumlah_imam'          => isset($map['Imam']) ? $map['Imam'] : 0,
-            'jumlah_khatib'        => isset($map['Khatib']) ? $map['Khatib'] : 0,
-            'jumlah_muadzin'       => isset($map['Muadzin']) ? $map['Muadzin'] : 0,
-            'jumlah_marbot'        => isset($map['Marbot / Kaum']) ? $map['Marbot / Kaum'] : 0,
-            'jumlah_remaja_masjid' => isset($map['Remaja Masjid']) ? $map['Remaja Masjid'] : 0
+            'jumlah_pengurus'       => $pengurus,
+            'jumlah_imam'           => isset($map['Imam Tetap']) ? $map['Imam Tetap'] : 0,
+            'jumlah_imam_pengganti' => isset($map['Imam Pengganti']) ? $map['Imam Pengganti'] : 0,
+            'jumlah_khatib'         => isset($map['Khatib']) ? $map['Khatib'] : 0,
+            'jumlah_muadzin'        => isset($map['Muadzin']) ? $map['Muadzin'] : 0,
+            'jumlah_marbot'         => isset($map['Marbot / Kaum']) ? $map['Marbot / Kaum'] : 0,
+            'jumlah_remaja_masjid'  => isset($map['Remaja Masjid']) ? $map['Remaja Masjid'] : 0
         );
         $this->db->where('id', $id)->update('rumah_ibadah', $upd);
     }
@@ -162,12 +164,18 @@ class Sdm_model extends CI_Model
     {
         $v = strtolower(trim((string)$raw));
         if ($v === '') return 'Pengurus';
+        foreach (self::jabatan_options() as $opt) {
+            if (strtolower($opt) === $v) return $opt;
+        }
+        if (strpos($v, 'pengganti') !== FALSE || strpos($v, 'badal') !== FALSE || strpos($v, 'cadangan') !== FALSE) {
+            return 'Imam Pengganti';
+        }
         $map = array(
             'ketua'       => 'Ketua Takmir',
             'takmir'      => 'Ketua Takmir',
             'sekretaris'  => 'Sekretaris',
             'bendahara'   => 'Bendahara',
-            'imam'        => 'Imam',
+            'imam'        => 'Imam Tetap',
             'khatib'      => 'Khatib',
             'khotib'      => 'Khatib',
             'muadzin'     => 'Muadzin',
@@ -180,9 +188,6 @@ class Sdm_model extends CI_Model
             'remaja'      => 'Remaja Masjid',
             'irmas'       => 'Remaja Masjid'
         );
-        foreach (self::jabatan_options() as $opt) {
-            if (strtolower($opt) === $v) return $opt;
-        }
         foreach ($map as $needle => $target) {
             if (strpos($v, $needle) !== FALSE) return $target;
         }

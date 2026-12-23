@@ -17,23 +17,23 @@ $pdf_url   = site_url('admin/laporan/export-pdf') . ($query_str ? '?' . $query_s
 
 <?php if (!empty($is_aggregate)): ?>
   <div class="card">
-    <div class="card-header"><span class="fw-bold small">Pratinjau Rekap Agregat per Kecamatan &mdash; <?= e($current_user->kabupaten_nama) ?></span></div>
-    <div class="card-body p-0">
+    <div class="card-header"><h2 class="adm-card-title"><i class="fa-solid fa-table text-success"></i>Pratinjau Rekap Agregat per Kecamatan &mdash; <?= e($current_user->kabupaten_nama) ?></h2></div>
+    <div class="card-body">
       <div class="table-responsive">
-        <table class="table table-hover align-middle small mb-0">
+        <table class="table table-hover align-middle adm-datatable w-100 small mb-0" data-dt-placeholder="Ketik nama kecamatan...">
           <thead><tr><th>No</th><th>Kecamatan</th><th class="text-end">Masjid</th><th class="text-end">Mushalla</th><th class="text-end">Total</th><th class="text-end">Terverifikasi</th><th class="text-end">Layak</th><th class="text-end">Renovasi</th><th class="text-end">Kapasitas</th></tr></thead>
           <tbody>
             <?php foreach ($aggregate_rows as $i => $ar): ?>
               <tr>
                 <td><?= $i + 1 ?></td>
-                <td class="fw-semibold"><?= e($ar->kecamatan_nama) ?></td>
-                <td class="text-end"><?= format_angka($ar->total_masjid) ?></td>
-                <td class="text-end"><?= format_angka($ar->total_mushalla) ?></td>
-                <td class="text-end fw-bold"><?= format_angka($ar->total_semua) ?></td>
-                <td class="text-end text-success"><?= format_angka($ar->terverifikasi) ?></td>
-                <td class="text-end"><?= format_angka($ar->kondisi_layak) ?></td>
-                <td class="text-end"><?= format_angka((int)$ar->kondisi_ringan + (int)$ar->kondisi_berat) ?></td>
-                <td class="text-end"><?= format_angka($ar->total_daya_tampung) ?></td>
+                <td class="fw-semibold text-dark"><?= e($ar->kecamatan_nama) ?></td>
+                <td class="text-end tabular-nums"><?= format_angka($ar->total_masjid) ?></td>
+                <td class="text-end tabular-nums"><?= format_angka($ar->total_mushalla) ?></td>
+                <td class="text-end tabular-nums fw-bold"><?= format_angka($ar->total_semua) ?></td>
+                <td class="text-end tabular-nums text-success"><?= format_angka($ar->terverifikasi) ?></td>
+                <td class="text-end tabular-nums"><?= format_angka($ar->kondisi_layak) ?></td>
+                <td class="text-end tabular-nums"><?= format_angka((int)$ar->kondisi_ringan + (int)$ar->kondisi_berat) ?></td>
+                <td class="text-end tabular-nums"><?= format_angka($ar->total_daya_tampung) ?></td>
               </tr>
             <?php endforeach; ?>
           </tbody>
@@ -73,16 +73,13 @@ $pdf_url   = site_url('admin/laporan/export-pdf') . ($query_str ? '?' . $query_s
   <div class="card">
     <div class="card-header">
       <h2 class="adm-card-title"><i class="fa-solid fa-table text-success"></i>Pratinjau Laporan (<?= count($rows) ?> baris)</h2>
-      <input type="search" class="form-control form-control-sm adm-data-search" style="max-width:250px;" placeholder="Cari di pratinjau..." data-table-filter="#tblLaporan">
     </div>
-    <div class="card-body p-0">
+    <div class="card-body">
       <div class="table-responsive">
-        <table id="tblLaporan" class="table table-hover align-middle small mb-0">
+        <table id="tblLaporan" class="table table-hover align-middle adm-datatable w-100 small mb-0" data-dt-placeholder="Ketik nama masjid, kode, tipologi, atau wilayah..." data-dt-empty="Tidak ada data sesuai filter.">
           <thead><tr><th>No</th><th>Kode Registrasi</th><th>Nama Masjid / Mushalla</th><th>Tipologi</th><th>Wilayah</th><th>Kondisi</th><th class="text-end">Kapasitas</th><th>Status</th></tr></thead>
           <tbody>
-            <?php if (empty($rows)): ?>
-              <tr><td colspan="8" class="text-center text-muted py-5">Tidak ada data sesuai filter.</td></tr>
-            <?php else: foreach ($rows as $i => $r): ?>
+            <?php foreach ($rows as $i => $r): ?>
               <tr>
                 <td><?= $i + 1 ?></td>
                 <td><span class="badge-simas-id"><?= e($r->kode_registrasi) ?></span></td>
@@ -90,10 +87,10 @@ $pdf_url   = site_url('admin/laporan/export-pdf') . ($query_str ? '?' . $query_s
                 <td><?= e($r->tipologi_nama) ?></td>
                 <td><?= e($r->kelurahan_nama) ?>, Kec. <?= e($r->kecamatan_nama) ?>, <?= e($r->kabupaten_nama) ?></td>
                 <td><?= badge_kondisi($r->kondisi_fisik) ?></td>
-                <td class="text-end tabular-nums"><?= format_angka($r->daya_tampung) ?></td>
+                <td class="text-end tabular-nums" data-order="<?= (int)$r->daya_tampung ?>"><?= format_angka($r->daya_tampung) ?></td>
                 <td><?= badge_verifikasi($r->status_verifikasi) ?></td>
               </tr>
-            <?php endforeach; endif; ?>
+            <?php endforeach; ?>
           </tbody>
         </table>
       </div>

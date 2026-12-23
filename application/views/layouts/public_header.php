@@ -19,7 +19,7 @@
   <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
   <link href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" rel="stylesheet">
   <link href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" rel="stylesheet">
-  <link href="<?= e(base_url('assets/css/simas.css')) ?>" rel="stylesheet">
+  <link href="<?= e(base_url('assets/css/simas.css')) ?>?v=<?= e(@filemtime(FCPATH . 'assets/css/simas.css') ?: '20261223') ?>" rel="stylesheet">
 </head>
 <body class="d-flex flex-column min-vh-100">
 
@@ -56,7 +56,7 @@
           </ul>
         </div>
 
-        <a href="<?= site_url('program') ?>" class="nav-item-link <?= ($active_menu === 'program') ? 'active' : '' ?>">Program DMI</a>
+        <a href="<?= site_url('tayangan') ?>" class="nav-item-link <?= ($active_menu === 'program') ? 'active' : '' ?>">Tayangan DMI</a>
 
         <div class="dropdown">
           <button class="dropdown-toggle <?= ($active_menu === 'pengajuan') ? 'active' : '' ?>" type="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -69,6 +69,8 @@
             <li><a class="dropdown-item" href="<?= site_url('unduh-data') ?>"><i class="fa-solid fa-download"></i>Unduh Data Terbuka</a></li>
           </ul>
         </div>
+
+        <a href="<?= site_url('artikel') ?>" class="nav-item-link <?= ($active_menu === 'artikel') ? 'active' : '' ?>">Artikel</a>
 
         <a href="<?= site_url('info-terkini') ?>" class="nav-item-link <?= ($active_menu === 'berita') ? 'active' : '' ?>">Info Terkini</a>
 
@@ -85,13 +87,13 @@
       </nav>
 
       <!-- Right Action Button & Mobile Drawer Toggle -->
-      <div class="d-flex align-items-center gap-2">
+      <div class="d-flex align-items-center gap-2 flex-shrink-0">
         <?php if (!empty($is_logged_in)): ?>
-          <a href="<?= site_url('admin/dashboard') ?>" class="btn btn-simas-gold btn-simas-shimmer btn-sm px-3 py-2 d-none d-sm-inline-flex align-items-center gap-1">
+          <a href="<?= site_url('admin/dashboard') ?>" class="btn btn-simas-gold btn-simas-shimmer btn-sm px-3 py-2 d-none d-sm-inline-flex align-items-center gap-1 text-nowrap flex-shrink-0">
             <i class="fa-solid fa-gauge-high"></i><span>Dashboard</span>
           </a>
         <?php else: ?>
-          <a href="<?= site_url('auth/login') ?>" class="btn btn-simas-gold btn-simas-shimmer btn-sm px-3 py-2 d-none d-sm-inline-flex align-items-center gap-1">
+          <a href="<?= site_url('auth/login') ?>" class="btn btn-simas-gold btn-simas-shimmer btn-sm px-3 py-2 d-none d-sm-inline-flex align-items-center gap-1 text-nowrap flex-shrink-0">
             <i class="fa-solid fa-right-to-bracket"></i><span>Login Admin</span>
           </a>
         <?php endif; ?>
@@ -126,13 +128,14 @@
     <a href="<?= site_url('peta') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-map-location-dot fa-fw me-2 text-warning"></i>Peta Sebaran</a>
     <a href="<?= site_url('galeri') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-images fa-fw me-2 text-warning"></i>Galeri Foto</a>
 
-    <div class="text-warning text-uppercase fw-bold px-3 pt-2" style="font-size:0.7rem; letter-spacing:0.08em;">Program &amp; Layanan</div>
-    <a href="<?= site_url('program') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-brands fa-youtube fa-fw me-2 text-warning"></i>Program PW DMI</a>
+    <div class="text-warning text-uppercase fw-bold px-3 pt-2" style="font-size:0.7rem; letter-spacing:0.08em;">Tayangan &amp; Layanan</div>
+    <a href="<?= site_url('tayangan') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-brands fa-youtube fa-fw me-2 text-warning"></i>Tayangan DMI</a>
     <a href="<?= site_url('pengajuan') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-file-arrow-up fa-fw me-2 text-warning"></i>Pengajuan &amp; Kirim Berkas</a>
     <a href="<?= site_url('pengajuan/cek-status') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-magnifying-glass fa-fw me-2 text-warning"></i>Cek Status Pengajuan</a>
     <a href="<?= site_url('unduh-data') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-download fa-fw me-2 text-warning"></i>Unduh Data Terbuka</a>
 
-    <div class="text-warning text-uppercase fw-bold px-3 pt-2" style="font-size:0.7rem; letter-spacing:0.08em;">Informasi</div>
+    <div class="text-warning text-uppercase fw-bold px-3 pt-2" style="font-size:0.7rem; letter-spacing:0.08em;">Publikasi &amp; Informasi</div>
+    <a href="<?= site_url('artikel') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-book-open fa-fw me-2 text-warning"></i>Artikel</a>
     <a href="<?= site_url('info-terkini') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-newspaper fa-fw me-2 text-warning"></i>Info Terkini</a>
     <a href="<?= site_url('tentang') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-circle-info fa-fw me-2 text-warning"></i>Tentang PW DMI</a>
     <a href="<?= site_url('faq') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-circle-question fa-fw me-2 text-warning"></i>FAQ</a>

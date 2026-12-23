@@ -151,6 +151,69 @@
           $row.toggle(!q || $row.text().toLowerCase().indexOf(q) !== -1);
         });
       });
+
+      // Live instant filter for card lists (e.g. Pengumuman)
+      $(document).on('input', '[data-card-filter]', function () {
+        var selector = $(this).attr('data-card-filter');
+        var q = $(this).val().toLowerCase().trim();
+        var visible = 0;
+        $(selector).each(function () {
+          var show = !q || $(this).text().toLowerCase().indexOf(q) !== -1;
+          $(this).toggle(show);
+          if (show) visible++;
+        });
+        var $empty = $($(this).attr('data-card-empty'));
+        if ($empty.length) {
+          $empty.toggleClass('d-none', visible > 0);
+        }
+      });
+    },
+
+    /**
+     * Auto-enhance all tables with class .adm-datatable using Bootstrap 5 DataTables
+     * Instant live keystroke search, Indonesian UI labels, automatic non-sortable action columns.
+     */
+    initDataTables: function () {
+      if (!$.fn || !$.fn.DataTable) return;
+      $('table.adm-datatable').each(function () {
+        var $tbl = $(this);
+        if ($.fn.DataTable.isDataTable(this)) return;
+
+        // Guard: skip if tbody contains colspan rows
+        var hasColspan = false;
+        $tbl.find('tbody td[colspan]').each(function () { hasColspan = true; });
+        if (hasColspan) return;
+
+        var noSortTargets = [];
+        $tbl.find('thead th').each(function (idx) {
+          if ($(this).attr('data-no-sort') === 'true') {
+            noSortTargets.push(idx);
+          }
+        });
+
+        var placeholder = $tbl.attr('data-dt-placeholder') || 'Ketik untuk mencari data secara langsung...';
+        var emptyMsg    = $tbl.attr('data-dt-empty') || 'Belum ada data tercatat.';
+        var pageLen     = parseInt($tbl.attr('data-dt-length') || '10', 10) || 10;
+
+        $tbl.DataTable({
+          pageLength: pageLen,
+          lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+          order: [],
+          autoWidth: false,
+          columnDefs: noSortTargets.length ? [{ orderable: false, searchable: false, targets: noSortTargets }] : [],
+          language: {
+            search: '',
+            searchPlaceholder: placeholder,
+            lengthMenu: 'Tampilkan _MENU_ baris',
+            info: 'Menampilkan _START_–_END_ dari _TOTAL_ data',
+            infoEmpty: 'Menampilkan 0 data',
+            infoFiltered: '(disaring dari _MAX_ total data)',
+            emptyTable: emptyMsg,
+            zeroRecords: 'Tidak ada data yang cocok dengan kata kunci pencarian.',
+            paginate: { previous: '&lsaquo;', next: '&rsaquo;' }
+          }
+        });
+      });
     },
 
     initToasts: function () {
@@ -347,6 +410,7 @@
     AdminUI.initConfirmModal();
     AdminUI.initCommandPalette();
     AdminUI.initTableFilter();
+    AdminUI.initDataTables();
     AdminUI.initToasts();
     AdminUI.initPasswordMeter();
     AdminUI.initFileFeedback();

@@ -75,6 +75,17 @@ $is_kab   = ($current_user->role_slug === 'admin_kabkota');
   <?php endif; ?>
 
   <div class="<?= $can_publish ? 'col-lg-7' : 'col-12' ?>">
+    <?php if (!empty($items)): ?>
+      <div class="adm-card mb-3">
+        <div class="adm-card-body py-2 px-3 d-flex align-items-center gap-2">
+          <i class="fa-solid fa-magnifying-glass text-muted"></i>
+          <input type="search" class="form-control form-control-sm border-0 shadow-none px-1" placeholder="Ketik untuk mencari pengumuman secara langsung..." data-card-filter=".adm-pg-card" data-card-empty="#pgSearchEmpty">
+        </div>
+      </div>
+    <?php endif; ?>
+    <div id="pgSearchEmpty" class="adm-card d-none mb-3">
+      <div class="adm-empty py-4"><div class="small">Tidak ada pengumuman yang cocok dengan kata kunci pencarian.</div></div>
+    </div>
     <div class="d-grid gap-3">
       <?php if (empty($items)): ?>
         <div class="adm-card">
@@ -88,7 +99,7 @@ $is_kab   = ($current_user->role_slug === 'admin_kabkota');
         <?php foreach ($items as $pg):
           $unread = ((int)$pg->is_read === 0 && (int)$pg->created_by !== (int)$current_user->id && !$is_super);
         ?>
-          <div id="pg-<?= (int)$pg->id ?>" class="adm-card <?= $unread ? 'adm-card-accent' : '' ?>">
+          <div id="pg-<?= (int)$pg->id ?>" class="adm-card adm-pg-card <?= $unread ? 'adm-card-accent' : '' ?>">
             <div class="adm-card-body">
             <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
               <div class="d-flex flex-wrap align-items-center gap-2">

@@ -82,7 +82,9 @@ class Dashboard extends Admin_Controller
             'pengumuman'     => $pengumuman,
             'recent_logs'    => ($role === 'super_admin') ? $this->Rumah_ibadah_model->get_recent_activity($scope, 8) : array(),
             'pending_items'  => ($role === 'super_admin') ? $this->Rumah_ibadah_model->get_verification_queue($scope, 'menunggu') : array(),
-            'open_tickets'   => ($role === 'super_admin') ? array_slice($this->Pengajuan_model->list_admin($scope, 'diajukan'), 0, 5) : array(),
+            'open_tickets'   => ($role === 'super_admin')
+                ? array_slice($this->Pengajuan_model->list_admin($scope, 'diteruskan_provinsi'), 0, 5)
+                : (($role === 'admin_kabkota') ? array_slice($this->Pengajuan_model->list_admin($scope, 'diajukan'), 0, 5) : array()),
             'sys_counts'     => $sys_counts,
             'kab_agg_rows'   => $kab_agg_rows,
             'kab_pengajuan'  => $kab_pengajuan,

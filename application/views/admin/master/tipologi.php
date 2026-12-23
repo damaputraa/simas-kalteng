@@ -46,14 +46,13 @@
 
   <div class="col-lg-8">
     <div class="card">
-      <div class="card-header d-flex justify-content-between align-items-center gap-2">
-        <span class="fw-bold small">Daftar Tipologi (<?= count($items) ?>)</span>
-        <input type="search" class="form-control form-control-sm adm-data-search" style="max-width:220px;" placeholder="Cari tipologi..." data-table-filter="#tblTipologi">
+      <div class="card-header">
+        <h2 class="adm-card-title">Daftar Tipologi (<?= count($items) ?>)</h2>
       </div>
-      <div class="card-body p-0">
+      <div class="card-body">
         <div class="table-responsive">
-          <table id="tblTipologi" class="table table-hover align-middle small mb-0">
-            <thead><tr><th>Jenis</th><th>Kode</th><th>Tipologi &amp; Pin</th><th>Digunakan</th><th class="text-center">Aksi</th></tr></thead>
+          <table id="tblTipologi" class="table table-hover align-middle adm-datatable w-100 small mb-0" data-dt-placeholder="Ketik nama tipologi, jenis, atau kode...">
+            <thead><tr><th>Jenis</th><th>Kode</th><th>Tipologi &amp; Pin</th><th>Digunakan</th><th class="text-center" data-no-sort="true">Aksi</th></tr></thead>
             <tbody>
               <?php foreach ($items as $it): ?>
                 <tr>

@@ -48,9 +48,9 @@ ob_start();
         <i class="fa-solid fa-mosque"></i>
         <span class="adm-nav-label">Profil &amp; Legalitas</span>
       </a>
-      <a class="adm-nav-link <?= ($active_menu === 'sdm') ? 'active' : '' ?>" href="<?= site_url('admin/sdm') ?>" title="Data SDM, Pengurus &amp; Marbot">
+      <a class="adm-nav-link <?= ($active_menu === 'sdm') ? 'active' : '' ?>" href="<?= site_url('admin/sdm') ?>" title="Pengurus dan Marbot Masjid">
         <i class="fa-solid fa-people-group"></i>
-        <span class="adm-nav-label">SDM, Pengurus &amp; Marbot</span>
+        <span class="adm-nav-label">Pengurus &amp; Marbot</span>
       </a>
       <a class="adm-nav-link <?= ($active_menu === 'kas') ? 'active' : '' ?>" href="<?= site_url('admin/kas') ?>" title="Buku Kas Digital">
         <i class="fa-solid fa-wallet"></i>
@@ -70,14 +70,17 @@ ob_start();
     <?php endif; ?>
 
     <?php if ($is_kab): ?>
-      <div class="adm-nav-group">Pantauan Wilayah (Terbatas)</div>
-      <a class="adm-nav-link <?= ($active_menu === 'rumah_ibadah') ? 'active' : '' ?>" href="<?= site_url('admin/rumah-ibadah') ?>" title="Ringkasan Masjid Wilayah">
+      <div class="adm-nav-group">Wilayah PD DMI Kab/Kota</div>
+      <a class="adm-nav-link <?= ($active_menu === 'rumah_ibadah') ? 'active' : '' ?>" href="<?= site_url('admin/rumah-ibadah') ?>" title="Masjid &amp; Mushalla Wilayah">
         <i class="fa-solid fa-mosque"></i>
-        <span class="adm-nav-label">Ringkasan Masjid</span>
+        <span class="adm-nav-label">Masjid &amp; Mushalla</span>
       </a>
-      <a class="adm-nav-link <?= ($active_menu === 'pengajuan') ? 'active' : '' ?>" href="<?= site_url('admin/pengajuan') ?>" title="Rekap Pengajuan Agregat">
-        <i class="fa-solid fa-chart-pie"></i>
-        <span class="adm-nav-label">Rekap Pengajuan</span>
+      <a class="adm-nav-link <?= ($active_menu === 'pengajuan') ? 'active' : '' ?>" href="<?= site_url('admin/pengajuan') ?>" title="Pengajuan &amp; Teruskan ke Provinsi">
+        <i class="fa-solid fa-share-from-square"></i>
+        <span class="adm-nav-label">Pengajuan &amp; Berkas</span>
+        <?php if (!empty($pengajuan_open)): ?>
+          <span class="adm-nav-badge info"><?= (int)$pengajuan_open ?></span>
+        <?php endif; ?>
       </a>
       <a class="adm-nav-link <?= ($active_menu === 'laporan') ? 'active' : '' ?>" href="<?= site_url('admin/laporan') ?>" title="Export Rekap Statistik">
         <i class="fa-solid fa-file-export"></i>
@@ -91,9 +94,9 @@ ob_start();
         <i class="fa-solid fa-mosque"></i>
         <span class="adm-nav-label">Masjid &amp; Mushalla</span>
       </a>
-      <a class="adm-nav-link <?= ($active_menu === 'sdm') ? 'active' : '' ?>" href="<?= site_url('admin/sdm') ?>" title="Data SDM &amp; Marbot">
+      <a class="adm-nav-link <?= ($active_menu === 'sdm') ? 'active' : '' ?>" href="<?= site_url('admin/sdm') ?>" title="Pengurus dan Marbot Masjid">
         <i class="fa-solid fa-people-group"></i>
-        <span class="adm-nav-label">SDM, Pengurus &amp; Marbot</span>
+        <span class="adm-nav-label">Pengurus dan Marbot Masjid</span>
       </a>
       <a class="adm-nav-link <?= ($active_menu === 'pengajuan') ? 'active' : '' ?>" href="<?= site_url('admin/pengajuan') ?>" title="Pengajuan &amp; Berkas">
         <i class="fa-solid fa-inbox"></i>
@@ -111,7 +114,7 @@ ob_start();
       </a>
       <a class="adm-nav-link <?= ($active_menu === 'kas') ? 'active' : '' ?>" href="<?= site_url('admin/kas') ?>" title="Kas Masjid">
         <i class="fa-solid fa-wallet"></i>
-        <span class="adm-nav-label">Kas Masjid</span>
+        <span class="adm-nav-label">Kas Masjid &amp; Mushalla</span>
       </a>
       <a class="adm-nav-link <?= ($active_menu === 'kegiatan') ? 'active' : '' ?>" href="<?= site_url('admin/kegiatan') ?>" title="Jadwal Kegiatan">
         <i class="fa-solid fa-calendar-days"></i>
@@ -122,14 +125,18 @@ ob_start();
         <span class="adm-nav-label">Laporan &amp; Export</span>
       </a>
 
-      <div class="adm-nav-group">Program &amp; Konten</div>
-      <a class="adm-nav-link <?= ($active_menu === 'program') ? 'active' : '' ?>" href="<?= site_url('admin/program') ?>" title="Program PW DMI (YouTube)">
+      <div class="adm-nav-group">Tayangan &amp; Konten</div>
+      <a class="adm-nav-link <?= ($active_menu === 'program') ? 'active' : '' ?>" href="<?= site_url('admin/program') ?>" title="Tayangan DMI (YouTube)">
         <i class="fa-brands fa-youtube"></i>
-        <span class="adm-nav-label">Program PW DMI</span>
+        <span class="adm-nav-label">Tayangan DMI</span>
       </a>
-      <a class="adm-nav-link <?= ($active_menu === 'artikel') ? 'active' : '' ?>" href="<?= site_url('admin/artikel') ?>" title="Info Terkini">
+      <a class="adm-nav-link <?= ($active_menu === 'tulisan') ? 'active' : '' ?>" href="<?= site_url('admin/tulisan') ?>" title="Artikel Kemasjidan">
+        <i class="fa-solid fa-book-open"></i>
+        <span class="adm-nav-label">Artikel</span>
+      </a>
+      <a class="adm-nav-link <?= ($active_menu === 'artikel') ? 'active' : '' ?>" href="<?= site_url('admin/artikel') ?>" title="Info Terkini / Berita">
         <i class="fa-solid fa-newspaper"></i>
-        <span class="adm-nav-label">Info Terkini</span>
+        <span class="adm-nav-label">Info Terkini / Berita</span>
       </a>
       <a class="adm-nav-link <?= ($active_menu === 'pertanyaan') ? 'active' : '' ?>" href="<?= site_url('admin/pertanyaan') ?>" title="Kelola FAQ">
         <i class="fa-solid fa-circle-question"></i>

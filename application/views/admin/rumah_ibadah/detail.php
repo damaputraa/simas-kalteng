@@ -11,7 +11,8 @@
   </div>
   <div class="adm-page-actions">
     <a href="<?= site_url('admin/rumah-ibadah/edit/' . (int)$record->id) ?>" class="btn btn-adm-primary btn-sm"><i class="fa-solid fa-pen-to-square"></i>Edit Profil &amp; Legalitas</a>
-    <a href="<?= site_url('admin/sdm?rumah_ibadah_id=' . (int)$record->id) ?>" class="btn btn-adm-ghost btn-sm"><i class="fa-solid fa-people-group"></i>SDM (<?= count($sdm_list) ?>)</a>
+    <a href="<?= site_url('admin/kas?rumah_ibadah_id=' . (int)$record->id) ?>" class="btn btn-adm-ghost btn-sm"><i class="fa-solid fa-wallet text-success"></i>Buku Kas</a>
+    <a href="<?= site_url('admin/sdm?rumah_ibadah_id=' . (int)$record->id) ?>" class="btn btn-adm-ghost btn-sm"><i class="fa-solid fa-people-group"></i>Pengurus (<?= count($sdm_list) ?>)</a>
     <?php if ($is_super): ?>
       <a href="<?= site_url('admin/verifikasi/tinjau/' . (int)$record->id) ?>" class="btn btn-adm-secondary btn-sm"><i class="fa-solid fa-clipboard-check"></i>Verifikasi</a>
     <?php endif; ?>
@@ -48,7 +49,7 @@
             <tr><th class="text-muted">Luas Tanah / Bangunan</th><td><?= format_angka($record->luas_tanah, 2) ?> m&sup2; / <?= format_angka($record->luas_bangunan, 2) ?> m&sup2;</td></tr>
             <tr><th class="text-muted">Status Tanah</th><td><?= e($record->status_tanah_nama ?: '-') ?> <?= $record->no_sertifikat_tanah ? '(' . e($record->no_sertifikat_tanah) . ')' : '' ?></td></tr>
             <tr><th class="text-muted">Daya Tampung</th><td><strong><?= format_angka($record->daya_tampung) ?></strong> Jamaah</td></tr>
-            <tr><th class="text-muted">Ringkasan SDM</th><td>Pengurus: <?= (int)$record->jumlah_pengurus ?>, Imam: <?= (int)$record->jumlah_imam ?>, Khatib: <?= (int)$record->jumlah_khatib ?>, Muadzin: <?= (int)$record->jumlah_muadzin ?>, Marbot/Kaum: <?= (int)$record->jumlah_marbot ?>, Remaja: <?= (int)$record->jumlah_remaja_masjid ?></td></tr>
+            <tr><th class="text-muted">Ringkasan Pengurus &amp; Imam</th><td>Pengurus: <?= (int)$record->jumlah_pengurus ?>, Imam Tetap: <strong><?= (int)$record->jumlah_imam ?></strong>, Imam Pengganti: <strong><?= (int)$record->jumlah_imam_pengganti ?></strong>, Khatib: <?= (int)$record->jumlah_khatib ?>, Muadzin: <?= (int)$record->jumlah_muadzin ?>, Marbot/Kaum: <?= (int)$record->jumlah_marbot ?>, Remaja: <?= (int)$record->jumlah_remaja_masjid ?></td></tr>
             <tr><th class="text-muted">Ketua Takmir / Kontak</th><td><?= e($record->nama_ketua_takmir ?: '-') ?> &bull; <?= e($record->no_telp ?: '-') ?></td></tr>
             <tr>
               <th class="text-muted">Fasilitas</th>
@@ -134,10 +135,31 @@
       </div>
     </div>
 
+    <div class="card mb-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h2 class="adm-card-title"><i class="fa-solid fa-wallet text-success"></i>Buku Kas <?= e($record->jenis) ?></h2>
+        <a href="<?= site_url('admin/kas?rumah_ibadah_id=' . (int)$record->id) ?>" class="btn btn-adm-primary btn-sm">Kelola Kas</a>
+      </div>
+      <div class="card-body small">
+        <div class="d-flex justify-content-between py-2 border-bottom">
+          <span class="text-muted">Total Pemasukan</span>
+          <strong class="text-success tabular-nums"><?= format_rupiah(isset($kas_summary['total_masuk']) ? $kas_summary['total_masuk'] : 0) ?></strong>
+        </div>
+        <div class="d-flex justify-content-between py-2 border-bottom">
+          <span class="text-muted">Total Pengeluaran</span>
+          <strong class="text-danger tabular-nums"><?= format_rupiah(isset($kas_summary['total_keluar']) ? $kas_summary['total_keluar'] : 0) ?></strong>
+        </div>
+        <div class="d-flex justify-content-between pt-2">
+          <span class="fw-bold text-dark">Saldo Tercatat</span>
+          <strong class="fs-6 tabular-nums" style="color:var(--adm-brand);"><?= format_rupiah(isset($kas_summary['saldo']) ? $kas_summary['saldo'] : 0) ?></strong>
+        </div>
+      </div>
+    </div>
+
     <div class="card">
       <div class="card-header d-flex justify-content-between align-items-center">
-        <h2 class="h6 fw-bold mb-0">SDM &amp; Marbot (<?= count($sdm_list) ?>)</h2>
-        <a href="<?= site_url('admin/sdm?rumah_ibadah_id=' . (int)$record->id) ?>" class="small text-decoration-none">Kelola &rarr;</a>
+        <h2 class="adm-card-title">Pengurus &amp; Marbot (<?= count($sdm_list) ?>)</h2>
+        <a href="<?= site_url('admin/sdm?rumah_ibadah_id=' . (int)$record->id) ?>" class="small fw-semibold text-decoration-none">Kelola &rarr;</a>
       </div>
       <div class="card-body p-3 d-grid gap-2 small">
         <?php if (empty($sdm_list)): ?>

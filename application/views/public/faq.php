@@ -1,7 +1,7 @@
 <section class="simas-page-banner">
   <div class="container-xxl px-3 px-lg-4 position-relative" style="z-index:2;">
     <h1 class="h3 fw-bold mb-1"><i class="fa-solid fa-circle-question me-2" style="color:#ffe082;"></i>Pertanyaan yang Sering Diajukan (FAQ)</h1>
-    <p class="small opacity-85 mb-0">Jawaban cepat seputar direktori masjid, pendataan SDM marbot/pengurus, pengajuan berkas, dan program PW DMI Prov Kalteng</p>
+    <p class="small opacity-85 mb-0">Jawaban cepat seputar direktori masjid, pengurus &amp; marbot masjid, pengajuan berkas berjenjang, artikel, dan Tayangan DMI Prov Kalteng</p>
   </div>
 </section>
 
@@ -9,7 +9,7 @@
   <div class="row justify-content-center">
     <div class="col-lg-9">
       <div class="mb-4">
-        <input type="search" id="faqSearch" class="form-control form-control-lg rounded-4 shadow-sm" placeholder="Ketik kata kunci pertanyaan (misal: pengajuan, marbot, program, alamat)...">
+        <input type="search" id="faqSearch" class="form-control form-control-lg rounded-4 shadow-sm" placeholder="Ketik kata kunci pertanyaan (misal: pengajuan, marbot, tayangan, alamat)...">
       </div>
 
       <div class="accordion shadow-sm rounded-4 overflow-hidden" id="faqAccordion">

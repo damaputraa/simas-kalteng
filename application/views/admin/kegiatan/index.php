@@ -70,18 +70,16 @@
 
   <div class="col-lg-8">
     <div class="adm-card">
-      <div class="adm-card-head"><h2 class="adm-card-title">Daftar Jadwal Kegiatan (<?= count($items) ?>)</h2></div>
-      <div class="table-responsive">
-        <table class="table table-hover align-middle adm-table mb-0 small">
-          <thead><tr><th>Tanggal &amp; Waktu</th><?php if ($is_super): ?><th>Masjid</th><?php endif; ?><th>Kegiatan &amp; Khatib</th><th>Kategori</th><th class="text-end">Aksi</th></tr></thead>
-          <tbody>
-            <?php if (empty($items)): ?>
-              <tr><td colspan="<?= $is_super ? 5 : 4 ?>" class="text-center py-4 text-muted">Belum ada jadwal kegiatan tercatat.</td></tr>
-            <?php else: ?>
+      <div class="adm-card-head"><h2 class="adm-card-title"><i class="fa-solid fa-calendar-days text-success"></i>Daftar Jadwal Kegiatan (<?= count($items) ?>)</h2></div>
+      <div class="adm-card-body">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle adm-table adm-datatable w-100 small" data-dt-placeholder="Ketik judul kegiatan, penceramah, kategori, atau masjid..." data-dt-empty="Belum ada jadwal kegiatan tercatat.">
+            <thead><tr><th>Tanggal &amp; Waktu</th><?php if ($is_super): ?><th>Masjid</th><?php endif; ?><th>Kegiatan &amp; Khatib</th><th>Kategori</th><th class="text-end" data-no-sort="true">Aksi</th></tr></thead>
+            <tbody>
               <?php foreach ($items as $kg): ?>
                 <tr>
-                  <td class="text-nowrap"><strong><?= e(format_tanggal_indo($kg->tanggal)) ?></strong><div class="text-muted" style="font-size:0.74rem;"><?= e($kg->waktu ?: '-') ?></div></td>
-                  <?php if ($is_super): ?><td class="fw-semibold"><?= e($kg->masjid_nama) ?></td><?php endif; ?>
+                  <td class="text-nowrap" data-order="<?= e($kg->tanggal) ?>"><strong><?= e(format_tanggal_indo($kg->tanggal)) ?></strong><div class="text-muted" style="font-size:0.74rem;"><?= e($kg->waktu ?: '-') ?></div></td>
+                  <?php if ($is_super): ?><td class="fw-semibold text-dark"><?= e($kg->masjid_nama) ?></td><?php endif; ?>
                   <td>
                     <div class="fw-bold text-dark"><?= e($kg->judul) ?></div>
                     <?php if ($kg->penceramah): ?><div class="text-muted" style="font-size:0.75rem;"><i class="fa-solid fa-user-tie me-1"></i><?= e($kg->penceramah) ?></div><?php endif; ?>
@@ -95,9 +93,9 @@
                   </td>
                 </tr>
               <?php endforeach; ?>
-            <?php endif; ?>
-          </tbody>
-        </table>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>

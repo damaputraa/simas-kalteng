@@ -30,10 +30,10 @@
     </form>
   </div>
 
-  <div class="card-body p-0">
+  <div class="card-body">
     <div class="table-responsive">
-      <table class="table table-hover align-middle small mb-0">
-        <thead><tr><th>Pengguna</th><th>Username / Email</th><th>Role</th><th>Cakupan / Masjid</th><th>Status</th><th class="text-center">Aksi</th></tr></thead>
+      <table class="table table-hover align-middle adm-datatable w-100 small mb-0" data-dt-placeholder="Ketik nama pengguna, username, role, atau masjid..." data-dt-empty="Tidak ada akun pengguna.">
+        <thead><tr><th>Pengguna</th><th>Username / Email</th><th>Role</th><th>Cakupan / Masjid</th><th>Status</th><th class="text-center" data-no-sort="true">Aksi</th></tr></thead>
         <tbody>
           <?php foreach ($users as $u):
             $ini = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $u->nama_lengkap), 0, 2) ?: 'US');

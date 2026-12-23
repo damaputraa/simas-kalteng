@@ -169,9 +169,9 @@ $ov = function($k, $d = '') use ($old) { return isset($old[$k]) ? $old[$k] : $d;
           <h2 class="h6 fw-bold mb-3" style="color:#004d44;"><i class="fa-solid fa-list-check me-2 text-success"></i>Alur Pengajuan PW DMI Prov Kalteng</h2>
           <ol class="ps-3 d-grid gap-2 text-secondary mb-0">
             <li><strong>Isi Formulir &amp; Unggah Berkas:</strong> Proposal, RAB, foto kondisi, atau dokumen pendukung lain langsung lewat web.</li>
-            <li><strong>Simpan Kode Tiket:</strong> Sistem menerbitkan kode unik <code>DMI-XXXXXXXX</code> untuk pelacakan.</li>
-            <li><strong>Verifikasi PW DMI Prov Kalteng:</strong> Tim verifikator memeriksa berkas dan kelayakan.</li>
-            <li><strong>Persetujuan &amp; Pencairan / Tindak Lanjut:</strong> Keputusan serta catatan resmi tampil pada halaman Cek Status &amp; Panel Admin Masjid.</li>
+            <li><strong>Verifikasi PD DMI Kabupaten/Kota:</strong> Berkas masuk terlebih dahulu ke PD DMI Kab/Kota setempat untuk diperiksa dan diteruskan ke Provinsi.</li>
+            <li><strong>Verifikasi &amp; Keputusan PW DMI Provinsi:</strong> Berkas yang diteruskan dari Kab/Kota ditindaklanjuti PW DMI Prov Kalteng.</li>
+            <li><strong>Pantau Kode Tiket &amp; LPJ:</strong> Lacak seluruh tahapan dengan kode <code>DMI-XXXXXXXX</code> di halaman Cek Status.</li>
           </ol>
         </div>
       </div>

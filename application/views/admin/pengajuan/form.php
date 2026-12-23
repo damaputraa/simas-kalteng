@@ -1,8 +1,16 @@
-<?php $is_super = ($current_user->role_slug === 'super_admin'); ?>
+<?php
+$role     = $current_user->role_slug;
+$is_super = ($role === 'super_admin');
+$is_kab   = ($role === 'admin_kabkota');
+?>
 <div class="adm-page-head">
   <div>
-    <h1 class="adm-page-title">Buat Pengajuan &amp; Kirim Berkas</h1>
-    <p class="adm-page-sub">Kirim pengajuan program, bantuan, surat keterangan, atau kebutuhan masjid beserta lampiran berkas secara daring ke PW DMI Prov Kalteng</p>
+    <h1 class="adm-page-title"><?= $is_kab ? 'Ajukan &amp; Teruskan Berkas ke Provinsi' : 'Buat Pengajuan &amp; Kirim Berkas' ?></h1>
+    <p class="adm-page-sub">
+      <?= $is_kab
+        ? 'Kirim pengajuan beserta berkas dari PD DMI ' . e($current_user->kabupaten_nama) . ' langsung masuk ke PW DMI Prov Kalteng.'
+        : 'Kirim pengajuan beserta lampiran berkas secara daring (verifikasi berjenjang PD DMI Kab/Kota &rarr; PW DMI Prov Kalteng).' ?>
+    </p>
   </div>
   <div class="adm-page-actions">
     <a href="<?= site_url('admin/pengajuan') ?>" class="btn btn-adm-ghost btn-sm">&larr; Kembali</a>
@@ -22,13 +30,13 @@
   <form method="post" enctype="multipart/form-data" class="row g-3">
     <?= csrf_field() ?>
 
-    <?php if ($is_super): ?>
+    <?php if ($is_super || $is_kab): ?>
       <div class="col-md-6">
-        <label class="form-label small fw-semibold">Masjid / Mushalla <span class="text-danger">*</span></label>
+        <label class="form-label small fw-semibold">Masjid / Mushalla <?= $is_kab ? '(Wilayah ' . e($current_user->kabupaten_nama) . ')' : '' ?> <span class="text-danger">*</span></label>
         <select name="rumah_ibadah_id" class="form-select" required>
           <option value="">-- Pilih Masjid/Mushalla --</option>
           <?php foreach ($masjids as $m): ?>
-            <option value="<?= (int)$m->id ?>"><?= e($m->nama) ?> (<?= e($m->kabupaten_nama) ?>)</option>
+            <option value="<?= (int)$m->id ?>">[<?= e($m->jenis) ?>] <?= e($m->nama) ?> (<?= e($m->kabupaten_nama) ?>)</option>
           <?php endforeach; ?>
         </select>
       </div>

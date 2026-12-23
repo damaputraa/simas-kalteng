@@ -8,8 +8,8 @@ $qs_export = http_build_query(array_filter(array(
 
 <div class="adm-page-head">
   <div>
-    <h1 class="adm-page-title">Data SDM, Pengurus &amp; Kaum / Marbot Masjid</h1>
-    <p class="adm-page-sub">Kelola data diri lengkap &amp; foto Takmir, Imam, Khatib, Muadzin, Kaum/Marbot, Guru TPQ &amp; Remaja Masjid (dukung Export &amp; Import Excel/CSV)</p>
+    <h1 class="adm-page-title">Pengurus dan Marbot Masjid</h1>
+    <p class="adm-page-sub">Kelola data diri lengkap &amp; foto Takmir, Imam Tetap, Imam Pengganti, Khatib, Muadzin, Kaum/Marbot, Guru TPQ &amp; Remaja Masjid (dukung Export &amp; Import Excel/CSV)</p>
   </div>
   <div class="adm-page-actions">
     <div class="btn-group btn-group-sm">
@@ -20,7 +20,7 @@ $qs_export = http_build_query(array_filter(array(
       <i class="fa-solid fa-file-import text-primary"></i>Impor / Template
     </button>
     <a href="<?= site_url('admin/sdm/tambah') ?>" class="btn btn-adm-primary btn-sm">
-      <i class="fa-solid fa-user-plus"></i>Tambah SDM
+      <i class="fa-solid fa-user-plus"></i>Tambah Pengurus / Marbot
     </a>
   </div>
 </div>
@@ -64,15 +64,16 @@ $qs_export = http_build_query(array_filter(array(
 <!-- Table -->
 <div class="adm-card">
   <div class="adm-card-head">
-    <h2 class="adm-card-title">Daftar Personel Terdata (<?= count($items) ?> Orang)</h2>
+    <h2 class="adm-card-title"><i class="fa-solid fa-people-group text-success"></i>Daftar Pengurus &amp; Marbot Terdata (<?= count($items) ?> Orang)</h2>
     <div class="d-flex gap-2 small">
       <a href="<?= site_url('admin/sdm/template-excel') ?>" class="text-success text-decoration-none fw-semibold"><i class="fa-solid fa-download me-1"></i>Template Excel</a>
       <span class="text-muted">|</span>
       <a href="<?= site_url('admin/sdm/template-csv') ?>" class="text-secondary text-decoration-none fw-semibold"><i class="fa-solid fa-download me-1"></i>Template CSV</a>
     </div>
   </div>
+  <div class="adm-card-body">
   <div class="table-responsive">
-    <table class="table table-hover align-middle adm-table mb-0 small">
+    <table class="table table-hover align-middle adm-table adm-datatable w-100 small" data-dt-placeholder="Cari nama, jabatan (Imam Tetap/Pengganti), NIK..." data-dt-empty="Belum ada data pengurus / marbot tercatat.">
       <thead>
         <tr>
           <th>Personel &amp; Foto</th>
@@ -81,34 +82,34 @@ $qs_export = http_build_query(array_filter(array(
           <th>Identitas (NIK / HP)</th>
           <th>Pendidikan &amp; Sertifikasi</th>
           <th>Masa Bakti</th>
-          <th class="text-end">Aksi</th>
+          <th class="text-end" data-no-sort="true">Aksi</th>
         </tr>
       </thead>
       <tbody>
-        <?php if (empty($items)): ?>
-          <tr><td colspan="<?= $is_super ? 7 : 6 ?>" class="text-center py-5 text-muted">Belum ada data SDM tercatat. Klik <strong>Tambah SDM</strong> atau gunakan fitur <strong>Impor Excel/CSV</strong>.</td></tr>
-        <?php else: ?>
-          <?php foreach ($items as $s):
+        <?php foreach ($items as $s):
             $av = avatar_sdm_url($s->foto_path);
             $ini = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $s->nama_lengkap), 0, 2) ?: 'SD');
+            $jb_cls = ($s->jabatan === 'Imam Pengganti')
+                ? 'badge-simas-teal'
+                : (($s->jabatan === 'Imam Tetap') ? 'badge-simas-emerald' : (($s->jabatan === 'Marbot / Kaum') ? 'badge-simas-gold' : 'bg-success-subtle text-success border border-success-subtle'));
           ?>
             <tr>
               <td>
                 <div class="d-flex align-items-center gap-2">
                   <?php if ($av !== ''): ?>
-                    <img src="<?= e($av) ?>" alt="" class="rounded-circle border" style="width:40px;height:40px;object-fit:cover;">
+                    <img src="<?= e($av) ?>" alt="" class="rounded-circle border flex-shrink-0" style="width:40px;height:40px;object-fit:cover;">
                   <?php else: ?>
                     <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white flex-shrink-0" style="width:40px;height:40px;background:#00695c;font-size:0.78rem;"><?= e($ini) ?></div>
                   <?php endif; ?>
                   <div>
                     <div class="fw-bold text-dark"><?= e($s->nama_lengkap) ?></div>
-                    <div class="text-muted" style="font-size:0.74rem;"><?= ($s->jenis_kelamin === 'P') ? 'Perempuan' : 'Laki-laki' ?><?= $s->alamat ? ' &bull; ' . e(mb_strimwidth($s->alamat, 0, 45, '...')) : '' ?></div>
+                    <div class="text-muted" style="font-size:0.73rem;"><?= ($s->jenis_kelamin === 'P') ? 'Perempuan' : 'Laki-laki' ?><?= $s->alamat ? ' &bull; ' . e(mb_strimwidth($s->alamat, 0, 30, '...')) : '' ?></div>
                   </div>
                 </div>
               </td>
-              <td><span class="badge bg-success-subtle text-success border border-success-subtle"><?= e($s->jabatan) ?></span></td>
+              <td><span class="badge <?= $jb_cls ?>"><?= e($s->jabatan) ?></span></td>
               <?php if ($is_super): ?>
-                <td><div class="fw-semibold"><?= e($s->masjid_nama) ?></div><div class="text-muted" style="font-size:0.74rem;"><?= e($s->kabupaten_nama) ?></div></td>
+                <td><div class="fw-semibold text-dark"><?= e($s->masjid_nama) ?></div><div class="text-muted" style="font-size:0.74rem;"><?= e($s->kabupaten_nama) ?></div></td>
               <?php endif; ?>
               <td>
                 <div class="font-monospace" style="font-size:0.78rem;">NIK: <?= e($s->nik ?: '-') ?></div>
@@ -122,7 +123,7 @@ $qs_export = http_build_query(array_filter(array(
               <td class="text-end text-nowrap">
                 <div class="d-inline-flex gap-1">
                   <a href="<?= site_url('admin/sdm/edit/' . (int)$s->id) ?>" class="btn btn-outline-success adm-action-btn" title="Edit"><i class="fa-solid fa-pen"></i></a>
-                  <form action="<?= site_url('admin/sdm/hapus/' . (int)$s->id) ?>" method="post" class="d-inline" data-confirm="Hapus data SDM <?= e($s->nama_lengkap) ?>?">
+                  <form action="<?= site_url('admin/sdm/hapus/' . (int)$s->id) ?>" method="post" class="d-inline" data-confirm="Hapus data <?= e($s->nama_lengkap) ?>?">
                     <?= csrf_field() ?>
                     <button type="submit" class="btn btn-outline-danger adm-action-btn" title="Hapus"><i class="fa-solid fa-trash"></i></button>
                   </form>
@@ -130,9 +131,9 @@ $qs_export = http_build_query(array_filter(array(
               </td>
             </tr>
           <?php endforeach; ?>
-        <?php endif; ?>
       </tbody>
     </table>
+  </div>
   </div>
 </div>
 

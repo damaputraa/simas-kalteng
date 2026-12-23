@@ -30,9 +30,20 @@
         </div>
       <?php elseif ($hasil): ?>
         <?php
-        $steps = array('diajukan' => 'Diajukan', 'verifikasi' => 'Verifikasi', 'disetujui' => 'Disetujui', 'dicairkan' => 'Dicairkan', 'selesai' => 'Selesai');
-        $order = array_keys($steps);
-        $cur_idx = array_search($hasil->status, $order, TRUE);
+        $step_map = array(
+            'diajukan'            => 1,
+            'verifikasi_kabkota'  => 2,
+            'ditolak_kabkota'     => 2,
+            'diteruskan_provinsi' => 3,
+            'verifikasi'          => 3,
+            'disetujui'           => 4,
+            'dicairkan'           => 4,
+            'ditolak'             => 4,
+            'selesai'             => 5
+        );
+        $steps = array(1 => 'Diajukan', 2 => 'Verifikasi Kab/Kota', 3 => 'Masuk Provinsi', 4 => 'Disetujui / Cair', 5 => 'Selesai');
+        $cur_step = isset($step_map[$hasil->status]) ? $step_map[$hasil->status] : 1;
+        $is_rej = in_array($hasil->status, array('ditolak_kabkota', 'ditolak'), TRUE);
         ?>
         <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
           <div class="card-header text-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2" style="background:linear-gradient(100deg,#003d36,#005f54);">
@@ -43,21 +54,20 @@
             <div><?= badge_pengajuan($hasil->status) ?></div>
           </div>
           <div class="card-body p-4">
-            <?php if ($hasil->status !== 'ditolak'): ?>
-              <div class="d-flex justify-content-between align-items-center mb-4 position-relative">
-                <?php foreach ($order as $i => $st_key):
-                  $done = ($cur_idx !== FALSE && $i <= $cur_idx);
-                ?>
-                  <div class="text-center flex-fill">
-                    <div class="mx-auto mb-1 rounded-circle d-flex align-items-center justify-content-center fw-bold small"
-                         style="width:32px;height:32px;background:<?= $done ? '#00897b' : '#e5e7eb' ?>;color:<?= $done ? '#fff' : '#6b7280' ?>;">
-                      <?= $done ? '<i class="fa-solid fa-check"></i>' : ($i + 1) ?>
-                    </div>
-                    <div style="font-size:0.74rem;" class="<?= $done ? 'fw-bold text-success' : 'text-muted' ?>"><?= e($steps[$st_key]) ?></div>
+            <div class="d-flex justify-content-between align-items-start mb-4 position-relative gap-1">
+              <?php foreach ($steps as $num => $lbl):
+                $done = ($num < $cur_step) || ($num === $cur_step && !$is_rej);
+                $fail = ($num === $cur_step && $is_rej);
+              ?>
+                <div class="text-center flex-fill">
+                  <div class="mx-auto mb-1 rounded-circle d-flex align-items-center justify-content-center fw-bold small"
+                       style="width:32px;height:32px;background:<?= $fail ? '#dc2626' : ($done ? '#00897b' : '#e5e7eb') ?>;color:<?= ($done || $fail) ? '#fff' : '#6b7280' ?>;">
+                    <?= $fail ? '<i class="fa-solid fa-xmark"></i>' : ($done ? '<i class="fa-solid fa-check"></i>' : $num) ?>
                   </div>
-                <?php endforeach; ?>
-              </div>
-            <?php endif; ?>
+                  <div style="font-size:0.72rem;" class="<?= $fail ? 'fw-bold text-danger' : ($done ? 'fw-bold text-success' : 'text-muted') ?>"><?= e($lbl) ?></div>
+                </div>
+              <?php endforeach; ?>
+            </div>
 
             <table class="table table-sm table-borderless small mb-3">
               <tr class="border-bottom"><th class="text-muted py-2" style="width:34%;">Kategori</th><td class="py-2"><span class="badge bg-light text-dark border"><?= e($hasil->kategori) ?></span></td></tr>
@@ -72,6 +82,9 @@
               <?php endif; ?>
               <?php if (!empty($hasil->tenggat_lpj)): ?>
                 <tr class="border-bottom"><th class="text-muted py-2">Status LPJ</th><td class="py-2"><?= !empty($hasil->lpj_file_path) ? '<span class="badge bg-success">LPJ Sudah Diunggah</span>' : '<span class="badge bg-warning text-dark">Menunggu LPJ (Tenggat: ' . e(format_tanggal_indo($hasil->tenggat_lpj)) . ')</span>' ?></td></tr>
+              <?php endif; ?>
+              <?php if (!empty($hasil->catatan_kabkota)): ?>
+                <tr class="border-bottom"><th class="text-muted py-2">Catatan PD DMI Kab/Kota</th><td class="py-2"><?= nl2br(e($hasil->catatan_kabkota)) ?></td></tr>
               <?php endif; ?>
               <tr><th class="text-muted py-2">Catatan PW DMI Prov Kalteng</th><td class="py-2"><?= !empty($hasil->catatan_admin) ? nl2br(e($hasil->catatan_admin)) : '<span class="text-muted">Belum ada catatan tambahan.</span>' ?></td></tr>
             </table>

@@ -12,7 +12,7 @@ $sv = function($field, $default = '') use ($sensitif) {
 
 $is_super  = ($current_user->role_slug === 'super_admin');
 $is_masjid = ($current_user->role_slug === 'admin_masjid');
-$sel_jenis = $v('jenis', 'Masjid');
+$sel_jenis = $v('jenis', isset($default_jenis) ? $default_jenis : 'Masjid');
 $sel_kab   = ($is_masjid && $is_edit) ? (int)$record->kabupaten_kota_id : (int)$v('kabupaten_kota_id', 0);
 $sel_kec   = (int)$v('kecamatan_id', 0);
 $sel_kel   = (int)$v('kelurahan_id', 0);
@@ -154,12 +154,13 @@ $sel_fas   = ($is_edit && !empty($record->fasilitas_ids)) ? $record->fasilitas_i
             </div>
             <div class="col-md-6"><label class="form-label small">No. Sertifikat / AIW</label><input type="text" name="no_sertifikat_tanah" class="form-control" value="<?= e($v('no_sertifikat_tanah')) ?>"></div>
 
-            <div class="col-4 col-md-2"><label class="form-label small">Pengurus</label><input type="number" min="0" name="jumlah_pengurus" class="form-control" value="<?= e($v('jumlah_pengurus', '0')) ?>"></div>
-            <div class="col-4 col-md-2"><label class="form-label small">Imam</label><input type="number" min="0" name="jumlah_imam" class="form-control" value="<?= e($v('jumlah_imam', '0')) ?>"></div>
-            <div class="col-4 col-md-2"><label class="form-label small">Khatib</label><input type="number" min="0" name="jumlah_khatib" class="form-control" value="<?= e($v('jumlah_khatib', '0')) ?>"></div>
-            <div class="col-4 col-md-2"><label class="form-label small">Muadzin</label><input type="number" min="0" name="jumlah_muadzin" class="form-control" value="<?= e($v('jumlah_muadzin', '0')) ?>"></div>
-            <div class="col-4 col-md-2"><label class="form-label small">Marbot</label><input type="number" min="0" name="jumlah_marbot" class="form-control" value="<?= e($v('jumlah_marbot', '0')) ?>"></div>
-            <div class="col-4 col-md-2"><label class="form-label small">Remaja</label><input type="number" min="0" name="jumlah_remaja_masjid" class="form-control" value="<?= e($v('jumlah_remaja_masjid', '0')) ?>"></div>
+            <div class="col-6 col-sm-4 col-md-3"><label class="form-label small">Pengurus</label><input type="number" min="0" name="jumlah_pengurus" class="form-control" value="<?= e($v('jumlah_pengurus', '0')) ?>"></div>
+            <div class="col-6 col-sm-4 col-md-3"><label class="form-label small">Imam Tetap</label><input type="number" min="0" name="jumlah_imam" class="form-control" value="<?= e($v('jumlah_imam', '0')) ?>"></div>
+            <div class="col-6 col-sm-4 col-md-3"><label class="form-label small">Imam Pengganti</label><input type="number" min="0" name="jumlah_imam_pengganti" class="form-control" value="<?= e($v('jumlah_imam_pengganti', '0')) ?>"></div>
+            <div class="col-6 col-sm-4 col-md-3"><label class="form-label small">Khatib</label><input type="number" min="0" name="jumlah_khatib" class="form-control" value="<?= e($v('jumlah_khatib', '0')) ?>"></div>
+            <div class="col-4 col-md-4"><label class="form-label small">Muadzin</label><input type="number" min="0" name="jumlah_muadzin" class="form-control" value="<?= e($v('jumlah_muadzin', '0')) ?>"></div>
+            <div class="col-4 col-md-4"><label class="form-label small">Marbot / Kaum</label><input type="number" min="0" name="jumlah_marbot" class="form-control" value="<?= e($v('jumlah_marbot', '0')) ?>"></div>
+            <div class="col-4 col-md-4"><label class="form-label small">Remaja Masjid</label><input type="number" min="0" name="jumlah_remaja_masjid" class="form-control" value="<?= e($v('jumlah_remaja_masjid', '0')) ?>"></div>
 
             <div class="col-md-4"><label class="form-label small">Ketua Takmir</label><input type="text" name="nama_ketua_takmir" class="form-control" value="<?= e($v('nama_ketua_takmir')) ?>"></div>
             <div class="col-md-4"><label class="form-label small">Telepon Publik</label><input type="text" name="no_telp" class="form-control" value="<?= e($v('no_telp')) ?>"></div>

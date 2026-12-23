@@ -17,7 +17,7 @@ class Program extends Public_Controller
         $kategori = trim((string)$this->input->get('kategori', TRUE));
         $this->render('public/program', array(
             'active_menu' => 'program',
-            'page_title'  => 'Program PW DMI Prov Kalteng',
+            'page_title'  => 'Tayangan DMI - PW DMI Prov Kalteng',
             'programs'    => $this->Program_model->list_public($kategori),
             'categories'  => $this->Program_model->categories(),
             'kategori'    => $kategori

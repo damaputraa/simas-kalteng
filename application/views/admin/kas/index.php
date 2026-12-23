@@ -1,12 +1,36 @@
 <?php $is_super = ($current_user->role_slug === 'super_admin'); ?>
 <div class="adm-page-head">
   <div>
-    <h1 class="adm-page-title">Buku Kas Digital Masjid</h1>
-    <p class="adm-page-sub">Pencatatan pemasukan &amp; pengeluaran kas masjid yang transparan dan siap ekspor ke Excel</p>
+    <?php if ($is_super): ?>
+      <div class="mb-2">
+        <a href="<?= site_url('admin/kas') ?>" class="small fw-semibold text-decoration-none">&larr; Semua Buku Kas Masjid &amp; Mushalla</a>
+      </div>
+    <?php endif; ?>
+    <h1 class="adm-page-title">Buku Kas — <?= e($masjid ? $masjid->nama : 'Masjid Saya') ?></h1>
+    <p class="adm-page-sub">
+      <?php if ($masjid): ?>
+        <span class="badge <?= ($masjid->jenis === 'Masjid') ? 'badge-simas-emerald' : 'badge-simas-gold' ?> me-1"><?= e($masjid->jenis) ?></span>
+        <code><?= e($masjid->kode_registrasi) ?></code> &bull; Kec. <?= e($masjid->kecamatan_nama) ?>, <?= e($masjid->kabupaten_nama) ?>
+      <?php else: ?>
+        Pencatatan pemasukan &amp; pengeluaran kas masjid yang transparan dan siap ekspor ke Excel
+      <?php endif; ?>
+    </p>
   </div>
   <div class="adm-page-actions">
+    <?php if ($is_super && !empty($masjids)): ?>
+      <select class="form-select form-select-sm" style="max-width:260px;" onchange="if(this.value) location.href='<?= site_url('admin/kas?rumah_ibadah_id=') ?>'+this.value;" aria-label="Pindah ke Buku Kas Masjid Lain">
+        <?php foreach ($masjids as $m): ?>
+          <option value="<?= (int)$m->id ?>" <?= ((int)$filters['rumah_ibadah_id'] === (int)$m->id) ? 'selected' : '' ?>>[<?= e($m->jenis) ?>] <?= e($m->nama) ?></option>
+        <?php endforeach; ?>
+      </select>
+    <?php endif; ?>
+    <?php if ($masjid): ?>
+      <a href="<?= site_url('admin/rumah-ibadah/detail/' . (int)$masjid->id) ?>" class="btn btn-adm-ghost btn-sm">
+        <i class="fa-solid fa-mosque"></i>Profil
+      </a>
+    <?php endif; ?>
     <a href="<?= site_url('admin/kas/export-excel') . ($filters['rumah_ibadah_id'] ? '?rumah_ibadah_id=' . (int)$filters['rumah_ibadah_id'] : '') ?>" class="btn btn-adm-ghost btn-sm">
-      <i class="fa-solid fa-file-excel text-success"></i>Export Buku Kas (.xlsx)
+      <i class="fa-solid fa-file-excel text-success"></i>Export Excel (.xlsx)
     </a>
   </div>
 </div>
@@ -48,72 +72,76 @@
         <h2 class="adm-card-title"><i class="fa-solid fa-circle-plus text-success"></i>Catat Transaksi Kas</h2>
       </div>
       <div class="adm-card-body">
-      <form action="<?= site_url('admin/kas/simpan') ?>" method="post" enctype="multipart/form-data" class="d-grid gap-3">
-        <?= csrf_field() ?>
-        <?php if ($is_super): ?>
+        <form action="<?= site_url('admin/kas/simpan') ?>" method="post" enctype="multipart/form-data" class="d-grid gap-3">
+          <?= csrf_field() ?>
+          <?php if ($is_super): ?>
+            <input type="hidden" name="rumah_ibadah_id" value="<?= (int)$filters['rumah_ibadah_id'] ?>">
+          <?php endif; ?>
+          <div class="row g-2">
+            <div class="col-6">
+              <label class="form-label">Tanggal</label>
+              <input type="date" name="tanggal" class="form-control form-control-sm" value="<?= date('Y-m-d') ?>" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label">Jenis</label>
+              <select name="jenis" class="form-select form-select-sm">
+                <option value="pemasukan">Pemasukan (+)</option>
+                <option value="pengeluaran">Pengeluaran (-)</option>
+              </select>
+            </div>
+          </div>
           <div>
-            <label class="form-label small fw-semibold">Masjid / Mushalla</label>
-            <select name="rumah_ibadah_id" class="form-select form-select-sm" required>
-              <option value="">-- Pilih Masjid --</option>
-              <?php foreach ($masjids as $m): ?><option value="<?= (int)$m->id ?>"><?= e($m->nama) ?></option><?php endforeach; ?>
-            </select>
+            <label class="form-label">Kategori</label>
+            <input type="text" name="kategori" list="kasKatList" class="form-control form-control-sm" placeholder="Contoh: Infak Shalat Jumat / Honor Marbot" required>
+            <datalist id="kasKatList">
+              <?php foreach (array_merge($kat_masuk, $kat_keluar) as $kt): ?><option value="<?= e($kt) ?>"><?php endforeach; ?>
+            </datalist>
           </div>
-        <?php endif; ?>
-        <div class="row g-2">
-          <div class="col-6">
-            <label class="form-label small fw-semibold">Tanggal</label>
-            <input type="date" name="tanggal" class="form-control form-control-sm" value="<?= date('Y-m-d') ?>" required>
+          <div>
+            <label class="form-label">Nominal (Rp)</label>
+            <input type="number" name="nominal" class="form-control form-control-sm" min="100" step="100" required>
           </div>
-          <div class="col-6">
-            <label class="form-label small fw-semibold">Jenis</label>
-            <select name="jenis" class="form-select form-select-sm">
-              <option value="pemasukan">Pemasukan (+)</option>
-              <option value="pengeluaran">Pengeluaran (-)</option>
-            </select>
+          <div>
+            <label class="form-label">Keterangan</label>
+            <textarea name="keterangan" rows="2" class="form-control form-control-sm" placeholder="Uraian singkat transaksi..."></textarea>
           </div>
-        </div>
-        <div>
-          <label class="form-label small fw-semibold">Kategori</label>
-          <input type="text" name="kategori" list="kasKatList" class="form-control form-control-sm" placeholder="Contoh: Infak Shalat Jumat / Honor Marbot" required>
-          <datalist id="kasKatList">
-            <?php foreach (array_merge($kat_masuk, $kat_keluar) as $kt): ?><option value="<?= e($kt) ?>"><?php endforeach; ?>
-          </datalist>
-        </div>
-        <div>
-          <label class="form-label small fw-semibold">Nominal (Rp)</label>
-          <input type="number" name="nominal" class="form-control form-control-sm" min="100" step="100" required>
-        </div>
-        <div>
-          <label class="form-label small fw-semibold">Keterangan</label>
-          <textarea name="keterangan" rows="2" class="form-control form-control-sm" placeholder="Uraian singkat transaksi..."></textarea>
-        </div>
-        <div>
-          <label class="form-label small fw-semibold">Bukti Nota / Kwitansi (Opsional)</label>
-          <input type="file" name="bukti" class="form-control form-control-sm" accept=".jpg,.jpeg,.png,.pdf">
-        </div>
-        <button type="submit" class="btn btn-adm-primary py-2"><i class="fa-solid fa-floppy-disk"></i>Simpan Transaksi</button>
-      </form>
+          <div>
+            <label class="form-label">Bukti Nota / Kwitansi (Opsional)</label>
+            <input type="file" name="bukti" class="form-control form-control-sm" accept=".jpg,.jpeg,.png,.pdf">
+          </div>
+          <button type="submit" class="btn btn-adm-primary py-2"><i class="fa-solid fa-floppy-disk"></i>Simpan Transaksi</button>
+        </form>
       </div>
     </div>
   </div>
 
   <div class="col-lg-8">
     <div class="adm-card">
-      <div class="adm-card-head"><h2 class="adm-card-title">Riwayat Transaksi Kas (<?= count($items) ?>)</h2></div>
-      <div class="table-responsive">
-        <table class="table table-hover align-middle adm-table mb-0 small">
-          <thead><tr><th>Tanggal</th><?php if ($is_super): ?><th>Masjid</th><?php endif; ?><th>Kategori &amp; Keterangan</th><th>Jenis</th><th class="text-end">Nominal</th><th class="text-end">Aksi</th></tr></thead>
-          <tbody>
-            <?php if (empty($items)): ?>
-              <tr><td colspan="<?= $is_super ? 6 : 5 ?>" class="text-center py-4 text-muted">Belum ada catatan transaksi kas.</td></tr>
-            <?php else: ?>
+      <div class="adm-card-head">
+        <h2 class="adm-card-title"><i class="fa-solid fa-receipt text-success"></i>Riwayat Transaksi Kas (<?= count($items) ?>)</h2>
+      </div>
+      <div class="adm-card-body">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle adm-table adm-datatable w-100 small" data-dt-placeholder="Ketik kategori, keterangan, atau tanggal..." data-dt-empty="Belum ada catatan transaksi kas pada unit ini.">
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Kategori &amp; Keterangan</th>
+                <th>Jenis</th>
+                <th class="text-end">Nominal</th>
+                <th class="text-end" data-no-sort="true">Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
               <?php foreach ($items as $k): ?>
                 <tr>
-                  <td class="text-nowrap"><?= e(format_tanggal_indo($k->tanggal)) ?></td>
-                  <?php if ($is_super): ?><td class="fw-semibold"><?= e($k->masjid_nama) ?></td><?php endif; ?>
-                  <td><div class="fw-semibold"><?= e($k->kategori) ?></div><div class="text-muted" style="font-size:0.75rem;"><?= e($k->keterangan ?: '-') ?></div></td>
+                  <td class="text-nowrap" data-order="<?= e($k->tanggal) ?>"><?= e(format_tanggal_indo($k->tanggal)) ?></td>
+                  <td>
+                    <div class="fw-semibold text-dark"><?= e($k->kategori) ?></div>
+                    <div class="text-muted" style="font-size:0.76rem;"><?= e($k->keterangan ?: '-') ?></div>
+                  </td>
                   <td><?= ($k->jenis === 'pemasukan') ? '<span class="badge bg-success-subtle text-success">Masuk</span>' : '<span class="badge bg-danger-subtle text-danger">Keluar</span>' ?></td>
-                  <td class="text-end text-nowrap tabular-nums fw-bold <?= ($k->jenis === 'pemasukan') ? 'text-success' : 'text-danger' ?>"><?= format_rupiah($k->nominal) ?></td>
+                  <td class="text-end text-nowrap tabular-nums fw-bold <?= ($k->jenis === 'pemasukan') ? 'text-success' : 'text-danger' ?>" data-order="<?= (float)$k->nominal ?>"><?= format_rupiah($k->nominal) ?></td>
                   <td class="text-end">
                     <form action="<?= site_url('admin/kas/hapus/' . (int)$k->id) ?>" method="post" class="d-inline" data-confirm="Hapus transaksi kas ini?">
                       <?= csrf_field() ?>
@@ -122,9 +150,9 @@
                   </td>
                 </tr>
               <?php endforeach; ?>
-            <?php endif; ?>
-          </tbody>
-        </table>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>

@@ -779,10 +779,9 @@ class Rumah_ibadah_model extends CI_Model
     public function delete($id)
     {
         $seed_files = array(
-            'assets/uploads/rumah_ibadah/masjid-raya-darussalam.jpg',
-            'assets/uploads/rumah_ibadah/masjid-kubah-kecubung.jpg',
-            'assets/uploads/rumah_ibadah/masjid-jami-kalteng.jpg',
-            'assets/uploads/rumah_ibadah/mushalla-kalteng.jpg'
+            'assets/uploads/rumah_ibadah/masjid-dmi-1.jpg',
+            'assets/uploads/rumah_ibadah/masjid-dmi-2.jpg',
+            'assets/uploads/rumah_ibadah/masjid-raya-darussalam.jpg'
         );
 
         $fotos = $this->db->get_where('rumah_ibadah_foto', array('rumah_ibadah_id' => (int)$id))->result();
@@ -862,10 +861,9 @@ class Rumah_ibadah_model extends CI_Model
     public function delete_photo($photo_id, $rumah_ibadah_id)
     {
         $seed_files = array(
-            'assets/uploads/rumah_ibadah/masjid-raya-darussalam.jpg',
-            'assets/uploads/rumah_ibadah/masjid-kubah-kecubung.jpg',
-            'assets/uploads/rumah_ibadah/masjid-jami-kalteng.jpg',
-            'assets/uploads/rumah_ibadah/mushalla-kalteng.jpg'
+            'assets/uploads/rumah_ibadah/masjid-dmi-1.jpg',
+            'assets/uploads/rumah_ibadah/masjid-dmi-2.jpg',
+            'assets/uploads/rumah_ibadah/masjid-raya-darussalam.jpg'
         );
 
         $photo = $this->db->get_where('rumah_ibadah_foto', array(

@@ -179,12 +179,15 @@ if (!function_exists('badge_pengajuan')) {
     function badge_pengajuan($status)
     {
         $map = array(
-            'diajukan'   => array('bg-info-subtle text-info-emphasis border-info-subtle', 'fa-paper-plane', 'Diajukan'),
-            'verifikasi' => array('bg-warning-subtle text-warning-emphasis border-warning-subtle', 'fa-magnifying-glass', 'Verifikasi'),
-            'disetujui'  => array('bg-primary-subtle text-primary border-primary-subtle', 'fa-thumbs-up', 'Disetujui'),
-            'dicairkan'  => array('bg-success-subtle text-success border-success-subtle', 'fa-money-bill-transfer', 'Dicairkan / Menunggu LPJ'),
-            'selesai'    => array('bg-success text-white border-success', 'fa-circle-check', 'Selesai'),
-            'ditolak'    => array('bg-danger-subtle text-danger border-danger-subtle', 'fa-circle-xmark', 'Ditolak')
+            'diajukan'            => array('bg-info-subtle text-info-emphasis border-info-subtle', 'fa-paper-plane', 'Menunggu Kab/Kota'),
+            'verifikasi_kabkota'  => array('bg-warning-subtle text-warning-emphasis border-warning-subtle', 'fa-magnifying-glass', 'Diperiksa Kab/Kota'),
+            'diteruskan_provinsi' => array('badge-simas-emerald', 'fa-share-from-square', 'Masuk Provinsi'),
+            'verifikasi'          => array('bg-warning-subtle text-warning-emphasis border-warning-subtle', 'fa-clipboard-check', 'Verifikasi Provinsi'),
+            'disetujui'           => array('bg-primary-subtle text-primary border-primary-subtle', 'fa-thumbs-up', 'Disetujui Provinsi'),
+            'dicairkan'           => array('bg-success-subtle text-success border-success-subtle', 'fa-money-bill-transfer', 'Dicairkan / Menunggu LPJ'),
+            'selesai'             => array('bg-success text-white border-success', 'fa-circle-check', 'Selesai'),
+            'ditolak_kabkota'     => array('bg-danger-subtle text-danger border-danger-subtle', 'fa-circle-xmark', 'Ditolak Kab/Kota'),
+            'ditolak'             => array('bg-danger-subtle text-danger border-danger-subtle', 'fa-circle-xmark', 'Ditolak Provinsi')
         );
         $m = isset($map[$status]) ? $map[$status] : $map['diajukan'];
         return '<span class="badge border ' . $m[0] . '"><i class="fa-solid ' . $m[1] . ' me-1"></i>' . $m[2] . '</span>';

@@ -2,7 +2,7 @@
 defined('BASEPATH') OR exit('No direct script access allowed');
 
 /**
- * Model Buku Kas Digital Masjid (Pemasukan & Pengeluaran Transparan)
+ * Model Buku Kas Digital Masjid (Per Masjid/Mushalla — Pemasukan & Pengeluaran Transparan)
  */
 class Kas_model extends CI_Model
 {
@@ -16,9 +16,41 @@ class Kas_model extends CI_Model
         return array('Listrik & Utilitas', 'Honor Imam & Marbot', 'Operasional & Kebersihan', 'Pemeliharaan Sarana', 'Kegiatan Dakwah & TPQ', 'Layanan Sosial / Santunan', 'Pengeluaran Lainnya');
     }
 
+    /**
+     * Daftar rekap kas keuangan MASING-MASING Masjid & Mushalla (untuk Super Admin)
+     */
+    public function summary_per_masjid($scope = NULL, $jenis = '')
+    {
+        $this->db->select(
+            'ri.id, ri.kode_registrasi, ri.jenis, ri.nama, ri.foto_utama, ri.tampilkan_kas_publik, ' .
+            'k.nama AS kabupaten_nama, kc.nama AS kecamatan_nama, ' .
+            "COALESCE(SUM(CASE WHEN kt.jenis='pemasukan' THEN kt.nominal ELSE 0 END), 0) AS total_masuk, " .
+            "COALESCE(SUM(CASE WHEN kt.jenis='pengeluaran' THEN kt.nominal ELSE 0 END), 0) AS total_keluar, " .
+            "COALESCE(SUM(CASE WHEN kt.jenis='pemasukan' THEN kt.nominal ELSE -kt.nominal END), 0) AS saldo, " .
+            'COUNT(kt.id) AS total_transaksi, MAX(kt.tanggal) AS terakhir_transaksi',
+            FALSE
+        );
+        $this->db->from('rumah_ibadah ri');
+        $this->db->join('kabupaten_kota k', 'k.id = ri.kabupaten_kota_id', 'inner');
+        $this->db->join('kecamatan kc', 'kc.id = ri.kecamatan_id', 'inner');
+        $this->db->join('kas_transaksi kt', 'kt.rumah_ibadah_id = ri.id', 'left');
+
+        if (is_array($scope) && !empty($scope['rumah_ibadah_id'])) {
+            $this->db->where('ri.id', (int)$scope['rumah_ibadah_id']);
+        }
+        if (in_array($jenis, array('Masjid', 'Mushalla'), TRUE)) {
+            $this->db->where('ri.jenis', $jenis);
+        }
+
+        $this->db->group_by('ri.id');
+        $this->db->order_by('total_transaksi', 'DESC');
+        $this->db->order_by('ri.nama', 'ASC');
+        return $this->db->get()->result();
+    }
+
     public function list_by_scope($scope = NULL, $filters = array())
     {
-        $this->db->select('kt.*, ri.nama AS masjid_nama, u.nama_lengkap AS pencatat');
+        $this->db->select('kt.*, ri.nama AS masjid_nama, ri.jenis AS jenis_ri, u.nama_lengkap AS pencatat');
         $this->db->from('kas_transaksi kt');
         $this->db->join('rumah_ibadah ri', 'ri.id = kt.rumah_ibadah_id', 'inner');
         $this->db->join('users u', 'u.id = kt.created_by', 'left');

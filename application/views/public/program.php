@@ -3,22 +3,22 @@
     <nav aria-label="breadcrumb">
       <ol class="breadcrumb small mb-2">
         <li class="breadcrumb-item"><a href="<?= site_url() ?>" class="text-warning text-decoration-none">Beranda</a></li>
-        <li class="breadcrumb-item active text-white" aria-current="page">Program PW DMI Prov Kalteng</li>
+        <li class="breadcrumb-item active text-white" aria-current="page">Tayangan DMI</li>
       </ol>
     </nav>
-    <h1 class="h3 fw-bold mb-1"><i class="fa-brands fa-youtube me-2" style="color:#ffe082;"></i>Program PW DMI Prov Kalteng</h1>
-    <p class="small opacity-85 mb-0">Katalog program kerja, dokumentasi video YouTube, dan gerakan kemakmuran masjid se-Kalimantan Tengah</p>
+    <h1 class="h3 fw-bold mb-1"><i class="fa-brands fa-youtube me-2" style="color:#ffe082;"></i>Tayangan DMI Prov Kalteng</h1>
+    <p class="small opacity-85 mb-0">Katalog tayangan video YouTube, dokumentasi kegiatan, dan gerakan kemakmuran masjid PW DMI Prov Kalteng</p>
   </div>
 </section>
 
 <section class="container-xxl px-3 px-lg-4 my-4">
   <!-- Category Filter Pills -->
   <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
-    <a href="<?= site_url('program') ?>" class="btn btn-sm rounded-pill <?= ($kategori === '') ? 'btn-simas-teal' : 'btn-simas-frost' ?>">
-      Semua Program (<?= count($programs) ?>)
+    <a href="<?= site_url('tayangan') ?>" class="btn btn-sm rounded-pill <?= ($kategori === '') ? 'btn-simas-teal' : 'btn-simas-frost' ?>">
+      Semua Tayangan (<?= count($programs) ?>)
     </a>
     <?php foreach ($categories as $cat): ?>
-      <a href="<?= site_url('program?kategori=' . urlencode($cat->kategori)) ?>" class="btn btn-sm rounded-pill <?= ($kategori === $cat->kategori) ? 'btn-simas-teal' : 'btn-simas-frost' ?>">
+      <a href="<?= site_url('tayangan?kategori=' . urlencode($cat->kategori)) ?>" class="btn btn-sm rounded-pill <?= ($kategori === $cat->kategori) ? 'btn-simas-teal' : 'btn-simas-frost' ?>">
         <?= e($cat->kategori) ?> <span class="badge bg-white text-dark ms-1"><?= (int)$cat->jml ?></span>
       </a>
     <?php endforeach; ?>
@@ -27,8 +27,8 @@
   <?php if (empty($programs)): ?>
     <div class="alert alert-light border text-center py-5 rounded-4">
       <i class="fa-brands fa-youtube fa-3x text-muted mb-3"></i>
-      <h2 class="h5 fw-bold">Belum ada program pada kategori ini</h2>
-      <p class="small text-muted mb-0">Program PW DMI Prov Kalteng akan ditampilkan di sini segera setelah dipublikasikan.</p>
+      <h2 class="h5 fw-bold">Belum ada tayangan pada kategori ini</h2>
+      <p class="small text-muted mb-0">Tayangan DMI Prov Kalteng akan ditampilkan di sini segera setelah dipublikasikan.</p>
     </div>
   <?php else: ?>
     <div class="row g-4">
@@ -82,12 +82,12 @@
   <div class="modal-dialog modal-lg modal-dialog-centered">
     <div class="modal-content border-0 rounded-4 overflow-hidden shadow-lg">
       <div class="modal-header text-white" style="background:#003d36;">
-        <h5 class="modal-title h6 fw-bold" id="ytModalTitle">Video Program PW DMI Prov Kalteng</h5>
+        <h5 class="modal-title h6 fw-bold" id="ytModalTitle">Tayangan DMI Prov Kalteng</h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
       </div>
       <div class="modal-body p-0 bg-dark">
         <div class="ratio ratio-16x9">
-          <iframe id="ytModalFrame" src="" title="Video Program PW DMI Prov Kalteng" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          <iframe id="ytModalFrame" src="" title="Tayangan DMI Prov Kalteng" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
         </div>
       </div>
       <div class="modal-footer justify-content-between">
@@ -104,7 +104,7 @@ $(function() {
   $("#ytProgramModal").on("show.bs.modal", function(ev) {
     var $btn = $(ev.relatedTarget);
     var ytId = $btn.data("yt-id");
-    $("#ytModalTitle").text($btn.data("yt-title") || "Program PW DMI Prov Kalteng");
+    $("#ytModalTitle").text($btn.data("yt-title") || "Tayangan DMI Prov Kalteng");
     $("#ytModalLink").attr("href", $btn.data("yt-url") || "#");
     if (ytId) {
       $("#ytModalFrame").attr("src", "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(ytId) + "?autoplay=1&rel=0");

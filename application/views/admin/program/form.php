@@ -8,7 +8,7 @@ $v = function($field, $default = '') use ($item) {
 ?>
 <div class="adm-page-head">
   <div>
-    <h1 class="adm-page-title"><?= $item ? 'Edit Program PW DMI' : 'Tambah Program PW DMI Prov Kalteng' ?></h1>
+    <h1 class="adm-page-title"><?= $item ? 'Edit Tayangan DMI' : 'Tambah Tayangan DMI Prov Kalteng' ?></h1>
     <p class="adm-page-sub">Masukkan tautan YouTube — thumbnail diambil otomatis dari YouTube (atau unggah thumbnail khusus)</p>
   </div>
   <div class="adm-page-actions">
@@ -22,13 +22,13 @@ $v = function($field, $default = '') use ($item) {
 
 <div class="adm-card">
   <div class="adm-card-head">
-    <h2 class="adm-card-title"><i class="fa-brands fa-youtube text-danger"></i>Formulir Program PW DMI Prov Kalteng</h2>
+    <h2 class="adm-card-title"><i class="fa-brands fa-youtube text-danger"></i>Formulir Tayangan DMI Prov Kalteng</h2>
   </div>
   <div class="adm-card-body">
   <form method="post" enctype="multipart/form-data" class="row g-3">
     <?= csrf_field() ?>
     <div class="col-md-8">
-      <label class="form-label small fw-semibold">Judul Program <span class="text-danger">*</span></label>
+      <label class="form-label small fw-semibold">Judul Tayangan <span class="text-danger">*</span></label>
       <input type="text" name="judul" class="form-control" value="<?= e($v('judul')) ?>" required>
     </div>
     <div class="col-md-4">
@@ -67,7 +67,7 @@ $v = function($field, $default = '') use ($item) {
       </div>
     </div>
     <div class="col-12 pt-3 mt-2 border-top d-flex flex-wrap gap-2">
-      <button type="submit" class="btn btn-adm-primary px-4"><i class="fa-solid fa-floppy-disk"></i>Simpan Program</button>
+      <button type="submit" class="btn btn-adm-primary px-4"><i class="fa-solid fa-floppy-disk"></i>Simpan Tayangan</button>
       <a href="<?= site_url('admin/program') ?>" class="btn btn-adm-ghost">Batal</a>
     </div>
   </form>

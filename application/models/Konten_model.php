@@ -76,6 +76,99 @@ class Konten_model extends CI_Model
         return $this->db->count_all_results('berita') > 0;
     }
 
+    // ---------- Artikel Editorial Kemasjidan ----------
+    public function artikel_list($limit = 9, $offset = 0, $kategori = '', $q = '')
+    {
+        $this->db->from('artikel');
+        $this->db->where('is_published', 1);
+        $this->db->where('published_at <=', date('Y-m-d H:i:s'));
+        if ($kategori !== '') {
+            $this->db->where('kategori', $kategori);
+        }
+        if ($q !== '') {
+            $this->db->group_start()
+                ->like('judul', $q)
+                ->or_like('ringkasan', $q)
+                ->or_like('penulis', $q)
+                ->or_like('kategori', $q)
+                ->group_end();
+        }
+        $this->db->order_by('is_featured', 'DESC');
+        $this->db->order_by('published_at', 'DESC');
+        $this->db->limit((int)$limit, (int)$offset);
+        return $this->db->get()->result();
+    }
+
+    public function artikel_count($kategori = '', $q = '')
+    {
+        $this->db->from('artikel');
+        $this->db->where('is_published', 1);
+        $this->db->where('published_at <=', date('Y-m-d H:i:s'));
+        if ($kategori !== '') {
+            $this->db->where('kategori', $kategori);
+        }
+        if ($q !== '') {
+            $this->db->group_start()
+                ->like('judul', $q)
+                ->or_like('ringkasan', $q)
+                ->or_like('penulis', $q)
+                ->or_like('kategori', $q)
+                ->group_end();
+        }
+        return (int)$this->db->count_all_results();
+    }
+
+    public function artikel_kategori()
+    {
+        return $this->db->select('kategori, COUNT(*) AS jml')
+            ->where('is_published', 1)
+            ->group_by('kategori')
+            ->order_by('jml', 'DESC')
+            ->get('artikel')->result();
+    }
+
+    public function artikel_by_slug($slug)
+    {
+        return $this->db->get_where('artikel', array('slug' => $slug, 'is_published' => 1))->row();
+    }
+
+    public function artikel_increment_views($id)
+    {
+        $this->db->set('views', 'views + 1', FALSE)->where('id', (int)$id)->update('artikel');
+    }
+
+    public function artikel_get($id)
+    {
+        return $this->db->get_where('artikel', array('id' => (int)$id))->row();
+    }
+
+    public function artikel_admin_list()
+    {
+        return $this->db->order_by('created_at', 'DESC')->get('artikel')->result();
+    }
+
+    public function artikel_save($data, $id = NULL)
+    {
+        if ($id) {
+            return $this->db->where('id', (int)$id)->update('artikel', $data);
+        }
+        return $this->db->insert('artikel', $data);
+    }
+
+    public function artikel_delete($id)
+    {
+        return $this->db->where('id', (int)$id)->delete('artikel');
+    }
+
+    public function artikel_slug_exists($slug, $exclude_id = NULL)
+    {
+        $this->db->where('slug', $slug);
+        if ($exclude_id) {
+            $this->db->where('id !=', (int)$exclude_id);
+        }
+        return $this->db->count_all_results('artikel') > 0;
+    }
+
     // ---------- FAQ ----------
     public function faq_active()
     {

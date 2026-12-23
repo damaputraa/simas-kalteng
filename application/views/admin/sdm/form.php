@@ -9,11 +9,11 @@ $v = function($field, $default = '') use ($item) {
 ?>
 <div class="adm-page-head">
   <div>
-    <h1 class="adm-page-title"><?= $item ? 'Edit Data SDM / Pengurus' : 'Tambah Data SDM / Pengurus / Marbot' ?></h1>
-    <p class="adm-page-sub">Lengkapi identitas diri, jabatan, sertifikasi, dan foto personel masjid</p>
+    <h1 class="adm-page-title"><?= $item ? 'Edit Pengurus / Marbot Masjid' : 'Tambah Pengurus / Imam / Marbot Masjid' ?></h1>
+    <p class="adm-page-sub">Lengkapi identitas diri, peran (termasuk Imam Tetap / Imam Pengganti), sertifikasi, dan foto personel masjid</p>
   </div>
   <div class="adm-page-actions">
-    <a href="<?= site_url('admin/sdm') ?>" class="btn btn-adm-ghost btn-sm">&larr; Kembali ke Daftar SDM</a>
+    <a href="<?= site_url('admin/sdm') ?>" class="btn btn-adm-ghost btn-sm">&larr; Kembali ke Daftar</a>
   </div>
 </div>
 

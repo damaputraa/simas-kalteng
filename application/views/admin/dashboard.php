@@ -262,11 +262,11 @@ $is_masjid = ($role === 'admin_masjid');
     <div class="col-sm-6 col-xl-3">
       <div class="adm-stat-card">
         <div class="adm-stat-top">
-          <span class="adm-stat-label">Total Pengajuan Wilayah</span>
-          <span class="adm-stat-icon blue"><i class="fa-solid fa-chart-pie"></i></span>
+          <span class="adm-stat-label">Pengajuan Masuk Wilayah</span>
+          <span class="adm-stat-icon blue"><i class="fa-solid fa-share-from-square"></i></span>
         </div>
         <div class="adm-stat-value" data-countup="<?= (int)($kab_pengajuan ? $kab_pengajuan['total'] : 0) ?>"><?= format_angka($kab_pengajuan ? $kab_pengajuan['total'] : 0) ?></div>
-        <div class="adm-stat-foot"><a href="<?= site_url('admin/pengajuan') ?>">Lihat Rekap Agregat &rarr;</a></div>
+        <div class="adm-stat-foot"><a href="<?= site_url('admin/pengajuan') ?>">Verifikasi &amp; Teruskan &rarr;</a></div>
       </div>
     </div>
   </div>
@@ -342,21 +342,21 @@ $is_masjid = ($role === 'admin_masjid');
     <div class="col-sm-6 col-xl-3">
       <div class="adm-stat-card">
         <div class="adm-stat-top">
-          <span class="adm-stat-label">Pengajuan Masuk</span>
+          <span class="adm-stat-label">Pengajuan Masuk Provinsi</span>
           <span class="adm-stat-icon blue"><i class="fa-solid fa-inbox"></i></span>
         </div>
         <div class="adm-stat-value" data-countup="<?= (int)$pengajuan_open ?>"><?= format_angka($pengajuan_open) ?></div>
-        <div class="adm-stat-foot"><a href="<?= site_url('admin/pengajuan') ?>">Proses berkas &rarr;</a></div>
+        <div class="adm-stat-foot"><a href="<?= site_url('admin/pengajuan') ?>">Proses berkas Kab/Kota &rarr;</a></div>
       </div>
     </div>
     <div class="col-sm-6 col-xl-3">
       <div class="adm-stat-card">
         <div class="adm-stat-top">
-          <span class="adm-stat-label">SDM &amp; Marbot Terdata</span>
+          <span class="adm-stat-label">Pengurus &amp; Marbot Masjid</span>
           <span class="adm-stat-icon slate"><i class="fa-solid fa-people-group"></i></span>
         </div>
         <div class="adm-stat-value" data-countup="<?= (int)$sys_counts['sdm'] ?>"><?= format_angka($sys_counts['sdm']) ?></div>
-        <div class="adm-stat-foot">User: <strong class="text-dark"><?= (int)$sys_counts['users'] ?></strong> &bull; Program DMI: <strong class="text-dark"><?= (int)$sys_counts['program'] ?></strong></div>
+        <div class="adm-stat-foot">User: <strong class="text-dark"><?= (int)$sys_counts['users'] ?></strong> &bull; Tayangan DMI: <strong class="text-dark"><?= (int)$sys_counts['program'] ?></strong></div>
       </div>
     </div>
   </div>
@@ -367,8 +367,8 @@ $is_masjid = ($role === 'admin_masjid');
       <a href="<?= site_url('admin/sdm') ?>" class="adm-quick-tile">
         <span class="adm-stat-icon teal"><i class="fa-solid fa-people-group"></i></span>
         <div class="min-w-0">
-          <div class="fw-bold small text-truncate">SDM &amp; Marbot</div>
-          <div class="text-muted text-truncate" style="font-size:0.75rem;">Impor / Ekspor Excel</div>
+          <div class="fw-bold small text-truncate">Pengurus &amp; Marbot</div>
+          <div class="text-muted text-truncate" style="font-size:0.75rem;">Imam tetap/pengganti &amp; kaum</div>
         </div>
       </a>
     </div>
@@ -376,26 +376,26 @@ $is_masjid = ($role === 'admin_masjid');
       <a href="<?= site_url('admin/program') ?>" class="adm-quick-tile">
         <span class="adm-stat-icon rose"><i class="fa-brands fa-youtube"></i></span>
         <div class="min-w-0">
-          <div class="fw-bold small text-truncate">Program PW DMI</div>
-          <div class="text-muted text-truncate" style="font-size:0.75rem;">Video &amp; YouTube</div>
+          <div class="fw-bold small text-truncate">Tayangan DMI</div>
+          <div class="text-muted text-truncate" style="font-size:0.75rem;">Video &amp; YouTube DMI</div>
         </div>
       </a>
     </div>
     <div class="col-6 col-lg-3">
-      <a href="<?= site_url('admin/users') ?>" class="adm-quick-tile">
-        <span class="adm-stat-icon blue"><i class="fa-solid fa-users-gear"></i></span>
+      <a href="<?= site_url('admin/kas') ?>" class="adm-quick-tile">
+        <span class="adm-stat-icon emerald"><i class="fa-solid fa-wallet"></i></span>
         <div class="min-w-0">
-          <div class="fw-bold small text-truncate">Manajemen User</div>
-          <div class="text-muted text-truncate" style="font-size:0.75rem;">Kontrol 3 role RBAC</div>
+          <div class="fw-bold small text-truncate">Kas per Masjid</div>
+          <div class="text-muted text-truncate" style="font-size:0.75rem;">Keuangan masing-masing</div>
         </div>
       </a>
     </div>
     <div class="col-6 col-lg-3">
-      <a href="<?= site_url('admin/laporan') ?>" class="adm-quick-tile">
-        <span class="adm-stat-icon gold"><i class="fa-solid fa-file-export"></i></span>
+      <a href="<?= site_url('admin/tulisan') ?>" class="adm-quick-tile">
+        <span class="adm-stat-icon gold"><i class="fa-solid fa-book-open"></i></span>
         <div class="min-w-0">
-          <div class="fw-bold small text-truncate">Laporan &amp; Export</div>
-          <div class="text-muted text-truncate" style="font-size:0.75rem;">Excel &amp; PDF resmi</div>
+          <div class="fw-bold small text-truncate">Artikel Kemasjidan</div>
+          <div class="text-muted text-truncate" style="font-size:0.75rem;">Kelola artikel publik</div>
         </div>
       </a>
     </div>
@@ -416,7 +416,7 @@ $is_masjid = ($role === 'admin_masjid');
     <div class="col-lg-4">
       <div class="adm-card h-100">
         <div class="adm-card-head">
-          <h2 class="adm-card-title"><i class="fa-solid fa-inbox text-primary"></i>Pengajuan Baru Masuk</h2>
+          <h2 class="adm-card-title"><i class="fa-solid fa-inbox text-primary"></i>Pengajuan Masuk dari Kab/Kota</h2>
           <a href="<?= site_url('admin/pengajuan') ?>" class="small fw-semibold text-decoration-none">Semua &rarr;</a>
         </div>
         <div class="adm-card-body">

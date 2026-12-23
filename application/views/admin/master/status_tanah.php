@@ -26,11 +26,11 @@
 
   <div class="col-lg-8">
     <div class="card">
-      <div class="card-header"><span class="fw-bold small">Daftar Status Tanah (<?= count($items) ?>)</span></div>
-      <div class="card-body p-0">
+      <div class="card-header"><h2 class="adm-card-title">Daftar Status Tanah (<?= count($items) ?>)</h2></div>
+      <div class="card-body">
         <div class="table-responsive">
-          <table class="table table-hover align-middle small mb-0">
-            <thead><tr><th>Status Tanah</th><th>Keterangan</th><th>Digunakan</th><th class="text-center">Aksi</th></tr></thead>
+          <table class="table table-hover align-middle adm-datatable w-100 small mb-0" data-dt-placeholder="Ketik nama status tanah atau keterangan...">
+            <thead><tr><th>Status Tanah</th><th>Keterangan</th><th>Digunakan</th><th class="text-center" data-no-sort="true">Aksi</th></tr></thead>
             <tbody>
               <?php foreach ($items as $it): ?>
                 <tr>

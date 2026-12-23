@@ -12,13 +12,12 @@
 
 <div class="card">
   <div class="card-header">
-    <h2 class="adm-card-title"><i class="fa-solid fa-newspaper text-success"></i>Daftar Berita (<?= count($items) ?>)</h2>
-    <input type="search" class="form-control form-control-sm adm-data-search" style="max-width:240px;" placeholder="Cari judul berita..." data-table-filter="#tblBerita">
+    <h2 class="adm-card-title"><i class="fa-solid fa-newspaper text-success"></i>Daftar Berita / Info Terkini (<?= count($items) ?>)</h2>
   </div>
-  <div class="card-body p-0">
+  <div class="card-body">
     <div class="table-responsive">
-      <table id="tblBerita" class="table table-hover align-middle small mb-0">
-        <thead><tr><th>Judul &amp; Ringkasan</th><th>Kategori</th><th>Status</th><th>Tanggal</th><th class="text-center">Aksi</th></tr></thead>
+      <table id="tblBerita" class="table table-hover align-middle adm-datatable w-100 small mb-0" data-dt-placeholder="Ketik judul berita, ringkasan, atau kategori..." data-dt-empty="Belum ada berita tercatat.">
+        <thead><tr><th>Judul &amp; Ringkasan</th><th>Kategori</th><th>Status</th><th>Tanggal</th><th class="text-center" data-no-sort="true">Aksi</th></tr></thead>
         <tbody>
           <?php foreach ($items as $it): ?>
             <tr>
@@ -28,7 +27,7 @@
               </td>
               <td><span class="badge badge-simas-gold"><?= e($it->kategori) ?></span></td>
               <td><?= (int)$it->is_published === 1 ? '<span class="badge bg-success-subtle text-success">Terbit</span>' : '<span class="badge bg-secondary-subtle text-secondary">Draft</span>' ?></td>
-              <td class="text-nowrap text-muted"><?= e(format_tanggal_indo($it->published_at ?: $it->created_at)) ?></td>
+              <td class="text-nowrap text-muted" data-order="<?= e($it->published_at ?: $it->created_at) ?>"><?= e(format_tanggal_indo($it->published_at ?: $it->created_at)) ?></td>
               <td class="text-center text-nowrap">
                 <div class="d-inline-flex gap-1">
                   <a href="<?= site_url('admin/artikel/edit/' . (int)$it->id) ?>" class="btn btn-adm-ghost adm-action-btn" title="Edit"><i class="fa-solid fa-pen"></i></a>

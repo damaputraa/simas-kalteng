@@ -29,7 +29,7 @@ class Sdm extends Admin_Controller
 
         $this->render_admin('admin/sdm/index', array(
             'active_menu'     => 'sdm',
-            'page_title'      => 'Data SDM, Pengurus & Marbot Masjid',
+            'page_title'      => 'Pengurus dan Marbot Masjid',
             'items'           => $this->Sdm_model->get_list($filters, $scope),
             'masjids'         => $this->Rumah_ibadah_model->get_dropdown_list($scope),
             'jabatan_options' => Sdm_model::jabatan_options(),
@@ -200,13 +200,14 @@ class Sdm extends Admin_Controller
         $headers = array('nama_lengkap', 'jabatan', 'nik', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'no_hp', 'pendidikan', 'sertifikasi', 'masa_bakti', 'alamat');
         $sample = array(
             array('H. Ahmad Syarifuddin', 'Ketua Takmir', '6271031205750001', 'L', 'Palangka Raya', '1975-05-12', '081251001122', 'S1 Pendidikan Islam', 'Pelatihan Manajemen Masjid DMI', '2025-2030', 'Jl. G. Obos No. 10, Palangka Raya'),
-            array('Ust. Muhammad Hakim', 'Imam', '6271032008840002', 'L', 'Kuala Kapuas', '1984-08-20', '081349003344', 'S1 Ilmu Al-Quran', 'Hafidz & Imam Rawatib', '2025-2030', 'Jl. Menteng VII, Palangka Raya'),
+            array('Ust. Muhammad Hakim', 'Imam Tetap', '6271032008840002', 'L', 'Kuala Kapuas', '1984-08-20', '081349003344', 'S1 Ilmu Al-Quran', 'Hafidz & Imam Rawatib', '2025-2030', 'Jl. Menteng VII, Palangka Raya'),
+            array('Ust. Ahmad Fauzi', 'Imam Pengganti', '6271031507880009', 'L', 'Palangka Raya', '1988-07-15', '081349009911', 'S1 Pendidikan Islam', 'Imam Badal Masjid', '2025-2030', 'Jl. Rajawali IV, Palangka Raya'),
             array('Bpk. Supriadi', 'Marbot / Kaum', '6271030403800003', 'L', 'Pulang Pisau', '1980-03-04', '085249005566', 'SMA', 'Pelatihan Marbot PW DMI Kalteng', '2025-2030', 'Rumah Dinas Marbot Masjid')
         );
         $this->xlsx_exporter->download(
-            'Template-Import-SDM-PW-DMI-Kalteng.xlsx',
-            'TEMPLATE IMPOR DATA SDM, PENGURUS & KAUM/MARBOT MASJID - PW DMI PROV KALTENG',
-            'Jabatan valid: Ketua Takmir | Sekretaris | Bendahara | Pengurus | Imam | Khatib | Muadzin | Marbot / Kaum | Guru Mengaji / TPQ | Remaja Masjid (Tanggal: YYYY-MM-DD)',
+            'Template-Import-Pengurus-Marbot-PW-DMI-Kalteng.xlsx',
+            'TEMPLATE IMPOR DATA PENGURUS & MARBOT MASJID - PW DMI PROV KALTENG',
+            'Jabatan valid: Ketua Takmir | Sekretaris | Bendahara | Pengurus | Imam Tetap | Imam Pengganti | Khatib | Muadzin | Marbot / Kaum | Guru Mengaji / TPQ | Remaja Masjid (Tanggal: YYYY-MM-DD)',
             $headers, $sample
         );
     }
@@ -221,6 +222,8 @@ class Sdm extends Admin_Controller
         fwrite($out, "\xEF\xBB\xBF");
         fputcsv($out, array('nama_lengkap', 'jabatan', 'nik', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'no_hp', 'pendidikan', 'sertifikasi', 'masa_bakti', 'alamat'));
         fputcsv($out, array('H. Ahmad Syarifuddin', 'Ketua Takmir', '6271031205750001', 'L', 'Palangka Raya', '1975-05-12', '081251001122', 'S1 Pendidikan Islam', 'Manajemen Masjid DMI', '2025-2030', 'Jl. G. Obos No. 10, Palangka Raya'));
+        fputcsv($out, array('Ust. Muhammad Hakim', 'Imam Tetap', '6271032008840002', 'L', 'Kuala Kapuas', '1984-08-20', '081349003344', 'S1 Ilmu Al-Quran', 'Imam Rawatib', '2025-2030', 'Jl. Menteng VII, Palangka Raya'));
+        fputcsv($out, array('Ust. Ahmad Fauzi', 'Imam Pengganti', '6271031507880009', 'L', 'Palangka Raya', '1988-07-15', '081349009911', 'S1 Pendidikan Islam', 'Imam Badal', '2025-2030', 'Jl. Rajawali IV, Palangka Raya'));
         fputcsv($out, array('Bpk. Supriadi', 'Marbot / Kaum', '6271030403800003', 'L', 'Pulang Pisau', '1980-03-04', '085249005566', 'SMA', 'Pelatihan Marbot PW DMI Kalteng', '2025-2030', 'Rumah Dinas Marbot Masjid'));
         fclose($out);
         exit;

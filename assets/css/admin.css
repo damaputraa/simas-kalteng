@@ -1097,17 +1097,17 @@ body.adm-sidebar-collapsed .adm-sidebar-desktop .adm-nav-link.active::before {
 .adm-body .table thead th {
   background-color: #f8fafc !important;
   color: #475569 !important;
-  font-size: 0.73rem;
+  font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.055em;
+  letter-spacing: 0.045em;
   border-bottom: 1.5px solid var(--adm-border) !important;
-  padding: 0.85rem 1.05rem;
+  padding: 0.78rem 0.75rem;
   white-space: nowrap;
 }
 
 .adm-body .table tbody td {
-  padding: 0.85rem 1.05rem;
+  padding: 0.76rem 0.75rem;
   border-bottom: 1px solid #eef2f6;
   vertical-align: middle;
 }
@@ -1123,37 +1123,88 @@ body.adm-sidebar-collapsed .adm-sidebar-desktop .adm-nav-link.active::before {
 
 /* DataTables Polishing */
 .adm-body .dataTables_wrapper .row:first-child {
-  margin-bottom: 0.85rem;
+  margin-bottom: 0.95rem;
   align-items: center;
-  gap: 0.5rem 0;
+  gap: 0.6rem 0;
 }
 
 .adm-body .dataTables_wrapper .row:last-child {
   margin-top: 1rem;
   align-items: center;
-  gap: 0.5rem 0;
+  gap: 0.6rem 0;
+}
+
+.adm-body .dataTables_wrapper .dataTables_filter {
+  text-align: right;
+}
+
+.adm-body .dataTables_wrapper .dataTables_filter label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 100%;
+  max-width: 360px;
+  font-size: 0;
+}
+
+.adm-body .dataTables_wrapper .dataTables_filter label::before {
+  content: '\f002';
+  font-family: 'Font Awesome 6 Free';
+  font-weight: 900;
+  position: absolute;
+  left: 0.78rem;
+  color: var(--adm-muted);
+  font-size: 0.8rem;
+  pointer-events: none;
 }
 
 .adm-body .dataTables_wrapper .dataTables_filter input,
 .adm-body .dataTables_wrapper .dataTables_length select {
-  border-radius: 8px;
+  border-radius: 9px;
   border: 1px solid var(--adm-border-strong);
   font-size: 0.84rem;
-  padding: 0.42rem 0.75rem;
-  min-height: 36px;
+  padding: 0.44rem 0.78rem;
+  min-height: 38px;
   background-color: #ffffff;
   color: var(--adm-ink);
   transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .adm-body .dataTables_wrapper .dataTables_filter input {
-  min-width: 260px;
+  width: 100%;
+  min-width: 240px;
   max-width: 100%;
+  margin-left: 0 !important;
+  padding-left: 2.2rem !important;
+  background-color: var(--adm-surface-alt);
+}
+
+.adm-body .dataTables_wrapper .dataTables_filter input:focus {
+  background-color: #ffffff;
+}
+
+.adm-body .dataTables_wrapper .dataTables_length label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  color: var(--adm-muted);
+  font-weight: 600;
 }
 
 .adm-body .dataTables_wrapper .dataTables_length select {
-  padding-right: 1.85rem;
-  min-width: 68px;
+  padding-right: 1.95rem;
+  min-width: 72px;
+}
+
+.adm-body table.dataTable > thead > tr > th {
+  border-bottom: 1.5px solid var(--adm-border) !important;
+}
+
+.adm-body table.dataTable td.dataTables_empty {
+  padding: 2.5rem 1rem !important;
+  color: var(--adm-muted);
+  font-size: 0.86rem;
 }
 
 .adm-body .dataTables_wrapper .dataTables_filter input:focus,

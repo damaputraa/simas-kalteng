@@ -247,12 +247,13 @@ $pin_color  = !empty($item->tipologi_warna) ? $item->tipologi_warna : ($item->je
         </div>
         <div class="card-body">
           <div class="row g-2 text-center">
-            <div class="col-4"><div class="p-2 rounded-3 border" style="background:#f8fbfa;"><div class="fs-5 fw-bold tabular-nums" style="color:#005f54;"><?= format_angka($item->jumlah_pengurus) ?></div><div class="text-muted" style="font-size:0.74rem;">Pengurus</div></div></div>
-            <div class="col-4"><div class="p-2 rounded-3 border" style="background:#f8fbfa;"><div class="fs-5 fw-bold tabular-nums" style="color:#005f54;"><?= format_angka($item->jumlah_imam) ?></div><div class="text-muted" style="font-size:0.74rem;">Imam</div></div></div>
-            <div class="col-4"><div class="p-2 rounded-3 border" style="background:#f8fbfa;"><div class="fs-5 fw-bold tabular-nums" style="color:#005f54;"><?= format_angka($item->jumlah_khatib) ?></div><div class="text-muted" style="font-size:0.74rem;">Khatib</div></div></div>
-            <div class="col-4"><div class="p-2 rounded-3 border" style="background:#f8fbfa;"><div class="fs-5 fw-bold tabular-nums" style="color:#005f54;"><?= format_angka($item->jumlah_muadzin) ?></div><div class="text-muted" style="font-size:0.74rem;">Muadzin</div></div></div>
-            <div class="col-4"><div class="p-2 rounded-3 border" style="background:#fff8e1;"><div class="fs-5 fw-bold tabular-nums" style="color:#8b6914;"><?= format_angka($item->jumlah_marbot) ?></div><div class="text-muted" style="font-size:0.74rem;">Marbot/Kaum</div></div></div>
-            <div class="col-4"><div class="p-2 rounded-3 border" style="background:#f0faf9;"><div class="fs-5 fw-bold tabular-nums" style="color:#004d44;"><?= format_angka($item->jumlah_remaja_masjid) ?></div><div class="text-muted" style="font-size:0.74rem;">Remaja</div></div></div>
+            <div class="col-6 col-sm-4"><div class="p-2 rounded-3 border" style="background:#f8fbfa;"><div class="fs-5 fw-bold tabular-nums" style="color:#005f54;"><?= format_angka($item->jumlah_pengurus) ?></div><div class="text-muted" style="font-size:0.73rem;">Pengurus</div></div></div>
+            <div class="col-6 col-sm-4"><div class="p-2 rounded-3 border" style="background:#e6f4f1;"><div class="fs-5 fw-bold tabular-nums" style="color:#005f54;"><?= format_angka($item->jumlah_imam) ?></div><div class="text-muted" style="font-size:0.73rem;">Imam Tetap</div></div></div>
+            <div class="col-6 col-sm-4"><div class="p-2 rounded-3 border" style="background:#e0f2fe;"><div class="fs-5 fw-bold tabular-nums" style="color:#075985;"><?= format_angka(isset($item->jumlah_imam_pengganti) ? $item->jumlah_imam_pengganti : 0) ?></div><div class="text-muted" style="font-size:0.73rem;">Imam Pengganti</div></div></div>
+            <div class="col-6 col-sm-4"><div class="p-2 rounded-3 border" style="background:#f8fbfa;"><div class="fs-5 fw-bold tabular-nums" style="color:#005f54;"><?= format_angka($item->jumlah_khatib) ?></div><div class="text-muted" style="font-size:0.73rem;">Khatib</div></div></div>
+            <div class="col-4"><div class="p-2 rounded-3 border" style="background:#f8fbfa;"><div class="fs-5 fw-bold tabular-nums" style="color:#005f54;"><?= format_angka($item->jumlah_muadzin) ?></div><div class="text-muted" style="font-size:0.73rem;">Muadzin</div></div></div>
+            <div class="col-4"><div class="p-2 rounded-3 border" style="background:#fff8e1;"><div class="fs-5 fw-bold tabular-nums" style="color:#8b6914;"><?= format_angka($item->jumlah_marbot) ?></div><div class="text-muted" style="font-size:0.73rem;">Marbot/Kaum</div></div></div>
+            <div class="col-4"><div class="p-2 rounded-3 border" style="background:#f0faf9;"><div class="fs-5 fw-bold tabular-nums" style="color:#004d44;"><?= format_angka($item->jumlah_remaja_masjid) ?></div><div class="text-muted" style="font-size:0.73rem;">Remaja</div></div></div>
           </div>
         </div>
       </div>

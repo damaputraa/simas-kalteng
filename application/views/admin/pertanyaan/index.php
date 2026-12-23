@@ -32,14 +32,13 @@
 
   <div class="col-lg-8">
     <div class="card">
-      <div class="card-header d-flex justify-content-between align-items-center gap-2">
-        <span class="fw-bold small">Daftar FAQ (<?= count($items) ?>)</span>
-        <input type="search" class="form-control form-control-sm adm-data-search" style="max-width:220px;" placeholder="Cari pertanyaan..." data-table-filter="#tblFaq">
+      <div class="card-header">
+        <h2 class="adm-card-title"><i class="fa-solid fa-circle-question text-success"></i>Daftar FAQ (<?= count($items) ?>)</h2>
       </div>
-      <div class="card-body p-0">
+      <div class="card-body">
         <div class="table-responsive">
-          <table id="tblFaq" class="table table-hover align-middle small mb-0">
-            <thead><tr><th>#</th><th>Pertanyaan &amp; Jawaban</th><th>Status</th><th class="text-center">Aksi</th></tr></thead>
+          <table id="tblFaq" class="table table-hover align-middle adm-datatable w-100 small mb-0" data-dt-placeholder="Ketik pertanyaan atau jawaban FAQ..." data-dt-empty="Belum ada item FAQ.">
+            <thead><tr><th>#</th><th>Pertanyaan &amp; Jawaban</th><th>Status</th><th class="text-center" data-no-sort="true">Aksi</th></tr></thead>
             <tbody>
               <?php foreach ($items as $it): ?>
                 <tr>
@@ -47,10 +46,12 @@
                   <td><div class="fw-semibold text-dark"><?= e($it->pertanyaan) ?></div><div class="text-muted"><?= e(mb_substr($it->jawaban, 0, 140)) ?><?= mb_strlen($it->jawaban) > 140 ? '...' : '' ?></div></td>
                   <td><?= (int)$it->is_active === 1 ? '<span class="badge bg-success-subtle text-success">Aktif</span>' : '<span class="badge bg-secondary-subtle text-secondary">Nonaktif</span>' ?></td>
                   <td class="text-center text-nowrap">
-                    <button type="button" class="btn btn-adm-ghost btn-sm py-0 px-2 btn-edit-faq" data-id="<?= (int)$it->id ?>" data-q="<?= e($it->pertanyaan) ?>" data-a="<?= e($it->jawaban) ?>" data-u="<?= (int)$it->urutan ?>" data-act="<?= (int)$it->is_active ?>"><i class="fa-solid fa-pen"></i></button>
-                    <form action="<?= site_url('admin/pertanyaan/hapus/' . (int)$it->id) ?>" method="post" class="d-inline" data-confirm="Hapus item FAQ ini?" data-confirm-title="Hapus FAQ?">
-                      <?= csrf_field() ?><button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2"><i class="fa-solid fa-trash"></i></button>
-                    </form>
+                    <div class="d-inline-flex gap-1">
+                      <button type="button" class="btn btn-adm-ghost adm-action-btn btn-edit-faq" data-id="<?= (int)$it->id ?>" data-q="<?= e($it->pertanyaan) ?>" data-a="<?= e($it->jawaban) ?>" data-u="<?= (int)$it->urutan ?>" data-act="<?= (int)$it->is_active ?>"><i class="fa-solid fa-pen"></i></button>
+                      <form action="<?= site_url('admin/pertanyaan/hapus/' . (int)$it->id) ?>" method="post" class="d-inline" data-confirm="Hapus item FAQ ini?" data-confirm-title="Hapus FAQ?">
+                        <?= csrf_field() ?><button type="submit" class="btn btn-outline-danger adm-action-btn"><i class="fa-solid fa-trash"></i></button>
+                      </form>
+                    </div>
                   </td>
                 </tr>
               <?php endforeach; ?>

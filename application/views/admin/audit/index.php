@@ -33,33 +33,28 @@
 <div class="card">
   <div class="card-header">
     <h2 class="adm-card-title"><i class="fa-solid fa-shield-halved text-success"></i>Catatan Aktivitas Keamanan (<?= count($items) ?>)</h2>
-    <input type="search" class="form-control form-control-sm adm-data-search" style="max-width:260px;" placeholder="Filter username, aksi, IP..." data-table-filter="#tblAudit">
   </div>
-  <div class="card-body p-0">
+  <div class="card-body">
     <div class="table-responsive">
-      <table id="tblAudit" class="table table-hover align-middle small mb-0">
+      <table id="tblAudit" class="table table-hover align-middle adm-datatable w-100 small mb-0" data-dt-placeholder="Ketik username, aksi, detail, atau alamat IP..." data-dt-empty="Belum ada catatan audit.">
         <thead><tr><th>Waktu</th><th>Pengguna</th><th>Aksi</th><th>Detail</th><th>Alamat IP</th></tr></thead>
         <tbody>
-          <?php if (empty($items)): ?>
-            <tr><td colspan="5" class="text-center text-muted py-5">Belum ada catatan audit.</td></tr>
-          <?php else: ?>
-            <?php foreach ($items as $it):
-              $cls = 'bg-light text-dark border';
-              if (strpos($it->aksi, 'gagal') !== FALSE || strpos($it->aksi, 'terkunci') !== FALSE || strpos($it->aksi, 'hapus') !== FALSE) {
-                  $cls = 'bg-danger-subtle text-danger';
-              } elseif (strpos($it->aksi, 'berhasil') !== FALSE || strpos($it->aksi, 'setujui') !== FALSE) {
-                  $cls = 'bg-success-subtle text-success';
-              }
-            ?>
-              <tr>
-                <td class="text-muted text-nowrap"><?= e(format_tanggal_indo($it->created_at, TRUE)) ?></td>
-                <td class="fw-semibold text-dark"><?= e($it->username ?: 'Anonim') ?></td>
-                <td><span class="badge <?= $cls ?>"><?= e($it->aksi) ?></span></td>
-                <td class="text-secondary"><?= e($it->detail ?: '-') ?></td>
-                <td class="font-monospace text-muted"><?= e($it->ip ?: '-') ?></td>
-              </tr>
-            <?php endforeach; ?>
-          <?php endif; ?>
+          <?php foreach ($items as $it):
+            $cls = 'bg-light text-dark border';
+            if (strpos($it->aksi, 'gagal') !== FALSE || strpos($it->aksi, 'terkunci') !== FALSE || strpos($it->aksi, 'hapus') !== FALSE) {
+                $cls = 'bg-danger-subtle text-danger';
+            } elseif (strpos($it->aksi, 'berhasil') !== FALSE || strpos($it->aksi, 'setujui') !== FALSE) {
+                $cls = 'bg-success-subtle text-success';
+            }
+          ?>
+            <tr>
+              <td class="text-muted text-nowrap" data-order="<?= e($it->created_at) ?>"><?= e(format_tanggal_indo($it->created_at, TRUE)) ?></td>
+              <td class="fw-semibold text-dark"><?= e($it->username ?: 'Anonim') ?></td>
+              <td><span class="badge <?= $cls ?>"><?= e($it->aksi) ?></span></td>
+              <td class="text-secondary"><?= e($it->detail ?: '-') ?></td>
+              <td class="font-monospace text-muted"><?= e($it->ip ?: '-') ?></td>
+            </tr>
+          <?php endforeach; ?>
         </tbody>
       </table>
     </div>

@@ -49,14 +49,14 @@
               <div class="p-3 rounded-3 bg-light border h-100">
                 <div class="badge bg-warning text-dark rounded-circle p-2 mb-2">2</div>
                 <h3 class="h6 fw-bold">PD DMI Kab/Kota</h3>
-                <p class="small text-muted mb-0">Memantau rekap statistik agregat wilayah 1 Kab/Kota serta menyampaikan pengumuman &amp; undangan kegiatan ke DKM tanpa membuka data sensitif.</p>
+                <p class="small text-muted mb-0">Memverifikasi berkas pengajuan dari masjid di wilayahnya sebelum diteruskan ke Provinsi, memantau rekap statistik wilayah, dan mengirim pengumuman daerah.</p>
               </div>
             </div>
             <div class="col-md-4">
               <div class="p-3 rounded-3 bg-light border h-100">
                 <div class="badge bg-dark text-warning rounded-circle p-2 mb-2">3</div>
                 <h3 class="h6 fw-bold">PW DMI Prov Kalteng</h3>
-                <p class="small text-muted mb-0">Super Admin tingkat provinsi untuk verifikasi final, pengelolaan program DMI, evaluasi pengajuan/bantuan, broadcast pengumuman, dan audit keamanan.</p>
+                <p class="small text-muted mb-0">Super Admin tingkat provinsi untuk verifikasi final, pengelolaan Tayangan DMI, Artikel, evaluasi pengajuan dari Kab/Kota, broadcast pengumuman, dan audit keamanan.</p>
               </div>
             </div>
           </div>
@@ -100,8 +100,8 @@
           <a href="<?= site_url('pengajuan') ?>" class="btn btn-simas-teal w-100 btn-sm mb-2">
             <i class="fa-solid fa-file-arrow-up me-1"></i>Pengajuan &amp; Kirim Berkas
           </a>
-          <a href="<?= site_url('program') ?>" class="btn btn-simas-frost w-100 btn-sm">
-            <i class="fa-brands fa-youtube me-1"></i>Lihat Program PW DMI
+          <a href="<?= site_url('tayangan') ?>" class="btn btn-simas-frost w-100 btn-sm">
+            <i class="fa-brands fa-youtube me-1"></i>Lihat Tayangan DMI
           </a>
         </div>
       </div>

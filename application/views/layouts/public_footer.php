@@ -27,7 +27,7 @@
           <li><a href="<?= site_url('statistik') ?>">Statistik</a></li>
           <li><a href="<?= site_url('peta') ?>">Peta Sebaran</a></li>
           <li><a href="<?= site_url('galeri') ?>">Galeri Foto</a></li>
-          <li><a href="<?= site_url('program') ?>">Program PW DMI</a></li>
+          <li><a href="<?= site_url('tayangan') ?>">Tayangan DMI</a></li>
         </ul>
       </div>
 
@@ -37,6 +37,7 @@
           <li><a href="<?= site_url('pengajuan') ?>">Pengajuan &amp; Berkas</a></li>
           <li><a href="<?= site_url('pengajuan/cek-status') ?>">Cek Status Pengajuan</a></li>
           <li><a href="<?= site_url('unduh-data') ?>">Unduh Data</a></li>
+          <li><a href="<?= site_url('artikel') ?>">Artikel</a></li>
           <li><a href="<?= site_url('info-terkini') ?>">Info Terkini</a></li>
           <li><a href="<?= site_url('tentang') ?>">Tentang PW DMI</a></li>
           <li><a href="<?= site_url('faq') ?>">FAQ</a></li>
@@ -77,7 +78,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-<script src="<?= e(base_url('assets/js/simas.js')) ?>"></script>
+<script src="<?= e(base_url('assets/js/simas.js')) ?>?v=<?= e(@filemtime(FCPATH . 'assets/js/simas.js') ?: '20261223') ?>"></script>
 <?php if (isset($page_script) && $page_script !== ''): ?>
   <?= $page_script ?>
 <?php endif; ?>

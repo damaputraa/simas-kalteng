@@ -35,20 +35,58 @@ class Rumah_ibadah extends Admin_Controller
             return;
         }
         $scope = $this->get_scope();
+        $selected_jenis = trim((string)$this->input->get('jenis', TRUE));
+        if (!in_array($selected_jenis, array('Masjid', 'Mushalla'), TRUE)) {
+            $selected_jenis = '';
+        }
+
+        // Hitung statistik terpisah Masjid vs Mushalla untuk kartu pilihan
+        $stats_all = $this->Rumah_ibadah_model->get_summary_stats($scope, FALSE);
+        $count_by = function ($jenis, $status = NULL) use ($scope) {
+            $this->db->from('rumah_ibadah ri')->where('ri.jenis', $jenis);
+            if (!empty($scope['kabupaten_kota_id'])) {
+                $this->db->where('ri.kabupaten_kota_id', (int)$scope['kabupaten_kota_id']);
+            }
+            if ($status !== NULL) {
+                $this->db->where('ri.status_verifikasi', $status);
+            }
+            return (int)$this->db->count_all_results();
+        };
+
+        $jenis_cards = array(
+            'Masjid' => array(
+                'total'     => $count_by('Masjid'),
+                'disetujui' => $count_by('Masjid', 'disetujui'),
+                'menunggu'  => $count_by('Masjid', 'menunggu')
+            ),
+            'Mushalla' => array(
+                'total'     => $count_by('Mushalla'),
+                'disetujui' => $count_by('Mushalla', 'disetujui'),
+                'menunggu'  => $count_by('Mushalla', 'menunggu')
+            )
+        );
+
         $kabupatens = $this->Wilayah_model->get_all_kabupaten($scope);
         $kecamatans = array();
         if (!empty($scope['kabupaten_kota_id'])) {
             $kecamatans = $this->Wilayah_model->get_kecamatan_by_kabupaten($scope['kabupaten_kota_id'], $scope);
         }
 
+        $page_title = ($this->current_user->role_slug === 'admin_kabkota')
+            ? 'Ringkasan Masjid & Mushalla Wilayah'
+            : ($selected_jenis !== '' ? ('Kelola Data ' . $selected_jenis) : 'Masjid & Mushalla');
+
         $this->render_admin('admin/rumah_ibadah/index', array(
-            'active_menu'   => 'rumah_ibadah',
-            'page_title'    => ($this->current_user->role_slug === 'admin_kabkota') ? 'Ringkasan Masjid Wilayah' : 'Kelola Masjid & Mushalla',
-            'kabupatens'    => $kabupatens,
-            'kecamatans'    => $kecamatans,
-            'tipologis'     => $this->Master_model->get_tipologi(),
-            'filter_status' => $this->input->get('status', TRUE),
-            'is_readonly'   => ($this->current_user->role_slug === 'admin_kabkota')
+            'active_menu'    => 'rumah_ibadah',
+            'page_title'     => $page_title,
+            'selected_jenis' => $selected_jenis,
+            'jenis_cards'    => $jenis_cards,
+            'stats_all'      => $stats_all,
+            'kabupatens'     => $kabupatens,
+            'kecamatans'     => $kecamatans,
+            'tipologis'      => $this->Master_model->get_tipologi($selected_jenis ?: NULL),
+            'filter_status'  => $this->input->get('status', TRUE),
+            'is_readonly'    => ($this->current_user->role_slug === 'admin_kabkota')
         ));
     }
 
@@ -84,12 +122,16 @@ class Rumah_ibadah extends Admin_Controller
             } else {
                 $detail_url = site_url('admin/rumah-ibadah/detail/' . $row->id);
                 $edit_url   = site_url('admin/rumah-ibadah/edit/' . $row->id);
+                $kas_url    = site_url('admin/kas?rumah_ibadah_id=' . $row->id);
                 $cetak_url  = site_url('profil/cetak/' . $row->id);
                 $review_url = site_url('admin/verifikasi/tinjau/' . $row->id);
 
                 $actions = '<div class="d-inline-flex gap-1">'
                     . '<a href="' . $detail_url . '" class="btn btn-outline-primary adm-action-btn" title="Detail"><i class="fa-solid fa-eye"></i></a>'
                     . '<a href="' . $edit_url . '" class="btn btn-outline-success adm-action-btn" title="Edit"><i class="fa-solid fa-pen-to-square"></i></a>';
+                if ($role === 'super_admin') {
+                    $actions .= '<a href="' . $kas_url . '" class="btn btn-adm-ghost adm-action-btn" title="Buku Kas Keuangan"><i class="fa-solid fa-wallet text-success"></i></a>';
+                }
                 if ($role === 'super_admin' && $row->status_verifikasi === 'menunggu') {
                     $actions .= '<a href="' . $review_url . '" class="btn btn-adm-secondary adm-action-btn" title="Verifikasi"><i class="fa-solid fa-clipboard-check"></i></a>';
                 }
@@ -219,9 +261,10 @@ class Rumah_ibadah extends Admin_Controller
                     'status_tanah_id'      => $this->input->post('status_tanah_id') ? (int)$this->input->post('status_tanah_id') : NULL,
                     'no_sertifikat_tanah'  => trim((string)$this->input->post('no_sertifikat_tanah', TRUE)) ?: NULL,
                     'daya_tampung'         => max(0, (int)$this->input->post('daya_tampung')),
-                    'jumlah_pengurus'      => max(0, (int)$this->input->post('jumlah_pengurus')),
-                    'jumlah_imam'          => max(0, (int)$this->input->post('jumlah_imam')),
-                    'jumlah_khatib'        => max(0, (int)$this->input->post('jumlah_khatib')),
+                    'jumlah_pengurus'       => max(0, (int)$this->input->post('jumlah_pengurus')),
+                    'jumlah_imam'           => max(0, (int)$this->input->post('jumlah_imam')),
+                    'jumlah_imam_pengganti' => max(0, (int)$this->input->post('jumlah_imam_pengganti')),
+                    'jumlah_khatib'         => max(0, (int)$this->input->post('jumlah_khatib')),
                     'jumlah_muadzin'       => max(0, (int)$this->input->post('jumlah_muadzin')),
                     'jumlah_marbot'        => max(0, (int)$this->input->post('jumlah_marbot')),
                     'jumlah_remaja_masjid' => max(0, (int)$this->input->post('jumlah_remaja_masjid')),
@@ -312,11 +355,17 @@ class Rumah_ibadah extends Admin_Controller
         $map_lng  = ($is_edit && $record->longitude) ? (float)$record->longitude : 113.9108;
         $map_zoom = ($is_edit && $record->latitude) ? 15 : 12;
 
+        $default_jenis = trim((string)$this->input->get('jenis', TRUE));
+        if (!in_array($default_jenis, array('Masjid', 'Mushalla'), TRUE)) {
+            $default_jenis = 'Masjid';
+        }
+
         $this->render_admin('admin/rumah_ibadah/form', array(
-            'active_menu'  => 'rumah_ibadah',
-            'page_title'   => ($is_edit ? 'Edit Profil ' . $record->nama : 'Tambah Masjid / Mushalla'),
-            'is_edit'      => $is_edit,
-            'record'       => $record,
+            'active_menu'   => 'rumah_ibadah',
+            'page_title'    => ($is_edit ? 'Edit Profil ' . $record->nama : 'Tambah ' . $default_jenis . ' Baru'),
+            'is_edit'       => $is_edit,
+            'default_jenis' => $default_jenis,
+            'record'        => $record,
             'sensitif'     => $sensitif,
             'errors'       => $errors,
             'kabupatens'   => $this->Wilayah_model->get_all_kabupaten($role === 'admin_masjid' ? array('kabupaten_kota_id' => $record->kabupaten_kota_id) : NULL),
@@ -363,14 +412,17 @@ class Rumah_ibadah extends Admin_Controller
 
         $sensitif = $this->Rumah_ibadah_model->get_sensitif((int)$record->id);
         $this->load->model('Sdm_model');
-        $sdm_list = $this->Sdm_model->get_by_masjid((int)$record->id, FALSE);
+        $this->load->model('Kas_model');
+        $sdm_list    = $this->Sdm_model->get_by_masjid((int)$record->id, FALSE);
+        $kas_summary = $this->Kas_model->get_summary((int)$record->id);
 
         $this->render_admin('admin/rumah_ibadah/detail', array(
             'active_menu' => 'rumah_ibadah',
             'page_title'  => 'Detail ' . $record->nama,
             'record'      => $record,
             'sensitif'    => $sensitif,
-            'sdm_list'    => $sdm_list
+            'sdm_list'    => $sdm_list,
+            'kas_summary' => $kas_summary
         ));
     }
 

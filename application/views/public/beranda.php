@@ -21,48 +21,68 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
 <section class="simas-hero-modern">
   <div class="container-xxl px-3 px-lg-4 position-relative" style="z-index:2;">
 
-    <!-- Banner Carousel -->
-    <div id="heroBannerCarousel" class="carousel slide simas-hero-slider mb-4" data-bs-ride="carousel" data-bs-interval="5500">
-      <div class="carousel-indicators mb-2">
+    <!-- Banner Carousel (Bundaran Besar Palangka Raya & Masjid Raya Darussalam) -->
+    <div id="heroBannerCarousel" class="carousel slide carousel-fade simas-hero-slider mb-4" data-bs-ride="carousel" data-bs-interval="5500">
+      <div class="carousel-indicators mb-3">
         <button type="button" data-bs-target="#heroBannerCarousel" data-bs-slide-to="0" class="active" aria-label="Slide 1"></button>
         <button type="button" data-bs-target="#heroBannerCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
         <button type="button" data-bs-target="#heroBannerCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+        <button type="button" data-bs-target="#heroBannerCarousel" data-bs-slide-to="3" aria-label="Slide 4"></button>
       </div>
       <div class="carousel-inner">
         <div class="carousel-item active">
-          <div class="simas-hero-slide" style="background-image:url('<?= e(base_url('assets/uploads/rumah_ibadah/masjid-raya-darussalam.jpg')) ?>');">
+          <div class="simas-hero-slide" style="background-image:url('<?= e(base_url('assets/img/banner-bundaran-senja.jpg')) ?>');">
             <div class="simas-hero-slide-overlay">
-              <div style="max-width: 650px;">
-                <span class="badge rounded-pill mb-2 px-3 py-1" style="background:rgba(232,168,32,0.92); color:#002621;">Portal Resmi PW DMI Prov Kalteng</span>
-                <div class="h5 fw-bold mb-1">Pimpinan Wilayah Dewan Masjid Indonesia Provinsi Kalimantan Tengah</div>
-                <p class="small opacity-90 mb-0 d-none d-sm-block">Satu pintu direktori Masjid &amp; Mushalla, data SDM takmir/kaum/marbot, dan program kemakmuran masjid di 14 Kabupaten/Kota.</p>
+              <div style="max-width: 660px;">
+                <span class="badge rounded-pill mb-3 px-3 py-2 shadow-sm" style="background:rgba(232,168,32,0.95); color:#002621;">Portal Resmi PW DMI Prov Kalteng</span>
+                <div class="h2 fw-bold mb-2" style="line-height:1.22;">Pimpinan Wilayah Dewan Masjid Indonesia Provinsi Kalimantan Tengah</div>
+                <p class="opacity-90 mb-0 d-none d-sm-block" style="font-size:0.95rem; line-height:1.65;">Satu pintu direktori Masjid &amp; Mushalla, data pengurus, imam tetap/pengganti &amp; marbot, buku kas transparan, serta Tayangan DMI di 14 Kabupaten/Kota.</p>
               </div>
             </div>
           </div>
         </div>
         <div class="carousel-item">
-          <div class="simas-hero-slide" style="background-image:url('<?= e(base_url('assets/uploads/rumah_ibadah/masjid-kubah-kecubung.jpg')) ?>');">
+          <div class="simas-hero-slide" style="background-image:url('<?= e(base_url('assets/img/banner-bundaran-malam.jpg')) ?>');">
             <div class="simas-hero-slide-overlay">
-              <div style="max-width: 650px;">
-                <span class="badge rounded-pill mb-2 px-3 py-1" style="background:rgba(0,137,123,0.95); color:#fff;">Pengajuan &amp; Kirim Berkas Daring</span>
-                <div class="h5 fw-bold mb-1">Ajukan Program, Bantuan &amp; Layanan Masjid Langsung via Web</div>
-                <p class="small opacity-90 mb-0 d-none d-sm-block">Kirim proposal, RAB, surat pengantar, dan berkas pendukung secara daring serta pantau progresnya dengan kode tiket.</p>
+              <div style="max-width: 660px;">
+                <span class="badge rounded-pill mb-3 px-3 py-2 shadow-sm" style="background:rgba(0,137,123,0.95); color:#fff;">Pengajuan Berkas Berjenjang</span>
+                <div class="h2 fw-bold mb-2" style="line-height:1.22;">Ajukan Permohonan &amp; Kirim Berkas dari Kabupaten/Kota ke Provinsi</div>
+                <p class="opacity-90 mb-0 d-none d-sm-block" style="font-size:0.95rem; line-height:1.65;">Alur verifikasi rapi dari Masjid ke PD DMI Kabupaten/Kota lalu diteruskan ke PW DMI Prov Kalteng lengkap dengan pelacakan kode tiket.</p>
               </div>
             </div>
           </div>
         </div>
         <div class="carousel-item">
-          <div class="simas-hero-slide" style="background-image:url('<?= e(base_url('assets/uploads/rumah_ibadah/masjid-jami-kalteng.jpg')) ?>');">
+          <div class="simas-hero-slide" style="background-image:url('<?= e(base_url('assets/uploads/rumah_ibadah/masjid-dmi-1.jpg')) ?>');">
             <div class="simas-hero-slide-overlay">
-              <div style="max-width: 650px;">
-                <span class="badge rounded-pill mb-2 px-3 py-1" style="background:rgba(232,168,32,0.92); color:#002621;">Pemetaan Geografis &amp; Program</span>
-                <div class="h5 fw-bold mb-1">Eksplorasi Peta Sebaran, Transparansi Kas &amp; Program PW DMI</div>
-                <p class="small opacity-90 mb-0 d-none d-sm-block">Telusuri profil masjid, jadwal khutbah/kajian, daftar pengurus, serta video dokumentasi program kerja PW DMI Prov Kalteng.</p>
+              <div style="max-width: 660px;">
+                <span class="badge rounded-pill mb-3 px-3 py-2 shadow-sm" style="background:rgba(232,168,32,0.95); color:#002621;">Memakmurkan &amp; Dimakmurkan Masjid</span>
+                <div class="h2 fw-bold mb-2" style="line-height:1.22;">Direktori Masjid &amp; Mushalla Terverifikasi se-Kalimantan Tengah</div>
+                <p class="opacity-90 mb-0 d-none d-sm-block" style="font-size:0.95rem; line-height:1.65;">Telusuri profil rumah ibadah, peta sebaran interaktif, jadwal khutbah &amp; kajian, transparansi kas, serta artikel kemasjidan.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="carousel-item">
+          <div class="simas-hero-slide" style="background-image:url('<?= e(base_url('assets/uploads/rumah_ibadah/masjid-dmi-2.jpg')) ?>');">
+            <div class="simas-hero-slide-overlay">
+              <div style="max-width: 660px;">
+                <span class="badge rounded-pill mb-3 px-3 py-2 shadow-sm" style="background:rgba(220,38,38,0.92); color:#fff;"><i class="fa-brands fa-youtube me-1"></i>Tayangan DMI Prov Kalteng</span>
+                <div class="h2 fw-bold mb-2" style="line-height:1.22;">Saksikan Tayangan DMI, Artikel &amp; Pembinaan Takmir Kalteng</div>
+                <p class="opacity-90 mb-0 d-none d-sm-block" style="font-size:0.95rem; line-height:1.65;">Dokumentasi video penataan akustik, gerakan masjid ramah jamaah, pemberdayaan ekonomi umat, dan info terkini PW DMI Prov Kalteng.</p>
               </div>
             </div>
           </div>
         </div>
       </div>
+      <button class="carousel-control-prev" type="button" data-bs-target="#heroBannerCarousel" data-bs-slide="prev" style="width:48px;">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Sebelumnya</span>
+      </button>
+      <button class="carousel-control-next" type="button" data-bs-target="#heroBannerCarousel" data-bs-slide="next" style="width:48px;">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Berikutnya</span>
+      </button>
     </div>
 
     <!-- Headline -->
@@ -71,7 +91,7 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
         Direktori &amp; Layanan <span class="simas-headline-accent">Masjid &amp; Mushalla</span> Kalimantan Tengah
       </h1>
       <p class="text-secondary mb-0" style="max-width: 790px; font-size: 0.98rem;">
-        Temukan profil masjid, data SDM pengurus &amp; marbot, program kerja, serta ajukan permohonan beserta berkas secara daring melalui portal resmi
+        Temukan profil masjid &amp; mushalla, data pengurus, imam tetap/pengganti &amp; marbot, tayangan DMI, artikel kemasjidan, serta ajukan permohonan berkas secara daring melalui portal resmi
         <strong style="color:#005f54;">PW DMI Prov Kalteng</strong>.
       </p>
     </div>
@@ -84,11 +104,11 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
       <a href="<?= site_url('pengajuan/cek-status') ?>" class="btn btn-simas-teal btn-simas-shimmer px-3 py-2 d-inline-flex align-items-center gap-2 small">
         <i class="fa-solid fa-magnifying-glass"></i><span>Cek Status Pengajuan</span>
       </a>
-      <a href="<?= site_url('program') ?>" class="btn btn-simas-dark btn-simas-shimmer px-3 py-2 d-inline-flex align-items-center gap-2 small">
-        <i class="fa-brands fa-youtube"></i><span>Program PW DMI Prov</span>
+      <a href="<?= site_url('tayangan') ?>" class="btn btn-simas-dark btn-simas-shimmer px-3 py-2 d-inline-flex align-items-center gap-2 small">
+        <i class="fa-brands fa-youtube"></i><span>Tayangan DMI</span>
       </a>
-      <a href="<?= site_url('peta') ?>" class="btn btn-simas-frost btn-simas-shimmer px-3 py-2 d-inline-flex align-items-center gap-2 small">
-        <i class="fa-solid fa-map-location-dot"></i><span>Peta Sebaran Kalteng</span>
+      <a href="<?= site_url('artikel') ?>" class="btn btn-simas-frost btn-simas-shimmer px-3 py-2 d-inline-flex align-items-center gap-2 small">
+        <i class="fa-solid fa-book-open"></i><span>Artikel Kemasjidan</span>
       </a>
     </div>
 
@@ -161,14 +181,14 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
     <!-- 2 Quick Utility Cards -->
     <div class="row g-3">
       <div class="col-md-6">
-        <a href="<?= site_url('program') ?>" class="simas-quick-card teal">
+        <a href="<?= site_url('tayangan') ?>" class="simas-quick-card teal">
           <div class="d-flex align-items-center gap-3">
             <span class="simas-quick-icon" style="background:linear-gradient(135deg,#00897b,#005f54);">
               <i class="fa-brands fa-youtube"></i>
             </span>
             <div>
-              <div class="fw-bold">Program PW DMI Prov Kalteng</div>
-              <small class="text-muted">Lihat video dokumentasi &amp; program kemakmuran masjid se-Kalteng</small>
+              <div class="fw-bold">Tayangan DMI Prov Kalteng</div>
+              <small class="text-muted">Lihat video dokumentasi &amp; tayangan kemakmuran masjid se-Kalteng</small>
             </div>
           </div>
           <i class="fa-solid fa-arrow-right opacity-75"></i>
@@ -258,17 +278,17 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
   </div>
 </section>
 
-<!-- 3. PROGRAM PW DMI PROV KALTENG (YouTube Preview Showcase) -->
+<!-- 3. TAYANGAN DMI PROV KALTENG (YouTube Preview Showcase) -->
 <?php if (!empty($programs)): ?>
 <section class="py-5 bg-white">
   <div class="container-xxl px-3 px-lg-4">
     <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4 simas-reveal">
       <div>
-        <span class="simas-section-eyebrow"><i class="fa-brands fa-youtube"></i>Program Kerja</span>
-        <h2 class="simas-section-heading mb-1">Program PW DMI Prov Kalteng</h2>
-        <p class="text-muted small mb-0">Dokumentasi kegiatan, pembinaan takmir, penataan akustik, dan pemberdayaan masjid di Kalimantan Tengah</p>
+        <span class="simas-section-eyebrow"><i class="fa-brands fa-youtube"></i>Tayangan DMI</span>
+        <h2 class="simas-section-heading mb-1">Tayangan DMI Prov Kalteng</h2>
+        <p class="text-muted small mb-0">Dokumentasi video kegiatan, pembinaan takmir, penataan akustik, dan pemberdayaan masjid di Kalimantan Tengah</p>
       </div>
-      <a href="<?= site_url('program') ?>" class="btn btn-simas-teal btn-sm px-3">Lihat Semua Program &rarr;</a>
+      <a href="<?= site_url('tayangan') ?>" class="btn btn-simas-teal btn-sm px-3">Lihat Semua Tayangan &rarr;</a>
     </div>
 
     <div class="row g-4">
@@ -599,6 +619,40 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
       <?php endforeach; ?>
     </div>
 
+    <?php if (!empty($artikels)): ?>
+      <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4 simas-reveal">
+        <div>
+          <span class="simas-section-eyebrow"><i class="fa-solid fa-book-open"></i>Artikel Kemasjidan</span>
+          <h2 class="simas-section-heading mb-0">Artikel Pilihan PW DMI Prov Kalteng</h2>
+        </div>
+        <a href="<?= site_url('artikel') ?>" class="btn btn-simas-teal btn-sm">Lihat Semua Artikel &rarr;</a>
+      </div>
+      <div class="row g-4 mb-5">
+        <?php foreach ($artikels as $ar): ?>
+          <div class="col-md-4 simas-reveal">
+            <article class="simas-mosque-card h-100">
+              <a href="<?= site_url('artikel/' . e($ar->slug)) ?>" class="simas-mosque-thumb d-block">
+                <img src="<?= e(foto_url($ar->gambar)) ?>" alt="<?= e($ar->judul) ?>" loading="lazy">
+                <div class="simas-thumb-badges">
+                  <span class="badge badge-simas-emerald"><?= e($ar->kategori) ?></span>
+                  <span class="badge bg-dark bg-opacity-75 text-white"><i class="fa-regular fa-clock me-1"></i><?= (int)$ar->waktu_baca ?> mnt</span>
+                </div>
+              </a>
+              <div class="p-3 d-flex flex-column flex-grow-1">
+                <div class="d-flex justify-content-between small text-muted mb-1">
+                  <span><i class="fa-solid fa-user-pen me-1 text-success"></i><?= e($ar->penulis) ?></span>
+                  <span><?= e(format_tanggal_indo($ar->published_at)) ?></span>
+                </div>
+                <h3 class="h6 fw-bold mb-2"><a href="<?= site_url('artikel/' . e($ar->slug)) ?>" class="text-decoration-none text-dark"><?= e($ar->judul) ?></a></h3>
+                <p class="small text-muted mb-3 flex-grow-1"><?= e($ar->ringkasan) ?></p>
+                <a href="<?= site_url('artikel/' . e($ar->slug)) ?>" class="small fw-bold text-decoration-none" style="color:#005f54;">Baca Artikel &rarr;</a>
+              </div>
+            </article>
+          </div>
+        <?php endforeach; ?>
+      </div>
+    <?php endif; ?>
+
     <?php if (!empty($berita)): ?>
       <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4 simas-reveal">
         <div><span class="simas-section-eyebrow"><i class="fa-solid fa-newspaper"></i>Info Terkini</span><h2 class="simas-section-heading mb-0">Berita &amp; Informasi PW DMI Prov Kalteng</h2></div>
@@ -631,12 +685,12 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
   <div class="modal-dialog modal-lg modal-dialog-centered">
     <div class="modal-content border-0 rounded-4 overflow-hidden shadow-lg">
       <div class="modal-header text-white" style="background:#003d36;">
-        <h5 class="modal-title h6 fw-bold" id="ytModalTitle">Video Program PW DMI Prov Kalteng</h5>
+        <h5 class="modal-title h6 fw-bold" id="ytModalTitle">Tayangan DMI Prov Kalteng</h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
       </div>
       <div class="modal-body p-0 bg-dark">
         <div class="ratio ratio-16x9">
-          <iframe id="ytModalFrame" src="" title="Video Program PW DMI Prov Kalteng" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          <iframe id="ytModalFrame" src="" title="Tayangan DMI Prov Kalteng" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
         </div>
       </div>
       <div class="modal-footer justify-content-between">
@@ -668,7 +722,7 @@ $(function() {
   $("#ytProgramModal").on("show.bs.modal", function(ev) {
     var $btn = $(ev.relatedTarget);
     var ytId = $btn.data("yt-id");
-    $("#ytModalTitle").text($btn.data("yt-title") || "Program PW DMI Prov Kalteng");
+    $("#ytModalTitle").text($btn.data("yt-title") || "Tayangan DMI Prov Kalteng");
     $("#ytModalLink").attr("href", $btn.data("yt-url") || "#");
     if (ytId) {
       $("#ytModalFrame").attr("src", "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(ytId) + "?autoplay=1&rel=0");

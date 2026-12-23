@@ -25,6 +25,7 @@ class Beranda extends Public_Controller
             'latest_mushalla' => $this->Rumah_ibadah_model->get_public_list(array('jenis' => 'Mushalla'), 5, 0),
             'unggulan'        => $this->Rumah_ibadah_model->get_featured_or_latest(6),
             'programs'        => $this->Program_model->list_public('', 4),
+            'artikels'        => $this->Konten_model->artikel_list(3, 0),
             'berita'          => $this->Konten_model->berita_list(3, 0),
             'kabupatens'      => $this->Wilayah_model->get_all_kabupaten(),
             'tipologis'       => $this->Master_model->get_tipologi(),

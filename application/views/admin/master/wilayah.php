@@ -43,14 +43,13 @@
 
     <div class="col-lg-8">
       <div class="card">
-        <div class="card-header d-flex justify-content-between align-items-center gap-2">
-          <span class="fw-bold small">Daftar Kabupaten / Kota</span>
-          <input type="search" class="form-control form-control-sm adm-data-search" style="max-width:220px;" placeholder="Cari wilayah..." data-table-filter="#tblMasterKab">
+        <div class="card-header">
+          <h2 class="adm-card-title">Daftar Kabupaten / Kota</h2>
         </div>
-        <div class="card-body p-0">
+        <div class="card-body">
           <div class="table-responsive">
-            <table id="tblMasterKab" class="table table-hover align-middle small mb-0">
-              <thead><tr><th>Kode</th><th>Kode DMI</th><th>Nama Wilayah</th><th>Kecamatan</th><th class="text-center">Aksi</th></tr></thead>
+            <table id="tblMasterKab" class="table table-hover align-middle adm-datatable w-100 small mb-0" data-dt-placeholder="Ketik kode atau nama kabupaten/kota...">
+              <thead><tr><th>Kode</th><th>Kode DMI</th><th>Nama Wilayah</th><th>Kecamatan</th><th class="text-center" data-no-sort="true">Aksi</th></tr></thead>
               <tbody>
                 <?php foreach ($kabupatens as $k): ?>
                   <tr>
@@ -110,7 +109,8 @@
 
     <div class="col-lg-8">
       <div class="card">
-        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="card-header">
+          <h2 class="adm-card-title">Daftar Kecamatan</h2>
           <form method="get" action="<?= site_url('admin/master/wilayah') ?>" class="d-flex gap-2">
             <input type="hidden" name="tab" value="kecamatan">
             <select name="kab_id" class="form-select form-select-sm" onchange="this.form.submit()">
@@ -118,12 +118,11 @@
               <?php foreach ($kabupatens as $k): ?><option value="<?= (int)$k->id ?>" <?= ($filter_kab === (int)$k->id) ? 'selected' : '' ?>><?= e($k->nama) ?></option><?php endforeach; ?>
             </select>
           </form>
-          <input type="search" class="form-control form-control-sm adm-data-search" style="max-width:210px;" placeholder="Cari kecamatan..." data-table-filter="#tblMasterKec">
         </div>
-        <div class="card-body p-0">
+        <div class="card-body">
           <div class="table-responsive">
-            <table id="tblMasterKec" class="table table-hover align-middle small mb-0">
-              <thead><tr><th>Kode</th><th>Kecamatan</th><th>Kab/Kota</th><th>Kel/Desa</th><th class="text-center">Aksi</th></tr></thead>
+            <table id="tblMasterKec" class="table table-hover align-middle adm-datatable w-100 small mb-0" data-dt-placeholder="Ketik nama kecamatan atau kabupaten...">
+              <thead><tr><th>Kode</th><th>Kecamatan</th><th>Kab/Kota</th><th>Kel/Desa</th><th class="text-center" data-no-sort="true">Aksi</th></tr></thead>
               <tbody>
                 <?php foreach ($kecamatans as $kc): ?>
                   <tr>
@@ -177,7 +176,8 @@
 
     <div class="col-lg-8">
       <div class="card">
-        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="card-header">
+          <h2 class="adm-card-title">Daftar Kelurahan / Desa</h2>
           <form method="get" action="<?= site_url('admin/master/wilayah') ?>">
             <input type="hidden" name="tab" value="kelurahan">
             <select name="kab_id" class="form-select form-select-sm" onchange="this.form.submit()">
@@ -185,12 +185,11 @@
               <?php foreach ($kabupatens as $k): ?><option value="<?= (int)$k->id ?>" <?= ($filter_kab === (int)$k->id) ? 'selected' : '' ?>><?= e($k->nama) ?></option><?php endforeach; ?>
             </select>
           </form>
-          <input type="search" class="form-control form-control-sm adm-data-search" style="max-width:210px;" placeholder="Cari kelurahan/desa..." data-table-filter="#tblMasterKel">
         </div>
-        <div class="card-body p-0">
-          <div class="table-responsive" style="max-height:540px; overflow-y:auto;">
-            <table id="tblMasterKel" class="table table-hover align-middle small mb-0">
-              <thead><tr><th>Kode</th><th>Kelurahan / Desa</th><th>Kecamatan</th><th>Kab/Kota</th><th class="text-center">Aksi</th></tr></thead>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table id="tblMasterKel" class="table table-hover align-middle adm-datatable w-100 small mb-0" data-dt-placeholder="Ketik nama kelurahan/desa, kecamatan, atau kabupaten...">
+              <thead><tr><th>Kode</th><th>Kelurahan / Desa</th><th>Kecamatan</th><th>Kab/Kota</th><th class="text-center" data-no-sort="true">Aksi</th></tr></thead>
               <tbody>
                 <?php foreach ($kelurahans as $kl): ?>
                   <tr>

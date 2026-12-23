@@ -61,10 +61,13 @@
             <a href="<?= site_url('admin/pengajuan') ?>"><span><i class="fa-solid fa-chart-pie fa-fw me-2 text-muted"></i>Rekap Pengajuan Wilayah</span><span class="small text-muted">Agregat</span></a>
             <a href="<?= site_url('admin/laporan') ?>"><span><i class="fa-solid fa-file-export fa-fw me-2 text-muted"></i>Export Rekap Statistik</span><span class="small text-muted">Laporan</span></a>
           <?php else: ?>
-            <a href="<?= site_url('admin/rumah-ibadah') ?>"><span><i class="fa-solid fa-mosque fa-fw me-2 text-muted"></i>Data Masjid &amp; Mushalla</span><span class="small text-muted">Tabel Data</span></a>
-            <a href="<?= site_url('admin/sdm') ?>"><span><i class="fa-solid fa-people-group fa-fw me-2 text-muted"></i>Data SDM, Pengurus &amp; Marbot</span><span class="small text-muted">SDM</span></a>
-            <a href="<?= site_url('admin/pengajuan') ?>"><span><i class="fa-solid fa-inbox fa-fw me-2 text-muted"></i>Pengajuan &amp; Berkas</span><span class="small text-muted">Tiket</span></a>
-            <a href="<?= site_url('admin/program') ?>"><span><i class="fa-brands fa-youtube fa-fw me-2 text-muted"></i>Program PW DMI (YouTube)</span><span class="small text-muted">Program</span></a>
+            <a href="<?= site_url('admin/rumah-ibadah') ?>"><span><i class="fa-solid fa-mosque fa-fw me-2 text-muted"></i>Data Masjid &amp; Mushalla</span><span class="small text-muted">Pilih Kategori</span></a>
+            <a href="<?= site_url('admin/sdm') ?>"><span><i class="fa-solid fa-people-group fa-fw me-2 text-muted"></i>Pengurus dan Marbot Masjid</span><span class="small text-muted">Imam &amp; Marbot</span></a>
+            <a href="<?= site_url('admin/kas') ?>"><span><i class="fa-solid fa-wallet fa-fw me-2 text-muted"></i>Kas Masjid &amp; Mushalla</span><span class="small text-muted">Per Unit</span></a>
+            <a href="<?= site_url('admin/pengajuan') ?>"><span><i class="fa-solid fa-inbox fa-fw me-2 text-muted"></i>Pengajuan &amp; Berkas</span><span class="small text-muted">Alur Provinsi</span></a>
+            <a href="<?= site_url('admin/program') ?>"><span><i class="fa-brands fa-youtube fa-fw me-2 text-muted"></i>Tayangan DMI (YouTube)</span><span class="small text-muted">Tayangan</span></a>
+            <a href="<?= site_url('admin/tulisan') ?>"><span><i class="fa-solid fa-book-open fa-fw me-2 text-muted"></i>Artikel Kemasjidan</span><span class="small text-muted">Editorial</span></a>
+            <a href="<?= site_url('admin/artikel') ?>"><span><i class="fa-solid fa-newspaper fa-fw me-2 text-muted"></i>Info Terkini / Berita</span><span class="small text-muted">Berita</span></a>
             <a href="<?= site_url('admin/verifikasi') ?>"><span><i class="fa-solid fa-clipboard-check fa-fw me-2 text-muted"></i>Verifikasi Profil</span><span class="small text-muted">Antrean</span></a>
             <a href="<?= site_url('admin/laporan') ?>"><span><i class="fa-solid fa-file-export fa-fw me-2 text-muted"></i>Laporan &amp; Export</span><span class="small text-muted">Laporan</span></a>
             <a href="<?= site_url('admin/users') ?>"><span><i class="fa-solid fa-users-gear fa-fw me-2 text-muted"></i>Manajemen User</span><span class="small text-muted">RBAC</span></a>

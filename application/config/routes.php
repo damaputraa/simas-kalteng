@@ -17,6 +17,9 @@ $route['profil/detail/(:num)']          = 'profil/detail/$1';
 $route['profil/cetak/(:num)']           = 'profil/cetak/$1';
 
 $route['program']                       = 'program/index';
+$route['tayangan']                      = 'program/index';
+$route['artikel']                       = 'artikel_publik/index';
+$route['artikel/(:any)']                = 'artikel_publik/detail/$1';
 $route['statistik']                     = 'statistik/index';
 $route['statistik/kabupaten/(:num)']    = 'statistik/kabupaten/$1';
 $route['statistik/kecamatan/(:num)']    = 'statistik/kecamatan/$1';
@@ -98,20 +101,27 @@ $route['admin/pengumuman/baca/(:num)']         = 'admin/pengumuman/baca/$1';
 $route['admin/pengumuman/hapus/(:num)']        = 'admin/pengumuman/hapus/$1';
 $route['admin/pengumuman/lampiran/(:num)']     = 'admin/pengumuman/lampiran/$1';
 
-// Pengajuan Online, Berkas & LPJ (Super Admin: full; Admin Masjid: ajukan + LPJ; PD DMI: rekap agregat)
+// Pengajuan Online, Berkas & LPJ (Berjenjang: Masjid -> PD DMI Kab/Kota -> PW DMI Provinsi)
 $route['admin/pengajuan']                      = 'admin/pengajuan/index';
 $route['admin/pengajuan/tambah']               = 'admin/pengajuan/tambah';
 $route['admin/pengajuan/tinjau/(:num)']        = 'admin/pengajuan/tinjau/$1';
+$route['admin/pengajuan/verifikasi-kabkota/(:num)'] = 'admin/pengajuan/verifikasi_kabkota/$1';
 $route['admin/pengajuan/proses/(:num)']        = 'admin/pengajuan/proses/$1';
 $route['admin/pengajuan/lpj/(:num)']           = 'admin/pengajuan/lpj/$1';
 $route['admin/pengajuan/berkas/(:num)']        = 'admin/pengajuan/download_berkas/$1';
 $route['admin/pengajuan/file/(:num)/(:any)']   = 'admin/pengajuan/download_file/$1/$2';
 
-// Program PW DMI Prov Kalteng (YouTube - Super Admin)
+// Tayangan DMI Prov Kalteng (YouTube - Super Admin)
 $route['admin/program']                        = 'admin/program/index';
 $route['admin/program/tambah']                 = 'admin/program/form';
 $route['admin/program/edit/(:num)']            = 'admin/program/form/$1';
 $route['admin/program/hapus/(:num)']           = 'admin/program/hapus/$1';
+
+// Artikel Editorial Kemasjidan (Super Admin)
+$route['admin/tulisan']                        = 'admin/tulisan/index';
+$route['admin/tulisan/tambah']                 = 'admin/tulisan/form';
+$route['admin/tulisan/edit/(:num)']            = 'admin/tulisan/form/$1';
+$route['admin/tulisan/hapus/(:num)']           = 'admin/tulisan/hapus/$1';
 
 // Verifikasi Final Profil Masjid (Super Admin)
 $route['admin/verifikasi']                     = 'admin/verifikasi/index';

@@ -13,7 +13,7 @@
 <body class="adm-body">
   <div class="adm-login-wrap">
     <!-- Left Institutional Showcase Panel -->
-    <div class="adm-login-visual" style="background-image:url('<?= e(base_url('assets/uploads/rumah_ibadah/masjid-raya-darussalam.jpg')) ?>');">
+    <div class="adm-login-visual" style="background-image:url('<?= e(base_url('assets/uploads/rumah_ibadah/masjid-dmi-1.jpg')) ?>');">
       <div class="d-flex align-items-center gap-3">
         <img src="<?= e(logo_dmi_url()) ?>" alt="Logo PW DMI Prov Kalteng" style="height:52px;width:52px;object-fit:contain;background:#fff;border-radius:50%;padding:3px;">
         <div>

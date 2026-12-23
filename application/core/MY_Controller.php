@@ -164,8 +164,7 @@ class Admin_Controller extends Simas_Controller
         $this->view_data['user_scope']        = $scope;
         $this->view_data['pending_count']     = ($user->role_slug === 'super_admin')
             ? $this->Rumah_ibadah_model->count_pending($scope) : 0;
-        $this->view_data['pengajuan_open']    = ($user->role_slug !== 'admin_kabkota')
-            ? $this->Pengajuan_model->count_open($scope) : 0;
+        $this->view_data['pengajuan_open']    = $this->Pengajuan_model->count_open($scope);
         $this->view_data['unread_pengumuman'] = $this->Pengumuman_model->unread_count($user);
         $this->view_data['pesan_unread']      = ($user->role_slug === 'super_admin')
             ? $this->Konten_model->pesan_unread() : 0;

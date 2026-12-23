@@ -2,7 +2,8 @@
 defined('BASEPATH') OR exit('No direct script access allowed');
 
 /**
- * Model Pengajuan Online, Lampiran Berkas, Pencairan & LPJ
+ * Model Pengajuan Online & Berkas — Alur Berjenjang:
+ * Admin Masjid / Publik -> Verifikasi PD DMI Kabupaten/Kota -> Masuk PW DMI Provinsi -> Pencairan & LPJ
  */
 class Pengajuan_model extends CI_Model
 {
@@ -18,6 +19,21 @@ class Pengajuan_model extends CI_Model
             'Pendaftaran Masjid / Mushalla',
             'Surat Keterangan / Rekomendasi',
             'Pengajuan Lainnya'
+        );
+    }
+
+    public static function all_statuses()
+    {
+        return array(
+            'diajukan'            => 'Menunggu Verifikasi Kab/Kota',
+            'verifikasi_kabkota'  => 'Sedang Diperiksa Kab/Kota',
+            'diteruskan_provinsi' => 'Diteruskan ke Provinsi (Masuk PW DMI)',
+            'verifikasi'          => 'Verifikasi PW DMI Provinsi',
+            'disetujui'           => 'Disetujui PW DMI Provinsi',
+            'dicairkan'           => 'Dicairkan (Menunggu LPJ)',
+            'selesai'             => 'Selesai (LPJ Terverifikasi)',
+            'ditolak_kabkota'     => 'Ditolak / Dikembalikan Kab/Kota',
+            'ditolak'             => 'Ditolak PW DMI Provinsi'
         );
     }
 
@@ -79,12 +95,14 @@ class Pengajuan_model extends CI_Model
 
     public function get_by_tiket($kode_tiket)
     {
-        $this->db->select('p.*, k.nama AS kabupaten_nama, kc.nama AS kecamatan_nama, kl.nama AS kelurahan_nama, ri.kode_registrasi, ri.slug AS masjid_slug');
+        $this->db->select('p.*, k.nama AS kabupaten_nama, kc.nama AS kecamatan_nama, kl.nama AS kelurahan_nama, ri.kode_registrasi, ri.slug AS masjid_slug, uk.nama_lengkap AS kabkota_handler_nama, u.nama_lengkap AS handler_nama');
         $this->db->from('pengajuan p');
         $this->db->join('kabupaten_kota k', 'k.id = p.kabupaten_kota_id', 'left');
         $this->db->join('kecamatan kc', 'kc.id = p.kecamatan_id', 'left');
         $this->db->join('kelurahan kl', 'kl.id = p.kelurahan_id', 'left');
         $this->db->join('rumah_ibadah ri', 'ri.id = p.rumah_ibadah_id', 'left');
+        $this->db->join('users uk', 'uk.id = p.kabkota_handled_by', 'left');
+        $this->db->join('users u', 'u.id = p.handled_by', 'left');
         $this->db->where('p.kode_tiket', strtoupper(trim((string)$kode_tiket)));
         $row = $this->db->get()->row();
         if ($row) {
@@ -95,13 +113,14 @@ class Pengajuan_model extends CI_Model
 
     public function get_by_id($id)
     {
-        $this->db->select('p.*, k.nama AS kabupaten_nama, kc.nama AS kecamatan_nama, kl.nama AS kelurahan_nama, ri.kode_registrasi, ri.nama AS masjid_ref_nama, u.nama_lengkap AS handler_nama');
+        $this->db->select('p.*, k.nama AS kabupaten_nama, kc.nama AS kecamatan_nama, kl.nama AS kelurahan_nama, ri.kode_registrasi, ri.nama AS masjid_ref_nama, u.nama_lengkap AS handler_nama, uk.nama_lengkap AS kabkota_handler_nama');
         $this->db->from('pengajuan p');
         $this->db->join('kabupaten_kota k', 'k.id = p.kabupaten_kota_id', 'left');
         $this->db->join('kecamatan kc', 'kc.id = p.kecamatan_id', 'left');
         $this->db->join('kelurahan kl', 'kl.id = p.kelurahan_id', 'left');
         $this->db->join('rumah_ibadah ri', 'ri.id = p.rumah_ibadah_id', 'left');
         $this->db->join('users u', 'u.id = p.handled_by', 'left');
+        $this->db->join('users uk', 'uk.id = p.kabkota_handled_by', 'left');
         $this->db->where('p.id', (int)$id);
         $row = $this->db->get()->row();
         if ($row) {
@@ -110,14 +129,23 @@ class Pengajuan_model extends CI_Model
         return $row;
     }
 
-    public function list_admin($scope = NULL, $status = '', $kategori = '')
+    public function list_admin($scope = NULL, $status = '', $kategori = '', $stage = '')
     {
-        $this->db->select('p.*, k.nama AS kabupaten_nama, kc.nama AS kecamatan_nama, (SELECT COUNT(*) FROM pengajuan_berkas b WHERE b.pengajuan_id = p.id) AS total_berkas');
+        $this->db->select('p.*, k.nama AS kabupaten_nama, kc.nama AS kecamatan_nama, uk.nama_lengkap AS kabkota_handler_nama, (SELECT COUNT(*) FROM pengajuan_berkas b WHERE b.pengajuan_id = p.id) AS total_berkas');
         $this->db->from('pengajuan p');
         $this->db->join('kabupaten_kota k', 'k.id = p.kabupaten_kota_id', 'left');
         $this->db->join('kecamatan kc', 'kc.id = p.kecamatan_id', 'left');
+        $this->db->join('users uk', 'uk.id = p.kabkota_handled_by', 'left');
         $this->_apply_scope($scope);
-        if ($status !== '' && in_array($status, array('diajukan','verifikasi','disetujui','dicairkan','selesai','ditolak'), TRUE)) {
+
+        if ($stage === 'provinsi') {
+            $this->db->where_in('p.status', array('diteruskan_provinsi', 'verifikasi', 'disetujui', 'dicairkan', 'selesai', 'ditolak'));
+        } elseif ($stage === 'kabkota') {
+            $this->db->where_in('p.status', array('diajukan', 'verifikasi_kabkota', 'ditolak_kabkota'));
+        }
+
+        $valid_statuses = array_keys(self::all_statuses());
+        if ($status !== '' && in_array($status, $valid_statuses, TRUE)) {
             $this->db->where('p.status', $status);
         }
         if ($kategori !== '') {
@@ -127,15 +155,34 @@ class Pengajuan_model extends CI_Model
         return $this->db->get()->result();
     }
 
-    /**
-     * Rekap AGREGAT pengajuan khusus PD DMI Kab/Kota (mode terbatas)
-     * TIDAK mengembalikan nama pemohon, HP, rekening, RAB, maupun file berkas!
-     */
+    public function get_stage_counts($scope = NULL)
+    {
+        $out = array('provinsi' => 0, 'kabkota' => 0, 'semua' => 0);
+        $this->db->select('p.status, COUNT(*) AS jml', FALSE);
+        $this->db->from('pengajuan p');
+        $this->_apply_scope($scope);
+        $this->db->group_by('p.status');
+        foreach ($this->db->get()->result() as $r) {
+            $c = (int)$r->jml;
+            $out['semua'] += $c;
+            if (in_array($r->status, array('diajukan', 'verifikasi_kabkota', 'ditolak_kabkota'), TRUE)) {
+                $out['kabkota'] += $c;
+            } else {
+                $out['provinsi'] += $c;
+            }
+        }
+        return $out;
+    }
+
     public function get_kabkota_aggregate($kabupaten_kota_id)
     {
         $out = array(
             'total'       => 0,
-            'by_status'   => array('diajukan' => 0, 'verifikasi' => 0, 'disetujui' => 0, 'dicairkan' => 0, 'selesai' => 0, 'ditolak' => 0),
+            'by_status'   => array(
+                'diajukan' => 0, 'verifikasi_kabkota' => 0, 'diteruskan_provinsi' => 0,
+                'verifikasi' => 0, 'disetujui' => 0, 'dicairkan' => 0,
+                'selesai' => 0, 'ditolak_kabkota' => 0, 'ditolak' => 0
+            ),
             'by_kategori' => array()
         );
         $rows = $this->db->select('status, COUNT(*) AS jml')
@@ -149,7 +196,7 @@ class Pengajuan_model extends CI_Model
             }
             $out['total'] += (int)$r->jml;
         }
-        $out['by_kategori'] = $this->db->select('kategori, COUNT(*) AS total, SUM(CASE WHEN status IN ("disetujui","dicairkan","selesai") THEN 1 ELSE 0 END) AS disetujui', FALSE)
+        $out['by_kategori'] = $this->db->select('kategori, COUNT(*) AS total, SUM(CASE WHEN status IN ("diteruskan_provinsi","verifikasi","disetujui","dicairkan","selesai") THEN 1 ELSE 0 END) AS disetujui', FALSE)
             ->from('pengajuan')
             ->where('kabupaten_kota_id', (int)$kabupaten_kota_id)
             ->group_by('kategori')
@@ -160,8 +207,15 @@ class Pengajuan_model extends CI_Model
 
     public function count_open($scope = NULL)
     {
+        $role = (is_array($scope) && isset($scope['role_slug'])) ? $scope['role_slug'] : '';
         $this->db->from('pengajuan p');
-        $this->db->where_in('p.status', array('diajukan', 'verifikasi'));
+        if ($role === 'admin_kabkota') {
+            $this->db->where_in('p.status', array('diajukan', 'verifikasi_kabkota'));
+        } elseif ($role === 'super_admin') {
+            $this->db->where_in('p.status', array('diteruskan_provinsi', 'verifikasi'));
+        } else {
+            $this->db->where_in('p.status', array('diajukan', 'verifikasi_kabkota', 'diteruskan_provinsi', 'verifikasi'));
+        }
         $this->_apply_scope($scope);
         return (int)$this->db->count_all_results();
     }

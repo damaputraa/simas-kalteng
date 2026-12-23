@@ -17,7 +17,7 @@ class Program extends Admin_Controller
     {
         $this->render_admin('admin/program/index', array(
             'active_menu' => 'program',
-            'page_title'  => 'Program PW DMI Prov Kalteng (YouTube)',
+            'page_title'  => 'Tayangan DMI Prov Kalteng (YouTube)',
             'items'       => $this->Program_model->list_admin()
         ));
     }
@@ -68,7 +68,7 @@ class Program extends Admin_Controller
                 if (!$item) $payload['created_by'] = (int)$this->current_user->id;
                 $this->Program_model->save($payload, $item ? (int)$item->id : NULL);
                 $this->audit($item ? 'program_edit' : 'program_tambah', $judul);
-                $this->session->set_flashdata('success', 'Program PW DMI berhasil disimpan.');
+                $this->session->set_flashdata('success', 'Tayangan DMI berhasil disimpan.');
                 redirect('admin/program');
                 return;
             }
@@ -76,7 +76,7 @@ class Program extends Admin_Controller
 
         $this->render_admin('admin/program/form', array(
             'active_menu' => 'program',
-            'page_title'  => ($item ? 'Edit' : 'Tambah') . ' Program PW DMI',
+            'page_title'  => ($item ? 'Edit' : 'Tambah') . ' Tayangan DMI',
             'item'        => $item,
             'errors'      => $errors
         ));
