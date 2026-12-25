@@ -12,7 +12,7 @@
         Menunggu <span class="badge bg-warning-subtle ms-1"><?= (int)$stats['status_menunggu'] ?></span>
       </a>
       <a class="adm-pill-tab <?= ($status_tab === 'disetujui') ? 'active' : '' ?>" href="<?= site_url('admin/verifikasi?status=disetujui') ?>">
-        Disetujui <span class="badge bg-success-subtle text-success ms-1"><?= (int)$stats['status_disetujui'] ?></span>
+        Terverifikasi <span class="badge bg-success-subtle text-success ms-1"><?= (int)$stats['status_disetujui'] ?></span>
       </a>
       <a class="adm-pill-tab <?= ($status_tab === 'ditolak') ? 'active' : '' ?>" href="<?= site_url('admin/verifikasi?status=ditolak') ?>">
         Ditolak <span class="badge bg-danger-subtle text-danger ms-1"><?= (int)$stats['status_ditolak'] ?></span>
@@ -44,7 +44,11 @@
               <td><?= e($it->creator_nama ?: '-') ?><br><span class="text-muted"><?= e(format_tanggal_indo($it->updated_at, TRUE)) ?></span></td>
               <td><?= badge_verifikasi($it->status_verifikasi) ?></td>
               <td class="text-center">
-                <a href="<?= site_url('admin/verifikasi/tinjau/' . (int)$it->id) ?>" class="btn btn-adm-primary btn-sm px-3">Tinjau</a>
+                <?php if ($it->status_verifikasi === 'menunggu'): ?>
+                  <a href="<?= site_url('admin/verifikasi/tinjau/' . (int)$it->id) ?>" class="btn btn-adm-primary btn-sm px-3">Tinjau</a>
+                <?php else: ?>
+                  <a href="<?= site_url('admin/verifikasi/tinjau/' . (int)$it->id) ?>" class="btn btn-adm-ghost btn-sm px-3"><i class="fa-solid fa-lock me-1"></i>Terkunci</a>
+                <?php endif; ?>
               </td>
             </tr>
           <?php endforeach; ?>

@@ -83,7 +83,6 @@
     <tr><th>Jenis / Tipologi</th><td><?= e($item->jenis) ?> &mdash; <?= e($item->tipologi_nama) ?></td></tr>
     <tr><th>Tahun Berdiri / Kondisi</th><td><?= e($item->tahun_berdiri ?: '-') ?> &bull; Kondisi Fisik: <strong><?= e($item->kondisi_fisik) ?></strong></td></tr>
     <tr><th>Alamat Lengkap</th><td><?= e($item->alamat) ?><?= $item->rt_rw ? ' RT/RW ' . e($item->rt_rw) : '' ?><?= $item->kode_pos ? ', Kode Pos ' . e($item->kode_pos) : '' ?></td></tr>
-    <tr><th>Akses Sungai / DAS</th><td><?= e($item->akses_sungai_das ?: '-') ?></td></tr>
     <tr><th>Wilayah Administratif</th><td><?= e($item->kelurahan_jenis) ?> <?= e($item->kelurahan_nama) ?>, Kec. <?= e($item->kecamatan_nama) ?>, <?= e($item->kabupaten_nama) ?>, Kalimantan Tengah</td></tr>
     <tr><th>Koordinat GPS</th><td>Latitude: <?= e($item->latitude ?: '-') ?> &nbsp;|&nbsp; Longitude: <?= e($item->longitude ?: '-') ?></td></tr>
   </table>

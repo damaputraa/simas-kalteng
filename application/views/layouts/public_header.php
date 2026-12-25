@@ -45,7 +45,7 @@
 
         <div class="dropdown">
           <button class="dropdown-toggle <?= ($active_menu === 'data') ? 'active' : '' ?>" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-            Direktori Masjid
+            Direktori Masjid &amp; Mushalla
           </button>
           <ul class="dropdown-menu simas-dropdown-menu">
             <li><a class="dropdown-item" href="<?= site_url('profil/masjid') ?>"><i class="fa-solid fa-mosque"></i>Profil Masjid</a></li>
@@ -58,17 +58,21 @@
 
         <a href="<?= site_url('tayangan') ?>" class="nav-item-link <?= ($active_menu === 'program') ? 'active' : '' ?>">Tayangan DMI</a>
 
-        <div class="dropdown">
-          <button class="dropdown-toggle <?= ($active_menu === 'pengajuan') ? 'active' : '' ?>" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-            Pengajuan &amp; Layanan
-          </button>
-          <ul class="dropdown-menu simas-dropdown-menu">
-            <li><a class="dropdown-item" href="<?= site_url('pengajuan') ?>"><i class="fa-solid fa-file-arrow-up"></i>Pengajuan &amp; Kirim Berkas</a></li>
-            <li><a class="dropdown-item" href="<?= site_url('pengajuan/cek-status') ?>"><i class="fa-solid fa-magnifying-glass"></i>Cek Status Pengajuan</a></li>
-            <li><hr class="dropdown-divider"></li>
-            <li><a class="dropdown-item" href="<?= site_url('unduh-data') ?>"><i class="fa-solid fa-download"></i>Unduh Data Terbuka</a></li>
-          </ul>
-        </div>
+        <?php if (!empty($public_pendaftaran_enabled)): ?>
+          <div class="dropdown">
+            <button class="dropdown-toggle <?= ($active_menu === 'pengajuan') ? 'active' : '' ?>" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              Pendaftaran &amp; Layanan
+            </button>
+            <ul class="dropdown-menu simas-dropdown-menu">
+              <li><a class="dropdown-item" href="<?= site_url('pengajuan') ?>"><i class="fa-solid fa-mosque"></i>Pendaftaran Masjid / Mushalla</a></li>
+              <li><a class="dropdown-item" href="<?= site_url('pengajuan/cek-status') ?>"><i class="fa-solid fa-magnifying-glass"></i>Cek Status Pendaftaran</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="<?= site_url('unduh-data') ?>"><i class="fa-solid fa-download"></i>Unduh Data Terbuka</a></li>
+            </ul>
+          </div>
+        <?php else: ?>
+          <a href="<?= site_url('unduh-data') ?>" class="nav-item-link <?= in_array($active_menu, array('unduh', 'pengajuan'), TRUE) ? 'active' : '' ?>">Unduh Data</a>
+        <?php endif; ?>
 
         <a href="<?= site_url('artikel') ?>" class="nav-item-link <?= ($active_menu === 'artikel') ? 'active' : '' ?>">Artikel</a>
 
@@ -121,7 +125,7 @@
       <i class="fa-solid fa-house fa-fw me-2 text-warning"></i>Beranda
     </a>
 
-    <div class="text-warning text-uppercase fw-bold px-3 pt-2" style="font-size:0.7rem; letter-spacing:0.08em;">Direktori Masjid</div>
+    <div class="text-warning text-uppercase fw-bold px-3 pt-2" style="font-size:0.7rem; letter-spacing:0.08em;">Direktori Masjid &amp; Mushalla</div>
     <a href="<?= site_url('profil/masjid') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-mosque fa-fw me-2 text-warning"></i>Profil Masjid</a>
     <a href="<?= site_url('profil/mushalla') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-star-and-crescent fa-fw me-2 text-warning"></i>Profil Mushalla</a>
     <a href="<?= site_url('statistik') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-chart-column fa-fw me-2 text-warning"></i>Statistik Kalteng</a>
@@ -130,8 +134,10 @@
 
     <div class="text-warning text-uppercase fw-bold px-3 pt-2" style="font-size:0.7rem; letter-spacing:0.08em;">Tayangan &amp; Layanan</div>
     <a href="<?= site_url('tayangan') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-brands fa-youtube fa-fw me-2 text-warning"></i>Tayangan DMI</a>
-    <a href="<?= site_url('pengajuan') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-file-arrow-up fa-fw me-2 text-warning"></i>Pengajuan &amp; Kirim Berkas</a>
-    <a href="<?= site_url('pengajuan/cek-status') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-magnifying-glass fa-fw me-2 text-warning"></i>Cek Status Pengajuan</a>
+    <?php if (!empty($public_pendaftaran_enabled)): ?>
+      <a href="<?= site_url('pengajuan') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-mosque fa-fw me-2 text-warning"></i>Pendaftaran Masjid / Mushalla</a>
+      <a href="<?= site_url('pengajuan/cek-status') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-magnifying-glass fa-fw me-2 text-warning"></i>Cek Status Pendaftaran</a>
+    <?php endif; ?>
     <a href="<?= site_url('unduh-data') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-download fa-fw me-2 text-warning"></i>Unduh Data Terbuka</a>
 
     <div class="text-warning text-uppercase fw-bold px-3 pt-2" style="font-size:0.7rem; letter-spacing:0.08em;">Publikasi &amp; Informasi</div>

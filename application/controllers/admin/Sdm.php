@@ -12,6 +12,7 @@ class Sdm extends Admin_Controller
     {
         parent::__construct();
         $this->require_roles(array('super_admin', 'admin_masjid'));
+        $this->require_feature('sdm');
         $this->load->model('Sdm_model');
         $this->load->model('Rumah_ibadah_model');
     }
@@ -32,7 +33,7 @@ class Sdm extends Admin_Controller
             'page_title'      => 'Pengurus dan Marbot Masjid',
             'items'           => $this->Sdm_model->get_list($filters, $scope),
             'masjids'         => $this->Rumah_ibadah_model->get_dropdown_list($scope),
-            'jabatan_options' => Sdm_model::jabatan_options(),
+            'jabatan_options' => $this->Sdm_model->get_distinct_jabatan($scope),
             'filters'         => $filters
         ));
     }
@@ -52,14 +53,16 @@ class Sdm extends Admin_Controller
                 : (int)$this->input->post('rumah_ibadah_id');
 
             $nama    = trim((string)$this->input->post('nama_lengkap', TRUE));
-            $jabatan = trim((string)$this->input->post('jabatan', TRUE));
+            $jb_sel  = trim((string)$this->input->post('jabatan', TRUE));
+            $jb_cus  = trim((string)$this->input->post('jabatan_custom', TRUE));
+            $jabatan = ($jb_sel === '__lainnya__') ? $jb_cus : $jb_sel;
             $nik     = preg_replace('/\D+/', '', (string)$this->input->post('nik'));
             $jk      = ($this->input->post('jenis_kelamin') === 'P') ? 'P' : 'L';
             $tgl     = trim((string)$this->input->post('tanggal_lahir', TRUE));
 
             if ($masjid_id <= 0) $errors[] = 'Masjid/Mushalla wajib dipilih.';
             if (mb_strlen($nama) < 3 || mb_strlen($nama) > 140) $errors[] = 'Nama lengkap wajib diisi (3-140 karakter).';
-            if (!in_array($jabatan, Sdm_model::jabatan_options(), TRUE)) $errors[] = 'Jabatan tidak valid.';
+            if (mb_strlen($jabatan) < 2 || mb_strlen($jabatan) > 100) $errors[] = 'Jabatan / peran wajib diisi (2-100 karakter).';
             if ($nik !== '' && (strlen($nik) < 8 || strlen($nik) > 20)) $errors[] = 'NIK harus 8-20 digit angka.';
             if ($tgl !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $tgl)) $errors[] = 'Format tanggal lahir tidak valid (YYYY-MM-DD).';
 
@@ -131,6 +134,7 @@ class Sdm extends Admin_Controller
 
     public function export_excel()
     {
+        $this->require_feature('sdm_export_excel');
         $scope = $this->get_scope();
         $filters = array(
             'rumah_ibadah_id' => ($this->current_user->role_slug === 'admin_masjid')
@@ -161,6 +165,7 @@ class Sdm extends Admin_Controller
 
     public function export_csv()
     {
+        $this->require_feature('sdm_export_excel');
         $scope = $this->get_scope();
         $filters = array(
             'rumah_ibadah_id' => ($this->current_user->role_slug === 'admin_masjid')
@@ -196,6 +201,7 @@ class Sdm extends Admin_Controller
 
     public function template_excel()
     {
+        $this->require_feature('sdm_import_excel');
         $this->load->library('Xlsx_exporter');
         $headers = array('nama_lengkap', 'jabatan', 'nik', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'no_hp', 'pendidikan', 'sertifikasi', 'masa_bakti', 'alamat');
         $sample = array(
@@ -214,6 +220,7 @@ class Sdm extends Admin_Controller
 
     public function template_csv()
     {
+        $this->require_feature('sdm_import_excel');
         if (ob_get_length()) @ob_end_clean();
         header('Content-Type: text/csv; charset=utf-8');
         header('Content-Disposition: attachment; filename="Template-Import-SDM-PW-DMI-Kalteng.csv"');
@@ -231,6 +238,7 @@ class Sdm extends Admin_Controller
 
     public function import()
     {
+        $this->require_feature('sdm_import_excel');
         if ($this->input->method(TRUE) !== 'POST') { redirect('admin/sdm'); return; }
 
         $masjid_id = ($this->current_user->role_slug === 'admin_masjid')

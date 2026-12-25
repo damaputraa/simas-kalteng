@@ -1,7 +1,7 @@
 <section class="simas-page-banner">
   <div class="container-xxl px-3 px-lg-4 position-relative" style="z-index:2;">
-    <h1 class="h3 fw-bold mb-1"><i class="fa-solid fa-magnifying-glass me-2" style="color:#ffe082;"></i>Cek Status Pengajuan</h1>
-    <p class="small opacity-85 mb-0">Masukkan kode tiket pengajuan Anda untuk melihat progres verifikasi dan tindak lanjut dari PW DMI Prov Kalteng</p>
+    <h1 class="h3 fw-bold mb-1"><i class="fa-solid fa-magnifying-glass me-2" style="color:#ffe082;"></i>Cek Status Pendaftaran Masjid / Mushalla</h1>
+    <p class="small opacity-85 mb-0">Masukkan kode tiket pendaftaran Anda untuk melihat progres verifikasi dari PD DMI Kab/Kota &amp; PW DMI Prov Kalteng</p>
   </div>
 </section>
 
@@ -33,15 +33,20 @@
         $step_map = array(
             'diajukan'            => 1,
             'verifikasi_kabkota'  => 2,
+            'revisi_kabkota'      => 2,
             'ditolak_kabkota'     => 2,
             'diteruskan_provinsi' => 3,
             'verifikasi'          => 3,
+            'revisi_provinsi'     => 3,
             'disetujui'           => 4,
             'dicairkan'           => 4,
             'ditolak'             => 4,
             'selesai'             => 5
         );
-        $steps = array(1 => 'Diajukan', 2 => 'Verifikasi Kab/Kota', 3 => 'Masuk Provinsi', 4 => 'Disetujui / Cair', 5 => 'Selesai');
+        $is_reg = Pengajuan_model::is_registrasi_kategori($hasil->kategori, $hasil->judul);
+        $steps = $is_reg
+            ? array(1 => 'Diajukan', 2 => 'Verifikasi Kab/Kota', 3 => 'Masuk Provinsi', 4 => 'Disetujui Provinsi', 5 => 'Terdaftar')
+            : array(1 => 'Diajukan', 2 => 'Verifikasi Kab/Kota', 3 => 'Masuk Provinsi', 4 => 'Disetujui / Cair', 5 => 'Selesai');
         $cur_step = isset($step_map[$hasil->status]) ? $step_map[$hasil->status] : 1;
         $is_rej = in_array($hasil->status, array('ditolak_kabkota', 'ditolak'), TRUE);
         ?>
@@ -77,10 +82,10 @@
               <tr class="border-bottom"><th class="text-muted py-2">Pemohon</th><td class="py-2"><?= e($hasil->pemohon_nama) ?> (<?= e(mask_phone($hasil->pemohon_hp)) ?>)</td></tr>
               <tr class="border-bottom"><th class="text-muted py-2">Tanggal Diajukan</th><td class="py-2"><?= e(format_tanggal_indo($hasil->created_at, TRUE)) ?></td></tr>
               <tr class="border-bottom"><th class="text-muted py-2">Berkas Terlampir</th><td class="py-2"><strong><?= count($hasil->berkas) ?></strong> berkas dokumen tercatat aman di sistem</td></tr>
-              <?php if ((float)$hasil->nominal_diajukan > 0): ?>
+              <?php if (!$is_reg && (float)$hasil->nominal_diajukan > 0): ?>
                 <tr class="border-bottom"><th class="text-muted py-2">Nominal Diajukan / Disetujui</th><td class="py-2"><?= format_rupiah($hasil->nominal_diajukan) ?> / <strong class="text-success"><?= format_rupiah($hasil->nominal_disetujui) ?></strong></td></tr>
               <?php endif; ?>
-              <?php if (!empty($hasil->tenggat_lpj)): ?>
+              <?php if (!$is_reg && !empty($hasil->tenggat_lpj)): ?>
                 <tr class="border-bottom"><th class="text-muted py-2">Status LPJ</th><td class="py-2"><?= !empty($hasil->lpj_file_path) ? '<span class="badge bg-success">LPJ Sudah Diunggah</span>' : '<span class="badge bg-warning text-dark">Menunggu LPJ (Tenggat: ' . e(format_tanggal_indo($hasil->tenggat_lpj)) . ')</span>' ?></td></tr>
               <?php endif; ?>
               <?php if (!empty($hasil->catatan_kabkota)): ?>
@@ -90,7 +95,7 @@
             </table>
 
             <div class="small text-muted bg-light p-3 rounded-3">
-              <i class="fa-solid fa-lock me-1 text-success"></i>Demi keamanan data sensitif, file berkas lampiran dan bukti transfer hanya dapat diunduh melalui akun <strong>Admin Masjid</strong> pemilik atau <strong>Super Admin PW DMI Prov Kalteng</strong>.
+              <i class="fa-solid fa-lock me-1 text-success"></i>Demi keamanan data sensitif, file berkas lampiran hanya dapat diunduh melalui akun <strong>Admin Masjid</strong> pemilik, <strong>PD DMI Kab/Kota</strong>, atau <strong>Admin Prov. (PW DMI)</strong>.
             </div>
           </div>
         </div>

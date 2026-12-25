@@ -2,8 +2,8 @@
 defined('BASEPATH') OR exit('No direct script access allowed');
 
 /**
- * Model Pengajuan Online & Berkas — Alur Berjenjang:
- * Admin Masjid / Publik -> Verifikasi PD DMI Kabupaten/Kota -> Masuk PW DMI Provinsi -> Pencairan & LPJ
+ * Model Pengajuan Online, Berkas, Template Google Drive & LPJ — Alur Berjenjang:
+ * Admin Masjid -> Verifikasi / Revisi PD DMI Kab/Kota -> Masuk PW DMI Provinsi (Proses / Revisi) -> Pencairan & LPJ
  */
 class Pengajuan_model extends CI_Model
 {
@@ -22,18 +22,30 @@ class Pengajuan_model extends CI_Model
         );
     }
 
+    public static function is_registrasi_kategori($kategori, $judul = '')
+    {
+        $k = strtolower(trim((string)$kategori));
+        $j = strtolower(trim((string)$judul));
+        return (strpos($k, 'pendaftaran') !== FALSE
+            || strpos($k, 'registrasi') !== FALSE
+            || strpos($j, 'registrasi masjid') !== FALSE
+            || strpos($j, 'registrasi mushalla') !== FALSE);
+    }
+
     public static function all_statuses()
     {
         return array(
-            'diajukan'            => 'Menunggu Verifikasi Kab/Kota',
+            'diajukan'            => 'Baru • Menunggu Verifikasi Kab/Kota',
             'verifikasi_kabkota'  => 'Sedang Diperiksa Kab/Kota',
+            'revisi_kabkota'      => 'Revisi Diminta Kab/Kota',
             'diteruskan_provinsi' => 'Diteruskan ke Provinsi (Masuk PW DMI)',
-            'verifikasi'          => 'Verifikasi PW DMI Provinsi',
-            'disetujui'           => 'Disetujui PW DMI Provinsi',
+            'verifikasi'          => 'Verifikasi Admin Prov. (PW DMI)',
+            'revisi_provinsi'     => 'Revisi Diminta Admin Prov. (PW DMI)',
+            'disetujui'           => 'Disetujui Admin Prov. (PW DMI)',
             'dicairkan'           => 'Dicairkan (Menunggu LPJ)',
             'selesai'             => 'Selesai (LPJ Terverifikasi)',
-            'ditolak_kabkota'     => 'Ditolak / Dikembalikan Kab/Kota',
-            'ditolak'             => 'Ditolak PW DMI Provinsi'
+            'ditolak_kabkota'     => 'Ditolak Kab/Kota',
+            'ditolak'             => 'Ditolak Admin Prov. (PW DMI)'
         );
     }
 
@@ -45,6 +57,19 @@ class Pengajuan_model extends CI_Model
         } elseif (!empty($scope['kabupaten_kota_id'])) {
             $this->db->where('p.kabupaten_kota_id', (int)$scope['kabupaten_kota_id']);
         }
+    }
+
+    public function get_distinct_categories($scope = NULL)
+    {
+        $base = self::kategori_options();
+        $this->db->distinct()->select('p.kategori')->from('pengajuan p');
+        $this->_apply_scope($scope);
+        foreach ($this->db->get()->result() as $r) {
+            if (!empty($r->kategori) && !in_array($r->kategori, $base, TRUE)) {
+                $base[] = $r->kategori;
+            }
+        }
+        return $base;
     }
 
     public function create($data, $berkas_list = array())
@@ -129,7 +154,7 @@ class Pengajuan_model extends CI_Model
         return $row;
     }
 
-    public function list_admin($scope = NULL, $status = '', $kategori = '', $stage = '')
+    public function list_admin($scope = NULL, $status = '', $kategori = '', $stage = '', $extra = array())
     {
         $this->db->select('p.*, k.nama AS kabupaten_nama, kc.nama AS kecamatan_nama, uk.nama_lengkap AS kabkota_handler_nama, (SELECT COUNT(*) FROM pengajuan_berkas b WHERE b.pengajuan_id = p.id) AS total_berkas');
         $this->db->from('pengajuan p');
@@ -139,9 +164,9 @@ class Pengajuan_model extends CI_Model
         $this->_apply_scope($scope);
 
         if ($stage === 'provinsi') {
-            $this->db->where_in('p.status', array('diteruskan_provinsi', 'verifikasi', 'disetujui', 'dicairkan', 'selesai', 'ditolak'));
+            $this->db->where_in('p.status', array('diteruskan_provinsi', 'verifikasi', 'revisi_provinsi', 'disetujui', 'dicairkan', 'selesai', 'ditolak'));
         } elseif ($stage === 'kabkota') {
-            $this->db->where_in('p.status', array('diajukan', 'verifikasi_kabkota', 'ditolak_kabkota'));
+            $this->db->where_in('p.status', array('diajukan', 'verifikasi_kabkota', 'revisi_kabkota', 'ditolak_kabkota'));
         }
 
         $valid_statuses = array_keys(self::all_statuses());
@@ -149,15 +174,31 @@ class Pengajuan_model extends CI_Model
             $this->db->where('p.status', $status);
         }
         if ($kategori !== '') {
-            $this->db->where('p.kategori', $kategori);
+            $this->db->like('p.kategori', $kategori);
         }
+        if (!empty($extra['kabupaten_kota_id'])) {
+            $this->db->where('p.kabupaten_kota_id', (int)$extra['kabupaten_kota_id']);
+        }
+        if (!empty($extra['rumah_ibadah_id'])) {
+            $this->db->where('p.rumah_ibadah_id', (int)$extra['rumah_ibadah_id']);
+        }
+        if (!empty($extra['jenis']) && in_array($extra['jenis'], array('Masjid', 'Mushalla'), TRUE)) {
+            $this->db->where('p.jenis_rumah_ibadah', $extra['jenis']);
+        }
+        if (!empty($extra['dari'])) {
+            $this->db->where('DATE(p.created_at) >=', $extra['dari']);
+        }
+        if (!empty($extra['sampai'])) {
+            $this->db->where('DATE(p.created_at) <=', $extra['sampai']);
+        }
+
         $this->db->order_by('p.created_at', 'DESC');
         return $this->db->get()->result();
     }
 
     public function get_stage_counts($scope = NULL)
     {
-        $out = array('provinsi' => 0, 'kabkota' => 0, 'semua' => 0);
+        $out = array('provinsi' => 0, 'kabkota' => 0, 'semua' => 0, 'baru_kabkota' => 0, 'baru_provinsi' => 0);
         $this->db->select('p.status, COUNT(*) AS jml', FALSE);
         $this->db->from('pengajuan p');
         $this->_apply_scope($scope);
@@ -165,10 +206,16 @@ class Pengajuan_model extends CI_Model
         foreach ($this->db->get()->result() as $r) {
             $c = (int)$r->jml;
             $out['semua'] += $c;
-            if (in_array($r->status, array('diajukan', 'verifikasi_kabkota', 'ditolak_kabkota'), TRUE)) {
+            if (in_array($r->status, array('diajukan', 'verifikasi_kabkota', 'revisi_kabkota', 'ditolak_kabkota'), TRUE)) {
                 $out['kabkota'] += $c;
             } else {
                 $out['provinsi'] += $c;
+            }
+            if ($r->status === 'diajukan') {
+                $out['baru_kabkota'] += $c;
+            }
+            if ($r->status === 'diteruskan_provinsi') {
+                $out['baru_provinsi'] += $c;
             }
         }
         return $out;
@@ -179,8 +226,8 @@ class Pengajuan_model extends CI_Model
         $out = array(
             'total'       => 0,
             'by_status'   => array(
-                'diajukan' => 0, 'verifikasi_kabkota' => 0, 'diteruskan_provinsi' => 0,
-                'verifikasi' => 0, 'disetujui' => 0, 'dicairkan' => 0,
+                'diajukan' => 0, 'verifikasi_kabkota' => 0, 'revisi_kabkota' => 0, 'diteruskan_provinsi' => 0,
+                'verifikasi' => 0, 'revisi_provinsi' => 0, 'disetujui' => 0, 'dicairkan' => 0,
                 'selesai' => 0, 'ditolak_kabkota' => 0, 'ditolak' => 0
             ),
             'by_kategori' => array()
@@ -210,11 +257,29 @@ class Pengajuan_model extends CI_Model
         $role = (is_array($scope) && isset($scope['role_slug'])) ? $scope['role_slug'] : '';
         $this->db->from('pengajuan p');
         if ($role === 'admin_kabkota') {
-            $this->db->where_in('p.status', array('diajukan', 'verifikasi_kabkota'));
-        } elseif ($role === 'super_admin') {
+            $this->db->where_in('p.status', array('diajukan', 'verifikasi_kabkota', 'revisi_provinsi'));
+        } elseif (is_prov_admin($role)) {
             $this->db->where_in('p.status', array('diteruskan_provinsi', 'verifikasi'));
         } else {
-            $this->db->where_in('p.status', array('diajukan', 'verifikasi_kabkota', 'diteruskan_provinsi', 'verifikasi'));
+            $this->db->where_in('p.status', array('diajukan', 'verifikasi_kabkota', 'revisi_kabkota', 'diteruskan_provinsi', 'verifikasi', 'revisi_provinsi'));
+        }
+        $this->_apply_scope($scope);
+        return (int)$this->db->count_all_results();
+    }
+
+    /**
+     * Hitung pengajuan BARU yang belum diproses untuk notifikasi badge angka (khususnya PD DMI Kab/Kota)
+     */
+    public function count_new_for_role($scope = NULL)
+    {
+        $role = (is_array($scope) && isset($scope['role_slug'])) ? $scope['role_slug'] : '';
+        $this->db->from('pengajuan p');
+        if ($role === 'admin_kabkota') {
+            $this->db->where_in('p.status', array('diajukan', 'revisi_provinsi'));
+        } elseif (is_prov_admin($role)) {
+            $this->db->where('p.status', 'diteruskan_provinsi');
+        } else {
+            $this->db->where_in('p.status', array('revisi_kabkota', 'revisi_provinsi'));
         }
         $this->_apply_scope($scope);
         return (int)$this->db->count_all_results();
@@ -251,5 +316,58 @@ class Pengajuan_model extends CI_Model
             'lpj_catatan'      => $catatan,
             'lpj_submitted_at' => date('Y-m-d H:i:s')
         ));
+    }
+
+    // =========================================================================
+    // TEMPLATE GOOGLE DRIVE (FORMAT PENGAJUAN & FORMAT LPJ DARI PROVINSI)
+    // =========================================================================
+    public function count_active_templates()
+    {
+        if (!$this->db->table_exists('pengajuan_template')) {
+            return 0;
+        }
+        return (int)$this->db->where('is_active', 1)->count_all_results('pengajuan_template');
+    }
+
+    public function list_templates($jenis_dokumen = '', $only_active = TRUE)
+    {
+        if (!$this->db->table_exists('pengajuan_template')) {
+            return array();
+        }
+        $this->db->select('pt.*, u.nama_lengkap AS pengunggah_nama');
+        $this->db->from('pengajuan_template pt');
+        $this->db->join('users u', 'u.id = pt.created_by', 'left');
+        if ($only_active) {
+            $this->db->where('pt.is_active', 1);
+        }
+        if (in_array($jenis_dokumen, array('format_pengajuan', 'format_lpj'), TRUE)) {
+            $this->db->where('pt.jenis_dokumen', $jenis_dokumen);
+        }
+        $this->db->order_by('pt.jenis_dokumen', 'ASC');
+        $this->db->order_by('pt.kategori', 'ASC');
+        $this->db->order_by('pt.created_at', 'DESC');
+        return $this->db->get()->result();
+    }
+
+    public function get_template($id)
+    {
+        if (!$this->db->table_exists('pengajuan_template')) {
+            return NULL;
+        }
+        return $this->db->get_where('pengajuan_template', array('id' => (int)$id))->row();
+    }
+
+    public function save_template($data, $id = NULL)
+    {
+        if (!empty($id)) {
+            return $this->db->where('id', (int)$id)->update('pengajuan_template', $data);
+        }
+        $this->db->insert('pengajuan_template', $data);
+        return (int)$this->db->insert_id();
+    }
+
+    public function delete_template($id)
+    {
+        return $this->db->where('id', (int)$id)->delete('pengajuan_template');
     }
 }

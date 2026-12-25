@@ -15,7 +15,7 @@
           </div>
         </div>
         <p class="small opacity-75 mb-0" style="line-height:1.7;">
-          Portal resmi Pimpinan Wilayah Dewan Masjid Indonesia Provinsi Kalimantan Tengah (PW DMI Prov Kalteng) dalam menyajikan direktori Masjid &amp; Mushalla, pendataan SDM takmir/marbot, program kemakmuran masjid, dan layanan pengajuan daring di 14 Kabupaten/Kota.
+          Portal resmi Pimpinan Wilayah Dewan Masjid Indonesia Provinsi Kalimantan Tengah (PW DMI Prov Kalteng) dalam menyajikan direktori Masjid &amp; Mushalla, pendataan SDM takmir/marbot, program kemakmuran masjid, serta informasi kemasjidan di 14 Kabupaten/Kota.
         </p>
       </div>
 
@@ -34,8 +34,10 @@
       <div class="col-6 col-md-4 col-lg-2">
         <h6 class="fw-bold text-uppercase small mb-3" style="color:#ffe082; letter-spacing:0.06em;">Layanan &amp; Info</h6>
         <ul class="list-unstyled small d-grid gap-2">
-          <li><a href="<?= site_url('pengajuan') ?>">Pengajuan &amp; Berkas</a></li>
-          <li><a href="<?= site_url('pengajuan/cek-status') ?>">Cek Status Pengajuan</a></li>
+          <?php if (!empty($public_pendaftaran_enabled)): ?>
+            <li><a href="<?= site_url('pengajuan') ?>">Pendaftaran Masjid / Mushalla</a></li>
+            <li><a href="<?= site_url('pengajuan/cek-status') ?>">Cek Status Pendaftaran</a></li>
+          <?php endif; ?>
           <li><a href="<?= site_url('unduh-data') ?>">Unduh Data</a></li>
           <li><a href="<?= site_url('artikel') ?>">Artikel</a></li>
           <li><a href="<?= site_url('info-terkini') ?>">Info Terkini</a></li>

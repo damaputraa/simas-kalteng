@@ -38,14 +38,24 @@
       </div>
 
       <div class="col-md-6">
+        <label class="form-label">Terkait Masjid / Mushalla (Opsional — Ketik Manual)</label>
+        <select name="rumah_ibadah_id" class="form-select adm-select-search" data-search-placeholder="Kosongkan untuk artikel umum DMI, atau ketik nama masjid...">
+          <option value="">-- Artikel Umum PW / PD DMI --</option>
+          <?php $sel_msj_id = (int)($item && isset($item->rumah_ibadah_id) ? $item->rumah_ibadah_id : set_value('rumah_ibadah_id')); ?>
+          <?php foreach ($masjids as $m): ?>
+            <option value="<?= (int)$m->id ?>" <?= ($sel_msj_id === (int)$m->id) ? 'selected' : '' ?>>[<?= e($m->jenis) ?>] <?= e($m->nama) ?> (<?= e($m->kabupaten_nama) ?>)</option>
+          <?php endforeach; ?>
+        </select>
+      </div>
+      <div class="col-md-6">
         <label class="form-label">Nama Penulis</label>
         <input type="text" name="penulis" class="form-control" value="<?= e($item ? $item->penulis : $current_user->nama_lengkap) ?>">
       </div>
-      <div class="col-md-3">
+      <div class="col-md-6">
         <label class="form-label">Estimasi Waktu Baca (Menit)</label>
         <input type="number" name="waktu_baca" class="form-control" min="1" max="60" value="<?= (int)($item ? $item->waktu_baca : 4) ?>">
       </div>
-      <div class="col-md-3">
+      <div class="col-md-6">
         <label class="form-label">Gambar Sampul (JPG/PNG/WEBP)</label>
         <input type="file" name="gambar" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp">
       </div>

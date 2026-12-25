@@ -53,7 +53,7 @@
               <small class="text-muted">Siap olah di Excel, LibreOffice &amp; Google Sheets</small>
             </div>
           </div>
-          <p class="small text-muted flex-grow-1">Mencakup <strong><?= format_angka($jumlah) ?></strong> baris data terverifikasi lengkap dengan kode registrasi, tipologi, kondisi fisik, alamat, status tanah, kapasitas, dan koordinat GPS.</p>
+          <p class="small text-muted flex-grow-1">Mencakup <strong><?= format_angka($jumlah) ?></strong> baris data terverifikasi lengkap dengan tipologi, kondisi fisik, alamat, status tanah, kapasitas, dan koordinat GPS.</p>
           <a href="<?= site_url('unduh-data/excel') . ($qs ? '?' . $qs : '') ?>" class="btn btn-simas-teal btn-simas-shimmer py-2">
             <i class="fa-solid fa-download me-2"></i>Unduh Excel (.xlsx)
           </a>

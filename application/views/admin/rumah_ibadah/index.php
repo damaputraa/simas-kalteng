@@ -1,23 +1,34 @@
+<?php
+$cur_role = $current_user->role_slug;
+$can_ri_import = feature_enabled('ri_import_excel', $cur_role);
+$can_lap_exp   = feature_enabled('laporan_export_excel', $cur_role) || feature_enabled('laporan_export_pdf', $cur_role);
+?>
 <?php if (empty($selected_jenis)): ?>
   <!-- ==================== PILIH KATEGORI: MASJID ATAU MUSHALLA ==================== -->
   <div class="adm-page-head">
     <div>
       <h1 class="adm-page-title"><?= !empty($is_readonly) ? 'Ringkasan Masjid &amp; Mushalla Wilayah' : 'Masjid &amp; Mushalla' ?></h1>
-      <p class="adm-page-sub">Pilih kategori rumah ibadah terlebih dahulu untuk melihat daftar, mengelola profil, atau membuka buku kas masing-masing.</p>
+      <p class="adm-page-sub">Pilih kategori rumah ibadah untuk melihat daftar lengkap, memantau status verifikasi, dan mengelola profil Masjid maupun Mushalla.</p>
     </div>
     <div class="adm-page-actions">
-      <a href="<?= site_url('admin/laporan') ?>" class="btn btn-adm-ghost btn-sm"><i class="fa-solid fa-file-export"></i>Export Laporan</a>
+      <?php if ($can_ri_import): ?>
+        <a href="<?= site_url('admin/rumah-ibadah/template-excel') ?>" class="btn btn-adm-ghost btn-sm"><i class="fa-solid fa-file-excel text-success"></i>Unduh Template Excel</a>
+        <button type="button" class="btn btn-adm-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalImportRI"><i class="fa-solid fa-file-import"></i>Import Excel (.xlsx)</button>
+      <?php endif; ?>
+      <a href="<?= site_url('admin/rumah-ibadah/tambah') ?>" class="btn btn-adm-cta-bright btn-sm"><i class="fa-solid fa-mosque"></i>Daftarkan Masjid / Mushalla</a>
+      <?php if ($can_lap_exp): ?>
+        <a href="<?= site_url('admin/laporan') ?>" class="btn btn-adm-ghost btn-sm"><i class="fa-solid fa-file-export"></i>Export Laporan</a>
+      <?php endif; ?>
     </div>
   </div>
 
-  <div class="row g-4">
+  <div class="row g-4 mb-4">
     <!-- Pilihan 1: Masjid -->
     <div class="col-md-6">
       <div class="adm-card h-100" style="border-top:4px solid var(--adm-brand) !important;">
         <div class="adm-card-body p-4 d-flex flex-column h-100">
           <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
             <div>
-              <span class="badge badge-simas-emerald mb-2">Kategori Utama</span>
               <h2 class="h4 fw-bold text-dark mb-1">Data Masjid</h2>
               <p class="small text-muted mb-0">Masjid Raya, Masjid Agung, Masjid Besar, Masjid Jami, Masjid Bersejarah &amp; Masjid di Tempat Publik.</p>
             </div>
@@ -47,15 +58,16 @@
             </div>
           </div>
 
+          <div class="d-flex flex-wrap justify-content-between gap-2 px-3 py-2 rounded-3 border mb-3 small" style="background:#f0fdf8; border-color:#bbf7d0 !important;">
+            <span class="text-secondary"><i class="fa-solid fa-users text-success me-1"></i>Kapasitas: <strong class="text-dark"><?= format_angka($jenis_cards['Masjid']['jamaah']) ?></strong> jamaah</span>
+            <span class="text-secondary"><i class="fa-solid fa-shield-check text-success me-1"></i>Layak: <strong class="text-success"><?= format_angka($jenis_cards['Masjid']['layak']) ?></strong></span>
+            <span class="text-secondary"><i class="fa-solid fa-screwdriver-wrench text-warning me-1"></i>Renovasi: <strong class="text-dark"><?= format_angka($jenis_cards['Masjid']['renovasi']) ?></strong></span>
+          </div>
+
           <div class="mt-auto pt-3 border-top d-flex flex-wrap gap-2">
             <a href="<?= site_url('admin/rumah-ibadah?jenis=Masjid') ?>" class="btn btn-adm-primary flex-fill py-2">
               <i class="fa-solid fa-folder-open"></i>Buka Data Masjid &rarr;
             </a>
-            <?php if (empty($is_readonly)): ?>
-              <a href="<?= site_url('admin/rumah-ibadah/tambah?jenis=Masjid') ?>" class="btn btn-adm-ghost py-2">
-                <i class="fa-solid fa-plus"></i>Tambah Masjid
-              </a>
-            <?php endif; ?>
           </div>
         </div>
       </div>
@@ -67,7 +79,6 @@
         <div class="adm-card-body p-4 d-flex flex-column h-100">
           <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
             <div>
-              <span class="badge badge-simas-gold mb-2">Kategori Mushalla / Langgar</span>
               <h2 class="h4 fw-bold text-dark mb-1">Data Mushalla</h2>
               <p class="small text-muted mb-0">Mushalla di Perumahan, Perkantoran, Lembaga Pendidikan, dan Mushalla di Tempat Publik se-Kalteng.</p>
             </div>
@@ -97,17 +108,96 @@
             </div>
           </div>
 
+          <div class="d-flex flex-wrap justify-content-between gap-2 px-3 py-2 rounded-3 border mb-3 small" style="background:#fffbeb; border-color:#fde68a !important;">
+            <span class="text-secondary"><i class="fa-solid fa-users text-warning me-1"></i>Kapasitas: <strong class="text-dark"><?= format_angka($jenis_cards['Mushalla']['jamaah']) ?></strong> jamaah</span>
+            <span class="text-secondary"><i class="fa-solid fa-shield-check text-success me-1"></i>Layak: <strong class="text-success"><?= format_angka($jenis_cards['Mushalla']['layak']) ?></strong></span>
+            <span class="text-secondary"><i class="fa-solid fa-screwdriver-wrench text-warning me-1"></i>Renovasi: <strong class="text-dark"><?= format_angka($jenis_cards['Mushalla']['renovasi']) ?></strong></span>
+          </div>
+
           <div class="mt-auto pt-3 border-top d-flex flex-wrap gap-2">
             <a href="<?= site_url('admin/rumah-ibadah?jenis=Mushalla') ?>" class="btn btn-adm-secondary flex-fill py-2">
               <i class="fa-solid fa-folder-open"></i>Buka Data Mushalla &rarr;
             </a>
-            <?php if (empty($is_readonly)): ?>
-              <a href="<?= site_url('admin/rumah-ibadah/tambah?jenis=Mushalla') ?>" class="btn btn-adm-ghost py-2">
-                <i class="fa-solid fa-plus"></i>Tambah Mushalla
-              </a>
-            <?php endif; ?>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pengajuan & Verifikasi Data Masjid dan Mushalla (Terverifikasi, Menunggu, Ditolak) -->
+  <?php $is_prov_ri = is_prov_admin($current_user->role_slug); ?>
+  <div class="adm-card" id="secVerifikasi">
+    <div class="adm-card-head">
+      <div>
+        <h2 class="adm-card-title"><i class="fa-solid fa-clipboard-check text-success"></i>Pengajuan &amp; Verifikasi Data Masjid dan Mushalla</h2>
+        <div class="small text-muted mt-1">Daftar pengajuan pendaftaran dan status verifikasi profil Masjid &amp; Mushalla (Menunggu, Terverifikasi, dan Ditolak).</div>
+      </div>
+      <div class="adm-pill-tabs">
+        <a class="adm-pill-tab <?= ($verif_status === '') ? 'active' : '' ?>" href="<?= site_url('admin/rumah-ibadah#secVerifikasi') ?>">
+          Semua <span class="badge badge-simas-slate ms-1"><?= (int)$verif_counts['semua'] ?></span>
+        </a>
+        <a class="adm-pill-tab <?= ($verif_status === 'menunggu') ? 'active' : '' ?>" href="<?= site_url('admin/rumah-ibadah?vstatus=menunggu#secVerifikasi') ?>">
+          Menunggu <span class="badge bg-warning-subtle text-dark ms-1"><?= (int)$verif_counts['menunggu'] ?></span>
+        </a>
+        <a class="adm-pill-tab <?= ($verif_status === 'disetujui') ? 'active' : '' ?>" href="<?= site_url('admin/rumah-ibadah?vstatus=disetujui#secVerifikasi') ?>">
+          Terverifikasi <span class="badge bg-success-subtle text-success ms-1"><?= (int)$verif_counts['disetujui'] ?></span>
+        </a>
+        <a class="adm-pill-tab <?= ($verif_status === 'ditolak') ? 'active' : '' ?>" href="<?= site_url('admin/rumah-ibadah?vstatus=ditolak#secVerifikasi') ?>">
+          Ditolak <span class="badge bg-danger-subtle text-danger ms-1"><?= (int)$verif_counts['ditolak'] ?></span>
+        </a>
+      </div>
+    </div>
+    <div class="adm-card-body">
+      <div class="d-flex flex-wrap gap-2 mb-3 small">
+        <span class="badge px-2 py-1" style="background:#f0fdf8; color:#0f766e; border:1px solid #99f6e4;"><i class="fa-solid fa-square me-1" style="color:#0d9488;"></i>Baris Hijau Tosca: Masjid</span>
+        <span class="badge px-2 py-1" style="background:#fffbeb; color:#92400e; border:1px solid #fde68a;"><i class="fa-solid fa-square me-1" style="color:#d97706;"></i>Baris Kuning Lembut: Mushalla</span>
+      </div>
+      <div class="table-responsive">
+        <table id="tblPengajuanDataRI" class="table table-hover align-middle adm-table adm-datatable w-100 small" data-dt-placeholder="Ketik nama masjid/mushalla, wilayah, tipologi, atau pengaju..." data-dt-empty="Belum ada data pengajuan masjid atau mushalla.">
+          <thead>
+            <tr>
+              <th>Masjid / Mushalla</th>
+              <th>Tipologi</th>
+              <th>Wilayah</th>
+              <th>Pengaju &amp; Pembaruan</th>
+              <th>Status</th>
+              <th class="text-center" data-no-sort="true">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <?php foreach ($verif_items as $vi): ?>
+              <tr class="<?= ($vi->jenis === 'Mushalla') ? 'ri-row-mushalla' : 'ri-row-masjid' ?>">
+                <td>
+                  <a href="<?= site_url('admin/rumah-ibadah/detail/' . (int)$vi->id) ?>" class="fw-bold text-dark text-decoration-none"><?= e($vi->nama) ?></a>
+                  <div class="text-muted" style="font-size:0.75rem;"><?= e($vi->alamat) ?></div>
+                </td>
+                <td>
+                  <?= badge_tipologi($vi->tipologi_nama, $vi->tipologi_badge) ?>
+                </td>
+                <td>
+                  <div class="fw-semibold text-dark"><?= e($vi->kabupaten_nama) ?></div>
+                  <div class="text-muted" style="font-size:0.74rem;">Kec. <?= e($vi->kecamatan_nama) ?></div>
+                </td>
+                <td>
+                  <div><?= e($vi->creator_nama ?: '-') ?></div>
+                  <div class="text-muted" style="font-size:0.74rem;"><?= e(format_tanggal_indo($vi->updated_at, TRUE)) ?></div>
+                </td>
+                <td><?= badge_verifikasi($vi->status_verifikasi) ?></td>
+                <td class="text-center text-nowrap">
+                  <?php if ($is_prov_ri): ?>
+                    <?php if ($vi->status_verifikasi === 'menunggu'): ?>
+                      <a href="<?= site_url('admin/verifikasi/tinjau/' . (int)$vi->id) ?>" class="btn btn-adm-primary btn-sm px-3"><i class="fa-solid fa-clipboard-check"></i>Verifikasi</a>
+                    <?php else: ?>
+                      <a href="<?= site_url('admin/verifikasi/tinjau/' . (int)$vi->id) ?>" class="btn btn-adm-ghost btn-sm px-2"><i class="fa-solid fa-lock me-1"></i>Terkunci</a>
+                    <?php endif; ?>
+                  <?php else: ?>
+                    <a href="<?= site_url('admin/rumah-ibadah/detail/' . (int)$vi->id) ?>" class="btn btn-adm-ghost btn-sm px-3"><i class="fa-solid fa-eye"></i>Detail</a>
+                  <?php endif; ?>
+                </td>
+              </tr>
+            <?php endforeach; ?>
+          </tbody>
+        </table>
       </div>
     </div>
   </div>
@@ -132,17 +222,22 @@
       <p class="adm-page-sub"><?= !empty($is_readonly) ? ('Daftar ringkas read-only ' . e($selected_jenis) . ' di wilayah Anda.') : ('Kelola profil, koordinat, pengurus, buku kas, dan verifikasi ' . e($selected_jenis) . ' se-Kalimantan Tengah.') ?></p>
     </div>
     <div class="adm-page-actions">
-      <?php if (empty($is_readonly)): ?>
-        <a href="<?= site_url('admin/kas?jenis=' . urlencode($selected_jenis)) ?>" class="btn btn-adm-ghost btn-sm">
-          <i class="fa-solid fa-wallet text-success"></i>Kas <?= e($selected_jenis) ?>
+      <?php if ($can_ri_import): ?>
+        <a href="<?= site_url('admin/rumah-ibadah/template-excel') ?>" class="btn btn-adm-ghost btn-sm">
+          <i class="fa-solid fa-file-excel text-success"></i>Template Excel
+        </a>
+        <button type="button" class="btn btn-adm-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalImportRI">
+          <i class="fa-solid fa-file-import"></i>Import Excel
+        </button>
+      <?php endif; ?>
+      <?php if ($can_lap_exp): ?>
+        <a href="<?= site_url('admin/laporan?jenis=' . urlencode($selected_jenis)) ?>" class="btn btn-adm-ghost btn-sm">
+          <i class="fa-solid fa-file-export"></i>Export
         </a>
       <?php endif; ?>
-      <a href="<?= site_url('admin/laporan?jenis=' . urlencode($selected_jenis)) ?>" class="btn btn-adm-ghost btn-sm">
-        <i class="fa-solid fa-file-export"></i>Export
-      </a>
       <?php if (empty($is_readonly)): ?>
-        <a href="<?= site_url('admin/rumah-ibadah/tambah?jenis=' . urlencode($selected_jenis)) ?>" class="btn btn-adm-primary btn-sm">
-          <i class="fa-solid fa-plus"></i>Tambah <?= e($selected_jenis) ?>
+        <a href="<?= site_url('admin/rumah-ibadah/tambah?jenis=' . urlencode($selected_jenis)) ?>" class="btn btn-adm-cta-bright btn-sm">
+          <i class="fa-solid fa-mosque"></i>Daftarkan <?= e($selected_jenis) ?>
         </a>
       <?php endif; ?>
     </div>
@@ -154,7 +249,7 @@
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-3 mb-3 border-bottom">
         <div class="adm-pill-tabs" id="statusPillGroup">
           <button type="button" class="adm-pill-tab <?= ($filter_status === '' || !$filter_status) ? 'active' : '' ?>" data-status="">Semua</button>
-          <button type="button" class="adm-pill-tab <?= ($filter_status === 'disetujui') ? 'active' : '' ?>" data-status="disetujui">Disetujui</button>
+          <button type="button" class="adm-pill-tab <?= ($filter_status === 'disetujui') ? 'active' : '' ?>" data-status="disetujui">Terverifikasi</button>
           <button type="button" class="adm-pill-tab <?= ($filter_status === 'menunggu') ? 'active' : '' ?>" data-status="menunggu">Menunggu</button>
           <button type="button" class="adm-pill-tab <?= ($filter_status === 'ditolak') ? 'active' : '' ?>" data-status="ditolak">Ditolak</button>
         </div>
@@ -165,7 +260,7 @@
         </button>
       </div>
 
-      <div class="row g-3 align-items-end">
+      <div class="row g-3 align-items-end adm-filter-bar">
         <div class="col-sm-6 col-md-4">
           <label class="form-label mb-1">Kabupaten / Kota</label>
           <select id="admKab" class="form-select form-select-sm" <?= !empty($user_scope['kabupaten_kota_id']) ? 'disabled' : '' ?>>
@@ -250,7 +345,7 @@
   </div>
 
   <?php
-  $is_super = ($current_user->role_slug === 'super_admin') ? 'true' : 'false';
+  $is_super = is_prov_admin($current_user->role_slug) ? 'true' : 'false';
   $page_script = '<script>
   $(function() {
     if (' . $is_super . ') {
@@ -291,7 +386,11 @@
           d.status_verifikasi = $("#admStatus").val();
         }
       },
-      columnDefs: [{ orderable: false, targets: [6] }]
+      columnDefs: [{ orderable: false, targets: [6] }],
+      createdRow: function(row) {
+        var j = $(row).find("[data-ri-jenis]").attr("data-ri-jenis") || $("#admJenis").val();
+        $(row).addClass(j === "Mushalla" ? "ri-row-mushalla" : "ri-row-masjid");
+      }
     });
 
     $("#statusPillGroup .adm-pill-tab").on("click", function() {
@@ -324,4 +423,45 @@
   </script>';
   $this->load->vars(array('page_script' => $page_script));
   ?>
+<?php endif; ?>
+
+<?php if ($can_ri_import): ?>
+<!-- Modal Import Excel Masjid / Mushalla -->
+<div class="modal fade" id="modalImportRI" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header border-bottom">
+        <h5 class="modal-title h6 fw-bold"><i class="fa-solid fa-file-excel text-success me-2"></i>Import Data Dasar Masjid / Mushalla (.xlsx)</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+      <form action="<?= site_url('admin/rumah-ibadah/import-excel') ?>" method="post" enctype="multipart/form-data">
+        <?= csrf_field() ?>
+        <div class="modal-body small">
+          <div class="alert alert-info border-0 py-2 px-3 mb-3">
+            <strong>Petunjuk Pengisian Template:</strong>
+            <ol class="mb-0 ps-3 mt-1">
+              <li>Unduh template resmi Excel di bawah (sudah dilengkapi <strong>dropdown pilihan</strong> untuk Jenis, Tipologi, Kabupaten/Kota, Kecamatan, dan Kelurahan/Desa).</li>
+              <li>Isi <strong>Identitas Dasar</strong> Masjid/Mushalla saja. Tahap 2&ndash;6 (koordinat, fisik, fasilitas, legalitas, foto) akan dilengkapi oleh Pengurus Masjid melalui akun masing-masing.</li>
+              <li>Kode Registrasi DMI akan dibuat <strong>otomatis</strong> oleh sistem.</li>
+            </ol>
+          </div>
+          <div class="mb-3">
+            <a href="<?= site_url('admin/rumah-ibadah/template-excel') ?>" class="btn btn-outline-success btn-sm w-100 fw-semibold">
+              <i class="fa-solid fa-download me-1"></i>Unduh Template Excel Tambah Masjid / Mushalla (.xlsx)
+            </a>
+          </div>
+          <div>
+            <label class="form-label fw-semibold">Unggah File Excel (.xlsx / .csv) <span class="text-danger">*</span></label>
+            <input type="file" name="file_import" class="form-control form-control-sm" accept=".xlsx,.csv" required>
+            <div class="form-text">Maksimal 5 MB. Baris contoh yang diawali <code>[CONTOH]</code> akan dilewati otomatis.</div>
+          </div>
+        </div>
+        <div class="modal-footer border-top">
+          <button type="button" class="btn btn-adm-ghost btn-sm" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-adm-primary btn-sm px-3"><i class="fa-solid fa-upload me-1"></i>Proses Import Sekarang</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
 <?php endif; ?>

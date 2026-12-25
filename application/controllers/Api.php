@@ -50,11 +50,16 @@ class Api extends Simas_Controller
         $fixed_jenis = $this->input->post('fixed_jenis', TRUE);
         $jenis = $fixed_jenis ? $fixed_jenis : $this->input->post('jenis', TRUE);
 
+        $order_in = $this->input->post('order');
+        if (is_array($order_in) && isset($order_in[0]['column'])) {
+            // Tabel publik tidak menampilkan kolom Kode Registrasi (index 0) sehingga indeks bergeser +1
+            $order_in[0]['column'] = (int)$order_in[0]['column'] + 1;
+        }
         $params = array(
             'start'  => (int)$this->input->post('start'),
             'length' => (int)$this->input->post('length'),
             'search' => $this->input->post('search'),
-            'order'  => $this->input->post('order'),
+            'order'  => $order_in,
             'filters' => array(
                 'fixed_jenis'       => $fixed_jenis,
                 'jenis'             => $jenis,
@@ -71,9 +76,7 @@ class Api extends Simas_Controller
         $data = array();
         foreach ($result['rows'] as $row) {
             $detail_url = masjid_public_url($row);
-            $pdf_url    = site_url('profil/cetak/' . $row->id);
             $data[] = array(
-                '<span class="badge-simas-id">' . e($row->kode_registrasi) . '</span>',
                 '<div class="d-flex align-items-center gap-2">'
                 . '<img src="' . e(foto_url($row->foto_utama)) . '" alt="' . e($row->nama) . '" class="rounded" style="width:48px;height:36px;object-fit:cover;" loading="lazy">'
                 . '<div>'
@@ -84,10 +87,7 @@ class Api extends Simas_Controller
                 '<div class="small"><strong>' . e($row->kabupaten_nama) . '</strong><br><span class="text-muted">Kec. ' . e($row->kecamatan_nama) . ', ' . e($row->kelurahan_nama) . '</span></div>',
                 '<span class="badge bg-light text-dark border">' . e($row->status_tanah_nama ? $row->status_tanah_nama : '-') . '</span>',
                 '<span class="fw-semibold">' . format_angka($row->daya_tampung) . '</span> <small class="text-muted">jamaah</small>',
-                '<div class="btn-group btn-group-sm">'
-                . '<a href="' . $detail_url . '" class="btn btn-simas-emerald" title="Lihat Detail"><i class="fa-solid fa-eye me-1"></i>Detail</a>'
-                . '<a href="' . $pdf_url . '" target="_blank" class="btn btn-outline-secondary" title="Cetak Profil PDF"><i class="fa-solid fa-file-pdf"></i></a>'
-                . '</div>'
+                '<a href="' . $detail_url . '" class="btn btn-simas-emerald btn-sm" title="Lihat Detail"><i class="fa-solid fa-eye me-1"></i>Detail</a>'
             );
         }
 
@@ -171,6 +171,156 @@ class Api extends Simas_Controller
             'kabupaten' => $kab,
             'tipologis' => $rekap['tipologis'],
             'rows'      => $rekap['rows']
+        ));
+    }
+
+    /**
+     * Pencarian lokasi / alamat untuk pemilih titik koordinat peta (Leaflet)
+     * Menggabungkan OpenStreetMap Nominatim + fallback cepat data wilayah Kalimantan Tengah lokal.
+     */
+    public function geocode()
+    {
+        $q = trim((string)$this->input->get('q', TRUE));
+        if (mb_strlen($q) < 2) {
+            return $this->_json(array('ok' => TRUE, 'results' => array()));
+        }
+
+        $results = array();
+
+        // 1. Query OpenStreetMap Nominatim (fokus Indonesia / Kalimantan Tengah)
+        $query_str = (stripos($q, 'kalimantan') === FALSE && stripos($q, 'kalteng') === FALSE)
+            ? ($q . ', Kalimantan Tengah, Indonesia')
+            : $q;
+        $url = 'https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&countrycodes=id&q=' . rawurlencode($query_str);
+
+        $raw = FALSE;
+        if (function_exists('curl_init')) {
+            $ch = curl_init($url);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, TRUE);
+            curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 4);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 6);
+            curl_setopt($ch, CURLOPT_USERAGENT, 'PW-DMI-Prov-Kalteng/1.0 (+https://dmikalteng.com)');
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, FALSE);
+            $raw = @curl_exec($ch);
+            curl_close($ch);
+        } elseif (ini_get('allow_url_fopen')) {
+            $ctx = stream_context_create(array(
+                'http' => array(
+                    'method'  => 'GET',
+                    'timeout' => 5,
+                    'header'  => "User-Agent: PW-DMI-Prov-Kalteng/1.0\r\n"
+                )
+            ));
+            $raw = @file_get_contents($url, FALSE, $ctx);
+        }
+
+        if ($raw) {
+            $decoded = json_decode($raw, TRUE);
+            if (is_array($decoded)) {
+                foreach ($decoded as $item) {
+                    if (!isset($item['lat']) || !isset($item['lon'])) continue;
+                    $results[] = array(
+                        'name'   => isset($item['display_name']) ? $item['display_name'] : $q,
+                        'lat'    => (float)$item['lat'],
+                        'lng'    => (float)$item['lon'],
+                        'source' => 'osm'
+                    );
+                }
+            }
+        }
+
+        // 2. Fallback / pelengkap lokal dari database Kecamatan & Kabupaten/Kota Kalimantan Tengah
+        $local_kec = $this->db->select('kc.nama AS kec_nama, kc.latitude, kc.longitude, k.nama AS kab_nama')
+            ->from('kecamatan kc')
+            ->join('kabupaten_kota k', 'k.id = kc.kabupaten_kota_id', 'inner')
+            ->group_start()
+                ->like('kc.nama', $q)
+                ->or_like('k.nama', $q)
+            ->group_end()
+            ->where('kc.latitude IS NOT NULL', NULL, FALSE)
+            ->where('kc.longitude IS NOT NULL', NULL, FALSE)
+            ->limit(5)->get()->result();
+        foreach ($local_kec as $lk) {
+            $results[] = array(
+                'name'   => 'Kec. ' . $lk->kec_nama . ', ' . $lk->kab_nama . ', Kalimantan Tengah',
+                'lat'    => (float)$lk->latitude,
+                'lng'    => (float)$lk->longitude,
+                'source' => 'wilayah'
+            );
+        }
+
+        $local_kab = $this->db->select('nama, latitude, longitude')
+            ->from('kabupaten_kota')
+            ->like('nama', $q)
+            ->where('latitude IS NOT NULL', NULL, FALSE)
+            ->where('longitude IS NOT NULL', NULL, FALSE)
+            ->limit(4)->get()->result();
+        foreach ($local_kab as $kb) {
+            $results[] = array(
+                'name'   => $kb->nama . ', Kalimantan Tengah',
+                'lat'    => (float)$kb->latitude,
+                'lng'    => (float)$kb->longitude,
+                'source' => 'wilayah'
+            );
+        }
+
+        return $this->_json(array('ok' => TRUE, 'results' => $results));
+    }
+
+    /**
+     * API Jadwal Sholat Wilayah Kalimantan Tengah (14 Kabupaten/Kota)
+     * Standar Kemenag RI — Waktu WIB (UTC+7), termasuk jadwal 1 bulan penuh.
+     */
+    public function jadwal_sholat()
+    {
+        $this->load->library('Jadwal_sholat_lib');
+        $kab_id = (int)$this->input->get('kabupaten_kota_id');
+        $tahun  = (int)$this->input->get('tahun');
+        $bulan  = (int)$this->input->get('bulan');
+
+        $tz_wib = new DateTimeZone('Asia/Jakarta');
+        $now    = new DateTime('now', $tz_wib);
+        if ($tahun < 2000 || $tahun > 2100) $tahun = (int)$now->format('Y');
+        if ($bulan < 1 || $bulan > 12)      $bulan = (int)$now->format('n');
+
+        $kab = ($kab_id > 0) ? $this->Wilayah_model->get_kabupaten($kab_id) : NULL;
+        if (!$kab) {
+            $all = $this->Wilayah_model->get_all_kabupaten();
+            $kab = !empty($all) ? $all[0] : (object)array(
+                'id'        => 1,
+                'nama'      => 'Kota Palangka Raya',
+                'latitude'  => -2.2136,
+                'longitude' => 113.9108
+            );
+        }
+
+        $lat = ($kab->latitude !== NULL && $kab->latitude !== '') ? (float)$kab->latitude : -2.2136;
+        $lng = ($kab->longitude !== NULL && $kab->longitude !== '') ? (float)$kab->longitude : 113.9108;
+
+        $today = $this->jadwal_sholat_lib->hitung_harian(
+            $lat, $lng, (int)$now->format('Y'), (int)$now->format('n'), (int)$now->format('j')
+        );
+        $besok_dt = clone $now;
+        $besok_dt->modify('+1 day');
+        $besok = $this->jadwal_sholat_lib->hitung_harian(
+            $lat, $lng, (int)$besok_dt->format('Y'), (int)$besok_dt->format('n'), (int)$besok_dt->format('j')
+        );
+        $bulanan = $this->jadwal_sholat_lib->hitung_bulanan($lat, $lng, $tahun, $bulan);
+
+        return $this->_json(array(
+            'ok'          => TRUE,
+            'kabupaten'   => array(
+                'id'        => (int)$kab->id,
+                'nama'      => $kab->nama,
+                'label'     => Jadwal_sholat_lib::format_kota_label($kab->nama),
+                'latitude'  => $lat,
+                'longitude' => $lng
+            ),
+            'server_wib'  => $now->format('Y-m-d H:i:s'),
+            'today_iso'   => $now->format('Y-m-d'),
+            'today'       => $today,
+            'besok'       => $besok,
+            'bulanan'     => $bulanan
         ));
     }
 }

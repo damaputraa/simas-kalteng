@@ -1,8 +1,12 @@
+<?php
+$role_f = $current_user->role_slug;
+$can_f  = function ($k) use ($role_f) { return feature_enabled($k, $role_f); };
+?>
     </main>
 
     <footer class="adm-footer">
-      <div>&copy; <?= date('Y') ?> <strong class="text-dark">PW DMI Prov Kalteng</strong> &bull; Jl. G. Obos (Kompleks Gedung MUI Prov. Kalteng)</div>
-      <div class="fw-semibold"><?= e($current_user->role_nama) ?></div>
+      <div>&copy; <?= date('Y') ?> <strong class="text-dark">PW DMI Prov Kalteng</strong></div>
+      <div class="fw-semibold"><?= e(role_display_label($role_f)) ?></div>
     </footer>
   </div>
 </div>
@@ -49,29 +53,38 @@
         <div class="px-2 py-1 text-uppercase fw-bold text-muted" style="font-size:0.68rem; letter-spacing:0.06em;">Navigasi Cepat</div>
         <div id="admCmdStatic" class="adm-cmd-list">
           <a href="<?= site_url('admin/dashboard') ?>"><span><i class="fa-solid fa-house-chimney fa-fw me-2 text-muted"></i>Dashboard</span><span class="small text-muted">Ringkasan</span></a>
-          <a href="<?= site_url('admin/pengumuman') ?>"><span><i class="fa-solid fa-bullhorn fa-fw me-2 text-muted"></i>Pengumuman Web</span><span class="small text-muted">Broadcast</span></a>
-          <?php if ($current_user->role_slug === 'admin_masjid'): ?>
-            <a href="<?= site_url('admin/masjid-saya') ?>"><span><i class="fa-solid fa-mosque fa-fw me-2 text-muted"></i>Profil &amp; Data Sensitif Masjid Saya</span><span class="small text-muted">Masjid</span></a>
-            <a href="<?= site_url('admin/sdm') ?>"><span><i class="fa-solid fa-people-group fa-fw me-2 text-muted"></i>Data SDM, Pengurus &amp; Kaum/Marbot</span><span class="small text-muted">SDM</span></a>
-            <a href="<?= site_url('admin/kas') ?>"><span><i class="fa-solid fa-wallet fa-fw me-2 text-muted"></i>Buku Kas Digital Masjid</span><span class="small text-muted">Keuangan</span></a>
-            <a href="<?= site_url('admin/kegiatan') ?>"><span><i class="fa-solid fa-calendar-days fa-fw me-2 text-muted"></i>Jadwal Kegiatan &amp; Khutbah</span><span class="small text-muted">Agenda</span></a>
-            <a href="<?= site_url('admin/pengajuan') ?>"><span><i class="fa-solid fa-file-arrow-up fa-fw me-2 text-muted"></i>Pengajuan, Berkas &amp; LPJ</span><span class="small text-muted">Pengajuan</span></a>
-          <?php elseif ($current_user->role_slug === 'admin_kabkota'): ?>
-            <a href="<?= site_url('admin/rumah-ibadah') ?>"><span><i class="fa-solid fa-mosque fa-fw me-2 text-muted"></i>Ringkasan Masjid Wilayah</span><span class="small text-muted">Agregat</span></a>
-            <a href="<?= site_url('admin/pengajuan') ?>"><span><i class="fa-solid fa-chart-pie fa-fw me-2 text-muted"></i>Rekap Pengajuan Wilayah</span><span class="small text-muted">Agregat</span></a>
-            <a href="<?= site_url('admin/laporan') ?>"><span><i class="fa-solid fa-file-export fa-fw me-2 text-muted"></i>Export Rekap Statistik</span><span class="small text-muted">Laporan</span></a>
+          <?php if ($role_f === 'dewaman'): ?>
+            <a href="<?= site_url('admin/fitur-akses') ?>"><span><i class="fa-solid fa-sliders fa-fw me-2 text-warning"></i>Kontrol Menu &amp; Fitur (Dewaman)</span><span class="small text-muted">Master</span></a>
+          <?php endif; ?>
+          <?php if ($can_f('pengumuman')): ?>
+            <a href="<?= site_url('admin/pengumuman') ?>"><span><i class="fa-solid fa-bullhorn fa-fw me-2 text-muted"></i>Pengumuman Web</span><span class="small text-muted">Broadcast</span></a>
+          <?php endif; ?>
+          <?php if ($role_f === 'admin_masjid'): ?>
+            <?php if ($can_f('rumah_ibadah')): ?><a href="<?= site_url('admin/masjid-saya') ?>"><span><i class="fa-solid fa-mosque fa-fw me-2 text-muted"></i>Profil &amp; Legalitas Masjid Saya</span><span class="small text-muted">Masjid</span></a><?php endif; ?>
+            <?php if ($can_f('sdm')): ?><a href="<?= site_url('admin/sdm') ?>"><span><i class="fa-solid fa-people-group fa-fw me-2 text-muted"></i>Pengurus &amp; Marbot Masjid</span><span class="small text-muted">SDM</span></a><?php endif; ?>
+            <?php if ($can_f('kas')): ?><a href="<?= site_url('admin/kas') ?>"><span><i class="fa-solid fa-wallet fa-fw me-2 text-muted"></i>Buku Kas Masjid</span><span class="small text-muted">Keuangan</span></a><?php endif; ?>
+            <?php if ($can_f('kegiatan')): ?><a href="<?= site_url('admin/kegiatan') ?>"><span><i class="fa-solid fa-calendar-days fa-fw me-2 text-muted"></i>Jadwal &amp; Kegiatan</span><span class="small text-muted">Agenda</span></a><?php endif; ?>
+            <?php if ($can_f('pengajuan')): ?><a href="<?= site_url('admin/pengajuan') ?>"><span><i class="fa-solid fa-file-arrow-up fa-fw me-2 text-muted"></i>Pengajuan &amp; LPJ</span><span class="small text-muted">Pengajuan</span></a><?php endif; ?>
+          <?php elseif ($role_f === 'admin_kabkota'): ?>
+            <?php if ($can_f('rumah_ibadah')): ?><a href="<?= site_url('admin/rumah-ibadah') ?>"><span><i class="fa-solid fa-mosque fa-fw me-2 text-muted"></i>Data Masjid &amp; Mushalla Wilayah</span><span class="small text-muted">Wilayah</span></a><?php endif; ?>
+            <?php if ($can_f('pengajuan')): ?><a href="<?= site_url('admin/pengajuan') ?>"><span><i class="fa-solid fa-share-from-square fa-fw me-2 text-muted"></i>Pengajuan &amp; Berkas Wilayah</span><span class="small text-muted">Pengajuan</span></a><?php endif; ?>
+            <?php if ($can_f('undangan_akun')): ?><a href="<?= site_url('admin/undangan-akun') ?>"><span><i class="fa-solid fa-user-plus fa-fw me-2 text-muted"></i>Buat Link Akun Pengurus Masjid</span><span class="small text-muted">Akun</span></a><?php endif; ?>
+            <?php if ($can_f('kegiatan')): ?><a href="<?= site_url('admin/kegiatan') ?>"><span><i class="fa-solid fa-calendar-days fa-fw me-2 text-muted"></i>Jadwal Kegiatan Wilayah</span><span class="small text-muted">Agenda</span></a><?php endif; ?>
+            <?php if ($can_f('tulisan')): ?><a href="<?= site_url('admin/tulisan') ?>"><span><i class="fa-solid fa-book-open fa-fw me-2 text-muted"></i>Artikel Kemasjidan</span><span class="small text-muted">Artikel</span></a><?php endif; ?>
+            <?php if ($can_f('laporan')): ?><a href="<?= site_url('admin/laporan') ?>"><span><i class="fa-solid fa-file-export fa-fw me-2 text-muted"></i>Laporan &amp; Export Wilayah</span><span class="small text-muted">Laporan</span></a><?php endif; ?>
           <?php else: ?>
-            <a href="<?= site_url('admin/rumah-ibadah') ?>"><span><i class="fa-solid fa-mosque fa-fw me-2 text-muted"></i>Data Masjid &amp; Mushalla</span><span class="small text-muted">Pilih Kategori</span></a>
-            <a href="<?= site_url('admin/sdm') ?>"><span><i class="fa-solid fa-people-group fa-fw me-2 text-muted"></i>Pengurus dan Marbot Masjid</span><span class="small text-muted">Imam &amp; Marbot</span></a>
-            <a href="<?= site_url('admin/kas') ?>"><span><i class="fa-solid fa-wallet fa-fw me-2 text-muted"></i>Kas Masjid &amp; Mushalla</span><span class="small text-muted">Per Unit</span></a>
-            <a href="<?= site_url('admin/pengajuan') ?>"><span><i class="fa-solid fa-inbox fa-fw me-2 text-muted"></i>Pengajuan &amp; Berkas</span><span class="small text-muted">Alur Provinsi</span></a>
-            <a href="<?= site_url('admin/program') ?>"><span><i class="fa-brands fa-youtube fa-fw me-2 text-muted"></i>Tayangan DMI (YouTube)</span><span class="small text-muted">Tayangan</span></a>
-            <a href="<?= site_url('admin/tulisan') ?>"><span><i class="fa-solid fa-book-open fa-fw me-2 text-muted"></i>Artikel Kemasjidan</span><span class="small text-muted">Editorial</span></a>
-            <a href="<?= site_url('admin/artikel') ?>"><span><i class="fa-solid fa-newspaper fa-fw me-2 text-muted"></i>Info Terkini / Berita</span><span class="small text-muted">Berita</span></a>
-            <a href="<?= site_url('admin/verifikasi') ?>"><span><i class="fa-solid fa-clipboard-check fa-fw me-2 text-muted"></i>Verifikasi Profil</span><span class="small text-muted">Antrean</span></a>
-            <a href="<?= site_url('admin/laporan') ?>"><span><i class="fa-solid fa-file-export fa-fw me-2 text-muted"></i>Laporan &amp; Export</span><span class="small text-muted">Laporan</span></a>
-            <a href="<?= site_url('admin/users') ?>"><span><i class="fa-solid fa-users-gear fa-fw me-2 text-muted"></i>Manajemen User</span><span class="small text-muted">RBAC</span></a>
-            <a href="<?= site_url('admin/audit') ?>"><span><i class="fa-solid fa-shield-halved fa-fw me-2 text-muted"></i>Audit Log Keamanan</span><span class="small text-muted">Log</span></a>
+            <?php if ($can_f('rumah_ibadah')): ?><a href="<?= site_url('admin/rumah-ibadah') ?>"><span><i class="fa-solid fa-mosque fa-fw me-2 text-muted"></i>Data Masjid &amp; Mushalla (Verifikasi)</span><span class="small text-muted">Direktori</span></a><?php endif; ?>
+            <?php if ($can_f('kas')): ?><a href="<?= site_url('admin/kas') ?>"><span><i class="fa-solid fa-wallet fa-fw me-2 text-muted"></i>Kas Masjid &amp; Mushalla</span><span class="small text-muted">Keuangan</span></a><?php endif; ?>
+            <?php if ($can_f('kegiatan')): ?><a href="<?= site_url('admin/kegiatan') ?>"><span><i class="fa-solid fa-calendar-days fa-fw me-2 text-muted"></i>Jadwal Kegiatan</span><span class="small text-muted">Agenda</span></a><?php endif; ?>
+            <?php if ($can_f('sdm')): ?><a href="<?= site_url('admin/sdm') ?>"><span><i class="fa-solid fa-people-group fa-fw me-2 text-muted"></i>Pengurus dan Marbot Masjid</span><span class="small text-muted">SDM</span></a><?php endif; ?>
+            <?php if ($can_f('pengajuan')): ?><a href="<?= site_url('admin/pengajuan') ?>"><span><i class="fa-solid fa-inbox fa-fw me-2 text-muted"></i>Pengajuan &amp; Berkas</span><span class="small text-muted">Provinsi</span></a><?php endif; ?>
+            <?php if ($can_f('program')): ?><a href="<?= site_url('admin/program') ?>"><span><i class="fa-brands fa-youtube fa-fw me-2 text-muted"></i>Tayangan DMI (YouTube)</span><span class="small text-muted">Tayangan</span></a><?php endif; ?>
+            <?php if ($can_f('tulisan')): ?><a href="<?= site_url('admin/tulisan') ?>"><span><i class="fa-solid fa-book-open fa-fw me-2 text-muted"></i>Artikel Kemasjidan</span><span class="small text-muted">Editorial</span></a><?php endif; ?>
+            <?php if ($can_f('artikel')): ?><a href="<?= site_url('admin/artikel') ?>"><span><i class="fa-solid fa-newspaper fa-fw me-2 text-muted"></i>Info Terkini / Berita</span><span class="small text-muted">Berita</span></a><?php endif; ?>
+            <?php if ($can_f('laporan')): ?><a href="<?= site_url('admin/laporan') ?>"><span><i class="fa-solid fa-file-export fa-fw me-2 text-muted"></i>Laporan &amp; Export</span><span class="small text-muted">Laporan</span></a><?php endif; ?>
+            <?php if ($can_f('pengajuan')): ?><a href="<?= site_url('admin/pengajuan/format-dokumen') ?>"><span><i class="fa-brands fa-google-drive fa-fw me-2 text-muted"></i>Template Format &amp; LPJ</span><span class="small text-muted">Master</span></a><?php endif; ?>
+            <?php if ($can_f('users')): ?><a href="<?= site_url('admin/users') ?>"><span><i class="fa-solid fa-users-gear fa-fw me-2 text-muted"></i>Manajemen User</span><span class="small text-muted">RBAC</span></a><?php endif; ?>
+            <?php if ($can_f('audit')): ?><a href="<?= site_url('admin/audit') ?>"><span><i class="fa-solid fa-shield-halved fa-fw me-2 text-muted"></i>Audit Log Keamanan</span><span class="small text-muted">Log</span></a><?php endif; ?>
           <?php endif; ?>
           <a href="<?= site_url('admin/akun') ?>"><span><i class="fa-solid fa-key fa-fw me-2 text-muted"></i>Keamanan Akun</span><span class="small text-muted">Password</span></a>
         </div>
@@ -81,8 +94,8 @@
 </div>
 
 <?php
-$js_simas_ver = @filemtime(FCPATH . 'assets/js/simas.js') ?: '20261222';
-$js_admin_ver = @filemtime(FCPATH . 'assets/js/admin.js') ?: '20261222';
+$js_simas_ver = @filemtime(FCPATH . 'assets/js/simas.js') ?: '20261225';
+$js_admin_ver = @filemtime(FCPATH . 'assets/js/admin.js') ?: '20261225';
 ?>
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

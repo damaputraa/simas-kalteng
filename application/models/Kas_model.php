@@ -71,17 +71,21 @@ class Kas_model extends CI_Model
         return $this->db->get()->result();
     }
 
-    public function get_summary($rumah_ibadah_id = NULL)
+    public function get_summary($rumah_ibadah_id = NULL, $jenis = '')
     {
         $this->db->select(
-            "COALESCE(SUM(CASE WHEN jenis='pemasukan' THEN nominal ELSE 0 END), 0) AS total_masuk, " .
-            "COALESCE(SUM(CASE WHEN jenis='pengeluaran' THEN nominal ELSE 0 END), 0) AS total_keluar, " .
-            "COUNT(*) AS total_transaksi",
+            "COALESCE(SUM(CASE WHEN kt.jenis='pemasukan' THEN kt.nominal ELSE 0 END), 0) AS total_masuk, " .
+            "COALESCE(SUM(CASE WHEN kt.jenis='pengeluaran' THEN kt.nominal ELSE 0 END), 0) AS total_keluar, " .
+            "COUNT(kt.id) AS total_transaksi",
             FALSE
         );
-        $this->db->from('kas_transaksi');
+        $this->db->from('kas_transaksi kt');
+        if (in_array($jenis, array('Masjid', 'Mushalla'), TRUE)) {
+            $this->db->join('rumah_ibadah ri', 'ri.id = kt.rumah_ibadah_id', 'inner');
+            $this->db->where('ri.jenis', $jenis);
+        }
         if (!empty($rumah_ibadah_id)) {
-            $this->db->where('rumah_ibadah_id', (int)$rumah_ibadah_id);
+            $this->db->where('kt.rumah_ibadah_id', (int)$rumah_ibadah_id);
         }
         $row = $this->db->get()->row();
         $masuk  = $row ? (float)$row->total_masuk : 0.0;

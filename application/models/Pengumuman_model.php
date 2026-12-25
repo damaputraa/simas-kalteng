@@ -10,8 +10,8 @@ class Pengumuman_model extends CI_Model
     {
         if (!$user) return;
         $role = $user->role_slug;
-        if ($role === 'super_admin') {
-            return; // Super Admin melihat seluruh pengumuman
+        if (is_prov_admin($role)) {
+            return; // Dewaman & Admin Prov. (PW DMI) melihat seluruh pengumuman
         }
         $kab_id = (int)$user->kabupaten_kota_id;
         $uid    = (int)$user->id;
@@ -36,13 +36,16 @@ class Pengumuman_model extends CI_Model
     {
         $uid = (int)$user->id;
         $this->db->select(
-            'p.*, u.nama_lengkap AS pengirim_nama, r.nama AS pengirim_role, k.nama AS kabupaten_nama, ' .
+            'p.*, u.nama_lengkap AS pengirim_nama, u.jabatan AS pengirim_jabatan, ' .
+            'r.nama AS pengirim_role, r.slug AS pengirim_role_slug, ' .
+            'ku.nama AS pengirim_kab_nama, k.nama AS kabupaten_nama, ' .
             '(CASE WHEN pb.user_id IS NOT NULL THEN 1 ELSE 0 END) AS is_read, pb.read_at',
             FALSE
         );
         $this->db->from('pengumuman p');
         $this->db->join('users u', 'u.id = p.created_by', 'left');
         $this->db->join('roles r', 'r.id = u.role_id', 'left');
+        $this->db->join('kabupaten_kota ku', 'ku.id = u.kabupaten_kota_id', 'left');
         $this->db->join('kabupaten_kota k', 'k.id = p.kabupaten_kota_id', 'left');
         $this->db->join('pengumuman_baca pb', 'pb.pengumuman_id = p.id AND pb.user_id = ' . $uid, 'left');
         $this->_apply_visibility($user);
@@ -54,7 +57,7 @@ class Pengumuman_model extends CI_Model
 
     public function unread_count($user)
     {
-        if (!$user || $user->role_slug === 'super_admin') {
+        if (!$user || is_prov_admin($user->role_slug)) {
             return 0;
         }
         $uid = (int)$user->id;
@@ -68,10 +71,11 @@ class Pengumuman_model extends CI_Model
 
     public function get_by_id($id)
     {
-        $this->db->select('p.*, u.nama_lengkap AS pengirim_nama, r.nama AS pengirim_role, k.nama AS kabupaten_nama');
+        $this->db->select('p.*, u.nama_lengkap AS pengirim_nama, u.jabatan AS pengirim_jabatan, r.nama AS pengirim_role, r.slug AS pengirim_role_slug, ku.nama AS pengirim_kab_nama, k.nama AS kabupaten_nama');
         $this->db->from('pengumuman p');
         $this->db->join('users u', 'u.id = p.created_by', 'left');
         $this->db->join('roles r', 'r.id = u.role_id', 'left');
+        $this->db->join('kabupaten_kota ku', 'ku.id = u.kabupaten_kota_id', 'left');
         $this->db->join('kabupaten_kota k', 'k.id = p.kabupaten_kota_id', 'left');
         $this->db->where('p.id', (int)$id);
         return $this->db->get()->row();
@@ -80,7 +84,7 @@ class Pengumuman_model extends CI_Model
     public function can_view($pengumuman, $user)
     {
         if (!$pengumuman || !$user) return FALSE;
-        if ($user->role_slug === 'super_admin') return TRUE;
+        if (is_prov_admin($user->role_slug)) return TRUE;
         if ((int)$pengumuman->created_by === (int)$user->id) return TRUE;
         if (!in_array($pengumuman->target_role, array('semua', $user->role_slug), TRUE)) return FALSE;
         if ($pengumuman->kabupaten_kota_id !== NULL && (int)$pengumuman->kabupaten_kota_id !== (int)$user->kabupaten_kota_id) {

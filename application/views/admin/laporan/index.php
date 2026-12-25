@@ -1,91 +1,183 @@
 <?php
+$is_kab    = ($current_user->role_slug === 'admin_kabkota');
 $query_str = http_build_query(array_filter($filters));
 $excel_url = site_url('admin/laporan/export-excel') . ($query_str ? '?' . $query_str : '');
 $pdf_url   = site_url('admin/laporan/export-pdf') . ($query_str ? '?' . $query_str : '');
+
+$tab_url = function($t) use ($filters) {
+    $q = array_filter($filters);
+    $q['tab'] = $t;
+    return site_url('admin/laporan') . '?' . http_build_query($q);
+};
 ?>
 
 <div class="adm-page-head">
   <div>
-    <h1 class="adm-page-title"><?= !empty($is_aggregate) ? 'Export Rekap Statistik Agregat Wilayah' : 'Laporan &amp; Export Rekap PW DMI Prov Kalteng' ?></h1>
-    <p class="adm-page-sub"><?= !empty($is_aggregate) ? 'Unduh ringkasan statistik per kecamatan wilayah Anda (mode terbatas PD DMI Kab/Kota tanpa data sensitif).' : 'Unduh rekap lengkap data Masjid &amp; Mushalla dalam format Microsoft Excel (.xlsx) dan PDF resmi ber-kop PW DMI Prov Kalteng.' ?></p>
+    <h1 class="adm-page-title"><?= $is_kab ? ('Laporan &amp; Monitoring Wilayah ' . e($current_user->kabupaten_nama)) : 'Laporan &amp; Monitoring Terperinci Provinsi' ?></h1>
+    <p class="adm-page-sub">
+      <?= $is_kab
+        ? 'Pantau rincian data Masjid/Mushalla, kegiatan, pengajuan dana, dan perubahan identitas khusus masjid di wilayah <strong>' . e($current_user->kabupaten_nama) . '</strong> serta ekspor Excel/PDF.'
+        : 'Pantau rincian data Masjid/Mushalla, kegiatan, pengajuan dana, dan riwayat perubahan identitas lintas PD DMI Kab/Kota &amp; Masjid se-Kalimantan Tengah.' ?>
+    </p>
   </div>
   <div class="adm-page-actions">
-    <a href="<?= e($excel_url) ?>" class="btn btn-adm-primary btn-sm"><i class="fa-solid fa-file-excel"></i>Export Excel (.xlsx)</a>
-    <a href="<?= e($pdf_url) ?>" target="_blank" class="btn btn-adm-secondary btn-sm"><i class="fa-solid fa-file-pdf"></i>Export PDF Resmi</a>
+    <?php if (feature_enabled('laporan_export_excel', $current_user->role_slug)): ?>
+      <a href="<?= e($excel_url) ?>" class="btn btn-adm-primary btn-sm"><i class="fa-solid fa-file-excel"></i>Export Excel (.xlsx)</a>
+    <?php endif; ?>
+    <?php if (feature_enabled('laporan_export_pdf', $current_user->role_slug)): ?>
+      <a href="<?= e($pdf_url) ?>" target="_blank" class="btn btn-adm-secondary btn-sm"><i class="fa-solid fa-file-pdf"></i>Export PDF Resmi</a>
+    <?php endif; ?>
   </div>
 </div>
 
-<?php if (!empty($is_aggregate)): ?>
-  <div class="card">
-    <div class="card-header"><h2 class="adm-card-title"><i class="fa-solid fa-table text-success"></i>Pratinjau Rekap Agregat per Kecamatan &mdash; <?= e($current_user->kabupaten_nama) ?></h2></div>
-    <div class="card-body">
-      <div class="table-responsive">
-        <table class="table table-hover align-middle adm-datatable w-100 small mb-0" data-dt-placeholder="Ketik nama kecamatan...">
-          <thead><tr><th>No</th><th>Kecamatan</th><th class="text-end">Masjid</th><th class="text-end">Mushalla</th><th class="text-end">Total</th><th class="text-end">Terverifikasi</th><th class="text-end">Layak</th><th class="text-end">Renovasi</th><th class="text-end">Kapasitas</th></tr></thead>
-          <tbody>
-            <?php foreach ($aggregate_rows as $i => $ar): ?>
-              <tr>
-                <td><?= $i + 1 ?></td>
-                <td class="fw-semibold text-dark"><?= e($ar->kecamatan_nama) ?></td>
-                <td class="text-end tabular-nums"><?= format_angka($ar->total_masjid) ?></td>
-                <td class="text-end tabular-nums"><?= format_angka($ar->total_mushalla) ?></td>
-                <td class="text-end tabular-nums fw-bold"><?= format_angka($ar->total_semua) ?></td>
-                <td class="text-end tabular-nums text-success"><?= format_angka($ar->terverifikasi) ?></td>
-                <td class="text-end tabular-nums"><?= format_angka($ar->kondisi_layak) ?></td>
-                <td class="text-end tabular-nums"><?= format_angka((int)$ar->kondisi_ringan + (int)$ar->kondisi_berat) ?></td>
-                <td class="text-end tabular-nums"><?= format_angka($ar->total_daya_tampung) ?></td>
-              </tr>
-            <?php endforeach; ?>
-          </tbody>
-        </table>
+<!-- 4 Ringkasan Monitoring -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <a href="<?= e($tab_url('masjid')) ?>" class="adm-stat-card adm-stat-full full-indigo">
+      <div class="adm-stat-top">
+        <span class="adm-stat-label">Masjid &amp; Mushalla</span>
+        <span class="adm-stat-icon"><i class="fa-solid fa-mosque"></i></span>
       </div>
-    </div>
+      <div class="adm-stat-value"><?= format_angka($totals['masjid']) ?></div>
+      <div class="adm-stat-foot">Unit sesuai filter wilayah</div>
+    </a>
   </div>
-<?php else: ?>
-  <div class="card mb-4">
-    <div class="card-body py-3">
-      <form method="get" action="<?= site_url('admin/laporan') ?>" class="row g-3 align-items-end">
-        <div class="col-6 col-md-3">
+  <div class="col-sm-6 col-xl-3">
+    <a href="<?= e($tab_url('kegiatan')) ?>" class="adm-stat-card adm-stat-full full-emerald">
+      <div class="adm-stat-top">
+        <span class="adm-stat-label">Rincian Kegiatan</span>
+        <span class="adm-stat-icon"><i class="fa-solid fa-calendar-days"></i></span>
+      </div>
+      <div class="adm-stat-value"><?= format_angka($totals['kegiatan']) ?></div>
+      <div class="adm-stat-foot">Agenda khutbah, kajian &amp; sosial</div>
+    </a>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <a href="<?= e($tab_url('pengajuan')) ?>" class="adm-stat-card adm-stat-full full-ocean">
+      <div class="adm-stat-top">
+        <span class="adm-stat-label">Pengajuan Dana &amp; Berkas</span>
+        <span class="adm-stat-icon"><i class="fa-solid fa-hand-holding-dollar"></i></span>
+      </div>
+      <div class="adm-stat-value"><?= format_angka($totals['pengajuan']) ?></div>
+      <div class="adm-stat-foot">Disetujui: <?= format_rupiah($totals['total_setuju']) ?></div>
+    </a>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <a href="<?= e($tab_url('perubahan')) ?>" class="adm-stat-card adm-stat-full full-amber">
+      <div class="adm-stat-top">
+        <span class="adm-stat-label">Perubahan Identitas</span>
+        <span class="adm-stat-icon"><i class="fa-solid fa-clock-rotate-left"></i></span>
+      </div>
+      <div class="adm-stat-value"><?= format_angka($totals['perubahan']) ?></div>
+      <div class="adm-stat-foot">Riwayat pembaruan &amp; verifikasi</div>
+    </a>
+  </div>
+</div>
+
+<!-- Filter Bar -->
+<div class="card mb-4">
+  <div class="card-body py-3">
+    <form method="get" action="<?= site_url('admin/laporan') ?>" class="row g-2 align-items-end adm-filter-bar">
+      <input type="hidden" name="tab" value="<?= e($active_tab) ?>">
+      <?php if (!$is_kab): ?>
+        <div class="col-sm-6 col-md-3">
           <label class="form-label mb-1">Kabupaten / Kota</label>
           <select name="kabupaten_kota_id" id="lapKab" class="form-select form-select-sm">
-            <option value="">Seluruh Kalteng</option>
+            <option value="">Seluruh Kalteng (14)</option>
             <?php foreach ($kabupatens as $k): ?><option value="<?= (int)$k->id ?>" <?= ((int)$filters['kabupaten_kota_id'] === (int)$k->id) ? 'selected' : '' ?>><?= e($k->nama) ?></option><?php endforeach; ?>
           </select>
         </div>
-        <div class="col-6 col-md-2"><label class="form-label mb-1">Kecamatan</label><select name="kecamatan_id" id="lapKec" class="form-select form-select-sm" data-selected="<?= (int)$filters['kecamatan_id'] ?>"><option value="">Semua Kec.</option></select></div>
-        <div class="col-4 col-md-2">
-          <label class="form-label mb-1">Jenis</label>
-          <select name="jenis" class="form-select form-select-sm"><option value="">Semua</option><option value="Masjid" <?= ($filters['jenis'] === 'Masjid') ? 'selected' : '' ?>>Masjid</option><option value="Mushalla" <?= ($filters['jenis'] === 'Mushalla') ? 'selected' : '' ?>>Mushalla</option></select>
-        </div>
-        <div class="col-4 col-md-2">
-          <label class="form-label mb-1">Tipologi</label>
-          <select name="tipologi_id" class="form-select form-select-sm"><option value="">Semua</option><?php foreach ($tipologis as $t): ?><option value="<?= (int)$t->id ?>" <?= ((int)$filters['tipologi_id'] === (int)$t->id) ? 'selected' : '' ?>><?= e($t->nama) ?></option><?php endforeach; ?></select>
-        </div>
-        <div class="col-4 col-md-2">
-          <label class="form-label mb-1">Status</label>
-          <select name="status_verifikasi" class="form-select form-select-sm"><option value="">Semua</option><option value="disetujui" <?= ($filters['status_verifikasi'] === 'disetujui') ? 'selected' : '' ?>>Disetujui</option><option value="menunggu" <?= ($filters['status_verifikasi'] === 'menunggu') ? 'selected' : '' ?>>Menunggu</option><option value="ditolak" <?= ($filters['status_verifikasi'] === 'ditolak') ? 'selected' : '' ?>>Ditolak</option></select>
-        </div>
-        <div class="col-md-1 d-grid"><button type="submit" class="btn btn-adm-primary btn-sm">Tampil</button></div>
-      </form>
+      <?php else: ?>
+        <input type="hidden" id="lapKab" value="<?= (int)$current_user->kabupaten_kota_id ?>">
+      <?php endif; ?>
+
+      <div class="col-sm-6 col-md-<?= $is_kab ? '3' : '2' ?>">
+        <label class="form-label mb-1">Kecamatan</label>
+        <select name="kecamatan_id" id="lapKec" class="form-select form-select-sm" data-selected="<?= (int)$filters['kecamatan_id'] ?>">
+          <option value="">Semua Kec.</option>
+        </select>
+      </div>
+
+      <div class="col-sm-6 col-md-3">
+        <label class="form-label mb-1">Masjid / Mushalla (Ketik Manual)</label>
+        <select name="rumah_ibadah_id" class="form-select form-select-sm adm-select-search" data-search-placeholder="Ketik nama masjid/mushalla...">
+          <option value="">-- Semua Masjid/Mushalla --</option>
+          <?php foreach ($masjids as $m): ?>
+            <option value="<?= (int)$m->id ?>" <?= ((int)$filters['rumah_ibadah_id'] === (int)$m->id) ? 'selected' : '' ?>>[<?= e($m->jenis) ?>] <?= e($m->nama) ?></option>
+          <?php endforeach; ?>
+        </select>
+      </div>
+
+      <div class="col-6 col-md-2">
+        <label class="form-label mb-1">Jenis</label>
+        <select name="jenis" class="form-select form-select-sm">
+          <option value="">Semua</option>
+          <option value="Masjid" <?= ($filters['jenis'] === 'Masjid') ? 'selected' : '' ?>>Masjid</option>
+          <option value="Mushalla" <?= ($filters['jenis'] === 'Mushalla') ? 'selected' : '' ?>>Mushalla</option>
+        </select>
+      </div>
+
+      <div class="col-6 col-md-2">
+        <label class="form-label mb-1">Status Profil</label>
+        <select name="status_verifikasi" class="form-select form-select-sm">
+          <option value="">Semua</option>
+          <option value="disetujui" <?= ($filters['status_verifikasi'] === 'disetujui') ? 'selected' : '' ?>>Terverifikasi</option>
+          <option value="menunggu" <?= ($filters['status_verifikasi'] === 'menunggu') ? 'selected' : '' ?>>Menunggu</option>
+          <option value="ditolak" <?= ($filters['status_verifikasi'] === 'ditolak') ? 'selected' : '' ?>>Ditolak</option>
+        </select>
+      </div>
+
+      <div class="col-6 col-md-3">
+        <label class="form-label mb-1">Dari Tanggal</label>
+        <input type="date" name="dari" class="form-control form-control-sm" value="<?= e($filters['dari']) ?>">
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label mb-1">Sampai Tanggal</label>
+        <input type="date" name="sampai" class="form-control form-control-sm" value="<?= e($filters['sampai']) ?>">
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-adm-primary btn-sm flex-fill"><i class="fa-solid fa-filter"></i>Tampilkan</button>
+        <a href="<?= site_url('admin/laporan?tab=' . urlencode($active_tab)) ?>" class="btn btn-adm-ghost btn-sm">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Tab Navigation & Detailed Monitoring Table -->
+<div class="card">
+  <div class="card-header">
+    <div class="adm-pill-tabs">
+      <a class="adm-pill-tab <?= ($active_tab === 'masjid') ? 'active' : '' ?>" href="<?= e($tab_url('masjid')) ?>">
+        <i class="fa-solid fa-mosque"></i>Masjid &amp; Mushalla <span class="badge badge-simas-slate ms-1"><?= (int)$totals['masjid'] ?></span>
+      </a>
+      <a class="adm-pill-tab <?= ($active_tab === 'kegiatan') ? 'active' : '' ?>" href="<?= e($tab_url('kegiatan')) ?>">
+        <i class="fa-solid fa-calendar-days"></i>Rincian Kegiatan <span class="badge badge-simas-emerald ms-1"><?= (int)$totals['kegiatan'] ?></span>
+      </a>
+      <a class="adm-pill-tab <?= ($active_tab === 'pengajuan') ? 'active' : '' ?>" href="<?= e($tab_url('pengajuan')) ?>">
+        <i class="fa-solid fa-hand-holding-dollar"></i>Pengajuan Dana <span class="badge bg-info-subtle text-dark ms-1"><?= (int)$totals['pengajuan'] ?></span>
+      </a>
+      <a class="adm-pill-tab <?= ($active_tab === 'perubahan') ? 'active' : '' ?>" href="<?= e($tab_url('perubahan')) ?>">
+        <i class="fa-solid fa-clock-rotate-left"></i>Perubahan Identitas <span class="badge bg-warning-subtle text-dark ms-1"><?= (int)$totals['perubahan'] ?></span>
+      </a>
     </div>
   </div>
 
-  <div class="card">
-    <div class="card-header">
-      <h2 class="adm-card-title"><i class="fa-solid fa-table text-success"></i>Pratinjau Laporan (<?= count($rows) ?> baris)</h2>
-    </div>
-    <div class="card-body">
+  <div class="card-body">
+    <?php if ($active_tab === 'masjid'): ?>
       <div class="table-responsive">
-        <table id="tblLaporan" class="table table-hover align-middle adm-datatable w-100 small mb-0" data-dt-placeholder="Ketik nama masjid, kode, tipologi, atau wilayah..." data-dt-empty="Tidak ada data sesuai filter.">
+        <table class="table table-hover align-middle adm-datatable w-100 small mb-0" data-dt-placeholder="Ketik nama masjid, kode, tipologi, atau wilayah..." data-dt-empty="Belum ada data Masjid/Mushalla sesuai filter.">
           <thead><tr><th>No</th><th>Kode Registrasi</th><th>Nama Masjid / Mushalla</th><th>Tipologi</th><th>Wilayah</th><th>Kondisi</th><th class="text-end">Kapasitas</th><th>Status</th></tr></thead>
           <tbody>
-            <?php foreach ($rows as $i => $r): ?>
+            <?php foreach ($masjid_rows as $i => $r): ?>
               <tr>
                 <td><?= $i + 1 ?></td>
                 <td><span class="badge-simas-id"><?= e($r->kode_registrasi) ?></span></td>
-                <td class="fw-semibold text-dark"><?= e($r->nama) ?></td>
+                <td>
+                  <a href="<?= site_url('admin/rumah-ibadah/detail/' . (int)$r->id) ?>" class="fw-semibold text-dark text-decoration-none"><?= e($r->nama) ?></a>
+                  <div class="text-muted" style="font-size:0.74rem;"><?= e($r->jenis) ?> &bull; Takmir: <?= e($r->nama_ketua_takmir ?: '-') ?></div>
+                </td>
                 <td><?= e($r->tipologi_nama) ?></td>
-                <td><?= e($r->kelurahan_nama) ?>, Kec. <?= e($r->kecamatan_nama) ?>, <?= e($r->kabupaten_nama) ?></td>
+                <td><?= e($r->kelurahan_nama) ?>, Kec. <?= e($r->kecamatan_nama) ?>, <strong><?= e($r->kabupaten_nama) ?></strong></td>
                 <td><?= badge_kondisi($r->kondisi_fisik) ?></td>
                 <td class="text-end tabular-nums" data-order="<?= (int)$r->daya_tampung ?>"><?= format_angka($r->daya_tampung) ?></td>
                 <td><?= badge_verifikasi($r->status_verifikasi) ?></td>
@@ -94,19 +186,117 @@ $pdf_url   = site_url('admin/laporan/export-pdf') . ($query_str ? '?' . $query_s
           </tbody>
         </table>
       </div>
-    </div>
-  </div>
 
-  <?php
-  $page_script = '<script>
-  $(function() {
-    SimasApp.bindWilayahCascade({
-      kabSelector: "#lapKab", kecSelector: "#lapKec",
-      selectedKab: "' . (int)$filters['kabupaten_kota_id'] . '",
-      selectedKec: "' . (int)$filters['kecamatan_id'] . '"
-    });
+    <?php elseif ($active_tab === 'kegiatan'): ?>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle adm-datatable w-100 small mb-0" data-dt-placeholder="Cari judul kegiatan, masjid/mushalla, penceramah, wilayah..." data-dt-empty="Belum ada rincian kegiatan tercatat sesuai filter.">
+          <thead><tr><th>Tanggal &amp; Waktu</th><th>Masjid / Mushalla</th><th>Judul &amp; Kategori</th><th>Penceramah &amp; Lokasi</th><th>Status</th></tr></thead>
+          <tbody>
+            <?php foreach ($kegiatan_rows as $kg): $st = kegiatan_status_info($kg->tanggal, $kg->waktu); ?>
+              <tr>
+                <td class="text-nowrap" data-order="<?= e($kg->tanggal) ?>">
+                  <strong><?= e(format_tanggal_indo($kg->tanggal)) ?></strong>
+                  <div class="text-muted" style="font-size:0.74rem;"><?= e($kg->waktu ?: '-') ?></div>
+                </td>
+                <td>
+                  <span class="badge <?= ($kg->jenis_ri === 'Masjid') ? 'badge-simas-emerald' : 'badge-simas-gold' ?> mb-1"><?= e($kg->jenis_ri) ?></span>
+                  <div class="fw-semibold text-dark"><?= e($kg->masjid_nama) ?></div>
+                  <div class="text-muted" style="font-size:0.74rem;"><?= e($kg->kabupaten_nama ?: '-') ?></div>
+                </td>
+                <td>
+                  <div class="fw-bold text-dark"><?= e($kg->judul) ?></div>
+                  <span class="badge bg-success-subtle text-success border border-success-subtle mt-1"><?= e($kg->kategori) ?></span>
+                  <?php if (!empty($kg->keterangan)): ?><div class="text-muted mt-1" style="font-size:0.75rem;"><?= e(mb_strimwidth($kg->keterangan, 0, 100, '...')) ?></div><?php endif; ?>
+                </td>
+                <td>
+                  <div><i class="fa-solid fa-user-tie me-1 text-muted"></i><?= e($kg->penceramah ?: '-') ?></div>
+                  <div class="text-muted" style="font-size:0.74rem;"><i class="fa-solid fa-location-dot me-1"></i><?= e($kg->lokasi ?: '-') ?></div>
+                </td>
+                <td class="text-nowrap"><?= $st['badge'] ?></td>
+              </tr>
+            <?php endforeach; ?>
+          </tbody>
+        </table>
+      </div>
+
+    <?php elseif ($active_tab === 'pengajuan'): ?>
+      <div class="alert alert-light border small d-flex flex-wrap justify-content-between gap-2 mb-3">
+        <span>Total Nilai Diajukan: <strong class="text-dark"><?= format_rupiah($totals['total_ajukan']) ?></strong></span>
+        <span>Total Nilai Disetujui: <strong class="text-success"><?= format_rupiah($totals['total_setuju']) ?></strong></span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle adm-datatable w-100 small mb-0" data-dt-placeholder="Cari kode tiket, judul, kategori, masjid, atau status..." data-dt-empty="Belum ada rincian pengajuan dana sesuai filter.">
+          <thead><tr><th>Kode Tiket &amp; Tanggal</th><th>Masjid / Wilayah</th><th>Judul &amp; Kategori</th><th class="text-end">Nominal Diajukan</th><th class="text-end">Disetujui</th><th>Status &amp; LPJ</th></tr></thead>
+          <tbody>
+            <?php foreach ($pengajuan_rows as $pj):
+              $is_reg_lap = Pengajuan_model::is_registrasi_kategori($pj->kategori, $pj->judul);
+            ?>
+              <tr>
+                <td class="text-nowrap" data-order="<?= e($pj->created_at) ?>">
+                  <a href="<?= site_url('admin/pengajuan/tinjau/' . (int)$pj->id) ?>" class="text-decoration-none"><code><?= e($pj->kode_tiket) ?></code></a>
+                  <div class="text-muted mt-1" style="font-size:0.73rem;"><?= e(format_tanggal_indo($pj->created_at)) ?></div>
+                </td>
+                <td>
+                  <div class="fw-semibold text-dark"><?= e($pj->nama_masjid) ?></div>
+                  <div class="text-muted" style="font-size:0.74rem;"><?= e($pj->kabupaten_nama ?: '-') ?></div>
+                </td>
+                <td>
+                  <div class="fw-bold text-dark"><?= e($pj->judul) ?></div>
+                  <span class="badge badge-simas-slate mt-1"><?= e($pj->kategori) ?></span>
+                </td>
+                <td class="text-end text-nowrap tabular-nums" data-order="<?= $is_reg_lap ? 0 : (float)$pj->nominal_diajukan ?>"><?= $is_reg_lap ? '<span class="text-muted">-</span>' : format_rupiah($pj->nominal_diajukan) ?></td>
+                <td class="text-end text-nowrap tabular-nums fw-bold text-success" data-order="<?= $is_reg_lap ? 0 : (float)$pj->nominal_disetujui ?>"><?= $is_reg_lap ? '<span class="text-muted fw-normal">-</span>' : format_rupiah($pj->nominal_disetujui) ?></td>
+                <td class="text-nowrap">
+                  <?= badge_pengajuan($pj->status) ?>
+                  <?php if (!$is_reg_lap && !empty($pj->lpj_file_path)): ?><div class="mt-1"><span class="badge bg-success text-white">LPJ Terunggah</span></div><?php endif; ?>
+                </td>
+              </tr>
+            <?php endforeach; ?>
+          </tbody>
+        </table>
+      </div>
+
+    <?php else: ?>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle adm-datatable w-100 small mb-0" data-dt-placeholder="Cari nama masjid, petugas, aksi, atau rincian perubahan..." data-dt-empty="Belum ada riwayat perubahan identitas sesuai filter.">
+          <thead><tr><th>Waktu</th><th>Masjid / Mushalla &amp; Wilayah</th><th>Aksi &amp; Status</th><th>Petugas</th><th>Rincian Perubahan / Verifikasi</th></tr></thead>
+          <tbody>
+            <?php foreach ($perubahan_rows as $lg): ?>
+              <tr>
+                <td class="text-nowrap text-muted" data-order="<?= e($lg->created_at) ?>"><?= e(format_tanggal_indo($lg->created_at, TRUE)) ?></td>
+                <td>
+                  <a href="<?= site_url('admin/rumah-ibadah/detail/' . (int)$lg->rumah_ibadah_id) ?>" class="fw-semibold text-dark text-decoration-none"><?= e($lg->rumah_ibadah_nama) ?></a>
+                  <div class="text-muted" style="font-size:0.74rem;"><code><?= e($lg->kode_registrasi) ?></code> &bull; <?= e($lg->kabupaten_nama) ?></div>
+                </td>
+                <td class="text-nowrap">
+                  <span class="badge badge-simas-slate text-uppercase me-1"><?= e($lg->aksi) ?></span>
+                  <?= badge_verifikasi($lg->status_sesudah) ?>
+                </td>
+                <td>
+                  <div class="fw-semibold text-dark"><?= e($lg->actor_nama ?: '-') ?></div>
+                  <?php if (!empty($lg->actor_role_slug)): ?>
+                    <div class="text-muted" style="font-size:0.73rem;"><?= e(role_display_label($lg->actor_role_slug)) ?></div>
+                  <?php endif; ?>
+                </td>
+                <td class="text-secondary"><?= e($lg->catatan ?: '-') ?></td>
+              </tr>
+            <?php endforeach; ?>
+          </tbody>
+        </table>
+      </div>
+    <?php endif; ?>
+  </div>
+</div>
+
+<?php
+$page_script = '<script>
+$(function() {
+  SimasApp.bindWilayahCascade({
+    kabSelector: "#lapKab", kecSelector: "#lapKec",
+    selectedKab: "' . (int)$filters['kabupaten_kota_id'] . '",
+    selectedKec: "' . (int)$filters['kecamatan_id'] . '"
   });
-  </script>';
-  $this->load->vars(array('page_script' => $page_script));
-  ?>
-<?php endif; ?>
+});
+</script>';
+$this->load->vars(array('page_script' => $page_script));
+?>

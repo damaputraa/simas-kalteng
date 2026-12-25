@@ -13,18 +13,44 @@ class Kegiatan_model extends CI_Model
 
     public function list_by_scope($scope = NULL, $filters = array())
     {
-        $this->db->select('km.*, ri.nama AS masjid_nama');
+        $this->db->select('km.*, ri.nama AS masjid_nama, ri.jenis AS jenis_ri, ri.kode_registrasi, ri.kabupaten_kota_id, k.nama AS kabupaten_nama');
         $this->db->from('kegiatan_masjid km');
         $this->db->join('rumah_ibadah ri', 'ri.id = km.rumah_ibadah_id', 'inner');
-        if (is_array($scope) && !empty($scope['rumah_ibadah_id'])) {
-            $this->db->where('km.rumah_ibadah_id', (int)$scope['rumah_ibadah_id']);
+        $this->db->join('kabupaten_kota k', 'k.id = ri.kabupaten_kota_id', 'left');
+
+        if (is_array($scope)) {
+            if (!empty($scope['rumah_ibadah_id'])) {
+                $this->db->where('km.rumah_ibadah_id', (int)$scope['rumah_ibadah_id']);
+            } elseif (!empty($scope['kabupaten_kota_id'])) {
+                $this->db->where('ri.kabupaten_kota_id', (int)$scope['kabupaten_kota_id']);
+            }
+        }
+        if (!empty($filters['kabupaten_kota_id'])) {
+            $this->db->where('ri.kabupaten_kota_id', (int)$filters['kabupaten_kota_id']);
         }
         if (!empty($filters['rumah_ibadah_id'])) {
             $this->db->where('km.rumah_ibadah_id', (int)$filters['rumah_ibadah_id']);
         }
+        if (!empty($filters['jenis']) && in_array($filters['jenis'], array('Masjid', 'Mushalla'), TRUE)) {
+            $this->db->where('ri.jenis', $filters['jenis']);
+        }
+        if (!empty($filters['masjid_q'])) {
+            $q = trim((string)$filters['masjid_q']);
+            $this->db->group_start()
+                ->like('ri.nama', $q)
+                ->or_like('ri.kode_registrasi', $q)
+                ->group_end();
+        }
         if (!empty($filters['kategori'])) {
             $this->db->where('km.kategori', $filters['kategori']);
         }
+        if (!empty($filters['dari'])) {
+            $this->db->where('km.tanggal >=', $filters['dari']);
+        }
+        if (!empty($filters['sampai'])) {
+            $this->db->where('km.tanggal <=', $filters['sampai']);
+        }
+
         $this->db->order_by('km.tanggal', 'DESC');
         $this->db->order_by('km.id', 'DESC');
         return $this->db->get()->result();
@@ -42,7 +68,11 @@ class Kegiatan_model extends CI_Model
 
     public function get_by_id($id)
     {
-        return $this->db->get_where('kegiatan_masjid', array('id' => (int)$id))->row();
+        $this->db->select('km.*, ri.kabupaten_kota_id');
+        $this->db->from('kegiatan_masjid km');
+        $this->db->join('rumah_ibadah ri', 'ri.id = km.rumah_ibadah_id', 'inner');
+        $this->db->where('km.id', (int)$id);
+        return $this->db->get()->row();
     }
 
     public function save($data, $id = NULL)

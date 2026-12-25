@@ -24,42 +24,11 @@
             </div>
           </div>
           <p class="text-secondary">
-            <strong>Portal Resmi PW DMI Prov Kalteng</strong> adalah sistem informasi manajemen masjid dan direktori rumah ibadah umat Islam di seluruh 14 Kabupaten/Kota Provinsi Kalimantan Tengah. Portal ini menyatukan pendataan masjid &amp; mushalla, basis data SDM takmir/imam/khatib/kaum/marbot, buku kas transparan, jadwal kajian, dokumentasi program kerja, hingga layanan pengajuan dan pengiriman berkas secara daring.
+            <strong>Portal Resmi PW DMI Prov Kalteng</strong> adalah sistem informasi manajemen masjid dan direktori rumah ibadah umat Islam di seluruh 14 Kabupaten/Kota Provinsi Kalimantan Tengah. Portal ini menyatukan pendataan masjid &amp; mushalla, basis data SDM takmir/imam/khatib/kaum/marbot, buku kas transparan, jadwal kajian, dokumentasi program kerja, hingga pengelolaan berkas secara berjenjang melalui Panel Admin.
           </p>
           <p class="text-secondary mb-0">
             Mengusung semangat <em>"Memakmurkan dan Dimakmurkan Masjid"</em>, pengelolaan data menerapkan tata kelola berjenjang yang aman antara <strong>PW DMI Prov Kalteng</strong>, <strong>PD DMI Kabupaten/Kota</strong>, dan <strong>Admin Masjid (DKM/Takmir)</strong>.
           </p>
-        </div>
-      </div>
-
-      <div class="card border-0 shadow-sm rounded-4 mb-4">
-        <div class="card-header bg-white py-3">
-          <h2 class="h6 fw-bold text-success mb-0"><i class="fa-solid fa-sitemap me-2 text-warning"></i>Arsitektur Pengelolaan 3 Jenjang</h2>
-        </div>
-        <div class="card-body">
-          <div class="row g-3 text-center">
-            <div class="col-md-4">
-              <div class="p-3 rounded-3 bg-light border h-100">
-                <div class="badge bg-success rounded-circle p-2 mb-2">1</div>
-                <h3 class="h6 fw-bold">Admin Masjid (DKM)</h3>
-                <p class="small text-muted mb-0">Mengelola profil masjid sendiri, data SDM pengurus/kaum/marbot + foto, buku kas, jadwal kegiatan, serta pengajuan &amp; LPJ secara mandiri.</p>
-              </div>
-            </div>
-            <div class="col-md-4">
-              <div class="p-3 rounded-3 bg-light border h-100">
-                <div class="badge bg-warning text-dark rounded-circle p-2 mb-2">2</div>
-                <h3 class="h6 fw-bold">PD DMI Kab/Kota</h3>
-                <p class="small text-muted mb-0">Memverifikasi berkas pengajuan dari masjid di wilayahnya sebelum diteruskan ke Provinsi, memantau rekap statistik wilayah, dan mengirim pengumuman daerah.</p>
-              </div>
-            </div>
-            <div class="col-md-4">
-              <div class="p-3 rounded-3 bg-light border h-100">
-                <div class="badge bg-dark text-warning rounded-circle p-2 mb-2">3</div>
-                <h3 class="h6 fw-bold">PW DMI Prov Kalteng</h3>
-                <p class="small text-muted mb-0">Super Admin tingkat provinsi untuk verifikasi final, pengelolaan Tayangan DMI, Artikel, evaluasi pengajuan dari Kab/Kota, broadcast pengumuman, dan audit keamanan.</p>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -97,9 +66,15 @@
             <li><i class="fa-solid fa-phone me-2 text-success"></i>0536 123456</li>
             <li><i class="fa-solid fa-envelope me-2 text-success"></i>kalteng@dmikalteng.com</li>
           </ul>
-          <a href="<?= site_url('pengajuan') ?>" class="btn btn-simas-teal w-100 btn-sm mb-2">
-            <i class="fa-solid fa-file-arrow-up me-1"></i>Pengajuan &amp; Kirim Berkas
-          </a>
+          <?php if (!empty($public_pendaftaran_enabled)): ?>
+            <a href="<?= site_url('pengajuan') ?>" class="btn btn-simas-teal w-100 btn-sm mb-2">
+              <i class="fa-solid fa-mosque me-1"></i>Pendaftaran Masjid / Mushalla
+            </a>
+          <?php else: ?>
+            <a href="<?= site_url('peta') ?>" class="btn btn-simas-teal w-100 btn-sm mb-2">
+              <i class="fa-solid fa-map-location-dot me-1"></i>Peta Sebaran Masjid
+            </a>
+          <?php endif; ?>
           <a href="<?= site_url('tayangan') ?>" class="btn btn-simas-frost w-100 btn-sm">
             <i class="fa-brands fa-youtube me-1"></i>Lihat Tayangan DMI
           </a>

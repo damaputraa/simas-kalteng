@@ -954,3 +954,362 @@ body {
   .simas-section-stats,
   .simas-section-summary { padding: 2.5rem 0; }
 }
+
+/* ============================================================================
+   Jadwal Sholat Kalimantan Tengah Card (Kemenag RI Style)
+   ============================================================================ */
+.simas-sholat-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 1.4rem 1.45rem 1.25rem;
+  background: linear-gradient(145deg, #006640 0%, #005838 55%, #004c30 100%);
+  color: #ffffff;
+  box-shadow: 0 18px 40px -16px rgba(0, 77, 50, 0.45), 0 4px 12px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.simas-sholat-watermark {
+  position: absolute;
+  top: -18px;
+  right: -18px;
+  width: 148px;
+  height: 148px;
+  color: rgba(255, 255, 255, 0.065);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.simas-sholat-inner {
+  position: relative;
+  z-index: 2;
+}
+
+.simas-sholat-eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  color: #facc15;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  margin-bottom: 0.45rem;
+}
+
+.simas-sholat-city-select {
+  appearance: auto;
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #fde047;
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 0.18rem 0.65rem;
+  cursor: pointer;
+  max-width: 215px;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.simas-sholat-city-select:hover,
+.simas-sholat-city-select:focus {
+  background-color: rgba(255, 255, 255, 0.18);
+  border-color: #facc15;
+  outline: none;
+}
+
+.simas-sholat-city-select option {
+  background: #004c30;
+  color: #ffffff;
+  text-transform: none;
+  font-weight: 600;
+}
+
+.simas-sholat-date {
+  font-size: clamp(1.18rem, 1.8vw, 1.38rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  margin-bottom: 0.65rem;
+  line-height: 1.25;
+}
+
+.simas-sholat-countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.38rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f8fafc;
+  font-size: 0.81rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.simas-sholat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.62rem;
+  margin-bottom: 1rem;
+}
+
+.simas-sholat-tile {
+  border-radius: 13px;
+  padding: 0.75rem 0.85rem;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  transition: transform 0.16s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.simas-sholat-tile-name {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.86);
+  margin-bottom: 0.2rem;
+}
+
+.simas-sholat-tile-time {
+  font-size: 1.28rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.simas-sholat-tile.is-next {
+  background: linear-gradient(145deg, #fbbf24 0%, #f5b324 100%);
+  border-color: #fcd34d;
+  box-shadow: 0 8px 20px -6px rgba(245, 179, 36, 0.55);
+  transform: translateY(-1px);
+}
+
+.simas-sholat-tile.is-next .simas-sholat-tile-name {
+  color: #3f2800;
+  font-weight: 700;
+}
+
+.simas-sholat-tile.is-next .simas-sholat-tile-time {
+  color: #1c1200;
+}
+
+.simas-sholat-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.simas-sholat-foot-link {
+  color: #facc15;
+  font-weight: 700;
+  text-decoration: none;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.simas-sholat-foot-link:hover {
+  color: #fef08a;
+  text-decoration: underline;
+}
+
+/* ============================================================================
+   Sorotan Artikel Kemasjidan (Magazine Layout di atas Statistik)
+   ============================================================================ */
+.simas-sorotan-section {
+  background: #ffffff;
+  padding: 3.25rem 0 3rem;
+  border-top: 1px solid #eef2f6;
+}
+
+.simas-sorotan-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #006640;
+  margin-bottom: 0.3rem;
+}
+
+.simas-sorotan-kicker::before {
+  content: '';
+  display: inline-block;
+  width: 22px;
+  height: 2.5px;
+  border-radius: 99px;
+  background: #006640;
+}
+
+.simas-pill-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 1.1rem;
+  border-radius: 999px;
+  background: #e9f7f0;
+  color: #005f3c !important;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid #ccebd9;
+  transition: background-color 0.16s ease, transform 0.14s ease;
+}
+
+.simas-pill-more:hover {
+  background: #d5f0e2;
+  transform: translateY(-1px);
+}
+
+.simas-artikel-featured {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #ffffff;
+  border: 1px solid #e6edf0;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px -14px rgba(15, 23, 42, 0.12);
+  transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+.simas-artikel-featured:hover {
+  box-shadow: 0 18px 34px -16px rgba(0, 95, 60, 0.22);
+  border-color: #b7dfd0;
+  transform: translateY(-2px);
+}
+
+.simas-artikel-featured-img {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: 340px;
+  overflow: hidden;
+  background: #f1f5f9;
+}
+
+.simas-artikel-featured-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.simas-artikel-featured:hover .simas-artikel-featured-img img {
+  transform: scale(1.03);
+}
+
+.simas-artikel-cat-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.24rem 0.72rem;
+  border-radius: 999px;
+  background: #e8f6ef;
+  color: #006640;
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.simas-artikel-featured-title {
+  font-size: clamp(1.18rem, 1.75vw, 1.42rem);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: #0f172a;
+}
+
+.simas-artikel-featured-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.simas-artikel-featured-title a:hover {
+  color: #006640;
+}
+
+.simas-artikel-mini-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.simas-artikel-mini-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.95rem;
+  padding: 0.95rem 0;
+  border-bottom: 1px solid #e8eef1;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.simas-artikel-mini-item:first-child {
+  padding-top: 0.15rem;
+}
+
+.simas-artikel-mini-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.simas-artikel-mini-thumb {
+  width: 96px;
+  height: 76px;
+  border-radius: 12px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #f1f5f9;
+  border: 1px solid #e5ecea;
+}
+
+.simas-artikel-mini-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.25s ease;
+}
+
+.simas-artikel-mini-item:hover .simas-artikel-mini-thumb img {
+  transform: scale(1.06);
+}
+
+.simas-artikel-mini-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #0f172a;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-top: 0.3rem;
+  margin-bottom: 0.25rem;
+}
+
+.simas-artikel-mini-item:hover .simas-artikel-mini-title {
+  color: #006640;
+}
+
+@media (max-width: 575.98px) {
+  .simas-sholat-card { padding: 1.15rem 1.05rem; }
+  .simas-sholat-tile { padding: 0.62rem 0.68rem; }
+  .simas-sholat-tile-time { font-size: 1.08rem; }
+  .simas-artikel-mini-thumb { width: 82px; height: 68px; }
+}

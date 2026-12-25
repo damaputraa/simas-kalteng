@@ -1,5 +1,7 @@
 <?php
-$is_super = ($current_user->role_slug === 'super_admin');
+$is_super      = is_prov_admin($current_user->role_slug);
+$can_sdm_exp   = feature_enabled('sdm_export_excel', $current_user->role_slug);
+$can_sdm_imp   = feature_enabled('sdm_import_excel', $current_user->role_slug);
 $qs_export = http_build_query(array_filter(array(
     'rumah_ibadah_id' => $filters['rumah_ibadah_id'],
     'jabatan'         => $filters['jabatan']
@@ -9,16 +11,17 @@ $qs_export = http_build_query(array_filter(array(
 <div class="adm-page-head">
   <div>
     <h1 class="adm-page-title">Pengurus dan Marbot Masjid</h1>
-    <p class="adm-page-sub">Kelola data diri lengkap &amp; foto Takmir, Imam Tetap, Imam Pengganti, Khatib, Muadzin, Kaum/Marbot, Guru TPQ &amp; Remaja Masjid (dukung Export &amp; Import Excel/CSV)</p>
+    <p class="adm-page-sub">Kelola data diri lengkap &amp; foto Takmir, Imam Tetap, Imam Pengganti, Khatib, Muadzin, Kaum/Marbot, Guru TPQ &amp; Remaja Masjid.</p>
   </div>
   <div class="adm-page-actions">
-    <div class="btn-group btn-group-sm">
-      <a href="<?= site_url('admin/sdm/export-excel') . ($qs_export ? '?' . $qs_export : '') ?>" class="btn btn-adm-ghost"><i class="fa-solid fa-file-excel text-success"></i>Excel</a>
-      <a href="<?= site_url('admin/sdm/export-csv') . ($qs_export ? '?' . $qs_export : '') ?>" class="btn btn-adm-ghost"><i class="fa-solid fa-file-csv" style="color:var(--adm-warning);"></i>CSV</a>
-    </div>
-    <button type="button" class="btn btn-adm-ghost btn-sm" data-bs-toggle="modal" data-bs-target="#modalImportSdm">
-      <i class="fa-solid fa-file-import text-primary"></i>Impor / Template
-    </button>
+    <?php if ($can_sdm_exp): ?>
+      <a href="<?= site_url('admin/sdm/export-excel') . ($qs_export ? '?' . $qs_export : '') ?>" class="btn btn-adm-ghost btn-sm"><i class="fa-solid fa-file-excel text-success"></i>Export Excel</a>
+    <?php endif; ?>
+    <?php if ($can_sdm_imp): ?>
+      <button type="button" class="btn btn-adm-ghost btn-sm" data-bs-toggle="modal" data-bs-target="#modalImportSdm">
+        <i class="fa-solid fa-file-import text-primary"></i>Impor / Template Excel
+      </button>
+    <?php endif; ?>
     <a href="<?= site_url('admin/sdm/tambah') ?>" class="btn btn-adm-primary btn-sm">
       <i class="fa-solid fa-user-plus"></i>Tambah Pengurus / Marbot
     </a>
@@ -28,26 +31,26 @@ $qs_export = http_build_query(array_filter(array(
 <!-- Filter Bar -->
 <div class="adm-card mb-4">
   <div class="adm-card-body py-3">
-    <form method="get" action="<?= site_url('admin/sdm') ?>" class="row g-3 align-items-end">
+    <form method="get" action="<?= site_url('admin/sdm') ?>" class="row g-2 g-md-3 align-items-end adm-filter-bar">
       <?php if ($is_super): ?>
         <div class="col-sm-6 col-lg-4">
-          <label class="form-label mb-1">Masjid / Mushalla</label>
-          <select name="rumah_ibadah_id" class="form-select form-select-sm">
+          <label class="form-label mb-1">Masjid / Mushalla (Ketik Manual)</label>
+          <select name="rumah_ibadah_id" class="form-select form-select-sm adm-select-search" data-search-placeholder="Ketik nama masjid / mushalla...">
             <option value="">-- Semua Masjid/Mushalla --</option>
             <?php foreach ($masjids as $m): ?>
-              <option value="<?= (int)$m->id ?>" <?= ((int)$filters['rumah_ibadah_id'] === (int)$m->id) ? 'selected' : '' ?>><?= e($m->nama) ?> (<?= e($m->kabupaten_nama) ?>)</option>
+              <option value="<?= (int)$m->id ?>" <?= ((int)$filters['rumah_ibadah_id'] === (int)$m->id) ? 'selected' : '' ?>>[<?= e($m->jenis) ?>] <?= e($m->nama) ?> (<?= e($m->kabupaten_nama) ?>)</option>
             <?php endforeach; ?>
           </select>
         </div>
       <?php endif; ?>
       <div class="col-sm-6 col-lg-<?= $is_super ? '3' : '4' ?>">
-        <label class="form-label mb-1">Jabatan / Peran</label>
-        <select name="jabatan" class="form-select form-select-sm">
-          <option value="">-- Semua Jabatan --</option>
+        <label class="form-label mb-1">Jabatan / Peran (Bisa Ketik Manual)</label>
+        <input type="text" name="jabatan" list="sdmJabatanFilterList" class="form-control form-control-sm" value="<?= e($filters['jabatan']) ?>" placeholder="Ketik atau pilih jabatan/peran...">
+        <datalist id="sdmJabatanFilterList">
           <?php foreach ($jabatan_options as $jb): ?>
-            <option value="<?= e($jb) ?>" <?= ($filters['jabatan'] === $jb) ? 'selected' : '' ?>><?= e($jb) ?></option>
+            <option value="<?= e($jb) ?>">
           <?php endforeach; ?>
-        </select>
+        </datalist>
       </div>
       <div class="col-sm-8 col-lg-<?= $is_super ? '3' : '5' ?>">
         <label class="form-label mb-1">Cari Nama / NIK / HP</label>
@@ -65,11 +68,11 @@ $qs_export = http_build_query(array_filter(array(
 <div class="adm-card">
   <div class="adm-card-head">
     <h2 class="adm-card-title"><i class="fa-solid fa-people-group text-success"></i>Daftar Pengurus &amp; Marbot Terdata (<?= count($items) ?> Orang)</h2>
-    <div class="d-flex gap-2 small">
-      <a href="<?= site_url('admin/sdm/template-excel') ?>" class="text-success text-decoration-none fw-semibold"><i class="fa-solid fa-download me-1"></i>Template Excel</a>
-      <span class="text-muted">|</span>
-      <a href="<?= site_url('admin/sdm/template-csv') ?>" class="text-secondary text-decoration-none fw-semibold"><i class="fa-solid fa-download me-1"></i>Template CSV</a>
-    </div>
+    <?php if ($can_sdm_imp): ?>
+      <div class="d-flex gap-2 small">
+        <a href="<?= site_url('admin/sdm/template-excel') ?>" class="text-success text-decoration-none fw-semibold"><i class="fa-solid fa-download me-1"></i>Template Excel (.xlsx)</a>
+      </div>
+    <?php endif; ?>
   </div>
   <div class="adm-card-body">
   <div class="table-responsive">
@@ -137,41 +140,41 @@ $qs_export = http_build_query(array_filter(array(
   </div>
 </div>
 
-<!-- Modal Import Excel / CSV SDM -->
+<?php if ($can_sdm_imp): ?>
+<!-- Modal Import Excel SDM -->
 <div class="modal fade" id="modalImportSdm" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content border-0 shadow-lg rounded-4">
       <div class="modal-header">
-        <h5 class="modal-title h6 fw-bold"><i class="fa-solid fa-file-import me-2 text-success"></i>Impor Data SDM &amp; Marbot (Excel / CSV)</h5>
+        <h5 class="modal-title h6 fw-bold"><i class="fa-solid fa-file-import me-2 text-success"></i>Impor Data SDM &amp; Marbot (Excel)</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
       </div>
       <form action="<?= site_url('admin/sdm/import') ?>" method="post" enctype="multipart/form-data">
         <?= csrf_field() ?>
         <div class="modal-body small">
           <div class="p-3 rounded-3 border bg-light mb-3">
-            <div class="fw-bold mb-1">1. Unduh Template Resmi Terlebih Dahulu</div>
-            <p class="text-muted mb-2">Isi daftar nama pengurus, imam, khatib, muadzin, dan kaum/marbot pada template lalu unggah kembali. Jika NIK sama sudah ada di masjid yang sama, data otomatis diperbarui.</p>
+            <div class="fw-bold mb-1">1. Unduh Template Resmi Excel Terlebih Dahulu</div>
+            <p class="text-muted mb-2">Isi daftar nama pengurus, imam, khatib, muadzin, dan kaum/marbot pada template Excel lalu unggah kembali. Jika NIK sama sudah ada di masjid yang sama, data otomatis diperbarui.</p>
             <div class="d-flex gap-2">
               <a href="<?= site_url('admin/sdm/template-excel') ?>" class="btn btn-outline-success btn-sm"><i class="fa-solid fa-file-excel me-1"></i>Template Excel (.xlsx)</a>
-              <a href="<?= site_url('admin/sdm/template-csv') ?>" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-file-csv me-1"></i>Template CSV (.csv)</a>
             </div>
           </div>
 
           <?php if ($is_super): ?>
             <div class="mb-3">
               <label class="form-label fw-semibold">2. Pilih Masjid / Mushalla Tujuan <span class="text-danger">*</span></label>
-              <select name="rumah_ibadah_id" class="form-select form-select-sm" required>
+              <select name="rumah_ibadah_id" class="form-select form-select-sm adm-select-search" data-search-placeholder="Ketik nama masjid/mushalla..." required>
                 <option value="">-- Pilih Masjid/Mushalla --</option>
                 <?php foreach ($masjids as $m): ?>
-                  <option value="<?= (int)$m->id ?>"><?= e($m->nama) ?> (<?= e($m->kabupaten_nama) ?>)</option>
+                  <option value="<?= (int)$m->id ?>">[<?= e($m->jenis) ?>] <?= e($m->nama) ?> (<?= e($m->kabupaten_nama) ?>)</option>
                 <?php endforeach; ?>
               </select>
             </div>
           <?php endif; ?>
 
           <div class="mb-2">
-            <label class="form-label fw-semibold">Pilih Berkas Excel (.xlsx) atau CSV (.csv) <span class="text-danger">*</span></label>
-            <input type="file" name="file_import" class="form-control form-control-sm" accept=".xlsx,.csv" required>
+            <label class="form-label fw-semibold">Pilih Berkas Excel (.xlsx) <span class="text-danger">*</span></label>
+            <input type="file" name="file_import" class="form-control form-control-sm" accept=".xlsx" required>
             <div class="form-text">Maksimal ukuran file 4 MB. Foto profil tiap personel dapat ditambahkan melalui tombol Edit setelah impor.</div>
           </div>
         </div>
@@ -183,3 +186,4 @@ $qs_export = http_build_query(array_filter(array(
     </div>
   </div>
 </div>
+<?php endif; ?>

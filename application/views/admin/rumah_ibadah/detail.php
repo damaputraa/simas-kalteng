@@ -1,4 +1,8 @@
-<?php $is_super = ($current_user->role_slug === 'super_admin'); ?>
+<?php
+$is_super  = is_prov_admin($current_user->role_slug);
+$is_kab    = ($current_user->role_slug === 'admin_kabkota');
+$is_masjid = ($current_user->role_slug === 'admin_masjid');
+?>
 <div class="adm-page-head">
   <div>
     <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
@@ -11,15 +15,33 @@
   </div>
   <div class="adm-page-actions">
     <a href="<?= site_url('admin/rumah-ibadah/edit/' . (int)$record->id) ?>" class="btn btn-adm-primary btn-sm"><i class="fa-solid fa-pen-to-square"></i>Edit Profil &amp; Legalitas</a>
-    <a href="<?= site_url('admin/kas?rumah_ibadah_id=' . (int)$record->id) ?>" class="btn btn-adm-ghost btn-sm"><i class="fa-solid fa-wallet text-success"></i>Buku Kas</a>
-    <a href="<?= site_url('admin/sdm?rumah_ibadah_id=' . (int)$record->id) ?>" class="btn btn-adm-ghost btn-sm"><i class="fa-solid fa-people-group"></i>Pengurus (<?= count($sdm_list) ?>)</a>
+    <?php if ($is_masjid): ?>
+      <a href="<?= site_url('admin/kas?rumah_ibadah_id=' . (int)$record->id) ?>" class="btn btn-adm-ghost btn-sm"><i class="fa-solid fa-wallet text-success"></i>Buku Kas</a>
+    <?php endif; ?>
+    <?php if (!empty($can_sens)): ?>
+      <a href="<?= site_url('admin/sdm?rumah_ibadah_id=' . (int)$record->id) ?>" class="btn btn-adm-ghost btn-sm"><i class="fa-solid fa-people-group text-primary"></i>Pengurus &amp; Marbot (<?= count($sdm_list) ?>)</a>
+    <?php endif; ?>
     <?php if ($is_super): ?>
       <a href="<?= site_url('admin/verifikasi/tinjau/' . (int)$record->id) ?>" class="btn btn-adm-secondary btn-sm"><i class="fa-solid fa-clipboard-check"></i>Verifikasi</a>
+    <?php elseif ($is_kab): ?>
+      <a href="<?= site_url('admin/undangan-akun?rumah_ibadah_id=' . (int)$record->id) ?>" class="btn btn-adm-secondary btn-sm"><i class="fa-solid fa-user-plus"></i>Kirim Link Akun Pengurus</a>
     <?php endif; ?>
-    <a href="<?= site_url('profil/cetak/' . (int)$record->id) ?>" target="_blank" class="btn btn-adm-ghost btn-sm"><i class="fa-solid fa-file-pdf"></i>PDF</a>
+    <?php if (feature_enabled('ri_export_pdf', $current_user->role_slug)): ?>
+      <a href="<?= site_url('profil/cetak/' . (int)$record->id) ?>" target="_blank" class="btn btn-adm-ghost btn-sm"><i class="fa-solid fa-file-pdf"></i>PDF</a>
+    <?php endif; ?>
     <a href="<?= e(masjid_public_url($record)) ?>" target="_blank" class="btn btn-adm-ghost btn-sm"><i class="fa-solid fa-globe"></i>Publik</a>
   </div>
 </div>
+
+<?php if ($is_masjid && !empty($missing_stages)): ?>
+  <div class="alert alert-warning border-0 rounded-3 small mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+      <div class="fw-bold text-dark"><i class="fa-solid fa-triangle-exclamation text-warning me-1"></i>Data Wajib Tahap 2&ndash;6 Belum Lengkap!</div>
+      <div>Bagian yang perlu segera dilengkapi oleh Pengurus Masjid: <strong><?= e(implode(', ', $missing_stages)) ?></strong>.</div>
+    </div>
+    <a href="<?= site_url('admin/rumah-ibadah/edit/' . (int)$record->id) ?>" class="btn btn-adm-cta-bright btn-sm"><i class="fa-solid fa-pen-to-square"></i>Lengkapi Tahap 2&ndash;6 Sekarang</a>
+  </div>
+<?php endif; ?>
 
 <?php if (!empty($record->catatan_verifikasi)): ?>
   <div class="alert <?= $record->status_verifikasi === 'ditolak' ? 'alert-danger' : ($record->status_verifikasi === 'disetujui' ? 'alert-success' : 'alert-warning') ?> border-0 rounded-3 small mb-3">
@@ -44,7 +66,6 @@
           <tbody>
             <tr><th class="text-muted" style="width:32%;">URL Profil Publik</th><td class="text-break"><a href="<?= e(masjid_public_url($record)) ?>" target="_blank" class="font-monospace text-success"><?= e(masjid_public_url($record)) ?></a></td></tr>
             <tr><th class="text-muted">Alamat &amp; Wilayah</th><td><?= e($record->alamat) ?>, <?= e($record->kelurahan_jenis) ?> <?= e($record->kelurahan_nama) ?>, Kec. <?= e($record->kecamatan_nama) ?>, <?= e($record->kabupaten_nama) ?></td></tr>
-            <tr><th class="text-muted">Akses Sungai / DAS</th><td><?= e($record->akses_sungai_das ?: '-') ?></td></tr>
             <tr><th class="text-muted">Tahun Berdiri / Kondisi</th><td><?= e($record->tahun_berdiri ?: '-') ?> &bull; <?= badge_kondisi($record->kondisi_fisik) ?></td></tr>
             <tr><th class="text-muted">Luas Tanah / Bangunan</th><td><?= format_angka($record->luas_tanah, 2) ?> m&sup2; / <?= format_angka($record->luas_bangunan, 2) ?> m&sup2;</td></tr>
             <tr><th class="text-muted">Status Tanah</th><td><?= e($record->status_tanah_nama ?: '-') ?> <?= $record->no_sertifikat_tanah ? '(' . e($record->no_sertifikat_tanah) . ')' : '' ?></td></tr>
@@ -65,7 +86,8 @@
       </div>
     </div>
 
-    <!-- Data Sensitif & Legalitas (Hanya Super Admin & Admin Masjid Pemilik!) -->
+    <?php if (!empty($can_sens)): ?>
+    <!-- Data Sensitif & Legalitas (Hanya Admin Prov. PW DMI & Admin Masjid Pemilik!) -->
     <div class="card mb-4 border-warning">
       <div class="card-header bg-warning-subtle d-flex justify-content-between align-items-center">
         <h2 class="h6 fw-bold mb-0"><i class="fa-solid fa-lock me-2 text-warning"></i>Data Sensitif, Rekening &amp; Legalitas</h2>
@@ -98,23 +120,43 @@
         <?php endif; ?>
       </div>
     </div>
+    <?php endif; ?>
 
+    <!-- Riwayat Verifikasi & Pembaruan (dengan Keterangan Spesifik apa yang diperbarui/diverifikasi) -->
     <div class="card">
-      <div class="card-header"><h2 class="h6 fw-bold mb-0">Riwayat Verifikasi &amp; Pembaruan</h2></div>
+      <div class="card-header"><h2 class="h6 fw-bold mb-0"><i class="fa-solid fa-clock-rotate-left text-success me-2"></i>Riwayat Verifikasi &amp; Pembaruan</h2></div>
       <div class="card-body p-0">
         <div class="table-responsive">
           <table class="table table-hover align-middle small mb-0">
-            <thead><tr><th>Waktu</th><th>Aksi</th><th>Status</th><th>Petugas</th><th>Catatan</th></tr></thead>
+            <thead>
+              <tr>
+                <th>Waktu</th>
+                <th>Aksi</th>
+                <th>Status</th>
+                <th>Petugas</th>
+                <th>Keterangan yang Diverifikasi / Diperbarui</th>
+              </tr>
+            </thead>
             <tbody>
-              <?php foreach ($record->logs as $lg): ?>
+              <?php if (empty($record->logs)): ?>
+                <tr><td colspan="5" class="text-center text-muted py-4">Belum ada catatan riwayat verifikasi atau pembaruan.</td></tr>
+              <?php else: foreach ($record->logs as $lg):
+                $aksi_label = array(
+                    'ajukan'   => array('bg-info-subtle text-info-emphasis', 'Pendaftaran Awal'),
+                    'perbarui' => array('bg-warning-subtle text-warning-emphasis', 'Pembaruan Data'),
+                    'setujui'  => array('bg-success-subtle text-success', 'Terverifikasi'),
+                    'tolak'    => array('bg-danger-subtle text-danger', 'Verifikasi Ditolak')
+                );
+                $al = isset($aksi_label[$lg->aksi]) ? $aksi_label[$lg->aksi] : array('bg-light text-dark', strtoupper($lg->aksi));
+              ?>
                 <tr>
                   <td class="text-nowrap text-muted"><?= e(format_tanggal_indo($lg->created_at, TRUE)) ?></td>
-                  <td><span class="badge bg-light text-dark border text-uppercase"><?= e($lg->aksi) ?></span></td>
-                  <td><?= badge_verifikasi($lg->status_sesudah) ?></td>
+                  <td class="text-nowrap"><span class="badge border <?= $al[0] ?>"><?= e($al[1]) ?></span></td>
+                  <td class="text-nowrap"><?= badge_verifikasi($lg->status_sesudah) ?></td>
                   <td><?= e($lg->actor_nama ?: '-') ?></td>
-                  <td class="text-muted"><?= e($lg->catatan) ?></td>
+                  <td class="text-dark"><?= e($lg->catatan ?: '-') ?></td>
                 </tr>
-              <?php endforeach; ?>
+              <?php endforeach; endif; ?>
             </tbody>
           </table>
         </div>
@@ -123,42 +165,11 @@
   </div>
 
   <div class="col-lg-4">
-    <div class="card mb-4">
-      <div class="card-header"><h2 class="h6 fw-bold mb-0">Titik Koordinat</h2></div>
-      <div class="card-body">
-        <?php if ($record->latitude && $record->longitude): ?>
-          <div id="mapAdminDetail" style="height:260px;border-radius:10px;border:1px solid var(--adm-border);"></div>
-          <div class="small text-muted mt-2 font-monospace"><?= e($record->latitude) ?>, <?= e($record->longitude) ?></div>
-        <?php else: ?>
-          <div class="small text-muted">Koordinat belum diisi.</div>
-        <?php endif; ?>
-      </div>
-    </div>
-
+    <?php if (!empty($can_sens)): ?>
+    <!-- Pengurus & Marbot (Diposisikan di ATAS Titik Koordinat) -->
     <div class="card mb-4">
       <div class="card-header d-flex justify-content-between align-items-center">
-        <h2 class="adm-card-title"><i class="fa-solid fa-wallet text-success"></i>Buku Kas <?= e($record->jenis) ?></h2>
-        <a href="<?= site_url('admin/kas?rumah_ibadah_id=' . (int)$record->id) ?>" class="btn btn-adm-primary btn-sm">Kelola Kas</a>
-      </div>
-      <div class="card-body small">
-        <div class="d-flex justify-content-between py-2 border-bottom">
-          <span class="text-muted">Total Pemasukan</span>
-          <strong class="text-success tabular-nums"><?= format_rupiah(isset($kas_summary['total_masuk']) ? $kas_summary['total_masuk'] : 0) ?></strong>
-        </div>
-        <div class="d-flex justify-content-between py-2 border-bottom">
-          <span class="text-muted">Total Pengeluaran</span>
-          <strong class="text-danger tabular-nums"><?= format_rupiah(isset($kas_summary['total_keluar']) ? $kas_summary['total_keluar'] : 0) ?></strong>
-        </div>
-        <div class="d-flex justify-content-between pt-2">
-          <span class="fw-bold text-dark">Saldo Tercatat</span>
-          <strong class="fs-6 tabular-nums" style="color:var(--adm-brand);"><?= format_rupiah(isset($kas_summary['saldo']) ? $kas_summary['saldo'] : 0) ?></strong>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-header d-flex justify-content-between align-items-center">
-        <h2 class="adm-card-title">Pengurus &amp; Marbot (<?= count($sdm_list) ?>)</h2>
+        <h2 class="adm-card-title"><i class="fa-solid fa-people-group text-primary"></i>Pengurus &amp; Marbot (<?= count($sdm_list) ?>)</h2>
         <a href="<?= site_url('admin/sdm?rumah_ibadah_id=' . (int)$record->id) ?>" class="small fw-semibold text-decoration-none">Kelola &rarr;</a>
       </div>
       <div class="card-body p-3 d-grid gap-2 small">
@@ -172,6 +183,42 @@
         <?php endforeach; endif; ?>
       </div>
     </div>
+    <?php endif; ?>
+
+    <div class="card mb-4">
+      <div class="card-header"><h2 class="h6 fw-bold mb-0">Titik Koordinat</h2></div>
+      <div class="card-body">
+        <?php if ($record->latitude && $record->longitude): ?>
+          <div id="mapAdminDetail" style="height:260px;border-radius:10px;border:1px solid var(--adm-border);"></div>
+          <div class="small text-muted mt-2 font-monospace"><?= e($record->latitude) ?>, <?= e($record->longitude) ?></div>
+        <?php else: ?>
+          <div class="small text-muted">Koordinat belum diisi.</div>
+        <?php endif; ?>
+      </div>
+    </div>
+
+    <?php if (!empty($can_sens)): ?>
+    <div class="card mb-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h2 class="adm-card-title"><i class="fa-solid fa-wallet text-success"></i>Buku Kas <?= e($record->jenis) ?></h2>
+        <a href="<?= site_url('admin/kas?rumah_ibadah_id=' . (int)$record->id) ?>" class="btn <?= $is_masjid ? 'btn-adm-primary' : 'btn-adm-ghost' ?> btn-sm"><?= $is_masjid ? 'Kelola Kas' : 'Lihat Kas' ?></a>
+      </div>
+      <div class="card-body small d-grid gap-2">
+        <div class="d-flex justify-content-between align-items-center p-2 px-3 rounded-3" style="background:#ecfdf5; border:1px solid #a7f3d0;">
+          <span class="fw-semibold text-success">Total Pemasukan</span>
+          <strong class="text-success tabular-nums"><?= format_rupiah(isset($kas_summary['total_masuk']) ? $kas_summary['total_masuk'] : 0) ?></strong>
+        </div>
+        <div class="d-flex justify-content-between align-items-center p-2 px-3 rounded-3" style="background:#fef2f2; border:1px solid #fecaca;">
+          <span class="fw-semibold text-danger">Total Pengeluaran</span>
+          <strong class="text-danger tabular-nums"><?= format_rupiah(isset($kas_summary['total_keluar']) ? $kas_summary['total_keluar'] : 0) ?></strong>
+        </div>
+        <div class="d-flex justify-content-between align-items-center p-2 px-3 rounded-3" style="background:#f0f9ff; border:1px solid #bae6fd;">
+          <span class="fw-bold" style="color:#0369a1;">Saldo Kas Tercatat</span>
+          <strong class="fs-6 tabular-nums" style="color:#0369a1;"><?= format_rupiah(isset($kas_summary['saldo']) ? $kas_summary['saldo'] : 0) ?></strong>
+        </div>
+      </div>
+    </div>
+    <?php endif; ?>
   </div>
 </div>
 

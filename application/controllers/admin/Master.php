@@ -14,6 +14,7 @@ class Master extends Admin_Controller
     // ==================== MASTER WILAYAH ====================
     public function wilayah()
     {
+        $this->require_feature('master_wilayah');
         $tab = $this->input->get('tab', TRUE);
         if (!in_array($tab, array('kabupaten', 'kecamatan', 'kelurahan'), TRUE)) {
             $tab = 'kabupaten';
@@ -37,6 +38,7 @@ class Master extends Admin_Controller
 
     public function save_kabupaten()
     {
+        $this->require_feature('master_wilayah');
         if ($this->input->method(TRUE) !== 'POST') { redirect('admin/master/wilayah'); return; }
         $id = (int)$this->input->post('id');
         $data = array(
@@ -58,6 +60,7 @@ class Master extends Admin_Controller
 
     public function delete_kabupaten($id)
     {
+        $this->require_feature('master_wilayah');
         if ($this->input->method(TRUE) === 'POST') {
             $res = $this->Wilayah_model->delete_kabupaten((int)$id);
             $this->session->set_flashdata($res['ok'] ? 'success' : 'error', $res['message']);
@@ -67,6 +70,7 @@ class Master extends Admin_Controller
 
     public function save_kecamatan()
     {
+        $this->require_feature('master_wilayah');
         if ($this->input->method(TRUE) !== 'POST') { redirect('admin/master/wilayah?tab=kecamatan'); return; }
         $id = (int)$this->input->post('id');
         $data = array(
@@ -88,6 +92,7 @@ class Master extends Admin_Controller
 
     public function delete_kecamatan($id)
     {
+        $this->require_feature('master_wilayah');
         if ($this->input->method(TRUE) === 'POST') {
             $res = $this->Wilayah_model->delete_kecamatan((int)$id);
             $this->session->set_flashdata($res['ok'] ? 'success' : 'error', $res['message']);
@@ -97,6 +102,7 @@ class Master extends Admin_Controller
 
     public function save_kelurahan()
     {
+        $this->require_feature('master_wilayah');
         if ($this->input->method(TRUE) !== 'POST') { redirect('admin/master/wilayah?tab=kelurahan'); return; }
         $id = (int)$this->input->post('id');
         $data = array(
@@ -116,6 +122,7 @@ class Master extends Admin_Controller
 
     public function delete_kelurahan($id)
     {
+        $this->require_feature('master_wilayah');
         if ($this->input->method(TRUE) === 'POST') {
             $res = $this->Wilayah_model->delete_kelurahan((int)$id);
             $this->session->set_flashdata($res['ok'] ? 'success' : 'error', $res['message']);
@@ -126,6 +133,7 @@ class Master extends Admin_Controller
     // ==================== MASTER TIPOLOGI ====================
     public function tipologi()
     {
+        $this->require_feature('master_tipologi');
         $data = array(
             'active_menu' => 'master_tipologi',
             'page_title'  => 'Master Tipologi',
@@ -136,6 +144,7 @@ class Master extends Admin_Controller
 
     public function save_tipologi()
     {
+        $this->require_feature('master_tipologi');
         if ($this->input->method(TRUE) !== 'POST') { redirect('admin/master/tipologi'); return; }
         $id = (int)$this->input->post('id');
         $data = array(
@@ -158,6 +167,7 @@ class Master extends Admin_Controller
 
     public function delete_tipologi($id)
     {
+        $this->require_feature('master_tipologi');
         if ($this->input->method(TRUE) === 'POST') {
             $res = $this->Master_model->delete_tipologi((int)$id);
             $this->session->set_flashdata($res['ok'] ? 'success' : 'error', $res['message']);
@@ -168,6 +178,7 @@ class Master extends Admin_Controller
     // ==================== MASTER FASILITAS ====================
     public function fasilitas()
     {
+        $this->require_feature('master_fasilitas');
         $data = array(
             'active_menu' => 'master_fasilitas',
             'page_title'  => 'Master Fasilitas',
@@ -178,6 +189,7 @@ class Master extends Admin_Controller
 
     public function save_fasilitas()
     {
+        $this->require_feature('master_fasilitas');
         if ($this->input->method(TRUE) !== 'POST') { redirect('admin/master/fasilitas'); return; }
         $id = (int)$this->input->post('id');
         $data = array(
@@ -197,6 +209,7 @@ class Master extends Admin_Controller
 
     public function delete_fasilitas($id)
     {
+        $this->require_feature('master_fasilitas');
         if ($this->input->method(TRUE) === 'POST') {
             $res = $this->Master_model->delete_fasilitas((int)$id);
             $this->session->set_flashdata($res['ok'] ? 'success' : 'error', $res['message']);
@@ -207,6 +220,7 @@ class Master extends Admin_Controller
     // ==================== MASTER STATUS TANAH ====================
     public function status_tanah()
     {
+        $this->require_feature('master_status_tanah');
         $data = array(
             'active_menu' => 'master_status_tanah',
             'page_title'  => 'Master Status Tanah',
@@ -217,6 +231,7 @@ class Master extends Admin_Controller
 
     public function save_status_tanah()
     {
+        $this->require_feature('master_status_tanah');
         if ($this->input->method(TRUE) !== 'POST') { redirect('admin/master/status-tanah'); return; }
         $id = (int)$this->input->post('id');
         $data = array(
@@ -234,6 +249,7 @@ class Master extends Admin_Controller
 
     public function delete_status_tanah($id)
     {
+        $this->require_feature('master_status_tanah');
         if ($this->input->method(TRUE) === 'POST') {
             $res = $this->Master_model->delete_status_tanah((int)$id);
             $this->session->set_flashdata($res['ok'] ? 'success' : 'error', $res['message']);

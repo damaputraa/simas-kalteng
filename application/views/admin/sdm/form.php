@@ -1,16 +1,19 @@
 <?php
-$is_super = ($current_user->role_slug === 'super_admin');
+$is_super = is_prov_admin($current_user->role_slug);
 $v = function($field, $default = '') use ($item) {
     $post = isset($_POST[$field]) ? $_POST[$field] : NULL;
     if ($post !== NULL) return $post;
     if ($item && isset($item->$field)) return $item->$field;
     return $default;
 };
+$cur_jabatan = $v('jabatan', 'Marbot / Kaum');
+$is_custom_jb = ($cur_jabatan === '__lainnya__') || ($cur_jabatan !== '' && !in_array($cur_jabatan, $jabatan_options, TRUE));
+$custom_jb_val = isset($_POST['jabatan_custom']) ? $_POST['jabatan_custom'] : ($is_custom_jb && $cur_jabatan !== '__lainnya__' ? $cur_jabatan : '');
 ?>
 <div class="adm-page-head">
   <div>
     <h1 class="adm-page-title"><?= $item ? 'Edit Pengurus / Marbot Masjid' : 'Tambah Pengurus / Imam / Marbot Masjid' ?></h1>
-    <p class="adm-page-sub">Lengkapi identitas diri, peran (termasuk Imam Tetap / Imam Pengganti), sertifikasi, dan foto personel masjid</p>
+    <p class="adm-page-sub">Lengkapi identitas diri, jabatan/peran (termasuk jabatan lain yang bisa diketik manual), sertifikasi, dan foto personel masjid.</p>
   </div>
   <div class="adm-page-actions">
     <a href="<?= site_url('admin/sdm') ?>" class="btn btn-adm-ghost btn-sm">&larr; Kembali ke Daftar</a>
@@ -34,11 +37,11 @@ $v = function($field, $default = '') use ($item) {
 
     <?php if ($is_super): ?>
       <div class="col-md-6">
-        <label class="form-label small fw-semibold">Masjid / Mushalla <span class="text-danger">*</span></label>
-        <select name="rumah_ibadah_id" class="form-select" required>
+        <label class="form-label small fw-semibold">Masjid / Mushalla (Ketik Manual) <span class="text-danger">*</span></label>
+        <select name="rumah_ibadah_id" class="form-select adm-select-search" data-search-placeholder="Ketik nama Masjid / Mushalla..." required>
           <option value="">-- Pilih Masjid/Mushalla --</option>
           <?php foreach ($masjids as $m): ?>
-            <option value="<?= (int)$m->id ?>" <?= ((int)$v('rumah_ibadah_id') === (int)$m->id) ? 'selected' : '' ?>><?= e($m->nama) ?> (<?= e($m->kabupaten_nama) ?>)</option>
+            <option value="<?= (int)$m->id ?>" <?= ((int)$v('rumah_ibadah_id') === (int)$m->id) ? 'selected' : '' ?>>[<?= e($m->jenis) ?>] <?= e($m->nama) ?> (<?= e($m->kabupaten_nama) ?>)</option>
           <?php endforeach; ?>
         </select>
       </div>
@@ -51,17 +54,21 @@ $v = function($field, $default = '') use ($item) {
 
     <div class="col-md-4">
       <label class="form-label small fw-semibold">Jabatan / Peran <span class="text-danger">*</span></label>
-      <select name="jabatan" class="form-select" required>
+      <select name="jabatan" id="sdmJabatanSelect" class="form-select" required>
         <?php foreach ($jabatan_options as $jb): ?>
-          <option value="<?= e($jb) ?>" <?= ($v('jabatan', 'Marbot / Kaum') === $jb) ? 'selected' : '' ?>><?= e($jb) ?></option>
+          <option value="<?= e($jb) ?>" <?= (!$is_custom_jb && $cur_jabatan === $jb) ? 'selected' : '' ?>><?= e($jb) ?></option>
         <?php endforeach; ?>
+        <option value="__lainnya__" <?= $is_custom_jb ? 'selected' : '' ?>>+ Jabatan / Peran Lain (Ketik Manual)</option>
       </select>
+      <div id="wrapSdmJabatanCustom" class="mt-2 <?= $is_custom_jb ? '' : 'd-none' ?>">
+        <input type="text" name="jabatan_custom" id="sdmJabatanCustom" class="form-control form-control-sm" maxlength="100" value="<?= e($custom_jb_val) ?>" placeholder="Ketik jabatan/peran lain (mis: Bidang Humas, Keamanan, Penjaga Parkir...)" <?= $is_custom_jb ? 'required' : '' ?>>
+      </div>
     </div>
 
     <div class="col-md-4">
       <label class="form-label small fw-semibold">NIK (16 Digit — Terlindungi)</label>
       <input type="text" name="nik" class="form-control font-monospace" value="<?= e($v('nik')) ?>" maxlength="20" placeholder="6271xxxxxxxxxxxx">
-      <div class="form-text">NIK hanya terlihat oleh Super Admin PW DMI &amp; Admin Masjid pemilik.</div>
+      <div class="form-text">NIK hanya terlihat oleh Admin Prov. (PW DMI) &amp; Admin Masjid pemilik.</div>
     </div>
 
     <div class="col-md-4">
@@ -128,3 +135,17 @@ $v = function($field, $default = '') use ($item) {
   </form>
   </div>
 </div>
+
+<?php
+$page_script = '<script>
+$(function() {
+  $("#sdmJabatanSelect").on("change", function() {
+    var isOther = ($(this).val() === "__lainnya__");
+    $("#wrapSdmJabatanCustom").toggleClass("d-none", !isOther);
+    $("#sdmJabatanCustom").prop("required", isOther);
+    if (isOther) $("#sdmJabatanCustom").trigger("focus");
+  });
+});
+</script>';
+$this->load->vars(array('page_script' => $page_script));
+?>

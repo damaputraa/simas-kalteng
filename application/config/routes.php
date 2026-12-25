@@ -47,23 +47,33 @@ $route['api/tipologi']                  = 'api/tipologi';
 $route['api/rumah-ibadah/datatables']   = 'api/rumah_ibadah_datatables';
 $route['api/peta/markers']              = 'api/peta_markers';
 $route['api/statistik/drilldown/(:num)'] = 'api/statistik_drilldown/$1';
+$route['api/geocode']                   = 'api/geocode';
+$route['api/jadwal-sholat']             = 'api/jadwal_sholat';
 
-// Auth Routes
+// Auth Routes & Undangan Khusus Pembuatan Akun Pengurus Masjid
 $route['login']                         = 'auth/login';
 $route['auth/login']                    = 'auth/login';
 $route['auth/logout']                   = 'auth/logout';
+$route['daftar-akun/(:any)']            = 'auth/daftar_akun/$1';
 
 // ============================================================================
-// ADMIN PANEL ROUTES (3-Role RBAC: Super Admin, PD DMI Kab/Kota, Admin Masjid)
+// ADMIN PANEL ROUTES (4-Role RBAC: Dewaman, Admin Prov. PW DMI, PD DMI Kab/Kota, Admin Masjid)
 // ============================================================================
 $route['admin']                                = 'admin/dashboard/index';
 $route['admin/dashboard']                      = 'admin/dashboard/index';
 $route['admin/quick-search']                   = 'admin/dashboard/quick_search';
 
+// Kontrol Menu & Fitur Khusus Dewaman (Master Admin di atas Admin Prov.)
+$route['admin/fitur-akses']                    = 'admin/fitur/index';
+$route['admin/fitur-akses/simpan']             = 'admin/fitur/simpan';
+$route['admin/fitur-akses/reset-data']         = 'admin/fitur/reset_data';
+
 // Manajemen Masjid & Mushalla (Super Admin: full; Admin Masjid: masjid sendiri; PD DMI: ringkasan agregat)
 $route['admin/masjid-saya']                    = 'admin/rumah_ibadah/masjid_saya';
 $route['admin/rumah-ibadah']                   = 'admin/rumah_ibadah/index';
 $route['admin/rumah-ibadah/datatables']        = 'admin/rumah_ibadah/datatables';
+$route['admin/rumah-ibadah/template-excel']    = 'admin/rumah_ibadah/template_excel';
+$route['admin/rumah-ibadah/import-excel']      = 'admin/rumah_ibadah/import_excel';
 $route['admin/rumah-ibadah/tambah']            = 'admin/rumah_ibadah/create';
 $route['admin/rumah-ibadah/edit/(:num)']       = 'admin/rumah_ibadah/edit/$1';
 $route['admin/rumah-ibadah/detail/(:num)']     = 'admin/rumah_ibadah/detail/$1';
@@ -101,15 +111,24 @@ $route['admin/pengumuman/baca/(:num)']         = 'admin/pengumuman/baca/$1';
 $route['admin/pengumuman/hapus/(:num)']        = 'admin/pengumuman/hapus/$1';
 $route['admin/pengumuman/lampiran/(:num)']     = 'admin/pengumuman/lampiran/$1';
 
-// Pengajuan Online, Berkas & LPJ (Berjenjang: Masjid -> PD DMI Kab/Kota -> PW DMI Provinsi)
-$route['admin/pengajuan']                      = 'admin/pengajuan/index';
-$route['admin/pengajuan/tambah']               = 'admin/pengajuan/tambah';
-$route['admin/pengajuan/tinjau/(:num)']        = 'admin/pengajuan/tinjau/$1';
+// Pengajuan Online, Berkas, Template Google Drive & LPJ (Berjenjang: Masjid -> PD DMI Kab/Kota -> PW DMI Provinsi)
+$route['admin/pengajuan']                           = 'admin/pengajuan/index';
+$route['admin/pengajuan/tambah']                    = 'admin/pengajuan/tambah';
+$route['admin/pengajuan/tinjau/(:num)']             = 'admin/pengajuan/tinjau/$1';
 $route['admin/pengajuan/verifikasi-kabkota/(:num)'] = 'admin/pengajuan/verifikasi_kabkota/$1';
-$route['admin/pengajuan/proses/(:num)']        = 'admin/pengajuan/proses/$1';
-$route['admin/pengajuan/lpj/(:num)']           = 'admin/pengajuan/lpj/$1';
-$route['admin/pengajuan/berkas/(:num)']        = 'admin/pengajuan/download_berkas/$1';
-$route['admin/pengajuan/file/(:num)/(:any)']   = 'admin/pengajuan/download_file/$1/$2';
+$route['admin/pengajuan/proses/(:num)']             = 'admin/pengajuan/proses/$1';
+$route['admin/pengajuan/revisi-kirim/(:num)']       = 'admin/pengajuan/revisi_kirim/$1';
+$route['admin/pengajuan/lpj/(:num)']                = 'admin/pengajuan/lpj/$1';
+$route['admin/pengajuan/berkas/(:num)']             = 'admin/pengajuan/download_berkas/$1';
+$route['admin/pengajuan/file/(:num)/(:any)']        = 'admin/pengajuan/download_file/$1/$2';
+$route['admin/pengajuan/format-dokumen']            = 'admin/pengajuan/format_dokumen';
+$route['admin/pengajuan/template-simpan']           = 'admin/pengajuan/template_simpan';
+$route['admin/pengajuan/template-hapus/(:num)']     = 'admin/pengajuan/template_hapus/$1';
+
+// Link & Instruksi Khusus Pembuatan Akun Pengurus Masjid (PD DMI Kab/Kota & Admin Prov.)
+$route['admin/undangan-akun']                       = 'admin/undangan_akun/index';
+$route['admin/undangan-akun/buat']                  = 'admin/undangan_akun/buat';
+$route['admin/undangan-akun/cabut/(:num)']          = 'admin/undangan_akun/cabut/$1';
 
 // Tayangan DMI Prov Kalteng (YouTube - Super Admin)
 $route['admin/program']                        = 'admin/program/index';
@@ -162,6 +181,7 @@ $route['admin/users/tambah']                   = 'admin/users/create';
 $route['admin/users/edit/(:num)']              = 'admin/users/edit/$1';
 $route['admin/users/hapus/(:num)']             = 'admin/users/delete/$1';
 $route['admin/users/toggle/(:num)']            = 'admin/users/toggle/$1';
+$route['admin/users/masjid-info/(:num)']       = 'admin/users/masjid_info/$1';
 $route['admin/audit']                          = 'admin/audit/index';
 
 // Laporan (Super Admin: lengkap; PD DMI Kab/Kota: rekap statistik agregat saja)

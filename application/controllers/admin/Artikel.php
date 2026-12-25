@@ -7,15 +7,27 @@ class Artikel extends Admin_Controller
     {
         parent::__construct();
         $this->require_roles('super_admin');
+        $this->require_feature('artikel');
         $this->load->model('Konten_model');
     }
 
     public function index()
     {
+        $status   = trim((string)$this->input->get('status', TRUE));
+        if (!in_array($status, array('published', 'draft'), TRUE)) {
+            $status = '';
+        }
+        $kategori = trim((string)$this->input->get('kategori', TRUE));
+        $q        = trim((string)$this->input->get('q', TRUE));
+        $filters  = array('status' => $status, 'kategori' => $kategori, 'q' => $q);
+
         $this->render_admin('admin/artikel/index', array(
             'active_menu' => 'artikel',
             'page_title'  => 'Kelola Info Terkini / Berita',
-            'items'       => $this->Konten_model->berita_admin_list()
+            'items'       => $this->Konten_model->berita_admin_list($filters),
+            'counts'      => $this->Konten_model->berita_admin_counts(),
+            'categories'  => $this->Konten_model->berita_all_categories(),
+            'filters'     => $filters
         ));
     }
 

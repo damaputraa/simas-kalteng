@@ -2,7 +2,8 @@
 defined('BASEPATH') OR exit('No direct script access allowed');
 
 /**
- * Halaman Publik Pengajuan Online & Kirim Berkas ke PW DMI Prov Kalteng
+ * Halaman Publik Pendaftaran Masjid / Mushalla ke PW DMI Prov Kalteng
+ * (Nonaktif secara default pada portal publik; dapat diaktifkan oleh Dewaman bila diperlukan)
  */
 class Pengajuan extends Public_Controller
 {
@@ -15,8 +16,22 @@ class Pengajuan extends Public_Controller
         $this->load->library('Safe_upload');
     }
 
+    private function _require_public_pendaftaran()
+    {
+        if (!$this->Feature_model->is_enabled('public', 'public_pendaftaran_masjid')) {
+            $this->session->set_flashdata(
+                'info',
+                'Pendaftaran Masjid/Mushalla dan pengajuan berkas tidak dibuka pada portal publik. Silakan masuk melalui Panel Admin (PD DMI Kab/Kota atau Admin Masjid).'
+            );
+            redirect('auth/login');
+            exit;
+        }
+    }
+
     public function index()
     {
+        $this->_require_public_pendaftaran();
+
         $errors = array();
         $old    = array();
         $tiket  = NULL;
@@ -24,27 +39,29 @@ class Pengajuan extends Public_Controller
         if ($this->input->method(TRUE) === 'POST') {
             $old = $this->input->post(NULL, FALSE);
 
-            $kategori   = trim((string)$this->input->post('kategori'));
-            $judul      = trim((string)$this->input->post('judul'));
+            $kategori   = 'Pendaftaran Masjid / Mushalla';
             $nama_msj   = trim((string)$this->input->post('nama_masjid'));
             $jenis_ri   = $this->input->post('jenis_rumah_ibadah') === 'Mushalla' ? 'Mushalla' : 'Masjid';
+            $judul      = trim((string)$this->input->post('judul'));
+            if ($judul === '' && $nama_msj !== '') {
+                $judul = 'Pendaftaran ' . $jenis_ri . ' ' . $nama_msj;
+            }
             $kab_id     = (int)$this->input->post('kabupaten_kota_id');
             $kec_id     = (int)$this->input->post('kecamatan_id');
             $kel_id     = (int)$this->input->post('kelurahan_id');
             $alamat     = trim((string)$this->input->post('alamat'));
             $uraian     = trim((string)$this->input->post('uraian'));
-            $nominal    = (float)preg_replace('/[^\d.]/', '', (string)$this->input->post('nominal_diajukan'));
+            $nominal    = 0;
             $pemohon    = trim((string)$this->input->post('pemohon_nama'));
             $hp         = trim((string)$this->input->post('pemohon_hp'));
             $email      = trim((string)$this->input->post('pemohon_email'));
-            $masjid_id  = (int)$this->input->post('rumah_ibadah_id');
+            $masjid_id  = 0;
 
-            if ($kategori === '') $errors[] = 'Kategori pengajuan wajib dipilih.';
-            if (mb_strlen($judul) < 5 || mb_strlen($judul) > 200) $errors[] = 'Judul pengajuan wajib diisi (5-200 karakter).';
+            if (mb_strlen($judul) < 5 || mb_strlen($judul) > 200) $errors[] = 'Judul / keterangan pendaftaran wajib diisi (5-200 karakter).';
             if (mb_strlen($nama_msj) < 3 || mb_strlen($nama_msj) > 180) $errors[] = 'Nama Masjid/Mushalla wajib diisi.';
             if ($kab_id <= 0) $errors[] = 'Kabupaten/Kota wajib dipilih.';
-            if (mb_strlen($uraian) < 15 || mb_strlen($uraian) > 3000) $errors[] = 'Uraian pengajuan wajib diisi (15-3000 karakter).';
-            if (mb_strlen($pemohon) < 3 || mb_strlen($pemohon) > 120) $errors[] = 'Nama pemohon wajib diisi.';
+            if (mb_strlen($uraian) < 15 || mb_strlen($uraian) > 3000) $errors[] = 'Uraian profil singkat Masjid/Mushalla wajib diisi (15-3000 karakter).';
+            if (mb_strlen($pemohon) < 3 || mb_strlen($pemohon) > 120) $errors[] = 'Nama pengurus / pendaftar wajib diisi.';
             if (!preg_match('/^[0-9+\-\s]{8,25}$/', $hp)) $errors[] = 'Nomor HP/WhatsApp tidak valid.';
             if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) $errors[] = 'Format email tidak valid.';
 
@@ -117,10 +134,8 @@ class Pengajuan extends Public_Controller
 
         $this->render('public/pengajuan_form', array(
             'active_menu' => 'pengajuan',
-            'page_title'  => 'Pengajuan & Kirim Berkas Online - PW DMI Prov Kalteng',
-            'categories'  => Pengajuan_model::kategori_options(),
+            'page_title'  => 'Pendaftaran Masjid / Mushalla - PW DMI Prov Kalteng',
             'kabupatens'  => $this->Wilayah_model->get_all_kabupaten(),
-            'masjids'     => $this->Rumah_ibadah_model->get_dropdown_list(),
             'errors'      => $errors,
             'old'         => $old,
             'tiket'       => $tiket
@@ -129,6 +144,8 @@ class Pengajuan extends Public_Controller
 
     public function cek_status()
     {
+        $this->_require_public_pendaftaran();
+
         $kode = strtoupper(trim((string)$this->input->get('kode', TRUE)));
         $hasil = NULL;
         if ($kode !== '' && preg_match('/^[A-Z0-9\-]{6,24}$/', $kode)) {
@@ -137,7 +154,7 @@ class Pengajuan extends Public_Controller
 
         $this->render('public/pengajuan_cek', array(
             'active_menu' => 'pengajuan',
-            'page_title'  => 'Cek Status Pengajuan - PW DMI Prov Kalteng',
+            'page_title'  => 'Cek Status Pendaftaran Masjid / Mushalla - PW DMI Prov Kalteng',
             'kode'        => $kode,
             'hasil'       => $hasil
         ));

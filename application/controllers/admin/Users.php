@@ -7,10 +7,42 @@ class Users extends Admin_Controller
     {
         parent::__construct();
         $this->require_roles('super_admin');
+        $this->require_feature('users');
         $this->load->model('User_model');
         $this->load->model('Wilayah_model');
         $this->load->model('Master_model');
         $this->load->model('Rumah_ibadah_model');
+        $this->load->model('Sdm_model');
+    }
+
+    public static function jabatan_options()
+    {
+        return array(
+            'Ketua Masjid / Takmir',
+            'Sekretaris Masjid',
+            'Bendahara Masjid',
+            'Pengurus Masjid',
+            'Imam Tetap',
+            'Imam Pengganti',
+            'Khatib',
+            'Muadzin',
+            'Marbot / Kaum',
+            'Guru Mengaji / TPQ',
+            'Remaja Masjid',
+            'Admin PD DMI Kab/Kota',
+            'Sekretariat PW DMI Prov Kalteng'
+        );
+    }
+
+    private function _visible_roles()
+    {
+        $all = $this->Master_model->get_roles();
+        if ($this->current_user->role_slug === 'dewaman') {
+            return $all;
+        }
+        return array_values(array_filter($all, function ($r) {
+            return $r->slug !== 'dewaman';
+        }));
     }
 
     public function index()
@@ -21,12 +53,19 @@ class Users extends Admin_Controller
             'q'                 => trim((string)$this->input->get('q', TRUE))
         );
 
+        $users = $this->User_model->get_all($filters);
+        if ($this->current_user->role_slug !== 'dewaman') {
+            $users = array_values(array_filter($users, function ($u) {
+                return $u->role_slug !== 'dewaman';
+            }));
+        }
+
         $this->render_admin('admin/users/index', array(
             'active_menu' => 'users',
             'page_title'  => 'Manajemen Pengguna',
             'filters'     => $filters,
-            'users'       => $this->User_model->get_all($filters),
-            'roles'       => $this->Master_model->get_roles(),
+            'users'       => $users,
+            'roles'       => $this->_visible_roles(),
             'kabupatens'  => $this->Wilayah_model->get_all_kabupaten()
         ));
     }
@@ -40,12 +79,62 @@ class Users extends Admin_Controller
     {
         $user = $this->User_model->get_by_id((int)$id);
         if (!$user) { show_404(); return; }
+        if ($user->role_slug === 'dewaman' && $this->current_user->role_slug !== 'dewaman') {
+            show_error('Akses Ditolak (403). Akun Dewaman hanya dapat dikelola oleh Dewaman.', 403);
+            return;
+        }
         $this->_handle_form($user);
+    }
+
+    /**
+     * Endpoint JSON untuk sinkronisasi otomatis penambahan akun pengurus dengan data Masjid & SDM Masjid
+     */
+    public function masjid_info($masjid_id)
+    {
+        $msj = $this->Rumah_ibadah_model->get_detail((int)$masjid_id, FALSE);
+        if (!$msj) {
+            return $this->output->set_content_type('application/json', 'utf-8')->set_output(json_encode(array('ok' => FALSE)));
+        }
+        $sdm = $this->Sdm_model->get_by_masjid((int)$msj->id, TRUE);
+        $sdm_arr = array();
+        foreach ($sdm as $s) {
+            $sdm_arr[] = array(
+                'id'           => (int)$s->id,
+                'nama_lengkap' => $s->nama_lengkap,
+                'jabatan'      => $s->jabatan,
+                'no_hp'        => $s->no_hp ?: ''
+            );
+        }
+        $existing = $this->db->select('username, nama_lengkap')
+            ->from('users')->where('rumah_ibadah_id', (int)$msj->id)->get()->result();
+
+        $slug_short = preg_replace('/[^a-z0-9]+/', '_', strtolower($msj->slug));
+        $slug_short = trim(substr($slug_short, 0, 22), '_');
+
+        return $this->output->set_content_type('application/json', 'utf-8')->set_output(json_encode(array(
+            'ok' => TRUE,
+            'masjid' => array(
+                'id'                => (int)$msj->id,
+                'nama'              => $msj->nama,
+                'jenis'             => $msj->jenis,
+                'kode_registrasi'   => $msj->kode_registrasi,
+                'kabupaten_nama'    => $msj->kabupaten_nama,
+                'kecamatan_nama'    => $msj->kecamatan_nama,
+                'nama_ketua_takmir' => $msj->nama_ketua_takmir ?: '',
+                'no_telp'           => $msj->no_telp ?: '',
+                'email'             => $msj->email ?: '',
+                'suggested_user'    => 'dkm_' . ($slug_short ?: (int)$msj->id)
+            ),
+            'sdm'            => $sdm_arr,
+            'existing_users' => $existing
+        )));
     }
 
     private function _handle_form($user = NULL)
     {
         $is_edit = ($user !== NULL);
+        $is_dewa = ($this->current_user->role_slug === 'dewaman');
+        $pre_mid = !$is_edit ? (int)$this->input->get('rumah_ibadah_id') : 0;
         $errors  = array();
 
         if ($this->input->method(TRUE) === 'POST') {
@@ -65,6 +154,9 @@ class Users extends Admin_Controller
             $masjid_id = (int)$this->input->post('rumah_ibadah_id');
             $password  = (string)$this->input->post('password');
 
+            $role_row = $this->db->get_where('roles', array('id' => $role_id))->row();
+            $role_slug = $role_row ? $role_row->slug : '';
+
             if ($this->User_model->username_exists($username, $is_edit ? $user->id : NULL)) {
                 $errors[] = 'Username sudah digunakan.';
             }
@@ -72,13 +164,19 @@ class Users extends Admin_Controller
                 $errors[] = 'Email sudah digunakan.';
             }
 
-            if ($role_id === 1) {
+            if ($role_slug === 'dewaman') {
+                if (!$is_dewa) {
+                    $errors[] = 'Hanya Dewaman yang dapat menetapkan peran Dewaman.';
+                }
                 $kab_id    = NULL;
                 $masjid_id = NULL;
-            } elseif ($role_id === 2) {
+            } elseif ($role_slug === 'super_admin') {
+                $kab_id    = NULL;
+                $masjid_id = NULL;
+            } elseif ($role_slug === 'admin_kabkota') {
                 if ($kab_id <= 0) $errors[] = 'Admin Kab/Kota (PD DMI) wajib memilih Kabupaten/Kota.';
                 $masjid_id = NULL;
-            } elseif ($role_id === 3) {
+            } elseif ($role_slug === 'admin_masjid') {
                 if ($masjid_id <= 0) {
                     $errors[] = 'Admin Masjid (DKM/Takmir) wajib memilih Masjid/Mushalla yang dikelola.';
                 } else {
@@ -86,8 +184,18 @@ class Users extends Admin_Controller
                     if (!$msj) {
                         $errors[] = 'Data Masjid/Mushalla tidak ditemukan.';
                     } else {
-                        $kab_id = (int)$msj->kabupaten_kota_id;
-                        $kec_id = (int)$msj->kecamatan_id;
+                        // Batas ketat: 1 Masjid/Mushalla maksimal 1 akun Admin Pengurus Masjid
+                        $this->db->from('users')->where('rumah_ibadah_id', $masjid_id)->where('role_id', 3);
+                        if ($is_edit) {
+                            $this->db->where('id !=', (int)$user->id);
+                        }
+                        $existing_adm = $this->db->get()->row();
+                        if ($existing_adm) {
+                            $errors[] = 'Masjid/Mushalla "' . $msj->nama . '" sudah memiliki 1 akun Admin Masjid (' . $existing_adm->username . '). Setiap Masjid/Mushalla hanya diperbolehkan memiliki 1 akun pengurus.';
+                        } else {
+                            $kab_id = (int)$msj->kabupaten_kota_id;
+                            $kec_id = (int)$msj->kecamatan_id;
+                        }
                     }
                 }
             } else {
@@ -96,6 +204,16 @@ class Users extends Admin_Controller
 
             if ((!$is_edit || $password !== '') && ($pw_err = strong_password_error($password)) !== NULL) {
                 $errors[] = $pw_err;
+            }
+
+            // Resolusi jabatan dari dropdown atau input manual "Lainnya"
+            $jab_sel = trim((string)$this->input->post('jabatan_select', TRUE));
+            if ($jab_sel === '__lainnya__') {
+                $jab_final = trim((string)$this->input->post('jabatan_custom', TRUE));
+            } elseif ($jab_sel !== '') {
+                $jab_final = $jab_sel;
+            } else {
+                $jab_final = trim((string)$this->input->post('jabatan', TRUE));
             }
 
             if ($this->form_validation->run() && empty($errors)) {
@@ -108,7 +226,7 @@ class Users extends Admin_Controller
                     'username'          => $username,
                     'email'             => $email,
                     'no_hp'             => trim((string)$this->input->post('no_hp', TRUE)) ?: NULL,
-                    'jabatan'           => trim((string)$this->input->post('jabatan', TRUE)) ?: NULL,
+                    'jabatan'           => $jab_final !== '' ? mb_substr($jab_final, 0, 120) : NULL,
                     'is_active'         => $this->input->post('is_active') ? 1 : 0
                 );
                 if ($password !== '') {
@@ -131,15 +249,28 @@ class Users extends Admin_Controller
             }
         }
 
+        // Daftar Masjid yang sudah memiliki 1 akun Admin Masjid (kecuali milik user yang sedang diedit)
+        $taken_map = array();
+        $this->db->select('rumah_ibadah_id, username')->from('users')->where('role_id', 3)->where('rumah_ibadah_id IS NOT NULL', NULL, FALSE);
+        if ($is_edit) {
+            $this->db->where('id !=', (int)$user->id);
+        }
+        foreach ($this->db->get()->result() as $tr) {
+            $taken_map[(int)$tr->rumah_ibadah_id] = $tr->username;
+        }
+
         $this->render_admin('admin/users/form', array(
-            'active_menu' => 'users',
-            'page_title'  => ($is_edit ? 'Edit ' : 'Tambah ') . 'Pengguna',
-            'is_edit'     => $is_edit,
-            'user_item'   => $user,
-            'errors'      => $errors,
-            'roles'       => $this->Master_model->get_roles(),
-            'kabupatens'  => $this->Wilayah_model->get_all_kabupaten(),
-            'masjids'     => $this->Rumah_ibadah_model->get_dropdown_list()
+            'active_menu'     => 'users',
+            'page_title'      => ($is_edit ? 'Edit ' : 'Tambah ') . 'Pengguna',
+            'is_edit'         => $is_edit,
+            'user_item'       => $user,
+            'pre_mid'         => $pre_mid,
+            'errors'          => $errors,
+            'roles'           => $this->_visible_roles(),
+            'kabupatens'      => $this->Wilayah_model->get_all_kabupaten(),
+            'masjids'         => $this->Rumah_ibadah_model->get_dropdown_list(),
+            'taken_masjids'   => $taken_map,
+            'jabatan_options' => self::jabatan_options()
         ));
     }
 
@@ -153,6 +284,11 @@ class Users extends Admin_Controller
         }
         $user = $this->User_model->get_by_id((int)$id);
         if ($user) {
+            if ($user->role_slug === 'dewaman' && $this->current_user->role_slug !== 'dewaman') {
+                $this->session->set_flashdata('error', 'Akun Dewaman tidak dapat diubah.');
+                redirect('admin/users');
+                return;
+            }
             $new_state = ((int)$user->is_active === 1) ? 0 : 1;
             $this->User_model->update((int)$id, array('is_active' => $new_state));
             $this->audit('user_toggle', 'Ubah status user #' . (int)$id . ' (' . $user->username . ') => ' . $new_state);
@@ -171,6 +307,11 @@ class Users extends Admin_Controller
         }
         $user = $this->User_model->get_by_id((int)$id);
         if ($user) {
+            if ($user->role_slug === 'dewaman' && $this->current_user->role_slug !== 'dewaman') {
+                $this->session->set_flashdata('error', 'Akun Dewaman tidak dapat dihapus.');
+                redirect('admin/users');
+                return;
+            }
             $this->User_model->delete((int)$id);
             $this->audit('user_hapus', 'Hapus user #' . (int)$id . ' (' . $user->username . ')');
             $this->session->set_flashdata('success', 'Pengguna "' . $user->nama_lengkap . '" berhasil dihapus.');

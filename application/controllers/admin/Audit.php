@@ -7,6 +7,7 @@ class Audit extends Admin_Controller
     {
         parent::__construct();
         $this->require_roles('super_admin');
+        $this->require_feature('audit');
         $this->load->model('Konten_model');
     }
 

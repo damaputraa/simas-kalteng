@@ -13,6 +13,7 @@ class Kas extends Admin_Controller
     {
         parent::__construct();
         $this->require_roles(array('super_admin', 'admin_masjid'));
+        $this->require_feature('kas');
         $this->load->model('Kas_model');
         $this->load->model('Rumah_ibadah_model');
     }
@@ -20,26 +21,37 @@ class Kas extends Admin_Controller
     public function index()
     {
         $scope    = $this->get_scope();
-        $is_super = ($this->current_user->role_slug === 'super_admin');
+        $is_super = is_prov_admin($this->current_user->role_slug);
         $mid      = $is_super
             ? (int)$this->input->get('rumah_ibadah_id')
             : (int)$this->current_user->rumah_ibadah_id;
 
-        // Super Admin: bila belum memilih masjid/mushalla, tampilkan rekap kas masing-masing masjid & mushalla
+        // Admin Prov. / Dewaman: bila belum memilih masjid/mushalla, tampilkan rekap kas per unit + filter dinamis
         if ($is_super && $mid <= 0) {
             $jenis_filter = trim((string)$this->input->get('jenis', TRUE));
             if (!in_array($jenis_filter, array('Masjid', 'Mushalla'), TRUE)) {
                 $jenis_filter = '';
             }
-            $rows = $this->Kas_model->summary_per_masjid($scope, $jenis_filter);
-            $global_summary = $this->Kas_model->get_summary(NULL);
+            $rows           = $this->Kas_model->summary_per_masjid($scope, $jenis_filter);
+            $active_summary = $this->Kas_model->get_summary(NULL, $jenis_filter);
+            $sum_all        = $this->Kas_model->get_summary(NULL, '');
+            $sum_masjid     = $this->Kas_model->get_summary(NULL, 'Masjid');
+            $sum_mushalla   = $this->Kas_model->get_summary(NULL, 'Mushalla');
+
+            $cnt_masjid   = (int)$this->db->where('jenis', 'Masjid')->count_all_results('rumah_ibadah');
+            $cnt_mushalla = (int)$this->db->where('jenis', 'Mushalla')->count_all_results('rumah_ibadah');
 
             $this->render_admin('admin/kas/overview', array(
-                'active_menu'    => 'kas',
-                'page_title'     => 'Kas Keuangan per Masjid & Mushalla',
-                'rows'           => $rows,
-                'jenis_filter'   => $jenis_filter,
-                'global_summary' => $global_summary
+                'active_menu'      => 'kas',
+                'page_title'       => 'Kas Keuangan per Masjid & Mushalla',
+                'rows'             => $rows,
+                'jenis_filter'     => $jenis_filter,
+                'global_summary'   => $active_summary,
+                'summary_all'      => $sum_all,
+                'summary_masjid'   => $sum_masjid,
+                'summary_mushalla' => $sum_mushalla,
+                'cnt_masjid'       => $cnt_masjid,
+                'cnt_mushalla'     => $cnt_mushalla
             ));
             return;
         }
@@ -72,12 +84,15 @@ class Kas extends Admin_Controller
     public function simpan()
     {
         if ($this->input->method(TRUE) !== 'POST') { redirect('admin/kas'); return; }
-        $is_super = ($this->current_user->role_slug === 'super_admin');
-        $mid = $is_super
-            ? (int)$this->input->post('rumah_ibadah_id')
-            : (int)$this->current_user->rumah_ibadah_id;
-
-        $back_url = ($is_super && $mid > 0) ? ('admin/kas?rumah_ibadah_id=' . $mid) : 'admin/kas';
+        // Admin Prov. (PW DMI) & Dewaman hanya boleh MELIHAT kas masjid, tidak boleh mengubah nominal/transaksi
+        if ($this->current_user->role_slug !== 'admin_masjid') {
+            $mid_back = (int)$this->input->post('rumah_ibadah_id');
+            $this->session->set_flashdata('error', 'Admin Prov. (PW DMI) hanya memiliki akses lihat (read-only) untuk Buku Kas Masjid.');
+            redirect($mid_back > 0 ? ('admin/kas?rumah_ibadah_id=' . $mid_back) : 'admin/kas');
+            return;
+        }
+        $mid = (int)$this->current_user->rumah_ibadah_id;
+        $back_url = 'admin/kas';
 
         $tanggal  = trim((string)$this->input->post('tanggal', TRUE));
         $jenis    = ($this->input->post('jenis') === 'pengeluaran') ? 'pengeluaran' : 'pemasukan';
@@ -123,22 +138,23 @@ class Kas extends Admin_Controller
     public function hapus($id)
     {
         if ($this->input->method(TRUE) !== 'POST') { redirect('admin/kas'); return; }
+        if ($this->current_user->role_slug !== 'admin_masjid') {
+            $this->session->set_flashdata('error', 'Admin Prov. (PW DMI) hanya memiliki akses lihat (read-only) untuk Buku Kas Masjid.');
+            redirect('admin/kas');
+            return;
+        }
         $row = $this->Kas_model->get_by_id((int)$id);
         $this->assert_record_in_scope($row, TRUE);
-        $mid = (int)$row->rumah_ibadah_id;
 
         $this->Kas_model->delete((int)$id);
         $this->audit('kas_hapus', 'Hapus transaksi kas #' . (int)$id);
         $this->session->set_flashdata('success', 'Transaksi kas berhasil dihapus.');
-
-        $back_url = ($this->current_user->role_slug === 'super_admin' && $mid > 0)
-            ? ('admin/kas?rumah_ibadah_id=' . $mid)
-            : 'admin/kas';
-        redirect($back_url);
+        redirect('admin/kas');
     }
 
     public function export_excel()
     {
+        $this->require_feature('kas_export_excel');
         $scope = $this->get_scope();
         $mid = ($this->current_user->role_slug === 'admin_masjid')
             ? (int)$this->current_user->rumah_ibadah_id

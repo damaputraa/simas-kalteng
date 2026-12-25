@@ -1696,3 +1696,407 @@ body.adm-sidebar-collapsed .adm-sidebar-desktop .adm-nav-link.active::before {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* ============================================================================
+   Notification Danger Badge, Full-Color Stat Cards, Pengumuman Colors &
+   Searchable Combobox (Revisi 2026)
+   ============================================================================ */
+.adm-nav-badge.danger {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #b91c1c;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.18);
+}
+
+/* Full-Color KPI Stat Cards (Kas Masjid & Mushalla + Buku Kas) */
+.adm-stat-card.adm-stat-full {
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.22);
+}
+
+.adm-stat-card.adm-stat-full::before {
+  display: none;
+}
+
+.adm-stat-card.adm-stat-full:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 32px -8px rgba(15, 23, 42, 0.28);
+}
+
+.adm-stat-card.adm-stat-full .adm-stat-label {
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 700;
+}
+
+.adm-stat-card.adm-stat-full .adm-stat-value {
+  color: #ffffff !important;
+}
+
+.adm-stat-card.adm-stat-full .adm-stat-foot {
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.adm-stat-card.adm-stat-full .adm-stat-icon {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.adm-stat-card.full-indigo  { background: linear-gradient(135deg, #3730a3 0%, #4f46e5 55%, #6366f1 100%); }
+.adm-stat-card.full-emerald { background: linear-gradient(135deg, #065f46 0%, #059669 55%, #10b981 100%); }
+.adm-stat-card.full-rose    { background: linear-gradient(135deg, #991b1b 0%, #dc2626 55%, #ef4444 100%); }
+.adm-stat-card.full-ocean   { background: linear-gradient(135deg, #075985 0%, #0284c7 55%, #0ea5e9 100%); }
+.adm-stat-card.full-amber   { background: linear-gradient(135deg, #92400e 0%, #d97706 55%, #f59e0b 100%); }
+
+/* Pengumuman Distinct Color Columns & Cards */
+.adm-pg-card {
+  border-width: 1px !important;
+  border-left-width: 5px !important;
+  overflow: hidden;
+}
+
+.adm-pg-card.pg-darurat {
+  border-color: #fecaca !important;
+  border-left-color: #dc2626 !important;
+  background: #fff5f5;
+}
+.adm-pg-card.pg-darurat .adm-pg-head-strip {
+  background: #fee2e2;
+  border-bottom: 1px solid #fecaca;
+}
+.adm-pg-card.pg-darurat .adm-pg-foot-strip {
+  background: #fef2f2;
+  border-top: 1px solid #fecaca;
+}
+
+.adm-pg-card.pg-penting {
+  border-color: #fde68a !important;
+  border-left-color: #d97706 !important;
+  background: #fffdf5;
+}
+.adm-pg-card.pg-penting .adm-pg-head-strip {
+  background: #fef3c7;
+  border-bottom: 1px solid #fde68a;
+}
+.adm-pg-card.pg-penting .adm-pg-foot-strip {
+  background: #fffbeb;
+  border-top: 1px solid #fde68a;
+}
+
+.adm-pg-card.pg-normal {
+  border-color: #99f6e4 !important;
+  border-left-color: #0d9488 !important;
+  background: #f5fefe;
+}
+.adm-pg-card.pg-normal .adm-pg-head-strip {
+  background: #ccfbf1;
+  border-bottom: 1px solid #99f6e4;
+}
+.adm-pg-card.pg-normal .adm-pg-foot-strip {
+  background: #f0fdfa;
+  border-top: 1px solid #99f6e4;
+}
+
+.adm-pg-card.pg-unread {
+  box-shadow: 0 6px 20px -4px rgba(15, 23, 42, 0.14) !important;
+}
+
+/* Dewaman Feature Control Cards */
+.adm-feature-card {
+  transition: all 0.16s ease;
+  background: #ffffff;
+}
+.adm-feature-card.is-on {
+  border-color: #a7e3ca !important;
+  background: #f6fdf9;
+}
+.adm-feature-card.is-off {
+  border-color: #fecaca !important;
+  background: #fff8f8;
+  opacity: 0.92;
+}
+
+/* High-Contrast Standout CTA Button (Daftarkan Masjid / Mushalla) */
+.btn-adm-cta-bright {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+  border: 1px solid #b45309 !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  box-shadow: 0 4px 14px -2px rgba(217, 119, 6, 0.48) !important;
+}
+.btn-adm-cta-bright:hover,
+.btn-adm-cta-bright:focus {
+  background: linear-gradient(135deg, #d97706 0%, #b45309 100%) !important;
+  border-color: #92400e !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 20px -2px rgba(180, 83, 9, 0.58) !important;
+  transform: translateY(-1px);
+}
+
+/* Zero-Dependency Searchable Combobox (.adm-select-search) */
+.adm-combobox {
+  position: relative;
+  width: 100%;
+}
+
+.adm-combobox-select-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.adm-combobox-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.adm-combobox-input {
+  padding-right: 2.5rem !important;
+}
+
+.adm-combobox-clear {
+  position: absolute;
+  right: 1.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-size: 0.8rem;
+  padding: 2px 5px;
+  cursor: pointer;
+  line-height: 1;
+  z-index: 2;
+}
+
+.adm-combobox-clear:hover {
+  color: #dc2626;
+}
+
+.adm-combobox-caret {
+  position: absolute;
+  right: 0.45rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #64748b;
+  font-size: 0.72rem;
+  padding: 4px 6px;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  line-height: 1;
+  z-index: 2;
+}
+
+.adm-combobox-caret:hover {
+  color: var(--adm-brand);
+}
+
+.adm-combobox-menu {
+  position: fixed;
+  z-index: 1095;
+  max-height: 280px;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  box-shadow: 0 18px 38px -6px rgba(15, 23, 42, 0.24), 0 4px 12px -2px rgba(15, 23, 42, 0.12);
+  padding: 5px;
+  display: none;
+}
+
+.adm-combobox-menu.show {
+  display: block;
+}
+
+.adm-combobox-item {
+  padding: 0.48rem 0.75rem;
+  border-radius: 7px;
+  font-size: 0.83rem;
+  color: var(--adm-ink);
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+  word-break: break-word;
+}
+
+.adm-combobox-item:hover,
+.adm-combobox-item.active {
+  background: var(--adm-brand-soft);
+  color: var(--adm-brand);
+  font-weight: 600;
+}
+
+.adm-combobox-item.is-selected {
+  background: #005f54;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.adm-combobox-empty {
+  padding: 0.65rem 0.75rem;
+  font-size: 0.8rem;
+  color: var(--adm-muted);
+  text-align: center;
+}
+
+/* Map Location Search Results */
+.adm-map-search-results {
+  position: relative;
+  z-index: 500;
+  max-height: 230px;
+  overflow-y: auto;
+  border: 1px solid var(--adm-border-strong);
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: var(--adm-shadow-sm);
+}
+
+.adm-map-search-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: none;
+  border-bottom: 1px solid var(--adm-border);
+  background: #ffffff;
+  padding: 0.55rem 0.8rem;
+  font-size: 0.81rem;
+  color: var(--adm-ink);
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.adm-map-search-item:last-child {
+  border-bottom: none;
+}
+
+.adm-map-search-item:hover {
+  background: var(--adm-brand-soft);
+  color: var(--adm-brand);
+}
+
+/* ============================================================================
+   Soft Pastel KPI Cards with Decorative SVG Vector (Kas Keuangan)
+   ============================================================================ */
+.adm-stat-card.adm-stat-soft {
+  position: relative;
+  overflow: hidden;
+  border-width: 1px !important;
+  box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.08) !important;
+}
+
+.adm-stat-card.adm-stat-soft::before {
+  display: none;
+}
+
+.adm-stat-card.adm-stat-soft > * {
+  position: relative;
+  z-index: 2;
+}
+
+.adm-stat-card.adm-stat-soft .adm-stat-vector {
+  position: absolute;
+  right: -8px;
+  bottom: -10px;
+  width: 96px;
+  height: 96px;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.22;
+}
+
+.adm-stat-card.soft-indigo {
+  background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%) !important;
+  border-color: #c7d2fe !important;
+}
+.adm-stat-card.soft-indigo .adm-stat-label { color: #3730a3; }
+.adm-stat-card.soft-indigo .adm-stat-value { color: #1e1b4b; }
+.adm-stat-card.soft-indigo .adm-stat-foot  { color: #4338ca; }
+.adm-stat-card.soft-indigo .adm-stat-icon  { background: #ffffff; color: #4f46e5; border-color: #c7d2fe; }
+.adm-stat-card.soft-indigo .adm-stat-vector { color: #4f46e5; }
+
+.adm-stat-card.soft-emerald {
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%) !important;
+  border-color: #a7f3d0 !important;
+}
+.adm-stat-card.soft-emerald .adm-stat-label { color: #065f46; }
+.adm-stat-card.soft-emerald .adm-stat-value { color: #064e3b; }
+.adm-stat-card.soft-emerald .adm-stat-foot  { color: #047857; }
+.adm-stat-card.soft-emerald .adm-stat-icon  { background: #ffffff; color: #059669; border-color: #a7f3d0; }
+.adm-stat-card.soft-emerald .adm-stat-vector { color: #059669; }
+
+.adm-stat-card.soft-rose {
+  background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%) !important;
+  border-color: #fecdd3 !important;
+}
+.adm-stat-card.soft-rose .adm-stat-label { color: #9f1239; }
+.adm-stat-card.soft-rose .adm-stat-value { color: #881337; }
+.adm-stat-card.soft-rose .adm-stat-foot  { color: #be123c; }
+.adm-stat-card.soft-rose .adm-stat-icon  { background: #ffffff; color: #e11d48; border-color: #fecdd3; }
+.adm-stat-card.soft-rose .adm-stat-vector { color: #e11d48; }
+
+.adm-stat-card.soft-ocean {
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%) !important;
+  border-color: #bae6fd !important;
+}
+.adm-stat-card.soft-ocean .adm-stat-label { color: #075985; }
+.adm-stat-card.soft-ocean .adm-stat-value { color: #0c4a6e; }
+.adm-stat-card.soft-ocean .adm-stat-foot  { color: #0369a1; }
+.adm-stat-card.soft-ocean .adm-stat-icon  { background: #ffffff; color: #0284c7; border-color: #bae6fd; }
+.adm-stat-card.soft-ocean .adm-stat-vector { color: #0284c7; }
+
+/* Distinct Row Tint for Masjid vs Mushalla Tables */
+table.table tbody tr.ri-row-masjid > td {
+  background-color: #f0fdf8 !important;
+}
+table.table tbody tr.ri-row-masjid:hover > td {
+  background-color: #dcfce7 !important;
+}
+table.table tbody tr.ri-row-masjid > td:first-child {
+  box-shadow: inset 4px 0 0 0 #0d9488;
+}
+
+table.table tbody tr.ri-row-mushalla > td {
+  background-color: #fffbeb !important;
+}
+table.table tbody tr.ri-row-mushalla:hover > td {
+  background-color: #fef3c7 !important;
+}
+table.table tbody tr.ri-row-mushalla > td:first-child {
+  box-shadow: inset 4px 0 0 0 #d97706;
+}
+
+/* Proportional Uniform Filter Controls Across All Admin Menus */
+.adm-filter-bar .form-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--adm-ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+}
+.adm-filter-bar .form-control-sm,
+.adm-filter-bar .form-select-sm,
+.adm-filter-bar .btn-sm {
+  min-height: 36px;
+  font-size: 0.82rem;
+}
+
+/* Pengumuman Accordion Chevron Smooth Rotation */
+.adm-pg-chevron {
+  transition: transform 0.2s ease;
+}
+.adm-pg-toggle:hover {
+  filter: brightness(0.985);
+}

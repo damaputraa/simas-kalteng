@@ -1,13 +1,13 @@
 <div class="adm-page-head">
   <div>
-    <h1 class="adm-page-title">Rekap Pengajuan Wilayah (Mode Agregat)</h1>
-    <p class="adm-page-sub">Ringkasan jumlah pengajuan masuk vs tersalurkan di <strong class="text-dark"><?= e($current_user->kabupaten_nama) ?></strong> tanpa membuka data sensitif / dokumen detail masjid</p>
+    <h1 class="adm-page-title">Rekap Pengajuan Wilayah</h1>
+    <p class="adm-page-sub">Ringkasan jumlah pengajuan masuk vs tersalurkan di <strong class="text-dark"><?= e($current_user->kabupaten_nama) ?></strong></p>
   </div>
 </div>
 
 <div class="alert alert-info small mb-4">
-  <i class="fa-solid fa-lock me-2"></i>
-  Sesuai kebijakan keamanan data PW DMI Prov Kalteng, akun <strong>PD DMI Kabupaten/Kota</strong> hanya menampilkan angka statistik agregat pengajuan. Detail proposal, RAB, nomor rekening, dan berkas lampiran hanya dapat dilihat oleh Admin Masjid pemilik dan Super Admin PW DMI Prov Kalteng.
+  <i class="fa-solid fa-circle-info me-2"></i>
+  Ringkasan statistik pengajuan untuk wilayah <strong><?= e($current_user->kabupaten_nama) ?></strong>. Untuk meninjau berkas rinci, gunakan menu Pengajuan &amp; Berkas.
 </div>
 
 <div class="row g-3 mb-4">

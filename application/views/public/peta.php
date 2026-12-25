@@ -146,7 +146,6 @@ $(function() {
           "<img src=\"" + SimasApp.escapeHtml(m.foto_url) + "\" alt=\"" + SimasApp.escapeHtml(m.nama) + "\" style=\"width:100%;height:110px;object-fit:cover;border-radius:8px;margin-bottom:8px;\">" +
           "<div class=\"mb-1\"><span class=\"badge\" style=\"background:" + SimasApp.escapeHtml(m.warna || "#00897B") + ";\">" + SimasApp.escapeHtml(m.tipologi_nama) + "</span></div>" +
           "<div class=\"fw-bold text-dark mb-1\">" + SimasApp.escapeHtml(m.nama) + "</div>" +
-          "<div class=\"small text-muted mb-1 font-monospace\">Kode: " + SimasApp.escapeHtml(m.kode_registrasi) + "</div>" +
           "<div class=\"small text-secondary mb-2\"><i class=\"fa-solid fa-location-dot text-success me-1\"></i>" +
           SimasApp.escapeHtml(m.alamat) + ", " + SimasApp.escapeHtml(m.kelurahan_nama) + ", Kec. " + SimasApp.escapeHtml(m.kecamatan_nama) + ", " + SimasApp.escapeHtml(m.kabupaten_nama) + "</div>" +
           "<div class=\"d-flex justify-content-between align-items-center pt-1 border-top\">" +

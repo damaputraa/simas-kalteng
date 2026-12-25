@@ -697,6 +697,49 @@ class Rumah_ibadah_model extends CI_Model
         return $this->db->get()->result();
     }
 
+    /**
+     * Riwayat lengkap perubahan identitas & verifikasi profil untuk Laporan Provinsi & Kab/Kota
+     */
+    public function get_perubahan_logs($scope = NULL, $filters = array())
+    {
+        $this->db->select(
+            'lv.*, ri.nama AS rumah_ibadah_nama, ri.kode_registrasi, ri.jenis AS jenis_ri, ' .
+            'k.nama AS kabupaten_nama, kc.nama AS kecamatan_nama, ' .
+            'u.nama_lengkap AS actor_nama, r.slug AS actor_role_slug, r.nama AS actor_role_nama'
+        );
+        $this->db->from('log_verifikasi lv');
+        $this->db->join('rumah_ibadah ri', 'ri.id = lv.rumah_ibadah_id', 'inner');
+        $this->db->join('kabupaten_kota k', 'k.id = ri.kabupaten_kota_id', 'inner');
+        $this->db->join('kecamatan kc', 'kc.id = ri.kecamatan_id', 'inner');
+        $this->db->join('users u', 'u.id = lv.user_id', 'left');
+        $this->db->join('roles r', 'r.id = u.role_id', 'left');
+        $this->_apply_scope($scope, 'ri');
+
+        if (!empty($filters['kabupaten_kota_id'])) {
+            $this->db->where('ri.kabupaten_kota_id', (int)$filters['kabupaten_kota_id']);
+        }
+        if (!empty($filters['kecamatan_id'])) {
+            $this->db->where('ri.kecamatan_id', (int)$filters['kecamatan_id']);
+        }
+        if (!empty($filters['rumah_ibadah_id'])) {
+            $this->db->where('lv.rumah_ibadah_id', (int)$filters['rumah_ibadah_id']);
+        }
+        if (!empty($filters['jenis']) && in_array($filters['jenis'], array('Masjid', 'Mushalla'), TRUE)) {
+            $this->db->where('ri.jenis', $filters['jenis']);
+        }
+        if (!empty($filters['dari'])) {
+            $this->db->where('DATE(lv.created_at) >=', $filters['dari']);
+        }
+        if (!empty($filters['sampai'])) {
+            $this->db->where('DATE(lv.created_at) <=', $filters['sampai']);
+        }
+
+        $this->db->order_by('lv.created_at', 'DESC');
+        $this->db->order_by('lv.id', 'DESC');
+        $this->db->limit(500);
+        return $this->db->get()->result();
+    }
+
     public function create($data, $fasilitas_ids = array(), $user_id = NULL, $catatan = NULL)
     {
         $this->db->trans_start();
@@ -723,13 +766,15 @@ class Rumah_ibadah_model extends CI_Model
         return $this->db->trans_status() ? $new_id : FALSE;
     }
 
-    public function update($id, $data, $fasilitas_ids = array(), $user_id = NULL, $status_before = NULL, $catatan = NULL)
+    public function update($id, $data, $fasilitas_ids = NULL, $user_id = NULL, $status_before = NULL, $catatan = NULL)
     {
         $this->db->trans_start();
         $data['updated_by'] = $user_id;
         $this->db->where('id', (int)$id)->update('rumah_ibadah', $data);
 
-        $this->_sync_fasilitas((int)$id, $fasilitas_ids);
+        if (is_array($fasilitas_ids)) {
+            $this->_sync_fasilitas((int)$id, $fasilitas_ids);
+        }
 
         $status_after = isset($data['status_verifikasi']) ? $data['status_verifikasi'] : $status_before;
         $this->db->insert('log_verifikasi', array(

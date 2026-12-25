@@ -23,6 +23,10 @@ class Simas_Controller extends CI_Controller
         }
 
         $this->_security_headers();
+
+        // Pastikan migrasi skema revisi (tabel & kolom baru + role dewaman) diterapkan aman
+        $this->load->library('Schema_migrator');
+        $this->schema_migrator->ensure();
     }
 
     protected function _security_headers()
@@ -33,7 +37,7 @@ class Simas_Controller extends CI_Controller
             . "style-src 'self' 'unsafe-inline' {$cdn} https://fonts.googleapis.com; "
             . "font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; "
             . "img-src 'self' data: blob: https://*.tile.openstreetmap.org https://unpkg.com https://cdn.datatables.net https://img.youtube.com https://i.ytimg.com; "
-            . "connect-src 'self'; "
+            . "connect-src 'self' https://nominatim.openstreetmap.org; "
             . "frame-src https://www.youtube.com https://www.youtube-nocookie.com; "
             . "object-src 'none'; "
             . "base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
@@ -85,12 +89,14 @@ class Public_Controller extends Simas_Controller
         parent::__construct();
         date_default_timezone_set('Asia/Jakarta');
 
-        $this->view_data['active_menu']  = '';
-        $this->view_data['page_title']   = 'PW DMI Prov Kalteng - Portal Data & Layanan Masjid Kalimantan Tengah';
-        $this->view_data['csrf_name']    = $this->security->get_csrf_token_name();
-        $this->view_data['csrf_hash']    = $this->security->get_csrf_hash();
-        $this->view_data['is_logged_in'] = is_logged_in();
-        $this->view_data['logged_name']  = $this->session->userdata('nama_lengkap');
+        $this->load->model('Feature_model');
+        $this->view_data['active_menu']                = '';
+        $this->view_data['page_title']                 = 'PW DMI Prov Kalteng - Portal Data & Layanan Masjid Kalimantan Tengah';
+        $this->view_data['csrf_name']                  = $this->security->get_csrf_token_name();
+        $this->view_data['csrf_hash']                  = $this->security->get_csrf_hash();
+        $this->view_data['is_logged_in']               = is_logged_in();
+        $this->view_data['logged_name']                = $this->session->userdata('nama_lengkap');
+        $this->view_data['public_pendaftaran_enabled'] = $this->Feature_model->is_enabled('public', 'public_pendaftaran_masjid');
     }
 
     protected function render($view, $data = array())
@@ -103,10 +109,11 @@ class Public_Controller extends Simas_Controller
 }
 
 /**
- * Base Controller for 3-Role RBAC Admin Panel (PW DMI Prov Kalteng):
- * 1. super_admin   : PW DMI Prov Kalteng (akses penuh lintas 14 Kab/Kota)
- * 2. admin_kabkota : PD DMI Kab/Kota (mode terbatas agregat + pengumuman wilayah, TANPA PII/sensitif)
- * 3. admin_masjid  : DKM / Takmir Masjid (terisolasi penuh ke rumah_ibadah_id sendiri)
+ * Base Controller for 4-Role RBAC Admin Panel (PW DMI Prov Kalteng):
+ * 0. dewaman       : Master Administrator di atas Admin Prov. (kontrol penuh + toggle menu/fitur)
+ * 1. super_admin   : Admin Prov. (PW DMI Prov Kalteng — akses lintas 14 Kab/Kota)
+ * 2. admin_kabkota : Admin Kab/Kota (PD DMI — kelola wilayah 1 Kab/Kota)
+ * 3. admin_masjid  : Admin Masjid (DKM / Takmir — terisolasi penuh ke rumah_ibadah_id sendiri)
  */
 class Admin_Controller extends Simas_Controller
 {
@@ -159,25 +166,31 @@ class Admin_Controller extends Simas_Controller
         $this->load->model('Pengajuan_model');
         $this->load->model('Pengumuman_model');
         $this->load->model('Konten_model');
+        $this->load->model('Feature_model');
 
-        $this->view_data['current_user']      = $this->current_user;
-        $this->view_data['user_scope']        = $scope;
-        $this->view_data['pending_count']     = ($user->role_slug === 'super_admin')
+        $is_prov = is_prov_admin($user->role_slug);
+
+        $this->view_data['current_user']            = $this->current_user;
+        $this->view_data['user_scope']              = $scope;
+        $this->view_data['pending_count']           = ($is_prov || $user->role_slug === 'admin_kabkota')
             ? $this->Rumah_ibadah_model->count_pending($scope) : 0;
-        $this->view_data['pengajuan_open']    = $this->Pengajuan_model->count_open($scope);
-        $this->view_data['unread_pengumuman'] = $this->Pengumuman_model->unread_count($user);
-        $this->view_data['pesan_unread']      = ($user->role_slug === 'super_admin')
+        $this->view_data['pengajuan_open']          = $this->Pengajuan_model->count_open($scope);
+        $this->view_data['pengajuan_baru']          = $this->Pengajuan_model->count_new_for_role($scope);
+        $this->view_data['has_pengajuan_templates'] = $this->Pengajuan_model->count_active_templates() > 0;
+        $this->view_data['unread_pengumuman']       = $this->Pengumuman_model->unread_count($user);
+        $this->view_data['pesan_unread']            = $is_prov
             ? $this->Konten_model->pesan_unread() : 0;
-        $this->view_data['active_menu']       = '';
-        $this->view_data['page_title']        = 'Panel Admin - PW DMI Prov Kalteng';
-        $this->view_data['csrf_name']         = $this->security->get_csrf_token_name();
-        $this->view_data['csrf_hash']         = $this->security->get_csrf_hash();
+        $this->view_data['active_menu']             = '';
+        $this->view_data['page_title']              = 'Panel Admin - PW DMI Prov Kalteng';
+        $this->view_data['csrf_name']               = $this->security->get_csrf_token_name();
+        $this->view_data['csrf_hash']               = $this->security->get_csrf_hash();
     }
 
     /**
      * Strict Row-Level Security (RLS) scope enforced on EVERY admin DB query:
-     * - super_admin   => seluruh 14 Kab/Kota Kalteng
-     * - admin_kabkota => terkunci pada kabupaten_kota_id (mode terbatas agregat)
+     * - dewaman       => seluruh 14 Kab/Kota Kalteng (Master Admin)
+     * - super_admin   => seluruh 14 Kab/Kota Kalteng (Admin Prov. PW DMI)
+     * - admin_kabkota => terkunci pada kabupaten_kota_id
      * - admin_masjid  => terkunci ketat pada rumah_ibadah_id sendiri
      */
     protected function get_scope()
@@ -200,15 +213,48 @@ class Admin_Controller extends Simas_Controller
         return $scope;
     }
 
+    protected function require_dewaman()
+    {
+        if ($this->current_user->role_slug !== 'dewaman') {
+            $this->audit('akses_ditolak_dewaman', 'Role ' . $this->current_user->role_slug . ' mencoba mengakses ' . uri_string());
+            show_error(
+                'Akses Ditolak (403). Halaman ini hanya dapat diakses oleh akun Dewaman (Master Administrator).',
+                403,
+                'Khusus Dewaman'
+            );
+            exit;
+        }
+    }
+
+    protected function require_feature($feature_key)
+    {
+        if ($this->current_user->role_slug === 'dewaman') {
+            return;
+        }
+        if (!$this->Feature_model->is_enabled($this->current_user->role_slug, $feature_key)) {
+            $this->audit('fitur_dinonaktifkan', 'Role ' . $this->current_user->role_slug . ' mencoba membuka fitur nonaktif: ' . $feature_key);
+            show_error(
+                'Menu atau fitur ini sedang dinonaktifkan untuk peran Anda oleh Dewaman (Master Administrator).',
+                403,
+                'Fitur Dinonaktifkan'
+            );
+            exit;
+        }
+    }
+
     protected function require_roles($allowed_roles)
     {
         if (!is_array($allowed_roles)) {
             $allowed_roles = array($allowed_roles);
         }
+        // Dewaman berada di atas Admin Prov. (super_admin) dan selalu memiliki izin penuh
+        if ($this->current_user->role_slug === 'dewaman') {
+            return;
+        }
         if (!in_array($this->current_user->role_slug, $allowed_roles, TRUE)) {
             $this->audit('akses_ditolak', 'Role ' . $this->current_user->role_slug . ' mencoba mengakses ' . uri_string());
             show_error(
-                'Akses Ditolak (403). Peran akun Anda (' . e($this->current_user->role_nama) . ') tidak memiliki izin untuk mengakses halaman atau tindakan ini.',
+                'Akses Ditolak (403). Peran akun Anda (' . e(role_display_label($this->current_user->role_slug)) . ') tidak memiliki izin untuk mengakses halaman atau tindakan ini.',
                 403,
                 'Akses Ditolak'
             );

@@ -1,6 +1,6 @@
 <?php
 $public_url = masjid_public_url($item);
-$share_text = urlencode($item->nama . ' (' . $item->kode_registrasi . ') — PW DMI Prov Kalteng ' . $public_url);
+$share_text = urlencode($item->nama . ' — PW DMI Prov Kalteng ' . $public_url);
 $pin_color  = !empty($item->tipologi_warna) ? $item->tipologi_warna : ($item->jenis === 'Mushalla' ? '#E8A820' : '#00897B');
 ?>
 
@@ -36,10 +36,7 @@ $pin_color  = !empty($item->tipologi_warna) ? $item->tipologi_warna : ($item->je
       </div>
 
       <div class="d-flex flex-wrap gap-2">
-        <a href="<?= site_url('profil/cetak/' . (int)$item->id) ?>" target="_blank" class="btn btn-simas-gold btn-simas-shimmer px-3 py-2 small">
-          <i class="fa-solid fa-file-pdf me-1"></i>Cetak Profil (PDF)
-        </a>
-        <a href="https://wa.me/?text=<?= $share_text ?>" target="_blank" rel="noopener" class="btn btn-outline-light btn-sm px-3 py-2">
+        <a href="https://wa.me/?text=<?= $share_text ?>" target="_blank" rel="noopener" class="btn btn-simas-gold btn-simas-shimmer btn-sm px-3 py-2">
           <i class="fa-brands fa-whatsapp me-1"></i>Bagikan
         </a>
         <button type="button" class="btn btn-outline-light btn-sm px-3 py-2" data-copy-text="<?= e($public_url) ?>">
@@ -53,24 +50,6 @@ $pin_color  = !empty($item->tipologi_warna) ? $item->tipologi_warna : ($item->je
 <section class="container-xxl px-3 px-lg-4 my-4">
   <div class="row g-4">
     <div class="col-lg-8">
-      <!-- Kode Registrasi & Quick Actions -->
-      <div class="card border-0 shadow-sm rounded-4 mb-4" style="border-left:4px solid #00897b !important;">
-        <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
-          <div>
-            <div class="small text-muted">Kode Registrasi PW DMI Prov Kalteng</div>
-            <div class="fs-5 fw-bold font-monospace" style="color:#004d44;"><?= e($item->kode_registrasi) ?></div>
-          </div>
-          <div class="d-flex flex-wrap gap-2">
-            <button type="button" class="btn btn-simas-frost btn-sm" data-copy-text="<?= e($item->kode_registrasi) ?>">
-              <i class="fa-regular fa-copy me-1"></i>Salin Kode
-            </button>
-            <a href="<?= site_url('pengajuan') ?>" class="btn btn-outline-warning btn-sm text-dark fw-semibold">
-              <i class="fa-solid fa-file-arrow-up me-1"></i>Ajukan Program / Bantuan
-            </a>
-          </div>
-        </div>
-      </div>
-
       <!-- Photo Carousel -->
       <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
         <?php
@@ -130,7 +109,6 @@ $pin_color  = !empty($item->tipologi_warna) ? $item->tipologi_warna : ($item->je
                   <tr class="border-bottom"><th class="text-muted py-2">Tahun Berdiri</th><td class="py-2"><?= e($item->tahun_berdiri ?: '-') ?></td></tr>
                   <tr class="border-bottom"><th class="text-muted py-2">Kondisi Fisik Bangunan</th><td class="py-2"><?= badge_kondisi($item->kondisi_fisik) ?></td></tr>
                   <tr class="border-bottom"><th class="text-muted py-2">Alamat Lengkap</th><td class="py-2"><?= e($item->alamat) ?><?= $item->rt_rw ? ' RT/RW ' . e($item->rt_rw) : '' ?><?= $item->kode_pos ? ', Kode Pos ' . e($item->kode_pos) : '' ?></td></tr>
-                  <tr class="border-bottom"><th class="text-muted py-2">Akses Sungai / DAS</th><td class="py-2"><?= e($item->akses_sungai_das ?: '-') ?></td></tr>
                   <tr class="border-bottom"><th class="text-muted py-2">Wilayah</th><td class="py-2"><?= e($item->kelurahan_jenis) ?> <?= e($item->kelurahan_nama) ?>, Kec. <?= e($item->kecamatan_nama) ?>, <?= e($item->kabupaten_nama) ?></td></tr>
                   <tr class="border-bottom"><th class="text-muted py-2">Luas Tanah / Bangunan</th><td class="py-2"><strong><?= format_angka($item->luas_tanah, 2) ?> m&sup2;</strong> / <strong><?= format_angka($item->luas_bangunan, 2) ?> m&sup2;</strong></td></tr>
                   <tr class="border-bottom"><th class="text-muted py-2">Status Tanah</th><td class="py-2"><span class="badge bg-success-subtle text-success border border-success-subtle"><?= e($item->status_tanah_nama ?: '-') ?></span></td></tr>
@@ -183,7 +161,7 @@ $pin_color  = !empty($item->tipologi_warna) ? $item->tipologi_warna : ($item->je
                 <?php endforeach; ?>
               </div>
               <div class="small text-muted mt-3">
-                <i class="fa-solid fa-shield-halved text-success me-1"></i>Data identitas pribadi (NIK &amp; nomor pribadi) dilindungi dan hanya dapat diakses oleh Admin Masjid pemilik serta Super Admin PW DMI Prov Kalteng.
+                <i class="fa-solid fa-shield-halved text-success me-1"></i>Data identitas pribadi (NIK &amp; nomor pribadi) dilindungi dan hanya dapat diakses oleh Admin Masjid pemilik serta Admin Prov. (PW DMI) Prov Kalteng.
               </div>
             <?php endif; ?>
           </div>
@@ -210,10 +188,15 @@ $pin_color  = !empty($item->tipologi_warna) ? $item->tipologi_warna : ($item->je
           <div class="tab-pane fade" id="tabKegiatan">
             <?php if (!empty($kegiatan)): ?>
               <div class="d-grid gap-2 mb-3">
-                <?php foreach ($kegiatan as $kg): ?>
+                <?php foreach ($kegiatan as $kg):
+                  $st_kg = kegiatan_status_info($kg->tanggal, isset($kg->waktu) ? $kg->waktu : '');
+                ?>
                   <div class="p-3 rounded-3 border" style="background:#f8fbfa;">
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
-                      <span class="badge bg-success-subtle text-success border border-success-subtle"><?= e($kg->kategori) ?></span>
+                      <div class="d-flex flex-wrap align-items-center gap-1">
+                        <span class="badge bg-success-subtle text-success border border-success-subtle"><?= e($kg->kategori) ?></span>
+                        <?= $st_kg['badge'] ?>
+                      </div>
                       <small class="text-muted"><i class="fa-regular fa-calendar me-1"></i><?= e(format_tanggal_indo($kg->tanggal)) ?><?= $kg->waktu ? ' &bull; ' . e($kg->waktu) : '' ?></small>
                     </div>
                     <div class="fw-bold small text-dark"><?= e($kg->judul) ?></div>
@@ -258,30 +241,6 @@ $pin_color  = !empty($item->tipologi_warna) ? $item->tipologi_warna : ($item->je
         </div>
       </div>
 
-      <!-- Transparansi Ringkas Kas (Jika Diaktifkan Admin Masjid) -->
-      <?php if ($kas_summary !== NULL && $kas_summary['total_transaksi'] > 0): ?>
-        <div class="card border-0 shadow-sm rounded-4 mb-4">
-          <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
-            <h2 class="h6 fw-bold mb-0" style="color:#004d44;"><i class="fa-solid fa-wallet me-2 text-success"></i>Transparansi Kas Masjid</h2>
-            <span class="badge bg-success-subtle text-success">Publik</span>
-          </div>
-          <div class="card-body small">
-            <div class="d-flex justify-content-between py-1 border-bottom">
-              <span class="text-muted">Total Pemasukan</span>
-              <strong class="text-success"><?= format_rupiah($kas_summary['total_masuk']) ?></strong>
-            </div>
-            <div class="d-flex justify-content-between py-1 border-bottom">
-              <span class="text-muted">Total Pengeluaran</span>
-              <strong class="text-danger"><?= format_rupiah($kas_summary['total_keluar']) ?></strong>
-            </div>
-            <div class="d-flex justify-content-between pt-2">
-              <span class="fw-bold">Saldo Kas Tercatat</span>
-              <strong class="fs-6" style="color:#004d44;"><?= format_rupiah($kas_summary['saldo']) ?></strong>
-            </div>
-          </div>
-        </div>
-      <?php endif; ?>
-
       <!-- Peta Lokasi -->
       <div class="card border-0 shadow-sm rounded-4 mb-4">
         <div class="card-header bg-white border-bottom py-3">
@@ -300,16 +259,10 @@ $pin_color  = !empty($item->tipologi_warna) ? $item->tipologi_warna : ($item->je
         </div>
       </div>
 
-      <!-- QR Code Papan Informasi Masjid -->
+      <!-- Aksi Pembaruan -->
       <div class="card border-0 shadow-sm rounded-4">
-        <div class="card-body text-center small">
-          <div class="fw-bold mb-2" style="color:#004d44;"><i class="fa-solid fa-qrcode me-1 text-warning"></i>QR Code Profil Masjid</div>
-          <div id="qrMasjidWrap" class="d-inline-block p-2 bg-white border rounded-3 mb-2"></div>
-          <div class="text-muted mb-3" style="font-size:0.74rem;">Pindai QR ini untuk membuka profil publik <strong><?= e($item->nama) ?></strong> (cocok dipasang pada papan pengumuman masjid).</div>
+        <div class="card-body small">
           <div class="d-grid gap-2">
-            <a href="<?= site_url('profil/cetak/' . (int)$item->id) ?>" target="_blank" class="btn btn-simas-gold btn-sm">
-              <i class="fa-solid fa-print me-1"></i>Unduh / Cetak Profil PDF
-            </a>
             <a href="<?= site_url('kontak') ?>" class="btn btn-outline-secondary btn-sm">
               <i class="fa-solid fa-flag me-1"></i>Laporkan Pembaruan Data
             </a>
@@ -334,16 +287,8 @@ if ($item->latitude && $item->longitude) {
       marker.bindPopup("<strong>" + SimasApp.escapeHtml(' . json_encode($item->nama) . ') + "</strong>").openPopup();
     ';
 }
-$page_script = '<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script>
-$(function() {' . $map_js . '
-  if (typeof qrcode === "function") {
-    var qr = qrcode(0, "M");
-    qr.addData(' . json_encode($public_url) . ');
-    qr.make();
-    $("#qrMasjidWrap").html(qr.createSvgTag(4, 2));
-  }
-});
+$page_script = '<script>
+$(function() {' . $map_js . '});
 </script>';
 $this->load->vars(array('page_script' => $page_script));
 ?>

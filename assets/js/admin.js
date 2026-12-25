@@ -27,6 +27,32 @@
           $(window).trigger('resize');
         }, 240);
       });
+
+      // Pertahankan posisi scroll sidebar saat klik menu (tidak melompat kembali ke atas)
+      var scrollKey = 'dmi_adm_sidebar_scroll';
+      var $sbScroll = $('.adm-sidebar-desktop .adm-sidebar-scroll');
+      if ($sbScroll.length && window.sessionStorage) {
+        var savedTop = sessionStorage.getItem(scrollKey);
+        if (savedTop !== null) {
+          $sbScroll.scrollTop(parseInt(savedTop, 10) || 0);
+        }
+        $sbScroll.on('scroll', function () {
+          try { sessionStorage.setItem(scrollKey, String(this.scrollTop)); } catch (e) {}
+        });
+        $sbScroll.on('click', 'a.adm-nav-link', function () {
+          try { sessionStorage.setItem(scrollKey, String($sbScroll[0].scrollTop)); } catch (e) {}
+        });
+      }
+
+      // Tombol Kembali global ke halaman sebelumnya pada setiap menu yang terbuka
+      $('#btnAdmBackNav').on('click', function () {
+        var fallback = $(this).attr('data-fallback') || (SimasApp.baseUrl + 'admin/dashboard');
+        if (document.referrer && document.referrer.indexOf(window.location.origin) === 0 && document.referrer !== window.location.href) {
+          window.history.back();
+        } else {
+          window.location.href = fallback;
+        }
+      });
     },
 
     initConfirmModal: function () {
@@ -213,6 +239,13 @@
             paginate: { previous: '&lsaquo;', next: '&rsaquo;' }
           }
         });
+      });
+
+      // Ensure DataTables inside Bootstrap tabs recalculate column widths cleanly
+      $(document).on('shown.bs.tab', 'button[data-bs-toggle="tab"], a[data-bs-toggle="tab"], button[data-bs-toggle="pill"], a[data-bs-toggle="pill"]', function () {
+        if ($.fn && $.fn.dataTable && $.fn.dataTable.tables) {
+          $.fn.dataTable.tables({ visible: true, api: true }).columns.adjust();
+        }
       });
     },
 
@@ -402,6 +435,264 @@
       document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) {
         new bootstrap.Tooltip(el);
       });
+    },
+
+    /**
+     * Zero-dependency searchable combobox for any <select class="adm-select-search">
+     * Portals the floating dropdown to document.body (position: fixed) so it is NEVER
+     * clipped ("tenggelam") by .adm-card { overflow: hidden }, tables, or modals.
+     */
+    initSearchableSelects: function () {
+      $('select.adm-select-search').each(function () {
+        var $select = $(this);
+        if ($select.data('combobox-init')) return;
+        $select.data('combobox-init', true);
+
+        var isSm = $select.hasClass('form-select-sm');
+        var isRequired = $select.prop('required');
+        var placeholder = $select.attr('data-search-placeholder') || 'Ketik untuk mencari...';
+
+        var $wrap = $('<div class="adm-combobox"></div>');
+        var $inWrap = $('<div class="adm-combobox-input-wrap"></div>');
+        var $input = $('<input type="text" class="form-control adm-combobox-input' + (isSm ? ' form-control-sm' : '') + '" autocomplete="off">').attr('placeholder', placeholder);
+        var $clear = $('<button type="button" class="adm-combobox-clear d-none" title="Hapus pilihan" aria-label="Hapus"><i class="fa-solid fa-xmark"></i></button>');
+        var $caret = $('<button type="button" class="adm-combobox-caret" tabindex="-1" aria-label="Buka pilihan"><i class="fa-solid fa-chevron-down"></i></button>');
+        var $menu = $('<div class="adm-combobox-menu" role="listbox"></div>');
+
+        if (isRequired) {
+          $select.prop('required', false).attr('data-combobox-required', '1');
+          $input.prop('required', true);
+        }
+
+        $select.after($wrap);
+        $select.addClass('adm-combobox-select-hidden').attr('tabindex', '-1').attr('aria-hidden', 'true');
+        $inWrap.append($input, $clear, $caret);
+        $wrap.append($inWrap);
+        $('body').append($menu);
+
+        var isOpen = false;
+
+        function positionMenu() {
+          if (!isOpen) return;
+          var rect = $input[0].getBoundingClientRect();
+          if (rect.width === 0 && rect.height === 0) {
+            closeMenu();
+            return;
+          }
+          var vh = window.innerHeight || document.documentElement.clientHeight;
+          var vw = window.innerWidth || document.documentElement.clientWidth;
+          var spaceBelow = vh - rect.bottom - 12;
+          var spaceAbove = rect.top - 12;
+          var menuW = Math.min(Math.max(rect.width, 220), vw - 16);
+          var left = Math.max(8, Math.min(rect.left, vw - menuW - 8));
+
+          if (spaceBelow < 175 && spaceAbove > spaceBelow) {
+            $menu.css({
+              left: left + 'px',
+              width: menuW + 'px',
+              top: 'auto',
+              bottom: (vh - rect.top + 4) + 'px',
+              maxHeight: Math.min(280, Math.max(120, spaceAbove)) + 'px'
+            });
+          } else {
+            $menu.css({
+              left: left + 'px',
+              width: menuW + 'px',
+              top: (rect.bottom + 4) + 'px',
+              bottom: 'auto',
+              maxHeight: Math.min(280, Math.max(140, spaceBelow)) + 'px'
+            });
+          }
+        }
+
+        function openMenu(query) {
+          // Tutup menu combobox lain yang terbuka
+          $('.adm-combobox-menu.show').not($menu).removeClass('show');
+          renderOptions(query);
+          isOpen = true;
+          $menu.addClass('show');
+          positionMenu();
+        }
+
+        function closeMenu() {
+          isOpen = false;
+          $menu.removeClass('show');
+        }
+
+        function syncFromSelect() {
+          var $selOpt = $select.find('option:selected');
+          var val = $select.val();
+          if (val !== '' && val !== null && $selOpt.length) {
+            $input.val($selOpt.text().trim());
+            $clear.removeClass('d-none');
+            if ($input[0] && $input[0].setCustomValidity) {
+              $input[0].setCustomValidity('');
+            }
+          } else {
+            $input.val('');
+            $clear.addClass('d-none');
+          }
+        }
+
+        function renderOptions(query) {
+          var q = (query || '').toLowerCase().trim();
+          var curVal = String($select.val() || '');
+          $menu.empty();
+          var count = 0;
+
+          $select.find('option').each(function () {
+            var $opt = $(this);
+            if ($opt.prop('disabled') && $opt.attr('data-hidden') === '1') return;
+            var val = String($opt.attr('value') || '');
+            var txt = $opt.text().trim();
+            var extra = ($opt.attr('data-search') || '').toLowerCase();
+            if (q !== '' && txt.toLowerCase().indexOf(q) === -1 && extra.indexOf(q) === -1) {
+              return;
+            }
+            var $item = $('<div class="adm-combobox-item" role="option"></div>')
+              .text(txt)
+              .attr('data-val', val);
+            if (val === curVal && val !== '') {
+              $item.addClass('is-selected');
+            }
+            $menu.append($item);
+            count++;
+          });
+
+          if (count === 0) {
+            $('<div class="adm-combobox-empty"></div>')
+              .text('Tidak ada pilihan yang cocok dengan "' + (query || '') + '"')
+              .appendTo($menu);
+          }
+        }
+
+        syncFromSelect();
+
+        $input.on('focus', function () {
+          openMenu('');
+          if ($input.val()) {
+            try { $input[0].select(); } catch (err) {}
+          }
+        });
+
+        $input.on('click', function () {
+          if (!isOpen) {
+            openMenu('');
+          }
+        });
+
+        $caret.on('mousedown', function (e) {
+          e.preventDefault();
+          if (isOpen) {
+            closeMenu();
+            $input.trigger('blur');
+          } else {
+            $input.trigger('focus');
+            openMenu('');
+          }
+        });
+
+        $input.on('input', function () {
+          openMenu($(this).val());
+          $clear.toggleClass('d-none', $(this).val() === '');
+          if ($input[0] && $input[0].setCustomValidity) {
+            $input[0].setCustomValidity('');
+          }
+        });
+
+        $menu.on('mousedown', function (e) {
+          if ($(e.target).is($menu)) {
+            e.preventDefault();
+          }
+        });
+
+        $menu.on('mousedown', '.adm-combobox-item', function (e) {
+          e.preventDefault();
+          var val = $(this).attr('data-val');
+          $select.val(val).trigger('change');
+          syncFromSelect();
+          closeMenu();
+        });
+
+        $clear.on('mousedown', function (e) {
+          e.preventDefault();
+          $select.val('').trigger('change');
+          syncFromSelect();
+          openMenu('');
+          $input.trigger('focus');
+        });
+
+        $input.on('keydown', function (e) {
+          var $items = $menu.find('.adm-combobox-item');
+          var $act = $items.filter('.active');
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            if (!isOpen) openMenu($input.val());
+            var $next = $act.length ? $act.removeClass('active').next('.adm-combobox-item') : $items.first();
+            if (!$next.length) $next = $items.first();
+            $next.addClass('active');
+            if ($next.length && $next[0].scrollIntoView) $next[0].scrollIntoView({ block: 'nearest' });
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            var $prev = $act.length ? $act.removeClass('active').prev('.adm-combobox-item') : $items.last();
+            if (!$prev.length) $prev = $items.last();
+            $prev.addClass('active');
+            if ($prev.length && $prev[0].scrollIntoView) $prev[0].scrollIntoView({ block: 'nearest' });
+          } else if (e.key === 'Enter' && isOpen) {
+            e.preventDefault();
+            var $pick = $act.length ? $act : $items.first();
+            if ($pick.length) {
+              $select.val($pick.attr('data-val')).trigger('change');
+              syncFromSelect();
+            }
+            closeMenu();
+          } else if (e.key === 'Escape') {
+            syncFromSelect();
+            closeMenu();
+          }
+        });
+
+        $input.on('blur', function () {
+          setTimeout(function () {
+            closeMenu();
+            syncFromSelect();
+          }, 150);
+        });
+
+        $(document).on('mousedown', function (e) {
+          if (isOpen && !$(e.target).closest($wrap).length && !$(e.target).closest($menu).length) {
+            closeMenu();
+            syncFromSelect();
+          }
+        });
+
+        window.addEventListener('scroll', function () {
+          if (isOpen) positionMenu();
+        }, true);
+        $(window).on('resize', function () {
+          if (isOpen) positionMenu();
+        });
+
+        if (isRequired) {
+          $select.closest('form').on('submit', function (e) {
+            if ($select.is(':disabled')) return;
+            if (!$select.val()) {
+              e.preventDefault();
+              $input.val('');
+              if ($input[0] && $input[0].setCustomValidity) {
+                $input[0].setCustomValidity('Silakan pilih salah satu opsi dari daftar.');
+                $input[0].reportValidity();
+              }
+              $input.trigger('focus');
+              openMenu('');
+            }
+          });
+        }
+
+        $select.on('combobox:refresh change', function () {
+          syncFromSelect();
+        });
+      });
     }
   };
 
@@ -418,6 +709,7 @@
     AdminUI.initCountUp();
     AdminUI.initSectionNav();
     AdminUI.initTooltips();
+    AdminUI.initSearchableSelects();
   });
 
   window.AdminUI = AdminUI;

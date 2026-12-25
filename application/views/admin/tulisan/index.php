@@ -1,11 +1,52 @@
 <div class="adm-page-head">
   <div>
     <h1 class="adm-page-title">Artikel Kemasjidan &amp; Opini</h1>
-    <p class="adm-page-sub">Kelola artikel wawasan kemasjidan, panduan takmir, dan tulisan dakwah yang tampil di Portal Publik.</p>
+    <p class="adm-page-sub">Kelola artikel wawasan kemasjidan, panduan takmir, dan tulisan dakwah dengan filter per Masjid/Mushalla untuk Admin Prov. &amp; Admin Kab/Kota.</p>
   </div>
   <div class="adm-page-actions">
     <a href="<?= site_url('artikel') ?>" target="_blank" class="btn btn-adm-ghost btn-sm"><i class="fa-solid fa-globe"></i>Lihat Halaman Artikel</a>
     <a href="<?= site_url('admin/tulisan/tambah') ?>" class="btn btn-adm-primary btn-sm"><i class="fa-solid fa-plus"></i>Tulis Artikel</a>
+  </div>
+</div>
+
+<!-- Filter per Masjid / Mushalla & Status -->
+<div class="adm-card mb-4">
+  <div class="adm-card-body py-3">
+    <form method="get" action="<?= site_url('admin/tulisan') ?>" class="row g-2 g-md-3 align-items-end adm-filter-bar">
+      <div class="col-sm-6 col-lg-2">
+        <label class="form-label mb-1">Jenis Unit</label>
+        <select name="jenis" class="form-select form-select-sm">
+          <option value="">Semua</option>
+          <option value="Masjid" <?= ($filters['jenis'] === 'Masjid') ? 'selected' : '' ?>>Masjid</option>
+          <option value="Mushalla" <?= ($filters['jenis'] === 'Mushalla') ? 'selected' : '' ?>>Mushalla</option>
+          <option value="umum" <?= ($filters['jenis'] === 'umum') ? 'selected' : '' ?>>Artikel Umum DMI</option>
+        </select>
+      </div>
+      <div class="col-sm-6 col-lg-5">
+        <label class="form-label mb-1">Filter Masjid / Mushalla (Ketik Manual)</label>
+        <select name="rumah_ibadah_id" class="form-select form-select-sm adm-select-search" data-search-placeholder="Ketik nama Masjid / Mushalla...">
+          <option value="">-- Semua Masjid &amp; Mushalla --</option>
+          <option value="umum" <?= ($filters['rumah_ibadah_id'] === 'umum') ? 'selected' : '' ?>>Artikel Umum (Tidak Terikat Masjid)</option>
+          <?php foreach ($masjids as $m): ?>
+            <option value="<?= (int)$m->id ?>" <?= ((string)$filters['rumah_ibadah_id'] === (string)$m->id) ? 'selected' : '' ?>>
+              [<?= e($m->jenis) ?>] <?= e($m->nama) ?> (<?= e($m->kabupaten_nama) ?>)
+            </option>
+          <?php endforeach; ?>
+        </select>
+      </div>
+      <div class="col-sm-6 col-lg-2">
+        <label class="form-label mb-1">Status</label>
+        <select name="status" class="form-select form-select-sm">
+          <option value="">Semua Status</option>
+          <option value="published" <?= ($filters['status'] === 'published') ? 'selected' : '' ?>>Dipublish / Terbit</option>
+          <option value="draft" <?= ($filters['status'] === 'draft') ? 'selected' : '' ?>>Draft</option>
+        </select>
+      </div>
+      <div class="col-sm-6 col-lg-3 d-flex gap-2">
+        <button type="submit" class="btn btn-adm-primary btn-sm flex-fill"><i class="fa-solid fa-filter"></i>Filter</button>
+        <a href="<?= site_url('admin/tulisan') ?>" class="btn btn-adm-ghost btn-sm">Reset</a>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -15,7 +56,7 @@
   </div>
   <div class="adm-card-body">
     <div class="table-responsive">
-      <table class="table table-hover align-middle adm-table adm-datatable w-100 small" data-dt-placeholder="Ketik judul artikel, penulis, atau kategori..." data-dt-empty="Belum ada artikel tercatat.">
+      <table class="table table-hover align-middle adm-table adm-datatable w-100 small" data-dt-placeholder="Ketik judul artikel, masjid/mushalla, penulis, atau kategori..." data-dt-empty="Belum ada artikel tercatat.">
         <thead>
           <tr>
             <th style="width:76px;" data-no-sort="true">Sampul</th>
@@ -35,17 +76,18 @@
               </td>
               <td>
                 <div class="fw-bold text-dark"><?= e($it->judul) ?></div>
-                <div class="text-muted text-truncate" style="max-width:230px;font-size:0.75rem;"><?= e($it->ringkasan) ?></div>
+                <div class="text-muted text-truncate" style="max-width:260px;font-size:0.75rem;"><?= e($it->ringkasan) ?></div>
               </td>
               <td>
                 <span class="badge badge-simas-emerald mb-1"><?= e($it->kategori) ?></span>
-                <div class="text-muted" style="font-size:0.75rem;"><i class="fa-solid fa-user-pen me-1"></i><?= e($it->penulis) ?></div>
+                <div class="fw-semibold text-dark" style="font-size:0.78rem;"><i class="fa-solid fa-user-pen me-1 text-success"></i><?= e($it->penulis) ?></div>
+                <div class="text-muted" style="font-size:0.73rem;"><i class="fa-solid <?= !empty($it->masjid_nama) ? 'fa-mosque' : 'fa-building' ?> me-1 text-warning"></i><?= e(artikel_asal_label($it)) ?></div>
               </td>
               <td class="text-center text-nowrap tabular-nums">
                 <span class="badge badge-simas-slate"><i class="fa-regular fa-eye me-1"></i><?= format_angka($it->views) ?></span>
               </td>
               <td class="text-nowrap">
-                <?= ((int)$it->is_published === 1) ? '<span class="badge bg-success-subtle text-success">Terbit</span>' : '<span class="badge bg-secondary-subtle text-secondary">Draft</span>' ?>
+                <?= ((int)$it->is_published === 1) ? '<span class="badge bg-success-subtle text-success">Dipublish</span>' : '<span class="badge bg-secondary-subtle text-secondary">Draft</span>' ?>
                 <?php if ((int)$it->is_featured === 1): ?><span class="badge bg-warning text-dark ms-1">Pilihan</span><?php endif; ?>
               </td>
               <td class="text-nowrap text-muted" data-order="<?= e($it->published_at ?: $it->created_at) ?>"><?= e(format_tanggal_indo($it->published_at ?: $it->created_at)) ?></td>

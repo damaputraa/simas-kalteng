@@ -37,9 +37,11 @@ class Dashboard extends Admin_Controller
         $my_sdm_count     = 0;
         $my_kegiatan      = array();
         $my_pengajuan     = array();
+        $my_missing       = array();
         $sys_counts       = array();
 
-        if ($role === 'super_admin') {
+        $is_prov = is_prov_admin($role);
+        if ($is_prov) {
             $rows = $this->Rumah_ibadah_model->get_chart_per_kabupaten(NULL, FALSE);
             foreach ($rows as $r) {
                 $chart_labels[]   = str_replace('Kabupaten ', 'Kab. ', $r->nama);
@@ -54,7 +56,7 @@ class Dashboard extends Admin_Controller
             );
         } elseif ($role === 'admin_kabkota') {
             $kab_id = (int)$this->current_user->kabupaten_kota_id;
-            $chart_title = 'Rekap Agregat per Kecamatan — ' . $this->current_user->kabupaten_nama;
+            $chart_title = 'Sebaran Masjid & Mushalla per Kecamatan — ' . $this->current_user->kabupaten_nama;
             $kab_agg_rows = $this->Rumah_ibadah_model->get_kabkota_aggregate_summary($kab_id);
             foreach ($kab_agg_rows as $r) {
                 $chart_labels[]   = $r->kecamatan_nama;
@@ -67,10 +69,19 @@ class Dashboard extends Admin_Controller
             $mid = (int)$this->current_user->rumah_ibadah_id;
             if ($mid > 0) {
                 $my_masjid    = $this->Rumah_ibadah_model->get_detail($mid, FALSE);
+                $my_sensitif  = $this->Rumah_ibadah_model->get_sensitif($mid);
                 $my_kas       = $this->Kas_model->get_summary($mid);
                 $my_sdm_count = $this->Sdm_model->count_by_scope($scope);
                 $my_kegiatan  = array_slice($this->Kegiatan_model->list_by_scope($scope), 0, 5);
                 $my_pengajuan = array_slice($this->Pengajuan_model->list_admin($scope), 0, 5);
+
+                if ($my_masjid) {
+                    if (empty($my_masjid->latitude) || empty($my_masjid->longitude)) $my_missing[] = 'Tahap 2 (Koordinat Peta)';
+                    if ((float)$my_masjid->luas_tanah <= 0 || (float)$my_masjid->luas_bangunan <= 0 || (int)$my_masjid->daya_tampung <= 0 || empty($my_masjid->status_tanah_id) || empty($my_masjid->nama_ketua_takmir) || empty($my_masjid->no_telp) || empty($my_masjid->sejarah_singkat) || empty($my_masjid->kegiatan_rutin)) $my_missing[] = 'Tahap 3 (Fisik & Kontak)';
+                    if (empty($my_masjid->fasilitas_ids)) $my_missing[] = 'Tahap 4 (Fasilitas)';
+                    if (!$my_sensitif || empty($my_sensitif->nama_bank) || empty($my_sensitif->nomor_rekening) || empty($my_sensitif->atas_nama_rekening) || empty($my_sensitif->no_sk_takmir) || empty($my_sensitif->kontak_privat) || empty($my_sensitif->file_sk_takmir)) $my_missing[] = 'Tahap 5 (Rekening & Legalitas)';
+                    if (empty($my_masjid->fotos)) $my_missing[] = 'Tahap 6 (Foto Masjid)';
+                }
             }
         }
 
@@ -80,16 +91,17 @@ class Dashboard extends Admin_Controller
             'stats_approved' => $stats_approved,
             'stats_all'      => $stats_all,
             'pengumuman'     => $pengumuman,
-            'recent_logs'    => ($role === 'super_admin') ? $this->Rumah_ibadah_model->get_recent_activity($scope, 8) : array(),
-            'pending_items'  => ($role === 'super_admin') ? $this->Rumah_ibadah_model->get_verification_queue($scope, 'menunggu') : array(),
-            'open_tickets'   => ($role === 'super_admin')
+            'recent_logs'    => $is_prov ? $this->Rumah_ibadah_model->get_recent_activity($scope, 8) : array(),
+            'pending_items'  => $is_prov ? $this->Rumah_ibadah_model->get_verification_queue($scope, 'menunggu') : array(),
+            'open_tickets'   => $is_prov
                 ? array_slice($this->Pengajuan_model->list_admin($scope, 'diteruskan_provinsi'), 0, 5)
                 : (($role === 'admin_kabkota') ? array_slice($this->Pengajuan_model->list_admin($scope, 'diajukan'), 0, 5) : array()),
             'sys_counts'     => $sys_counts,
             'kab_agg_rows'   => $kab_agg_rows,
             'kab_pengajuan'  => $kab_pengajuan,
-            'my_masjid'      => $my_masjid,
-            'my_kas'         => $my_kas,
+            'my_masjid'         => $my_masjid,
+            'my_missing_stages' => $my_missing,
+            'my_kas'            => $my_kas,
             'my_sdm_count'   => $my_sdm_count,
             'my_kegiatan'    => $my_kegiatan,
             'my_pengajuan'   => $my_pengajuan,
@@ -129,9 +141,7 @@ class Dashboard extends Admin_Controller
         $rows = $this->db->get()->result();
         $out = array();
         foreach ($rows as $r) {
-            $url = ($this->current_user->role_slug === 'admin_kabkota')
-                ? site_url('admin/rumah-ibadah')
-                : site_url('admin/rumah-ibadah/detail/' . (int)$r->id);
+            $url = site_url('admin/rumah-ibadah/detail/' . (int)$r->id);
             $out[] = array(
                 'id'              => (int)$r->id,
                 'kode_registrasi' => $r->kode_registrasi,

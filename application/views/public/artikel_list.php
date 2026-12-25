@@ -81,7 +81,8 @@
                 </span>
                 <div>
                   <div class="fw-bold text-dark lh-1"><?= e($lead->penulis) ?></div>
-                  <div class="text-muted" style="font-size:0.74rem;"><i class="fa-regular fa-eye me-1"></i><?= format_angka($lead->views) ?> dibaca</div>
+                  <div class="text-success fw-semibold mt-1" style="font-size:0.74rem;"><i class="fa-solid <?= !empty($lead->masjid_nama) ? 'fa-mosque' : 'fa-building' ?> me-1"></i><?= e(artikel_asal_label($lead)) ?></div>
+                  <div class="text-muted" style="font-size:0.72rem;"><i class="fa-regular fa-eye me-1"></i><?= format_angka($lead->views) ?> dibaca</div>
                 </div>
               </div>
               <a href="<?= site_url('artikel/' . e($lead->slug)) ?>" class="btn btn-simas-teal btn-simas-shimmer btn-sm px-4 py-2">
@@ -115,7 +116,10 @@
               </h3>
               <p class="small text-secondary mb-3 flex-grow-1" style="line-height:1.68;"><?= e($a->ringkasan) ?></p>
               <div class="d-flex justify-content-between align-items-center pt-3 border-top small">
-                <span class="text-muted text-truncate pe-2"><i class="fa-solid fa-user-pen me-1 text-success"></i><?= e($a->penulis) ?></span>
+                <div class="min-w-0 pe-2">
+                  <div class="fw-semibold text-dark text-truncate"><i class="fa-solid fa-user-pen me-1 text-success"></i><?= e($a->penulis) ?></div>
+                  <div class="text-muted text-truncate" style="font-size:0.73rem;"><i class="fa-solid <?= !empty($a->masjid_nama) ? 'fa-mosque' : 'fa-building' ?> me-1 text-warning"></i><?= e(artikel_asal_label($a)) ?></div>
+                </div>
                 <a href="<?= site_url('artikel/' . e($a->slug)) ?>" class="fw-bold text-decoration-none flex-shrink-0" style="color:#005f54;">Baca &rarr;</a>
               </div>
             </div>

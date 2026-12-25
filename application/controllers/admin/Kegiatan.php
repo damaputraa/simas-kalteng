@@ -2,14 +2,16 @@
 defined('BASEPATH') OR exit('No direct script access allowed');
 
 /**
- * Jadwal Kegiatan, Khutbah Jumat, Kajian & Layanan Sosial Masjid — Super Admin & Admin Masjid ONLY
+ * Jadwal Kegiatan, Khutbah Jumat, Kajian & Layanan Sosial Masjid
+ * Akses: Admin Prov. (PW DMI) / Dewaman (se-Kalteng), Admin Kab/Kota (wilayah Kab/Kota), Admin Masjid (masjid sendiri)
  */
 class Kegiatan extends Admin_Controller
 {
     public function __construct()
     {
         parent::__construct();
-        $this->require_roles(array('super_admin', 'admin_masjid'));
+        $this->require_roles(array('super_admin', 'admin_kabkota', 'admin_masjid'));
+        $this->require_feature('kegiatan');
         $this->load->model('Kegiatan_model');
         $this->load->model('Rumah_ibadah_model');
     }
@@ -17,17 +19,55 @@ class Kegiatan extends Admin_Controller
     public function index()
     {
         $scope = $this->get_scope();
-        $mid = ($this->current_user->role_slug === 'admin_masjid')
+        $role  = $this->current_user->role_slug;
+        $mid   = ($role === 'admin_masjid')
             ? (int)$this->current_user->rumah_ibadah_id
             : (int)$this->input->get('rumah_ibadah_id');
 
+        $jenis = trim((string)$this->input->get('jenis', TRUE));
+        if (!in_array($jenis, array('Masjid', 'Mushalla'), TRUE)) {
+            $jenis = '';
+        }
+        $kategori     = trim((string)$this->input->get('kategori', TRUE));
+        $status_waktu = trim((string)$this->input->get('status_waktu', TRUE));
+        if (!in_array($status_waktu, array('berlangsung', 'akan_datang', 'selesai'), TRUE)) {
+            $status_waktu = '';
+        }
+        $masjid_q = trim((string)$this->input->get('masjid_q', TRUE));
+
+        $raw_items = $this->Kegiatan_model->list_by_scope($scope, array(
+            'rumah_ibadah_id' => $mid,
+            'jenis'           => $jenis,
+            'kategori'        => $kategori,
+            'masjid_q'        => $masjid_q
+        ));
+
+        $counts = array('semua' => 0, 'berlangsung' => 0, 'akan_datang' => 0, 'selesai' => 0);
+        $items  = array();
+        foreach ($raw_items as $kg) {
+            $st = kegiatan_status_info($kg->tanggal, $kg->waktu);
+            $kg->status_info = $st;
+            $counts['semua']++;
+            if (isset($counts[$st['code']])) {
+                $counts[$st['code']]++;
+            }
+            if ($status_waktu === '' || $st['code'] === $status_waktu) {
+                $items[] = $kg;
+            }
+        }
+
         $this->render_admin('admin/kegiatan/index', array(
-            'active_menu' => 'kegiatan',
-            'page_title'  => 'Jadwal Kegiatan & Khutbah Masjid',
-            'items'       => $this->Kegiatan_model->list_by_scope($scope, array('rumah_ibadah_id' => $mid)),
-            'masjids'     => $this->Rumah_ibadah_model->get_dropdown_list($scope),
-            'categories'  => Kegiatan_model::kategori_options(),
-            'filter_mid'  => $mid
+            'active_menu'  => 'kegiatan',
+            'page_title'   => 'Jadwal Kegiatan & Khutbah Masjid',
+            'items'        => $items,
+            'counts'       => $counts,
+            'masjids'      => $this->Rumah_ibadah_model->get_dropdown_list($scope),
+            'categories'   => Kegiatan_model::kategori_options(),
+            'filter_mid'   => $mid,
+            'filter_jenis' => $jenis,
+            'filter_kat'   => $kategori,
+            'filter_st'    => $status_waktu,
+            'filter_mq'    => $masjid_q
         ));
     }
 
@@ -43,6 +83,9 @@ class Kegiatan extends Admin_Controller
             $existing = $this->Kegiatan_model->get_by_id($id);
             $this->assert_record_in_scope($existing, TRUE);
             $mid = (int)$existing->rumah_ibadah_id;
+        } elseif ($mid > 0 && $this->current_user->role_slug === 'admin_kabkota') {
+            $msj = $this->Rumah_ibadah_model->get_detail($mid, FALSE);
+            $this->assert_record_in_scope($msj, FALSE);
         }
 
         $judul    = trim((string)$this->input->post('judul', TRUE));
@@ -50,7 +93,7 @@ class Kegiatan extends Admin_Controller
         $tanggal  = trim((string)$this->input->post('tanggal', TRUE));
 
         if ($mid <= 0 || mb_strlen($judul) < 4 || !in_array($kategori, Kegiatan_model::kategori_options(), TRUE) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggal)) {
-            $this->session->set_flashdata('error', 'Masjid, judul, kategori, dan tanggal kegiatan wajib diisi dengan benar.');
+            $this->session->set_flashdata('error', 'Masjid/Mushalla, judul, kategori, dan tanggal kegiatan wajib diisi dengan benar.');
             redirect('admin/kegiatan');
             return;
         }

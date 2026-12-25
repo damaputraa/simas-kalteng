@@ -112,8 +112,8 @@ $heading_title = ($fixed_jenis === 'Masjid')
             </div>
 
             <div class="mb-3">
-              <label for="fKeyword" class="form-label small fw-semibold">Kata Kunci / Nomor ID</label>
-              <input type="text" name="q" id="fKeyword" class="form-control form-control-sm" value="<?= e($filters['q']) ?>" placeholder="Nama, alamat, nomor ID...">
+              <label for="fKeyword" class="form-label small fw-semibold">Kata Kunci Pencarian</label>
+              <input type="text" name="q" id="fKeyword" class="form-control form-control-sm" value="<?= e($filters['q']) ?>" placeholder="Nama masjid/mushalla atau alamat...">
             </div>
 
             <div class="d-grid gap-2">
@@ -138,7 +138,6 @@ $heading_title = ($fixed_jenis === 'Masjid')
               <table id="tabelProfilPublik" class="table table-hover align-middle w-100">
                 <thead class="table-light">
                   <tr>
-                    <th>Kode Registrasi</th>
                     <th>Nama &amp; Alamat</th>
                     <th>Tipologi</th>
                     <th>Wilayah</th>
@@ -177,7 +176,6 @@ $heading_title = ($fixed_jenis === 'Masjid')
                     </div>
                   </div>
                   <div class="p-3 d-flex flex-column flex-grow-1">
-                    <div class="mb-2"><span class="badge-simas-id"><?= e($item->kode_registrasi) ?></span></div>
                     <h3 class="h6 fw-bold mb-1">
                       <a href="<?= e(masjid_public_url($item)) ?>" class="text-decoration-none text-dark"><?= e($item->nama) ?></a>
                     </h3>
@@ -232,7 +230,7 @@ $(function() {
       processing: true,
       serverSide: true,
       pageLength: 10,
-      order: [[1, "asc"]],
+      order: [[0, "asc"]],
       language: {
         search: "Cari cepat:",
         lengthMenu: "Tampilkan _MENU_ data",
@@ -258,7 +256,7 @@ $(function() {
         }
       },
       columnDefs: [
-        { orderable: false, targets: [6] }
+        { orderable: false, targets: [5] }
       ]
     });
 

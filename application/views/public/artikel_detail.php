@@ -20,7 +20,10 @@ $author_ini  = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $item->penulis)
     </div>
     <h1 class="h2 fw-bold mb-2" style="max-width:900px; line-height:1.3;"><?= e($item->judul) ?></h1>
     <div class="d-flex flex-wrap align-items-center gap-3 small opacity-90">
-      <span><i class="fa-solid fa-user-pen me-1 text-warning"></i><?= e($item->penulis) ?></span>
+      <div>
+        <div><i class="fa-solid fa-user-pen me-1 text-warning"></i><strong><?= e($item->penulis) ?></strong></div>
+        <div class="opacity-85" style="font-size:0.78rem;"><i class="fa-solid <?= !empty($item->masjid_nama) ? 'fa-mosque' : 'fa-building' ?> me-1 text-warning"></i><?= e(artikel_asal_label($item)) ?></div>
+      </div>
       <span><i class="fa-regular fa-calendar me-1 text-warning"></i><?= e(format_tanggal_indo($item->published_at, TRUE)) ?></span>
     </div>
   </div>
@@ -60,7 +63,7 @@ $author_ini  = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $item->penulis)
               <span class="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold text-white" style="width:44px;height:44px;background:linear-gradient(135deg,#00897b,#004d44);"><?= e($author_ini) ?></span>
               <div>
                 <div class="fw-bold text-dark small"><?= e($item->penulis) ?></div>
-                <div class="text-muted" style="font-size:0.76rem;">Kontributor &bull; PW DMI Prov Kalteng</div>
+                <div class="text-success fw-semibold" style="font-size:0.76rem;"><i class="fa-solid <?= !empty($item->masjid_nama) ? 'fa-mosque' : 'fa-building' ?> me-1"></i><?= e(artikel_asal_label($item)) ?></div>
               </div>
             </div>
 

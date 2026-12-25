@@ -9,6 +9,7 @@ class Pengumuman extends Admin_Controller
     public function __construct()
     {
         parent::__construct();
+        $this->require_feature('pengumuman');
         $this->load->model('Pengumuman_model');
         $this->load->model('Wilayah_model');
     }
@@ -22,7 +23,7 @@ class Pengumuman extends Admin_Controller
             'page_title'  => 'Pengumuman & Edaran Resmi',
             'items'       => $items,
             'kabupatens'  => $this->Wilayah_model->get_all_kabupaten($this->get_scope()),
-            'can_publish' => in_array($this->current_user->role_slug, array('super_admin', 'admin_kabkota'), TRUE)
+            'can_publish' => in_array($this->current_user->role_slug, array('dewaman', 'super_admin', 'admin_kabkota'), TRUE)
         ));
     }
 
@@ -116,7 +117,7 @@ class Pengumuman extends Admin_Controller
         if ($this->input->method(TRUE) !== 'POST') { redirect('admin/pengumuman'); return; }
         $item = $this->Pengumuman_model->get_by_id((int)$id);
         if (!$item) { show_404(); return; }
-        if ($this->current_user->role_slug !== 'super_admin' && (int)$item->created_by !== (int)$this->current_user->id) {
+        if (!is_prov_admin($this->current_user->role_slug) && (int)$item->created_by !== (int)$this->current_user->id) {
             show_error('Akses Ditolak (403). Anda hanya dapat menghapus pengumuman yang Anda buat.', 403);
             return;
         }

@@ -48,11 +48,11 @@ class Unduh extends Public_Controller
     {
         $rows = $this->_rows();
         $this->load->library('Xlsx_exporter');
-        $headers = array('No', 'Kode Registrasi', 'Jenis', 'Tipologi', 'Nama Masjid/Mushalla', 'Tahun Berdiri', 'Kondisi Fisik', 'Alamat', 'Kelurahan/Desa', 'Kecamatan', 'Kabupaten/Kota', 'Status Tanah', 'Daya Tampung', 'Latitude', 'Longitude');
+        $headers = array('No', 'Jenis', 'Tipologi', 'Nama Masjid/Mushalla', 'Tahun Berdiri', 'Kondisi Fisik', 'Alamat', 'Kelurahan/Desa', 'Kecamatan', 'Kabupaten/Kota', 'Status Tanah', 'Daya Tampung', 'Latitude', 'Longitude');
         $data = array();
         foreach ($rows as $i => $r) {
             $data[] = array(
-                $i + 1, $r->kode_registrasi, $r->jenis, $r->tipologi_nama, $r->nama,
+                $i + 1, $r->jenis, $r->tipologi_nama, $r->nama,
                 $r->tahun_berdiri ? (int)$r->tahun_berdiri : '', $r->kondisi_fisik,
                 $r->alamat, $r->kelurahan_nama, $r->kecamatan_nama, $r->kabupaten_nama,
                 $r->status_tanah_nama ?: '-', (int)$r->daya_tampung,
@@ -76,14 +76,14 @@ class Unduh extends Public_Controller
         header('X-Content-Type-Options: nosniff');
         $out = fopen('php://output', 'w');
         fwrite($out, "\xEF\xBB\xBF");
-        fputcsv($out, array('Kode Registrasi', 'Jenis', 'Tipologi', 'Nama Masjid/Mushalla', 'Tahun Berdiri', 'Kondisi Fisik', 'Alamat', 'Kelurahan/Desa', 'Kecamatan', 'Kabupaten/Kota', 'Status Tanah', 'Daya Tampung', 'Latitude', 'Longitude'));
+        fputcsv($out, array('Jenis', 'Tipologi', 'Nama Masjid/Mushalla', 'Tahun Berdiri', 'Kondisi Fisik', 'Alamat', 'Kelurahan/Desa', 'Kecamatan', 'Kabupaten/Kota', 'Status Tanah', 'Daya Tampung', 'Latitude', 'Longitude'));
         foreach ($rows as $r) {
             $safe = function ($v) {
                 $v = (string)$v;
                 return (strlen($v) && in_array($v[0], array('=', '+', '-', '@', "\t", "\r"), TRUE)) ? "'" . $v : $v;
             };
             fputcsv($out, array(
-                $safe($r->kode_registrasi), $r->jenis, $safe($r->tipologi_nama), $safe($r->nama),
+                $r->jenis, $safe($r->tipologi_nama), $safe($r->nama),
                 $r->tahun_berdiri, $safe($r->kondisi_fisik), $safe($r->alamat),
                 $safe($r->kelurahan_nama), $safe($r->kecamatan_nama), $safe($r->kabupaten_nama),
                 $safe($r->status_tanah_nama), $r->daya_tampung, $r->latitude, $r->longitude

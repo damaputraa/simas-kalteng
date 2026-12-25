@@ -10,6 +10,7 @@ class Program extends Admin_Controller
     {
         parent::__construct();
         $this->require_roles('super_admin');
+        $this->require_feature('program');
         $this->load->model('Program_model');
     }
 

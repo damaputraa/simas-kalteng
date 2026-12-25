@@ -129,6 +129,24 @@ if (!function_exists('youtube_thumb')) {
     }
 }
 
+if (!function_exists('artikel_asal_label')) {
+    /**
+     * Label asal artikel (nama Masjid/Mushalla atau PD DMI Kab/Kota atau PW DMI Prov Kalteng)
+     */
+    function artikel_asal_label($a)
+    {
+        if (!is_object($a)) return 'PW DMI Prov Kalteng';
+        if (!empty($a->masjid_nama)) {
+            $kab = !empty($a->masjid_kab_nama) ? $a->masjid_kab_nama : (!empty($a->kabupaten_nama) ? $a->kabupaten_nama : '');
+            return $a->masjid_nama . ($kab !== '' ? ' (' . $kab . ')' : '');
+        }
+        if (!empty($a->author_kab_nama)) {
+            return 'PD DMI ' . $a->author_kab_nama;
+        }
+        return 'PW DMI Prov Kalteng';
+    }
+}
+
 if (!function_exists('badge_verifikasi')) {
     function badge_verifikasi($status)
     {
@@ -179,10 +197,12 @@ if (!function_exists('badge_pengajuan')) {
     function badge_pengajuan($status)
     {
         $map = array(
-            'diajukan'            => array('bg-info-subtle text-info-emphasis border-info-subtle', 'fa-paper-plane', 'Menunggu Kab/Kota'),
+            'diajukan'            => array('bg-info-subtle text-info-emphasis border-info-subtle', 'fa-paper-plane', 'Baru • Menunggu Kab/Kota'),
             'verifikasi_kabkota'  => array('bg-warning-subtle text-warning-emphasis border-warning-subtle', 'fa-magnifying-glass', 'Diperiksa Kab/Kota'),
+            'revisi_kabkota'      => array('bg-warning text-dark border-warning', 'fa-rotate-left', 'Revisi Diminta Kab/Kota'),
             'diteruskan_provinsi' => array('badge-simas-emerald', 'fa-share-from-square', 'Masuk Provinsi'),
             'verifikasi'          => array('bg-warning-subtle text-warning-emphasis border-warning-subtle', 'fa-clipboard-check', 'Verifikasi Provinsi'),
+            'revisi_provinsi'     => array('bg-warning text-dark border-warning', 'fa-pen-to-square', 'Revisi Diminta Provinsi'),
             'disetujui'           => array('bg-primary-subtle text-primary border-primary-subtle', 'fa-thumbs-up', 'Disetujui Provinsi'),
             'dicairkan'           => array('bg-success-subtle text-success border-success-subtle', 'fa-money-bill-transfer', 'Dicairkan / Menunggu LPJ'),
             'selesai'             => array('bg-success text-white border-success', 'fa-circle-check', 'Selesai'),
@@ -191,6 +211,108 @@ if (!function_exists('badge_pengajuan')) {
         );
         $m = isset($map[$status]) ? $map[$status] : $map['diajukan'];
         return '<span class="badge border ' . $m[0] . '"><i class="fa-solid ' . $m[1] . ' me-1"></i>' . $m[2] . '</span>';
+    }
+}
+
+if (!function_exists('kegiatan_status_info')) {
+    /**
+     * Tentukan status waktu kegiatan: selesai, sedang berlangsung, atau akan datang.
+     */
+    function kegiatan_status_info($tanggal, $waktu = '')
+    {
+        $today = date('Y-m-d');
+        $tgl   = trim((string)$tanggal);
+
+        if ($tgl === '' || $tgl < $today) {
+            return array(
+                'code'  => 'selesai',
+                'label' => 'Sudah Dilaksanakan',
+                'badge' => '<span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle"><i class="fa-solid fa-circle-check me-1"></i>Sudah Dilaksanakan</span>'
+            );
+        }
+
+        if ($tgl > $today) {
+            return array(
+                'code'  => 'akan_datang',
+                'label' => 'Akan Datang',
+                'badge' => '<span class="badge bg-primary-subtle text-primary border border-primary-subtle"><i class="fa-regular fa-clock me-1"></i>Akan Datang</span>'
+            );
+        }
+
+        // Tanggal == hari ini: coba cek rentang jam pada kolom waktu (misal "11:45 - 12:45 WIB")
+        $now_min = ((int)date('H')) * 60 + (int)date('i');
+        if (preg_match_all('/(\d{1,2})[:.](\d{2})/', (string)$waktu, $m) && !empty($m[0])) {
+            $start_min = ((int)$m[1][0]) * 60 + (int)$m[2][0];
+            $end_min   = isset($m[1][1]) ? (((int)$m[1][1]) * 60 + (int)$m[2][1]) : ($start_min + 120);
+            if ($now_min < $start_min) {
+                return array(
+                    'code'  => 'akan_datang',
+                    'label' => 'Akan Datang (Hari Ini)',
+                    'badge' => '<span class="badge bg-info-subtle text-info-emphasis border border-info-subtle"><i class="fa-regular fa-clock me-1"></i>Akan Datang (Hari Ini)</span>'
+                );
+            }
+            if ($now_min > $end_min) {
+                return array(
+                    'code'  => 'selesai',
+                    'label' => 'Sudah Dilaksanakan',
+                    'badge' => '<span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle"><i class="fa-solid fa-circle-check me-1"></i>Sudah Dilaksanakan</span>'
+                );
+            }
+        }
+
+        return array(
+            'code'  => 'berlangsung',
+            'label' => 'Sedang Berlangsung',
+            'badge' => '<span class="badge bg-success text-white"><i class="fa-solid fa-circle-dot me-1"></i>Sedang Berlangsung</span>'
+        );
+    }
+}
+
+if (!function_exists('is_dewaman')) {
+    function is_dewaman()
+    {
+        return current_role() === 'dewaman';
+    }
+}
+
+if (!function_exists('is_prov_admin')) {
+    function is_prov_admin($role_slug = NULL)
+    {
+        $r = ($role_slug !== NULL) ? $role_slug : current_role();
+        return in_array($r, array('super_admin', 'dewaman'), TRUE);
+    }
+}
+
+if (!function_exists('role_display_label')) {
+    function role_display_label($role_slug)
+    {
+        switch ($role_slug) {
+            case 'dewaman':
+                return 'Dewaman (Master Admin)';
+            case 'super_admin':
+                return 'Admin Prov. (PW DMI)';
+            case 'admin_kabkota':
+                return 'Admin Kab/Kota (PD DMI)';
+            case 'admin_masjid':
+                return 'Admin Masjid (DKM)';
+            default:
+                return ucfirst(str_replace('_', ' ', (string)$role_slug));
+        }
+    }
+}
+
+if (!function_exists('feature_enabled')) {
+    function feature_enabled($feature_key, $role_slug = NULL)
+    {
+        $CI =& get_instance();
+        $r = ($role_slug !== NULL) ? $role_slug : current_role();
+        if ($r === 'dewaman') {
+            return TRUE;
+        }
+        if (!isset($CI->Feature_model)) {
+            $CI->load->model('Feature_model');
+        }
+        return $CI->Feature_model->is_enabled($r, $feature_key);
     }
 }
 

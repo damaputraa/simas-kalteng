@@ -23,21 +23,11 @@
       </div>
 
       <div style="max-width:460px;">
-        <span class="badge rounded-pill px-3 py-2 mb-3" style="background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.25);">
-          Panel Manajemen Masjid Berjenjang
-        </span>
-        <h2 class="h3 fw-bold mb-3" style="line-height:1.25;">Tata Kelola Masjid, SDM Marbot &amp; Layanan Pengajuan se-Kalimantan Tengah</h2>
-        <p class="small opacity-85 mb-4" style="line-height:1.7;">
-          Akses terpisah dan aman untuk Super Admin PW DMI Prov Kalteng, PD DMI Kabupaten/Kota (mode agregat), dan Admin Masjid (DKM/Takmir).
-        </p>
-        <div class="d-flex flex-wrap gap-3 small opacity-90">
-          <span><i class="fa-solid fa-shield-halved me-1 text-warning"></i>Proteksi Data Sensitif &amp; CSRF</span>
-          <span><i class="fa-solid fa-map-pin me-1 text-warning"></i>14 Kab/Kota Kalimantan Tengah</span>
-        </div>
+        <h2 class="h3 fw-bold mb-0" style="line-height:1.25;">Tata Kelola Masjid, SDM Marbot &amp; Layanan Pengajuan se-Kalimantan Tengah</h2>
       </div>
 
       <div class="small opacity-75">
-        &copy; <?= date('Y') ?> <strong>PW DMI Prov Kalteng</strong> &bull; Jl. G. Obos (Kompleks Gedung MUI Prov. Kalteng), Palangka Raya
+        &copy; <?= date('Y') ?> <strong>PW DMI Prov Kalteng</strong>
       </div>
     </div>
 
@@ -48,13 +38,13 @@
           <img src="<?= e(logo_dmi_url()) ?>" alt="Logo PW DMI Prov Kalteng" style="height:42px;width:42px;object-fit:contain;">
           <div>
             <div class="fw-bold">PW DMI Prov Kalteng</div>
-            <div class="small text-muted">Panel Administrasi Berjenjang</div>
+            <div class="small text-muted">Dewan Masjid Indonesia Provinsi Kalimantan Tengah</div>
           </div>
         </div>
 
         <div class="mb-4">
           <h1 class="h4 fw-bold mb-1" style="letter-spacing:-0.02em;">Masuk Panel Admin</h1>
-          <p class="small text-muted mb-0">Gunakan akun Super Admin PW DMI, PD DMI Kab/Kota, atau Admin Masjid (DKM/Takmir).</p>
+          <p class="small text-muted mb-0">Silakan masuk menggunakan akun resmi Admin Provinsi (PW DMI), PD DMI Kab/Kota, atau Admin Masjid (DKM/Takmir).</p>
         </div>
 
         <?php if (!empty($error)): ?>
@@ -72,7 +62,7 @@
           <?= csrf_field() ?>
           <div class="mb-3">
             <label for="identifier" class="form-label small">Username atau Email</label>
-            <input type="text" class="form-control py-2" id="identifier" name="identifier" value="<?= set_value('identifier') ?>" placeholder="contoh: superadmin" required autofocus>
+            <input type="text" class="form-control py-2" id="identifier" name="identifier" value="<?= set_value('identifier') ?>" placeholder="Masukkan username atau email" required autofocus>
           </div>
 
           <div class="mb-4">
@@ -94,8 +84,12 @@
         <div class="pt-3 border-top">
           <div class="small fw-semibold text-muted mb-2">Akses cepat akun demo (klik untuk mengisi):</div>
           <div class="d-grid gap-2">
+            <button type="button" class="adm-demo-chip" data-demo-user="dewaman">
+              <span><strong>Dewaman</strong> &mdash; Master Admin</span>
+              <code>dewaman</code>
+            </button>
             <button type="button" class="adm-demo-chip" data-demo-user="superadmin">
-              <span><strong>Super Admin</strong> &mdash; PW DMI Prov Kalteng</span>
+              <span><strong>Admin Prov. (PW DMI)</strong> &mdash; Kalteng</span>
               <code>superadmin</code>
             </button>
             <button type="button" class="adm-demo-chip" data-demo-user="pd_palangkaraya">

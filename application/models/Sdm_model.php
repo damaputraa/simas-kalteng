@@ -33,9 +33,23 @@ class Sdm_model extends CI_Model
         }
     }
 
+    public function get_distinct_jabatan($scope = NULL)
+    {
+        $opts = self::jabatan_options();
+        $this->db->distinct()->select('s.jabatan')->from('sdm_masjid s');
+        $this->db->join('rumah_ibadah ri', 'ri.id = s.rumah_ibadah_id', 'inner');
+        $this->_apply_scope($scope);
+        foreach ($this->db->get()->result() as $r) {
+            if (!empty($r->jabatan) && !in_array($r->jabatan, $opts, TRUE)) {
+                $opts[] = $r->jabatan;
+            }
+        }
+        return $opts;
+    }
+
     public function get_list($filters = array(), $scope = NULL)
     {
-        $this->db->select('s.*, ri.nama AS masjid_nama, ri.kode_registrasi, k.nama AS kabupaten_nama');
+        $this->db->select('s.*, ri.nama AS masjid_nama, ri.jenis AS jenis_ri, ri.kode_registrasi, k.nama AS kabupaten_nama');
         $this->db->from('sdm_masjid s');
         $this->db->join('rumah_ibadah ri', 'ri.id = s.rumah_ibadah_id', 'inner');
         $this->db->join('kabupaten_kota k', 'k.id = ri.kabupaten_kota_id', 'inner');
@@ -45,7 +59,7 @@ class Sdm_model extends CI_Model
             $this->db->where('s.rumah_ibadah_id', (int)$filters['rumah_ibadah_id']);
         }
         if (!empty($filters['jabatan'])) {
-            $this->db->where('s.jabatan', $filters['jabatan']);
+            $this->db->like('s.jabatan', trim((string)$filters['jabatan']));
         }
         if (!empty($filters['q'])) {
             $q = trim($filters['q']);
@@ -140,10 +154,13 @@ class Sdm_model extends CI_Model
             $map[$r->jabatan] = (int)$r->jml;
         }
 
-        $pengurus = (isset($map['Ketua Takmir']) ? $map['Ketua Takmir'] : 0)
-                  + (isset($map['Sekretaris']) ? $map['Sekretaris'] : 0)
-                  + (isset($map['Bendahara']) ? $map['Bendahara'] : 0)
-                  + (isset($map['Pengurus']) ? $map['Pengurus'] : 0);
+        $special_roles = array('Imam Tetap', 'Imam Pengganti', 'Khatib', 'Muadzin', 'Marbot / Kaum', 'Remaja Masjid', 'Guru Mengaji / TPQ');
+        $pengurus = 0;
+        foreach ($map as $jb => $cnt) {
+            if (!in_array($jb, $special_roles, TRUE)) {
+                $pengurus += $cnt;
+            }
+        }
 
         $upd = array(
             'jumlah_pengurus'       => $pengurus,
@@ -191,7 +208,8 @@ class Sdm_model extends CI_Model
         foreach ($map as $needle => $target) {
             if (strpos($v, $needle) !== FALSE) return $target;
         }
-        return 'Pengurus';
+        // Pertahankan jabatan/peran kustom yang diketik manual
+        return mb_substr(trim((string)$raw), 0, 100);
     }
 
     /**

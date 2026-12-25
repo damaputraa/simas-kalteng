@@ -1,33 +1,37 @@
 <?php
-$role      = $current_user->role_slug;
-$is_super  = ($role === 'super_admin');
-$is_kab    = ($role === 'admin_kabkota');
-$is_masjid = ($role === 'admin_masjid');
+$role       = $current_user->role_slug;
+$is_dewaman = ($role === 'dewaman');
+$is_super   = in_array($role, array('super_admin', 'dewaman'), TRUE);
+$is_kab     = ($role === 'admin_kabkota');
+$is_masjid  = ($role === 'admin_masjid');
 ?>
 
 <div class="adm-page-head">
   <div>
     <h1 class="adm-page-title">Selamat datang, <?= e($current_user->nama_lengkap) ?></h1>
     <p class="adm-page-sub">
-      <?php if ($is_super): ?>
-        Command Center <strong class="text-dark">PW DMI Prov Kalteng</strong> &mdash; Kontrol penuh 14 Kabupaten/Kota Kalimantan Tengah.
+      <?php if ($is_dewaman): ?>
+        Panel Master <strong class="text-dark">Dewaman</strong> &mdash; Kendali penuh lintas sistem dan pengaturan aktif/nonaktif menu Admin Prov. &amp; Admin Kab/Kota.
+      <?php elseif ($is_super): ?>
+        <strong class="text-dark">Admin Prov. (PW DMI Kalteng)</strong> &mdash; Pengelolaan data dan pembinaan 14 Kabupaten/Kota Kalimantan Tengah.
       <?php elseif ($is_kab): ?>
-        Dashboard Agregat <strong class="text-dark">PD DMI <?= e($current_user->kabupaten_nama) ?></strong> &mdash; Mode terbatas (statistik wilayah &amp; pengumuman daerah, tanpa data sensitif).
+        Dashboard Wilayah <strong class="text-dark">PD DMI <?= e($current_user->kabupaten_nama) ?></strong> &mdash; Kelola data masjid/mushalla, verifikasi pengajuan, undangan akun pengurus, dan laporan wilayah Anda.
       <?php else: ?>
         Workspace <strong class="text-dark"><?= e($my_masjid ? $my_masjid->nama : 'Masjid Binaan') ?></strong> &mdash; Kelola profil, SDM kaum/marbot, buku kas, jadwal, dan pengajuan masjid Anda.
       <?php endif; ?>
     </p>
   </div>
   <div class="adm-page-actions">
+    <?php if ($is_dewaman): ?>
+      <a href="<?= site_url('admin/fitur-akses') ?>" class="btn btn-dark btn-sm"><i class="fa-solid fa-sliders text-warning me-1"></i>Kontrol Menu &amp; Fitur</a>
+    <?php endif; ?>
     <?php if ($is_super): ?>
-      <a href="<?= site_url('admin/pengumuman') ?>" class="btn btn-adm-ghost btn-sm"><i class="fa-solid fa-bullhorn"></i>Kirim Pengumuman</a>
-      <a href="<?= site_url('admin/rumah-ibadah/tambah') ?>" class="btn btn-adm-primary btn-sm"><i class="fa-solid fa-plus"></i>Tambah Masjid</a>
+      <?php if (feature_enabled('pengumuman', $role)): ?><a href="<?= site_url('admin/pengumuman') ?>" class="btn btn-adm-cta-bright btn-sm px-3"><i class="fa-solid fa-bullhorn"></i>Kirim Pengumuman</a><?php endif; ?>
     <?php elseif ($is_kab): ?>
-      <a href="<?= site_url('admin/pengumuman') ?>" class="btn btn-adm-primary btn-sm"><i class="fa-solid fa-bullhorn"></i>Kirim Pengumuman Daerah</a>
-      <a href="<?= site_url('admin/laporan') ?>" class="btn btn-adm-ghost btn-sm"><i class="fa-solid fa-file-export"></i>Export Rekap</a>
+      <?php if (feature_enabled('undangan_akun', $role)): ?><a href="<?= site_url('admin/undangan-akun') ?>" class="btn btn-adm-primary btn-sm"><i class="fa-solid fa-user-plus"></i>Buat Link Akun Masjid</a><?php endif; ?>
     <?php elseif ($is_masjid && $my_masjid): ?>
       <a href="<?= e(masjid_public_url($my_masjid)) ?>" target="_blank" class="btn btn-adm-ghost btn-sm"><i class="fa-solid fa-globe"></i>Halaman Publik</a>
-      <a href="<?= site_url('admin/pengajuan/tambah') ?>" class="btn btn-adm-primary btn-sm"><i class="fa-solid fa-file-arrow-up"></i>Buat Pengajuan</a>
+      <?php if (feature_enabled('pengajuan', $role)): ?><a href="<?= site_url('admin/pengajuan/tambah') ?>" class="btn btn-adm-primary btn-sm"><i class="fa-solid fa-file-arrow-up"></i>Buat Pengajuan</a><?php endif; ?>
     <?php endif; ?>
   </div>
 </div>
@@ -66,6 +70,16 @@ $is_masjid = ($role === 'admin_masjid');
       Akun Anda belum terhubung ke data Masjid/Mushalla. Hubungi Sekretariat PW DMI Prov Kalteng (0536 123456).
     </div>
   <?php else: ?>
+    <?php if (!empty($my_missing_stages)): ?>
+      <div class="alert alert-warning border-0 rounded-3 small mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2 shadow-sm">
+        <div>
+          <div class="fw-bold text-dark"><i class="fa-solid fa-clipboard-check text-warning me-1"></i>Lengkapi Data Wajib Masjid Anda (Tahap 2&ndash;6)!</div>
+          <div>Masih belum lengkap: <strong><?= e(implode(', ', $my_missing_stages)) ?></strong>.</div>
+        </div>
+        <a href="<?= site_url('admin/rumah-ibadah/edit/' . (int)$my_masjid->id) ?>" class="btn btn-adm-cta-bright btn-sm px-3"><i class="fa-solid fa-pen-to-square"></i>Lengkapi Sekarang</a>
+      </div>
+    <?php endif; ?>
+
     <div class="row g-3 mb-4">
       <div class="col-sm-6 col-xl-3">
         <div class="adm-stat-card">
@@ -196,10 +210,13 @@ $is_masjid = ($role === 'admin_masjid');
               </div>
             <?php else: ?>
               <div class="d-grid gap-2">
-                <?php foreach ($my_kegiatan as $kg): ?>
+                <?php foreach ($my_kegiatan as $kg): $kst = kegiatan_status_info($kg->tanggal, $kg->waktu); ?>
                   <div class="adm-ticket-item">
                     <div class="adm-ticket-head">
-                      <span class="badge bg-success-subtle text-success border"><?= e($kg->kategori) ?></span>
+                      <div class="d-flex flex-wrap gap-1 align-items-center">
+                        <span class="badge bg-success-subtle text-success border"><?= e($kg->kategori) ?></span>
+                        <?= $kst['badge'] ?>
+                      </div>
                       <span class="text-muted" style="font-size:0.76rem;"><i class="fa-regular fa-calendar me-1"></i><?= e(format_tanggal_indo($kg->tanggal)) ?></span>
                     </div>
                     <div class="adm-ticket-title"><?= e($kg->judul) ?></div>
@@ -221,12 +238,16 @@ $is_masjid = ($role === 'admin_masjid');
   <?php endif; ?>
 
 <?php elseif ($is_kab): ?>
-  <!-- ==================== DASHBOARD PD DMI KAB/KOTA (MODE TERBATAS AGREGAT) ==================== -->
-  <div class="alert alert-info small mb-4">
-    <i class="fa-solid fa-shield-halved me-2"></i>
-    <strong>Kebijakan Privasi &amp; Mode Terbatas PD DMI Kabupaten/Kota:</strong>
-    Akses Anda menampilkan statistik agregat wilayah <strong><?= e($current_user->kabupaten_nama) ?></strong> dan kanal pengiriman pengumuman ke Admin Masjid. Data sensitif per masjid (NIK pengurus, rekening bank, SK/sertifikat, lampiran RAB) hanya dapat diakses oleh Admin Masjid pemilik dan Super Admin PW DMI Prov Kalteng.
-  </div>
+  <!-- ==================== DASHBOARD PD DMI KAB/KOTA ==================== -->
+  <?php if (!empty($pengajuan_baru)): ?>
+    <div class="alert alert-warning small d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+      <div>
+        <i class="fa-solid fa-bell me-2 text-danger"></i>
+        Terdapat <strong class="text-danger"><?= (int)$pengajuan_baru ?> pengajuan baru</strong> dari Masjid/Mushalla di wilayah <strong><?= e($current_user->kabupaten_nama) ?></strong> yang menunggu pemeriksaan Anda.
+      </div>
+      <a href="<?= site_url('admin/pengajuan?tahap=kabkota') ?>" class="btn btn-adm-primary btn-sm">Periksa Pengajuan &rarr;</a>
+    </div>
+  <?php endif; ?>
 
   <div class="row g-3 mb-4">
     <div class="col-sm-6 col-xl-3">
@@ -286,7 +307,7 @@ $is_masjid = ($role === 'admin_masjid');
       <div class="adm-card h-100">
         <div class="adm-card-head">
           <h2 class="adm-card-title"><i class="fa-solid fa-table-list text-success"></i>Rekap per Kecamatan</h2>
-          <a href="<?= site_url('admin/laporan') ?>" class="btn btn-adm-ghost btn-sm"><i class="fa-solid fa-file-export"></i>Export</a>
+          <a href="<?= site_url('admin/laporan') ?>" class="btn btn-adm-ghost btn-sm"><i class="fa-solid fa-file-lines"></i>Lihat Laporan</a>
         </div>
         <div class="table-responsive">
           <table class="table table-hover align-middle adm-table mb-0 small">
@@ -317,9 +338,9 @@ $is_masjid = ($role === 'admin_masjid');
   </div>
 
 <?php else: ?>
-  <!-- ==================== DASHBOARD SUPER ADMIN (PW DMI PROV KALTENG) ==================== -->
+  <!-- ==================== DASHBOARD ADMIN PROV. (PW DMI PROV KALTENG) ==================== -->
   <div class="row g-3 mb-4">
-    <div class="col-sm-6 col-xl-3">
+    <div class="col-md-4">
       <div class="adm-stat-card">
         <div class="adm-stat-top">
           <span class="adm-stat-label">Total Masjid &amp; Mushalla</span>
@@ -329,39 +350,29 @@ $is_masjid = ($role === 'admin_masjid');
         <div class="adm-stat-foot">Masjid: <strong class="text-dark"><?= format_angka($stats_all['total_masjid']) ?></strong> &bull; Mushalla: <strong class="text-dark"><?= format_angka($stats_all['total_mushalla']) ?></strong></div>
       </div>
     </div>
-    <div class="col-sm-6 col-xl-3">
-      <div class="adm-stat-card">
-        <div class="adm-stat-top">
-          <span class="adm-stat-label">Antrean Verifikasi</span>
-          <span class="adm-stat-icon gold"><i class="fa-solid fa-clipboard-check"></i></span>
-        </div>
-        <div class="adm-stat-value" data-countup="<?= (int)$stats_all['status_menunggu'] ?>"><?= format_angka($stats_all['status_menunggu']) ?></div>
-        <div class="adm-stat-foot"><a href="<?= site_url('admin/verifikasi') ?>">Tinjau antrean &rarr;</a></div>
-      </div>
-    </div>
-    <div class="col-sm-6 col-xl-3">
-      <div class="adm-stat-card">
-        <div class="adm-stat-top">
-          <span class="adm-stat-label">Pengajuan Masuk Provinsi</span>
-          <span class="adm-stat-icon blue"><i class="fa-solid fa-inbox"></i></span>
-        </div>
-        <div class="adm-stat-value" data-countup="<?= (int)$pengajuan_open ?>"><?= format_angka($pengajuan_open) ?></div>
-        <div class="adm-stat-foot"><a href="<?= site_url('admin/pengajuan') ?>">Proses berkas Kab/Kota &rarr;</a></div>
-      </div>
-    </div>
-    <div class="col-sm-6 col-xl-3">
+    <div class="col-md-4">
       <div class="adm-stat-card">
         <div class="adm-stat-top">
           <span class="adm-stat-label">Pengurus &amp; Marbot Masjid</span>
           <span class="adm-stat-icon slate"><i class="fa-solid fa-people-group"></i></span>
         </div>
         <div class="adm-stat-value" data-countup="<?= (int)$sys_counts['sdm'] ?>"><?= format_angka($sys_counts['sdm']) ?></div>
-        <div class="adm-stat-foot">User: <strong class="text-dark"><?= (int)$sys_counts['users'] ?></strong> &bull; Tayangan DMI: <strong class="text-dark"><?= (int)$sys_counts['program'] ?></strong></div>
+        <div class="adm-stat-foot">Akun User Terdaftar: <strong class="text-dark"><?= (int)$sys_counts['users'] ?></strong></div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="adm-stat-card">
+        <div class="adm-stat-top">
+          <span class="adm-stat-label">Antrean Verifikasi</span>
+          <span class="adm-stat-icon gold"><i class="fa-solid fa-clipboard-check"></i></span>
+        </div>
+        <div class="adm-stat-value" data-countup="<?= (int)$stats_all['status_menunggu'] ?>"><?= format_angka($stats_all['status_menunggu']) ?></div>
+        <div class="adm-stat-foot"><a href="<?= site_url('admin/rumah-ibadah#secVerifikasi') ?>">Tinjau antrean &rarr;</a></div>
       </div>
     </div>
   </div>
 
-  <!-- Akses Cepat Super Admin -->
+  <!-- Akses Cepat Admin Prov. -->
   <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">
       <a href="<?= site_url('admin/sdm') ?>" class="adm-quick-tile">
@@ -385,8 +396,8 @@ $is_masjid = ($role === 'admin_masjid');
       <a href="<?= site_url('admin/kas') ?>" class="adm-quick-tile">
         <span class="adm-stat-icon emerald"><i class="fa-solid fa-wallet"></i></span>
         <div class="min-w-0">
-          <div class="fw-bold small text-truncate">Kas per Masjid</div>
-          <div class="text-muted text-truncate" style="font-size:0.75rem;">Keuangan masing-masing</div>
+          <div class="fw-bold small text-truncate">Kas Keuangan</div>
+          <div class="text-muted text-truncate" style="font-size:0.75rem;">Rekap kas masjid &amp; mushalla</div>
         </div>
       </a>
     </div>
@@ -414,12 +425,16 @@ $is_masjid = ($role === 'admin_masjid');
       </div>
     </div>
     <div class="col-lg-4">
-      <div class="adm-card h-100">
-        <div class="adm-card-head">
+      <div class="adm-card h-100 bg-white">
+        <div class="adm-card-head bg-white">
           <h2 class="adm-card-title"><i class="fa-solid fa-inbox text-primary"></i>Pengajuan Masuk dari Kab/Kota</h2>
-          <a href="<?= site_url('admin/pengajuan') ?>" class="small fw-semibold text-decoration-none">Semua &rarr;</a>
+          <span class="badge bg-primary-subtle text-primary border"><?= format_angka($pengajuan_open) ?> Masuk</span>
         </div>
         <div class="adm-card-body">
+          <div class="d-flex justify-content-between align-items-center p-2 px-3 rounded-3 border bg-light small mb-3">
+            <span class="text-muted">Total Pengajuan Masuk Provinsi</span>
+            <a href="<?= site_url('admin/pengajuan') ?>" class="fw-bold text-decoration-none">Proses Semua (<strong class="tabular-nums"><?= format_angka($pengajuan_open) ?></strong>) &rarr;</a>
+          </div>
           <?php if (empty($open_tickets)): ?>
             <div class="adm-empty">
               <div class="adm-empty-icon"><i class="fa-regular fa-circle-check"></i></div>
@@ -429,7 +444,7 @@ $is_masjid = ($role === 'admin_masjid');
           <?php else: ?>
             <div class="d-grid gap-2">
               <?php foreach ($open_tickets as $tk): ?>
-                <a href="<?= site_url('admin/pengajuan/tinjau/' . (int)$tk->id) ?>" class="adm-ticket-item">
+                <a href="<?= site_url('admin/pengajuan/tinjau/' . (int)$tk->id) ?>" class="adm-ticket-item bg-white">
                   <div class="adm-ticket-head">
                     <code><?= e($tk->kode_tiket) ?></code>
                     <?= badge_pengajuan($tk->status) ?>
