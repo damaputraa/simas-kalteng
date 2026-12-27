@@ -25,6 +25,9 @@ $route['statistik/kabupaten/(:num)']    = 'statistik/kabupaten/$1';
 $route['statistik/kecamatan/(:num)']    = 'statistik/kecamatan/$1';
 
 $route['peta']                          = 'peta/index';
+$route['struktur-organisasi']           = 'pd_dmi/index';
+$route['struktur-organisasi/(:num)']    = 'pd_dmi/detail/$1';
+$route['struktur-organisasi/sk/(:num)'] = 'pd_dmi/unduh_sk/$1';
 $route['pd-dmi']                        = 'pd_dmi/index';
 $route['pd-dmi/(:num)']                 = 'pd_dmi/detail/$1';
 $route['tentang']                       = 'tentang/index';
@@ -72,6 +75,23 @@ $route['admin/fitur-akses/teks-frasa-tambah']    = 'admin/fitur/teks_frasa_tamba
 $route['admin/fitur-akses/teks-frasa-hapus/(:num)'] = 'admin/fitur/teks_frasa_hapus/$1';
 $route['admin/fitur-akses/teks-reset']           = 'admin/fitur/teks_reset';
 $route['admin/fitur-akses/reset-data']           = 'admin/fitur/reset_data';
+
+// Manajemen PD DMI Kab/Kota & Struktur Organisasi (Admin Prov. & PD DMI Kab/Kota)
+$route['admin/pd-dmi']                           = 'admin/pd_dmi/index';
+$route['admin/pd-dmi/detail/(:num)']             = 'admin/pd_dmi/detail/$1';
+$route['admin/pd-dmi/form']                      = 'admin/pd_dmi/form';
+$route['admin/pd-dmi/form/(:num)']               = 'admin/pd_dmi/form/$1';
+$route['admin/pd-dmi/simpan']                    = 'admin/pd_dmi/simpan';
+$route['admin/pd-dmi/pengurus-simpan/(:num)']    = 'admin/pd_dmi/pengurus_simpan/$1';
+$route['admin/pd-dmi/pengurus-hapus/(:num)']     = 'admin/pd_dmi/pengurus_hapus/$1';
+$route['admin/pd-dmi/sk-simpan/(:num)']          = 'admin/pd_dmi/sk_simpan/$1';
+$route['admin/pd-dmi/sk-hapus/(:num)']           = 'admin/pd_dmi/sk_hapus/$1';
+$route['admin/pd-dmi/sk-unduh/(:num)']           = 'admin/pd_dmi/sk_unduh/$1';
+$route['admin/pd-dmi/sk-utama/(:num)']           = 'admin/pd_dmi/sk_utama/$1';
+$route['admin/pd-dmi/pc-simpan/(:num)']          = 'admin/pd_dmi/pc_simpan/$1';
+$route['admin/pd-dmi/pc-hapus/(:num)']           = 'admin/pd_dmi/pc_hapus/$1';
+$route['admin/pd-dmi/export-excel']              = 'admin/pd_dmi/export_excel';
+$route['admin/pd-dmi/export-pdf']                = 'admin/pd_dmi/export_pdf';
 
 // Manajemen Masjid & Mushalla (Super Admin: full; Admin Masjid: masjid sendiri; PD DMI: ringkasan agregat)
 $route['admin/masjid-saya']                    = 'admin/rumah_ibadah/masjid_saya';
@@ -195,6 +215,9 @@ $route['admin/laporan']                        = 'admin/laporan/index';
 $route['admin/laporan/export-excel']           = 'admin/laporan/export_excel';
 $route['admin/laporan/export-pdf']             = 'admin/laporan/export_pdf';
 
-// Keamanan Akun (Semua role)
+// Keamanan Akun & Media Sosial (Semua role)
+$route['admin/sosmed']                         = 'admin/sosmed/index';
+$route['admin/sosmed/simpan']                  = 'admin/sosmed/simpan';
+$route['admin/sosmed/hapus/(:num)']            = 'admin/sosmed/hapus/$1';
 $route['admin/akun']                           = 'admin/akun/index';
 $route['admin/akun/password']                  = 'admin/akun/password';

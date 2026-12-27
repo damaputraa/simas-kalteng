@@ -78,8 +78,8 @@
           <a href="<?= site_url('tayangan') ?>" class="btn btn-simas-frost w-100 btn-sm mb-2">
             <i class="fa-brands fa-youtube me-1"></i>Lihat Tayangan DMI
           </a>
-          <a href="<?= site_url('pd-dmi') ?>" class="btn btn-simas-frost w-100 btn-sm">
-            <i class="fa-solid fa-sitemap me-1"></i>Direktori PD DMI Kota / Kab.
+          <a href="<?= site_url('struktur-organisasi') ?>" class="btn btn-simas-frost w-100 btn-sm">
+            <i class="fa-solid fa-sitemap me-1"></i>Struktur Organisasi Kab / Kota
           </a>
         </div>
       </div>

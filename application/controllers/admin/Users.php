@@ -135,6 +135,13 @@ class Users extends Admin_Controller
         $is_edit = ($user !== NULL);
         $is_dewa = ($this->current_user->role_slug === 'dewaman');
         $pre_mid = !$is_edit ? (int)$this->input->get('rumah_ibadah_id') : 0;
+        $pre_kid = !$is_edit ? (int)$this->input->get('kabupaten_kota_id') : 0;
+        $pre_rslug = !$is_edit ? trim((string)$this->input->get('role', TRUE)) : '';
+        $pre_rid = 0;
+        if ($pre_rslug !== '') {
+            $rrow = $this->db->get_where('roles', array('slug' => $pre_rslug))->row();
+            if ($rrow) $pre_rid = (int)$rrow->id;
+        }
         $errors  = array();
 
         if ($this->input->method(TRUE) === 'POST') {
@@ -265,6 +272,8 @@ class Users extends Admin_Controller
             'is_edit'         => $is_edit,
             'user_item'       => $user,
             'pre_mid'         => $pre_mid,
+            'pre_kid'         => $pre_kid,
+            'pre_rid'         => $pre_rid,
             'errors'          => $errors,
             'roles'           => $this->_visible_roles(),
             'kabupatens'      => $this->Wilayah_model->get_all_kabupaten(),

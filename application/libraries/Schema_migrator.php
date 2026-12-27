@@ -8,7 +8,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
  */
 class Schema_migrator
 {
-    const SCHEMA_VERSION = '2026_12_27_v2';
+    const SCHEMA_VERSION = '2026_12_27_v4';
 
     protected $CI;
 
@@ -221,6 +221,201 @@ class Schema_migrator
                 ));
             }
         }
+
+        // 13. Tabel pd_dmi (Profil, Pimpinan Harian, Periode & SK PD DMI per Kab/Kota)
+        $db->query("
+            CREATE TABLE IF NOT EXISTS `pd_dmi` (
+              `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+              `kabupaten_kota_id` INT UNSIGNED NOT NULL,
+              `nama_ketua` VARCHAR(150) DEFAULT NULL,
+              `hp_ketua` VARCHAR(35) DEFAULT NULL,
+              `nama_sekretaris` VARCHAR(150) DEFAULT NULL,
+              `hp_sekretaris` VARCHAR(35) DEFAULT NULL,
+              `nama_bendahara` VARCHAR(150) DEFAULT NULL,
+              `hp_bendahara` VARCHAR(35) DEFAULT NULL,
+              `periode_mulai` SMALLINT UNSIGNED DEFAULT NULL,
+              `periode_selesai` SMALLINT UNSIGNED DEFAULT NULL,
+              `periode_label` VARCHAR(40) DEFAULT NULL,
+              `nomor_sk` VARCHAR(140) DEFAULT NULL,
+              `tanggal_sk` DATE DEFAULT NULL,
+              `berlaku_sampai` DATE DEFAULT NULL,
+              `sk_file_path` VARCHAR(255) DEFAULT NULL,
+              `alamat_sekretariat` TEXT,
+              `email` VARCHAR(140) DEFAULT NULL,
+              `kontak_resmi` VARCHAR(45) DEFAULT NULL,
+              `website` VARCHAR(200) DEFAULT NULL,
+              `media_sosial` VARCHAR(255) DEFAULT NULL,
+              `catatan` TEXT,
+              `updated_by` INT UNSIGNED DEFAULT NULL,
+              `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+              `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+              PRIMARY KEY (`id`),
+              UNIQUE KEY `uq_pd_dmi_kab` (`kabupaten_kota_id`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ");
+
+        // 14. Tabel pd_dmi_pengurus (Struktur Organisasi Lengkap per Kab/Kota)
+        $db->query("
+            CREATE TABLE IF NOT EXISTS `pd_dmi_pengurus` (
+              `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+              `kabupaten_kota_id` INT UNSIGNED NOT NULL,
+              `kelompok` VARCHAR(120) NOT NULL DEFAULT 'Pimpinan Harian',
+              `jabatan` VARCHAR(140) NOT NULL,
+              `nama_lengkap` VARCHAR(150) NOT NULL,
+              `no_hp` VARCHAR(35) DEFAULT NULL,
+              `foto_path` VARCHAR(255) DEFAULT NULL,
+              `urutan` INT NOT NULL DEFAULT 10,
+              `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+              `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+              `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+              PRIMARY KEY (`id`),
+              KEY `idx_pdp_kab_urutan` (`kabupaten_kota_id`, `urutan`, `id`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ");
+
+        // 15. Tabel pd_dmi_sk_riwayat (Arsip Berkas SK Kepengurusan Aktif & Periode Sebelumnya)
+        $db->query("
+            CREATE TABLE IF NOT EXISTS `pd_dmi_sk_riwayat` (
+              `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+              `kabupaten_kota_id` INT UNSIGNED NOT NULL,
+              `periode_label` VARCHAR(40) DEFAULT NULL,
+              `nomor_sk` VARCHAR(140) NOT NULL,
+              `tanggal_sk` DATE DEFAULT NULL,
+              `berlaku_sampai` DATE DEFAULT NULL,
+              `file_path` VARCHAR(255) NOT NULL,
+              `nama_file` VARCHAR(180) DEFAULT NULL,
+              `keterangan` VARCHAR(255) DEFAULT NULL,
+              `is_current` TINYINT(1) NOT NULL DEFAULT 0,
+              `uploaded_by` INT UNSIGNED DEFAULT NULL,
+              `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+              PRIMARY KEY (`id`),
+              KEY `idx_pdsk_kab` (`kabupaten_kota_id`, `is_current`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ");
+
+        // 16. Tabel pd_dmi_pc_kecamatan (Daftar PC DMI Kecamatan per Kab/Kota - Opsional)
+        $db->query("
+            CREATE TABLE IF NOT EXISTS `pd_dmi_pc_kecamatan` (
+              `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+              `kabupaten_kota_id` INT UNSIGNED NOT NULL,
+              `kecamatan_id` INT UNSIGNED DEFAULT NULL,
+              `nama_kecamatan` VARCHAR(120) NOT NULL,
+              `nama_ketua` VARCHAR(150) NOT NULL,
+              `no_hp` VARCHAR(35) DEFAULT NULL,
+              `nomor_sk` VARCHAR(140) DEFAULT NULL,
+              `periode_label` VARCHAR(40) DEFAULT NULL,
+              `status_aktif` ENUM('aktif','segera_habis','kedaluwarsa','belum_lengkap') NOT NULL DEFAULT 'aktif',
+              `alamat` VARCHAR(255) DEFAULT NULL,
+              `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+              `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+              PRIMARY KEY (`id`),
+              KEY `idx_pdpc_kab` (`kabupaten_kota_id`, `nama_kecamatan`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ");
+
+        // Seed awal non-destruktif contoh PD DMI Kota Palangka Raya & Kab. Kapuas bila tabel masih kosong
+        if ((int)$db->count_all('pd_dmi') === 0 && $db->table_exists('kabupaten_kota')) {
+            $kab_plk = $db->get_where('kabupaten_kota', array('id' => 1))->row();
+            if ($kab_plk) {
+                $db->insert('pd_dmi', array(
+                    'kabupaten_kota_id'  => 1,
+                    'nama_ketua'         => 'Fairid Naparin, S.E.',
+                    'hp_ketua'           => '081251001001',
+                    'nama_sekretaris'    => 'H. Muhammad Ikhsan, M.Pd.I',
+                    'hp_sekretaris'      => '081251001002',
+                    'nama_bendahara'     => 'H. Ahmad Fauzi, S.E.',
+                    'hp_bendahara'       => '081251001003',
+                    'periode_mulai'      => 2023,
+                    'periode_selesai'    => 2028,
+                    'periode_label'      => '2023-2028',
+                    'nomor_sk'           => 'SK-012/PW-DMI-KTG/VI/2023',
+                    'tanggal_sk'         => '2023-06-15',
+                    'berlaku_sampai'     => '2028-06-15',
+                    'alamat_sekretariat' => 'Jl. G. Obos Kompleks Islamic Center Palangka Raya, Kalimantan Tengah',
+                    'email'              => 'pd.palangkaraya@dmikalteng.com',
+                    'kontak_resmi'       => '081251001001',
+                    'media_sosial'       => '@pddmi.palangkaraya'
+                ));
+                $seed_plk = array(
+                    array(1, 'Pimpinan Harian', 'Ketua', 'Fairid Naparin, S.E.', '081251001001', 10),
+                    array(1, 'Pimpinan Harian', 'Wakil Ketua I', 'KH. Zainal Arifin, Lc.', '081251001004', 20),
+                    array(1, 'Pimpinan Harian', 'Sekretaris', 'H. Muhammad Ikhsan, M.Pd.I', '081251001002', 30),
+                    array(1, 'Pimpinan Harian', 'Bendahara', 'H. Ahmad Fauzi, S.E.', '081251001003', 40),
+                    array(1, 'Bidang Organisasi & Kaderisasi', 'Ketua Bidang', 'Drs. H. Abdul Rahman', '081251001005', 50),
+                    array(1, 'Bidang Idarah (Manajemen Masjid)', 'Ketua Bidang', 'H. Ridwan Hakim, S.Ag.', '081251001006', 60),
+                    array(1, 'Bidang Imarah (Dakwah & Kemakmuran)', 'Ketua Bidang', 'Ust. H. M. Noor Hidayat, M.A.', '081251001007', 70),
+                    array(1, 'Bidang Riayah (Pembangunan & Akustik)', 'Ketua Bidang', 'Ir. H. Syaiful Anwar', '081251001008', 80)
+                );
+                foreach ($seed_plk as $sp) {
+                    $db->insert('pd_dmi_pengurus', array(
+                        'kabupaten_kota_id' => $sp[0],
+                        'kelompok'          => $sp[1],
+                        'jabatan'           => $sp[2],
+                        'nama_lengkap'      => $sp[3],
+                        'no_hp'             => $sp[4],
+                        'urutan'            => $sp[5]
+                    ));
+                }
+            }
+            $kab_kps = $db->get_where('kabupaten_kota', array('id' => 2))->row();
+            if ($kab_kps) {
+                $db->insert('pd_dmi', array(
+                    'kabupaten_kota_id'  => 2,
+                    'nama_ketua'         => 'H. Syamsudin Noor, S.Ag.',
+                    'hp_ketua'           => '081352002001',
+                    'nama_sekretaris'    => 'H. Rahmat Hidayat, S.Pd.I',
+                    'hp_sekretaris'      => '081352002002',
+                    'nama_bendahara'     => 'H. M. Yasin, S.E.',
+                    'hp_bendahara'       => '081352002003',
+                    'periode_mulai'      => 2022,
+                    'periode_selesai'    => 2027,
+                    'periode_label'      => '2022-2027',
+                    'nomor_sk'           => 'SK-008/PW-DMI-KTG/III/2022',
+                    'tanggal_sk'         => '2022-03-20',
+                    'berlaku_sampai'     => '2027-03-20',
+                    'alamat_sekretariat' => 'Jl. Tambun Bungai Kompleks Masjid Agung Al-Mukarram Kuala Kapuas',
+                    'email'              => 'pd.kapuas@dmikalteng.com',
+                    'kontak_resmi'       => '081352002001',
+                    'media_sosial'       => '@pddmi.kapuas'
+                ));
+                $seed_kps = array(
+                    array(2, 'Pimpinan Harian', 'Ketua', 'H. Syamsudin Noor, S.Ag.', '081352002001', 10),
+                    array(2, 'Pimpinan Harian', 'Sekretaris', 'H. Rahmat Hidayat, S.Pd.I', '081352002002', 20),
+                    array(2, 'Pimpinan Harian', 'Bendahara', 'H. M. Yasin, S.E.', '081352002003', 30),
+                    array(2, 'Bidang Imarah (Dakwah & Kemakmuran)', 'Ketua Bidang', 'Ust. H. Ahmad Yani', '081352002004', 40)
+                );
+                foreach ($seed_kps as $sk) {
+                    $db->insert('pd_dmi_pengurus', array(
+                        'kabupaten_kota_id' => $sk[0],
+                        'kelompok'          => $sk[1],
+                        'jabatan'           => $sk[2],
+                        'nama_lengkap'      => $sk[3],
+                        'no_hp'             => $sk[4],
+                        'urutan'            => $sk[5]
+                    ));
+                }
+            }
+        }
+
+        // 17. Tabel sosial_media (Tautan Media Sosial Resmi untuk Semua Role: PW DMI Prov, PD DMI Kab/Kota, & Masjid/Mushalla)
+        $db->query("
+            CREATE TABLE IF NOT EXISTS `sosial_media` (
+              `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+              `scope_type` ENUM('provinsi','kabkota','masjid') NOT NULL DEFAULT 'provinsi',
+              `kabupaten_kota_id` INT UNSIGNED DEFAULT NULL,
+              `rumah_ibadah_id` INT UNSIGNED DEFAULT NULL,
+              `platform` VARCHAR(40) NOT NULL DEFAULT 'Instagram',
+              `nama_akun` VARCHAR(120) NOT NULL,
+              `url` VARCHAR(400) NOT NULL,
+              `urutan` INT NOT NULL DEFAULT 10,
+              `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+              `created_by` INT UNSIGNED DEFAULT NULL,
+              `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+              `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+              PRIMARY KEY (`id`),
+              KEY `idx_sm_scope` (`scope_type`, `kabupaten_kota_id`, `rumah_ibadah_id`, `is_active`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ");
 
         @file_put_contents($flag_file, date('Y-m-d H:i:s'));
     }

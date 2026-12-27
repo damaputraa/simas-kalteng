@@ -8,8 +8,8 @@ $scope_foot = ($jenis_filter === 'Masjid')
 ?>
 <div class="adm-page-head">
   <div>
-    <h1 class="adm-page-title">Kas Keuangan per Masjid &amp; Mushalla</h1>
-    <p class="adm-page-sub">Pilih tab filter di bawah untuk melihat totalan kas semua unit, khusus Masjid, atau khusus Mushalla secara otomatis, lalu klik <strong>Lihat Buku Kas</strong> pada unit terkait.</p>
+    <h1 class="adm-page-title"><?= e(ui_text('kas_title', 'Kas Keuangan per Masjid & Mushalla')) ?></h1>
+    <p class="adm-page-sub"><?= e(ui_text('kas_sub', 'Pilih tab filter di bawah untuk melihat totalan kas semua unit, khusus Masjid, atau khusus Mushalla secara otomatis, lalu klik Lihat Buku Kas pada unit terkait.')) ?></p>
   </div>
   <div class="adm-page-actions">
     <?php if (feature_enabled('kas_export_excel', $current_user->role_slug)): ?>

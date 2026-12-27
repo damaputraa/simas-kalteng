@@ -4,13 +4,13 @@ $is_kab   = ($current_user->role_slug === 'admin_kabkota');
 ?>
 <div class="adm-page-head">
   <div>
-    <h1 class="adm-page-title">Pengumuman &amp; Edaran Resmi</h1>
-    <p class="adm-page-sub">Informasi dan edaran resmi PW DMI Prov Kalteng serta PD DMI Kab/Kota. Klik tombol <strong>Selengkapnya</strong> di sebelah teks <strong>Membaca isi</strong> untuk membuka detail edaran.</p>
+    <h1 class="adm-page-title"><?= e(ui_text('pg_title', 'Pengumuman & Edaran Resmi')) ?></h1>
+    <p class="adm-page-sub"><?= e(ui_text('pg_sub', 'Informasi dan edaran resmi PW DMI Prov Kalteng serta PD DMI Kab/Kota.')) ?></p>
   </div>
   <?php if ($can_publish): ?>
     <div class="adm-page-actions">
       <button type="button" class="btn btn-adm-cta-bright btn-sm px-3" data-bs-toggle="modal" data-bs-target="#modalBuatPengumuman">
-        <i class="fa-solid fa-bullhorn"></i>Buat &amp; Kirim Pengumuman Baru
+        <i class="fa-solid fa-bullhorn"></i><?= e(ui_text('pg_btn_baru', 'Buat & Kirim Pengumuman Baru')) ?>
       </button>
     </div>
   <?php endif; ?>

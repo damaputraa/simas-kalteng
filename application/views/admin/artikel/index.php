@@ -6,8 +6,8 @@ $st_url = function($st) use ($filters) {
 ?>
 <div class="adm-page-head">
   <div>
-    <h1 class="adm-page-title">Info Terkini &amp; Berita</h1>
-    <p class="adm-page-sub">Kelola berita, pengumuman resmi, dan panduan dengan filter status (Dipublish, Draft) serta kategori.</p>
+    <h1 class="adm-page-title"><?= e(ui_text('brt_title', 'Info Terkini & Berita')) ?></h1>
+    <p class="adm-page-sub"><?= e(ui_text('brt_sub', 'Kelola berita, pengumuman resmi, dan panduan dengan filter status (Dipublish, Draft) serta kategori.')) ?></p>
   </div>
   <div class="adm-page-actions">
     <a href="<?= site_url('admin/artikel/tambah') ?>" class="btn btn-adm-primary btn-sm">

@@ -4,8 +4,8 @@ $uv = function($field, $default = '') use ($is_edit, $user_item) {
     if ($p !== '') return $p;
     return ($is_edit && isset($user_item->$field)) ? $user_item->$field : $default;
 };
-$sel_role   = (int)$uv('role_id', 3);
-$sel_kab    = (int)$uv('kabupaten_kota_id', 0);
+$sel_role   = (int)$uv('role_id', !empty($pre_rid) ? (int)$pre_rid : 3);
+$sel_kab    = (int)$uv('kabupaten_kota_id', !empty($pre_kid) ? (int)$pre_kid : 0);
 $sel_masjid = (int)$uv('rumah_ibadah_id', !empty($pre_mid) ? (int)$pre_mid : 0);
 $taken_map  = isset($taken_masjids) && is_array($taken_masjids) ? $taken_masjids : array();
 $jab_opts   = isset($jabatan_options) && is_array($jabatan_options) ? $jabatan_options : array(

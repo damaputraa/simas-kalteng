@@ -12,6 +12,7 @@ class Profil extends Public_Controller
         $this->load->model('Sdm_model');
         $this->load->model('Kas_model');
         $this->load->model('Kegiatan_model');
+        $this->load->model('Sosmed_model');
     }
 
     public function masjid()
@@ -103,13 +104,16 @@ class Profil extends Public_Controller
         $kegiatan   = $this->Kegiatan_model->list_public_by_masjid($item->id, 6);
         $kas_summary = ((int)$item->tampilkan_kas_publik === 1) ? $this->Kas_model->get_summary($item->id) : NULL;
 
+        $masjid_sosmed = $this->Sosmed_model->get_public('masjid', $item->id);
+
         $this->render('public/profil_detail', array(
-            'active_menu' => 'data',
-            'page_title'  => $item->nama . ' - PW DMI Prov Kalteng',
-            'item'        => $item,
-            'sdm_list'    => $sdm_list,
-            'kegiatan'    => $kegiatan,
-            'kas_summary' => $kas_summary
+            'active_menu'   => 'data',
+            'page_title'    => $item->nama . ' - PW DMI Prov Kalteng',
+            'item'          => $item,
+            'sdm_list'      => $sdm_list,
+            'kegiatan'      => $kegiatan,
+            'kas_summary'   => $kas_summary,
+            'masjid_sosmed' => $masjid_sosmed
         ));
     }
 

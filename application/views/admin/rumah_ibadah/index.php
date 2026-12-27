@@ -131,8 +131,8 @@ $can_lap_exp   = feature_enabled('laporan_export_excel', $cur_role) || feature_e
   <div class="adm-card" id="secVerifikasi">
     <div class="adm-card-head">
       <div>
-        <h2 class="adm-card-title"><i class="fa-solid fa-clipboard-check text-success"></i>Pengajuan &amp; Verifikasi Data Masjid dan Mushalla</h2>
-        <div class="small text-muted mt-1">Daftar pengajuan pendaftaran dan status verifikasi profil Masjid &amp; Mushalla (Menunggu, Terverifikasi, dan Ditolak).</div>
+        <h2 class="adm-card-title"><i class="fa-solid fa-clipboard-check text-success"></i><?= e(ui_text('ri_verif_title', 'Pengajuan & Verifikasi Data Masjid dan Mushalla')) ?></h2>
+        <div class="small text-muted mt-1"><?= e(ui_text('ri_verif_sub', 'Daftar pengajuan pendaftaran dan status verifikasi profil Masjid & Mushalla (Menunggu, Terverifikasi, dan Ditolak).')) ?></div>
       </div>
       <div class="adm-pill-tabs">
         <a class="adm-pill-tab <?= ($verif_status === '') ? 'active' : '' ?>" href="<?= site_url('admin/rumah-ibadah#secVerifikasi') ?>">
@@ -263,6 +263,7 @@ $can_lap_exp   = feature_enabled('laporan_export_excel', $cur_role) || feature_e
       </div>
 
       <div class="row g-3 align-items-end adm-filter-bar">
+        <?php $pre_kab_ri = !empty($user_scope['kabupaten_kota_id']) ? (int)$user_scope['kabupaten_kota_id'] : (int)$this->input->get('kabupaten_kota_id'); ?>
         <div class="col-sm-6 col-md-4">
           <label class="form-label mb-1">Kabupaten / Kota</label>
           <select id="admKab" class="form-select form-select-sm" <?= !empty($user_scope['kabupaten_kota_id']) ? 'disabled' : '' ?>>
@@ -270,7 +271,7 @@ $can_lap_exp   = feature_enabled('laporan_export_excel', $cur_role) || feature_e
               <option value="">Semua Kab/Kota (14)</option>
             <?php endif; ?>
             <?php foreach ($kabupatens as $k): ?>
-              <option value="<?= (int)$k->id ?>" <?= ((int)$user_scope['kabupaten_kota_id'] === (int)$k->id) ? 'selected' : '' ?>><?= e($k->nama) ?></option>
+              <option value="<?= (int)$k->id ?>" <?= ($pre_kab_ri === (int)$k->id) ? 'selected' : '' ?>><?= e($k->nama) ?></option>
             <?php endforeach; ?>
           </select>
         </div>

@@ -268,6 +268,31 @@ $pin_color  = !empty($item->tipologi_warna) ? $item->tipologi_warna : ($item->je
         </div>
       </div>
 
+      <!-- Media Sosial Resmi Masjid -->
+      <?php if (!empty($masjid_sosmed)): ?>
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+          <div class="card-header bg-white border-bottom py-3">
+            <h2 class="h6 fw-bold mb-0" style="color:#004d44;"><i class="fa-solid fa-share-nodes me-2 text-warning"></i>Media Sosial Resmi</h2>
+          </div>
+          <div class="card-body d-grid gap-2">
+            <?php foreach ($masjid_sosmed as $msm):
+              $pm = Sosmed_model::platform_meta($msm->platform);
+            ?>
+              <a href="<?= e($msm->url) ?>" target="_blank" rel="noopener" class="p-2 px-3 rounded-3 border text-decoration-none d-flex align-items-center justify-content-between gap-2" style="background:<?= e($pm['bg']) ?>;">
+                <span class="d-flex align-items-center gap-2 min-w-0">
+                  <i class="<?= e($pm['icon']) ?> fa-fw" style="color:<?= e($pm['color']) ?>; font-size:1.05rem;"></i>
+                  <span class="min-w-0">
+                    <span class="d-block fw-bold text-dark small text-truncate"><?= e($msm->nama_akun) ?></span>
+                    <span class="d-block text-muted" style="font-size:0.72rem;"><?= e($msm->platform) ?></span>
+                  </span>
+                </span>
+                <i class="fa-solid fa-arrow-up-right-from-square small text-muted"></i>
+              </a>
+            <?php endforeach; ?>
+          </div>
+        </div>
+      <?php endif; ?>
+
       <!-- Aksi Pembaruan -->
       <div class="card border-0 shadow-sm rounded-4">
         <div class="card-body small">

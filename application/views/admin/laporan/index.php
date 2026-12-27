@@ -17,7 +17,7 @@ $tab_url = function($t) use ($filters) {
     <p class="adm-page-sub">
       <?= $is_kab
         ? 'Pantau rincian data Masjid/Mushalla, kegiatan, pengajuan dana, dan perubahan identitas khusus masjid di wilayah <strong>' . e($current_user->kabupaten_nama) . '</strong> serta ekspor Excel/PDF.'
-        : 'Pantau rincian data Masjid/Mushalla, kegiatan, pengajuan dana, dan riwayat perubahan identitas lintas PD DMI Kab/Kota &amp; Masjid se-Kalimantan Tengah.' ?>
+        : e(ui_text('lap_sub_prov', 'Pantau rincian data Masjid/Mushalla, kegiatan, pengajuan dana, dan riwayat perubahan identitas lintas PD DMI Kab/Kota & Masjid se-Kalimantan Tengah.')) ?>
     </p>
   </div>
   <div class="adm-page-actions">

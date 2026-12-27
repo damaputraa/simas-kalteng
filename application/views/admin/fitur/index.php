@@ -18,7 +18,7 @@
       <i class="fa-solid fa-bars-staggered"></i>2. Susunan &amp; Nama Menu Sidebar
     </a>
     <a href="<?= site_url('admin/fitur-akses?section=teks') ?>" class="adm-pill-tab <?= ($section === 'teks') ? 'active' : '' ?>">
-      <i class="fa-solid fa-pen-nib"></i>3. Ubah Kalimat &amp; Teks Tombol
+      <i class="fa-solid fa-pen-nib"></i>3. Ubah Tulisan Web per Menu
       <?php $tot_txt = count($key_overrides) + count($phrase_overrides); if ($tot_txt > 0): ?>
         <span class="badge badge-simas-emerald ms-1"><?= $tot_txt ?></span>
       <?php endif; ?>
@@ -233,21 +233,36 @@
     <div class="col-lg-7">
       <div class="adm-card h-100">
         <div class="adm-card-head">
-          <h2 class="adm-card-title"><i class="fa-solid fa-pen-to-square text-success"></i>Teks Utama Menu, Judul &amp; Tombol</h2>
+          <h2 class="adm-card-title"><i class="fa-solid fa-pen-to-square text-success"></i>Edit Isian Tulisan Web per Menu</h2>
           <form action="<?= site_url('admin/fitur-akses/teks-reset') ?>" method="post" class="d-inline" data-confirm="Kembalikan seluruh kalimat/teks kustom ke bawaan awal?">
             <?= csrf_field() ?>
             <button type="submit" class="btn btn-adm-ghost btn-sm"><i class="fa-solid fa-rotate-left text-danger"></i>Reset Semua Teks</button>
           </form>
         </div>
         <div class="adm-card-body">
-          <div class="mb-3">
-            <input type="search" id="inpCariTeksSlot" class="form-control form-control-sm" placeholder="Ketik kata kunci untuk mencari judul / kalimat / tombol...">
+          <div class="row g-2 mb-3 adm-filter-bar">
+            <div class="col-md-5">
+              <label class="form-label small fw-semibold mb-1">Pilih Menu</label>
+              <select id="selMenuTeks" class="form-select form-select-sm">
+                <option value="">-- Semua Menu (<?= count($ui_text_registry) ?> Menu) --</option>
+                <?php foreach ($ui_text_registry as $group_name => $slots): ?>
+                  <option value="<?= e($group_name) ?>"><?= e($group_name) ?> (<?= count($slots) ?> teks)</option>
+                <?php endforeach; ?>
+              </select>
+            </div>
+            <div class="col-md-7">
+              <label class="form-label small fw-semibold mb-1">Cari Kalimat / Label</label>
+              <input type="search" id="inpCariTeksSlot" class="form-control form-control-sm" placeholder="Ketik kata kunci (mis. Profil sekretariat, Struktur Organisasi, tombol...)">
+            </div>
           </div>
           <form action="<?= site_url('admin/fitur-akses/teks-simpan') ?>" method="post">
             <?= csrf_field() ?>
             <?php foreach ($ui_text_registry as $group_name => $slots): ?>
-              <div class="mb-4 adm-teks-group">
-                <div class="small fw-bold text-uppercase text-success mb-2 pb-1 border-bottom" style="letter-spacing:0.05em;"><?= e($group_name) ?></div>
+              <div class="mb-4 adm-teks-group" data-menu-group="<?= e($group_name) ?>">
+                <div class="small fw-bold text-uppercase text-success mb-2 pb-1 border-bottom d-flex justify-content-between align-items-center" style="letter-spacing:0.05em;">
+                  <span><i class="fa-solid fa-folder-open me-1"></i><?= e($group_name) ?></span>
+                  <span class="badge bg-light text-muted border fw-normal"><?= count($slots) ?> isian</span>
+                </div>
                 <div class="d-grid gap-3">
                   <?php foreach ($slots as $tk => $meta):
                     $cur_val = isset($key_overrides[$tk]) ? $key_overrides[$tk] : $meta['default'];
@@ -398,18 +413,30 @@ $(function() {
     });
   }
 
-  // Section 3: Live filter UI text slots
-  $("#inpCariTeksSlot").on("input", function() {
-    var q = ($(this).val() || "").toLowerCase().trim();
-    $(".adm-teks-slot").each(function() {
-      var txt = ($(this).text() + " " + $(this).find("input,textarea").val()).toLowerCase();
-      $(this).toggleClass("d-none", q !== "" && txt.indexOf(q) === -1);
-    });
+  // Section 3: Live filter UI text slots (per menu + keyword)
+  function filterTeksSlots() {
+    var q = ($("#inpCariTeksSlot").val() || "").toLowerCase().trim();
+    var m = ($("#selMenuTeks").val() || "");
     $(".adm-teks-group").each(function() {
-      var vis = $(this).find(".adm-teks-slot:not(.d-none)").length;
-      $(this).toggleClass("d-none", vis === 0);
+      var $g = $(this);
+      var gName = String($g.data("menu-group") || "");
+      var menuMatch = (m === "" || gName === m);
+      if (!menuMatch) {
+        $g.addClass("d-none");
+        return;
+      }
+      var vis = 0;
+      $g.find(".adm-teks-slot").each(function() {
+        var txt = ($(this).text() + " " + $(this).find("input,textarea").val()).toLowerCase();
+        var ok = (q === "" || txt.indexOf(q) !== -1);
+        $(this).toggleClass("d-none", !ok);
+        if (ok) vis++;
+      });
+      $g.toggleClass("d-none", vis === 0);
     });
-  });
+  }
+  $("#inpCariTeksSlot").on("input", filterTeksSlots);
+  $("#selMenuTeks").on("change", filterTeksSlots);
 });
 </script>';
 $this->load->vars(array('page_script' => $page_script));

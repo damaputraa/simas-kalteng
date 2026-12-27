@@ -24,6 +24,7 @@ class Feature_model extends CI_Model
                 'desc'  => 'Atur menu dan fitur yang aktif pada akun Admin Prov. (PW DMI Prov Kalteng).',
                 'items' => array(
                     'pengumuman'          => array('label' => 'Pengumuman & Edaran',        'icon' => 'fa-solid fa-bullhorn',          'desc' => 'Kirim dan kelola pengumuman ke Kab/Kota & Masjid'),
+                    'pd_dmi'              => array('label' => 'PD DMI Kab/Kota',             'icon' => 'fa-solid fa-sitemap',           'desc' => 'Kelola struktur organisasi, profil sekretariat, arsip SK, & PC DMI 14 Kab/Kota'),
                     'rumah_ibadah'        => array('label' => 'Masjid & Mushalla',           'icon' => 'fa-solid fa-mosque',            'desc' => 'Kelola direktori profil masjid & mushalla'),
                     'sdm'                 => array('label' => 'Pengurus & Marbot Masjid',    'icon' => 'fa-solid fa-people-group',      'desc' => 'Kelola data SDM pengurus, imam & marbot'),
                     'pengajuan'           => array('label' => 'Pengajuan & Berkas',          'icon' => 'fa-solid fa-inbox',             'desc' => 'Tinjau pengajuan, template Google Drive, pencairan & LPJ'),
@@ -37,6 +38,7 @@ class Feature_model extends CI_Model
                     'artikel'             => array('label' => 'Info Terkini / Berita',       'icon' => 'fa-solid fa-newspaper',         'desc' => 'Kelola berita & informasi portal publik'),
                     'pertanyaan'          => array('label' => 'Kelola FAQ',                  'icon' => 'fa-solid fa-circle-question',   'desc' => 'Kelola daftar pertanyaan umum (FAQ)'),
                     'pesan'               => array('label' => 'Pesan Kontak',                'icon' => 'fa-solid fa-envelope',          'desc' => 'Kotak masuk pesan dari portal publik'),
+                    'sosmed'              => array('label' => 'Media Sosial',                'icon' => 'fa-solid fa-share-nodes',       'desc' => 'Tambahkan & kelola tautan media sosial resmi'),
                     'master_wilayah'      => array('label' => 'Master Wilayah Kalteng',      'icon' => 'fa-solid fa-map-location-dot',  'desc' => 'Master Kabupaten/Kota, Kecamatan, Kelurahan'),
                     'master_tipologi'     => array('label' => 'Master Tipologi',             'icon' => 'fa-solid fa-tags',              'desc' => 'Master klasifikasi tipologi masjid/mushalla'),
                     'master_fasilitas'    => array('label' => 'Master Fasilitas',            'icon' => 'fa-solid fa-list-check',        'desc' => 'Master sarana dan fasilitas'),
@@ -50,7 +52,9 @@ class Feature_model extends CI_Model
                     'sdm_import_excel'     => array('group' => 'export_import', 'default' => 0, 'label' => 'Pengurus & Marbot: Template & Import Excel', 'icon' => 'fa-solid fa-file-import', 'desc' => 'Unduh template dan import massal pengurus & marbot (.xlsx)'),
                     'kas_export_excel'     => array('group' => 'export_import', 'default' => 0, 'label' => 'Kas Keuangan: Unduh Data Excel', 'icon' => 'fa-solid fa-file-excel', 'desc' => 'Tombol export rekap & buku kas keuangan ke Excel (.xlsx)'),
                     'laporan_export_excel' => array('group' => 'export_import', 'default' => 0, 'label' => 'Laporan: Export Laporan Excel (.xlsx)', 'icon' => 'fa-solid fa-file-excel', 'desc' => 'Tombol export laporan rekap/kegiatan/pengajuan/perubahan ke Excel'),
-                    'laporan_export_pdf'   => array('group' => 'export_import', 'default' => 0, 'label' => 'Laporan: Export Laporan PDF Resmi', 'icon' => 'fa-solid fa-file-pdf', 'desc' => 'Tombol export/cetak laporan resmi dalam format PDF')
+                    'laporan_export_pdf'   => array('group' => 'export_import', 'default' => 0, 'label' => 'Laporan: Export Laporan PDF Resmi', 'icon' => 'fa-solid fa-file-pdf', 'desc' => 'Tombol export/cetak laporan resmi dalam format PDF'),
+                    'pd_dmi_export_excel'  => array('group' => 'export_import', 'default' => 0, 'label' => 'PD DMI Kab/Kota: Export Excel (.xlsx)', 'icon' => 'fa-solid fa-file-excel', 'desc' => 'Tombol export rekap PD DMI 14 Kab/Kota ke Excel (.xlsx)'),
+                    'pd_dmi_export_pdf'    => array('group' => 'export_import', 'default' => 0, 'label' => 'PD DMI Kab/Kota: Export PDF Resmi', 'icon' => 'fa-solid fa-file-pdf', 'desc' => 'Tombol export/cetak rekap PD DMI 14 Kab/Kota ke PDF')
                 )
             ),
             'admin_kabkota' => array(
@@ -58,12 +62,14 @@ class Feature_model extends CI_Model
                 'desc'  => 'Atur menu dan fitur yang aktif pada akun Admin Kab/Kota (PD DMI).',
                 'items' => array(
                     'pengumuman'    => array('label' => 'Pengumuman Wilayah',         'icon' => 'fa-solid fa-bullhorn',          'desc' => 'Terima & kirim pengumuman ke pengurus masjid wilayah'),
+                    'pd_dmi'        => array('label' => 'Struktur PD DMI Wilayah',    'icon' => 'fa-solid fa-sitemap',           'desc' => 'Kelola profil sekretariat, struktur pengurus, SK & PC DMI Kab/Kota sendiri'),
                     'rumah_ibadah'  => array('label' => 'Masjid & Mushalla Wilayah',  'icon' => 'fa-solid fa-mosque',            'desc' => 'Tambah, ubah & kelola data masjid/mushalla di Kab/Kota'),
                     'pengajuan'     => array('label' => 'Pengajuan, Berkas & LPJ',    'icon' => 'fa-solid fa-share-from-square', 'desc' => 'Verifikasi pengajuan masjid, teruskan ke Provinsi, unggah LPJ & unduh template'),
                     'undangan_akun' => array('label' => 'Link Buat Akun Masjid',      'icon' => 'fa-solid fa-user-plus',         'desc' => 'Kirim link & instruksi pembuatan akun pengurus masjid terdaftar'),
                     'kegiatan'      => array('label' => 'Jadwal Kegiatan Wilayah',    'icon' => 'fa-solid fa-calendar-days',     'desc' => 'Pantau & kelola jadwal kegiatan masjid di wilayah Kab/Kota'),
                     'tulisan'       => array('label' => 'Artikel Kemasjidan',         'icon' => 'fa-solid fa-book-open',         'desc' => 'Kelola & filter artikel per masjid/mushalla di wilayah'),
                     'laporan'       => array('label' => 'Laporan & Export Wilayah',   'icon' => 'fa-solid fa-file-export',       'desc' => 'Monitoring laporan masjid, kegiatan, pengajuan dana & perubahan identitas'),
+                    'sosmed'        => array('label' => 'Media Sosial',               'icon' => 'fa-solid fa-share-nodes',       'desc' => 'Tambahkan & kelola tautan media sosial resmi PD DMI Kab/Kota'),
                     // Fitur Unduh Data (Excel, PDF) & Import Excel per Menu (Default: disembunyikan)
                     'ri_import_excel'      => array('group' => 'export_import', 'default' => 0, 'label' => 'Masjid & Mushalla: Template & Import Excel', 'icon' => 'fa-solid fa-file-import', 'desc' => 'Unduh template Excel ber-dropdown dan import data Masjid/Mushalla wilayah'),
                     'ri_export_pdf'        => array('group' => 'export_import', 'default' => 0, 'label' => 'Masjid & Mushalla: Cetak / Unduh PDF Profil', 'icon' => 'fa-solid fa-file-pdf', 'desc' => 'Tombol cetak & unduh PDF profil pada daftar dan detail Masjid/Mushalla'),
@@ -82,6 +88,7 @@ class Feature_model extends CI_Model
                     'kegiatan'     => array('label' => 'Jadwal & Kegiatan',      'icon' => 'fa-solid fa-calendar-days', 'desc' => 'Kelola jadwal kegiatan masjid'),
                     'tulisan'      => array('label' => 'Artikel Masjid',         'icon' => 'fa-solid fa-book-open',     'desc' => 'Tulis & kelola artikel atas nama masjid sendiri'),
                     'pengajuan'    => array('label' => 'Pengajuan & LPJ',        'icon' => 'fa-solid fa-file-arrow-up', 'desc' => 'Ajukan berkas ke Kab/Kota, unggah LPJ & unduh format'),
+                    'sosmed'       => array('label' => 'Media Sosial',           'icon' => 'fa-solid fa-share-nodes',   'desc' => 'Tambahkan & kelola tautan media sosial resmi masjid/mushalla'),
                     // Fitur Unduh Data (Excel, PDF) & Import Excel per Menu (Default: disembunyikan)
                     'ri_export_pdf'    => array('group' => 'export_import', 'default' => 0, 'label' => 'Profil Masjid: Cetak / Unduh PDF', 'icon' => 'fa-solid fa-file-pdf', 'desc' => 'Tombol cetak/unduh PDF profil masjid'),
                     'sdm_export_excel' => array('group' => 'export_import', 'default' => 0, 'label' => 'Pengurus & Marbot: Unduh Data Excel', 'icon' => 'fa-solid fa-file-excel', 'desc' => 'Tombol export data pengurus & marbot ke Excel (.xlsx)'),
@@ -112,6 +119,7 @@ class Feature_model extends CI_Model
         $prov_items = array(
             'dashboard'           => array('label' => 'Dashboard',                  'icon' => 'fa-solid fa-house-chimney',      'url' => 'admin/dashboard',                'active' => array('dashboard'),                   'feature' => NULL,                  'badge' => NULL,                'group' => 'Utama'),
             'pengumuman'          => array('label' => 'Pengumuman',                 'icon' => 'fa-solid fa-bullhorn',           'url' => 'admin/pengumuman',               'active' => array('pengumuman'),                  'feature' => 'pengumuman',          'badge' => 'unread_pengumuman', 'group' => 'Utama'),
+            'pd_dmi'              => array('label' => 'PD DMI Kab/Kota',            'icon' => 'fa-solid fa-sitemap',            'url' => 'admin/pd-dmi',                   'active' => array('pd_dmi'),                      'feature' => 'pd_dmi',              'badge' => NULL,                'group' => 'Operasional Provinsi'),
             'rumah_ibadah'        => array('label' => 'Masjid & Mushalla',          'icon' => 'fa-solid fa-mosque',             'url' => 'admin/rumah-ibadah',             'active' => array('rumah_ibadah', 'verifikasi'),  'feature' => 'rumah_ibadah',        'badge' => 'pending_verif',     'group' => 'Operasional Provinsi'),
             'kas'                 => array('label' => 'Kas Masjid & Mushalla',      'icon' => 'fa-solid fa-wallet',             'url' => 'admin/kas',                      'active' => array('kas'),                         'feature' => 'kas',                 'badge' => NULL,                'group' => 'Operasional Provinsi'),
             'kegiatan'            => array('label' => 'Jadwal Kegiatan',            'icon' => 'fa-solid fa-calendar-days',      'url' => 'admin/kegiatan',                 'active' => array('kegiatan'),                    'feature' => 'kegiatan',            'badge' => NULL,                'group' => 'Operasional Provinsi'),
@@ -124,6 +132,7 @@ class Feature_model extends CI_Model
             'artikel'             => array('label' => 'Info Terkini / Berita',      'icon' => 'fa-solid fa-newspaper',          'url' => 'admin/artikel',                  'active' => array('artikel'),                     'feature' => 'artikel',             'badge' => NULL,                'group' => 'Tayangan & Konten'),
             'pertanyaan'          => array('label' => 'Kelola FAQ',                 'icon' => 'fa-solid fa-circle-question',    'url' => 'admin/pertanyaan',               'active' => array('pertanyaan'),                  'feature' => 'pertanyaan',          'badge' => NULL,                'group' => 'Tayangan & Konten'),
             'pesan'               => array('label' => 'Pesan Kontak',               'icon' => 'fa-solid fa-envelope',           'url' => 'admin/pesan',                    'active' => array('pesan'),                       'feature' => 'pesan',               'badge' => 'pesan_unread',      'group' => 'Tayangan & Konten'),
+            'sosmed'              => array('label' => 'Media Sosial',               'icon' => 'fa-solid fa-share-nodes',        'url' => 'admin/sosmed',                   'active' => array('sosmed'),                      'feature' => 'sosmed',              'badge' => NULL,                'group' => 'Tayangan & Konten'),
             'format_dokumen'      => array('label' => 'Template Format & LPJ',      'icon' => 'fa-brands fa-google-drive',      'url' => 'admin/pengajuan/format-dokumen', 'active' => array('format_dokumen'),              'feature' => 'pengajuan',           'badge' => NULL,                'group' => 'Master & Sistem'),
             'master_wilayah'      => array('label' => 'Wilayah Kalteng',            'icon' => 'fa-solid fa-map-location-dot',   'url' => 'admin/master/wilayah',           'active' => array('master_wilayah'),              'feature' => 'master_wilayah',      'badge' => NULL,                'group' => 'Master & Sistem'),
             'master_tipologi'     => array('label' => 'Tipologi',                   'icon' => 'fa-solid fa-tags',               'url' => 'admin/master/tipologi',          'active' => array('master_tipologi'),             'feature' => 'master_tipologi',     'badge' => NULL,                'group' => 'Master & Sistem'),
@@ -146,6 +155,7 @@ class Feature_model extends CI_Model
         $kab_items = array(
             'dashboard'      => array('label' => 'Dashboard',               'icon' => 'fa-solid fa-house-chimney',      'url' => 'admin/dashboard',                'active' => array('dashboard'),      'feature' => NULL,            'badge' => NULL,                'group' => 'Utama'),
             'pengumuman'     => array('label' => 'Pengumuman',              'icon' => 'fa-solid fa-bullhorn',           'url' => 'admin/pengumuman',               'active' => array('pengumuman'),     'feature' => 'pengumuman',    'badge' => 'unread_pengumuman', 'group' => 'Utama'),
+            'pd_dmi'         => array('label' => 'Struktur PD DMI Saya',    'icon' => 'fa-solid fa-sitemap',            'url' => 'admin/pd-dmi',                   'active' => array('pd_dmi'),         'feature' => 'pd_dmi',        'badge' => NULL,                'group' => 'Wilayah PD DMI Kab/Kota'),
             'rumah_ibadah'   => array('label' => 'Masjid & Mushalla',       'icon' => 'fa-solid fa-mosque',             'url' => 'admin/rumah-ibadah',             'active' => array('rumah_ibadah'),   'feature' => 'rumah_ibadah',  'badge' => 'pending_count',     'group' => 'Wilayah PD DMI Kab/Kota'),
             'pengajuan'      => array('label' => 'Pengajuan & Berkas',      'icon' => 'fa-solid fa-share-from-square',  'url' => 'admin/pengajuan',                'active' => array('pengajuan'),      'feature' => 'pengajuan',     'badge' => 'pengajuan_kab',     'group' => 'Wilayah PD DMI Kab/Kota'),
             'format_dokumen' => array('label' => 'Format Pengajuan & LPJ',  'icon' => 'fa-solid fa-file-arrow-down',    'url' => 'admin/pengajuan/format-dokumen', 'active' => array('format_dokumen'), 'feature' => 'pengajuan',     'badge' => NULL,                'group' => 'Wilayah PD DMI Kab/Kota', 'require_templates' => TRUE),
@@ -153,6 +163,7 @@ class Feature_model extends CI_Model
             'kegiatan'       => array('label' => 'Jadwal Kegiatan',         'icon' => 'fa-solid fa-calendar-days',      'url' => 'admin/kegiatan',                 'active' => array('kegiatan'),       'feature' => 'kegiatan',      'badge' => NULL,                'group' => 'Wilayah PD DMI Kab/Kota'),
             'tulisan'        => array('label' => 'Artikel',                 'icon' => 'fa-solid fa-book-open',          'url' => 'admin/tulisan',                  'active' => array('tulisan'),        'feature' => 'tulisan',       'badge' => NULL,                'group' => 'Wilayah PD DMI Kab/Kota'),
             'laporan'        => array('label' => 'Laporan & Export',        'icon' => 'fa-solid fa-file-export',        'url' => 'admin/laporan',                  'active' => array('laporan'),        'feature' => 'laporan',       'badge' => NULL,                'group' => 'Wilayah PD DMI Kab/Kota'),
+            'sosmed'         => array('label' => 'Media Sosial',            'icon' => 'fa-solid fa-share-nodes',        'url' => 'admin/sosmed',                   'active' => array('sosmed'),         'feature' => 'sosmed',        'badge' => NULL,                'group' => 'Wilayah PD DMI Kab/Kota'),
             'akun'           => array('label' => 'Keamanan Akun',           'icon' => 'fa-solid fa-key',                'url' => 'admin/akun',                     'active' => array('akun'),           'feature' => NULL,            'badge' => NULL,                'group' => 'Akun'),
             'portal_publik'  => array('label' => 'Portal Publik',           'icon' => 'fa-solid fa-arrow-up-right-from-square', 'url' => '',                        'active' => array(),                 'feature' => NULL,            'badge' => NULL,                'group' => 'Akun', 'target' => '_blank')
         );
@@ -167,6 +178,7 @@ class Feature_model extends CI_Model
             'tulisan'        => array('label' => 'Artikel Masjid',          'icon' => 'fa-solid fa-book-open',          'url' => 'admin/tulisan',                  'active' => array('tulisan'),        'feature' => 'tulisan',       'badge' => NULL,                'group' => 'Manajemen Masjid Saya'),
             'pengajuan'      => array('label' => 'Pengajuan & LPJ',         'icon' => 'fa-solid fa-file-arrow-up',      'url' => 'admin/pengajuan',                'active' => array('pengajuan'),      'feature' => 'pengajuan',     'badge' => 'pengajuan_open',    'group' => 'Manajemen Masjid Saya'),
             'format_dokumen' => array('label' => 'Format Pengajuan & LPJ',  'icon' => 'fa-solid fa-file-arrow-down',    'url' => 'admin/pengajuan/format-dokumen', 'active' => array('format_dokumen'), 'feature' => 'pengajuan',     'badge' => NULL,                'group' => 'Manajemen Masjid Saya', 'require_templates' => TRUE),
+            'sosmed'         => array('label' => 'Media Sosial',            'icon' => 'fa-solid fa-share-nodes',        'url' => 'admin/sosmed',                   'active' => array('sosmed'),         'feature' => 'sosmed',        'badge' => NULL,                'group' => 'Manajemen Masjid Saya'),
             'akun'           => array('label' => 'Keamanan Akun',           'icon' => 'fa-solid fa-key',                'url' => 'admin/akun',                     'active' => array('akun'),           'feature' => NULL,            'badge' => NULL,                'group' => 'Akun'),
             'portal_publik'  => array('label' => 'Portal Publik',           'icon' => 'fa-solid fa-arrow-up-right-from-square', 'url' => '',                        'active' => array(),                 'feature' => NULL,            'badge' => NULL,                'group' => 'Akun', 'target' => '_blank')
         );
@@ -191,41 +203,87 @@ class Feature_model extends CI_Model
     {
         return array(
             'Dashboard' => array(
-                'dash_sub_dewaman'  => array('label' => 'Subjudul Dashboard Dewaman',            'default' => 'Panel Master Dewaman — Kendali penuh lintas sistem dan pengaturan menu, teks, serta fitur sistem.'),
-                'dash_sub_prov'     => array('label' => 'Subjudul Dashboard Admin Prov.',        'default' => 'Admin Prov. (PW DMI Kalteng) — Pengelolaan data dan pembinaan 14 Kabupaten/Kota Kalimantan Tengah.'),
-                'dash_sub_kab'      => array('label' => 'Subjudul Dashboard PD DMI Kab/Kota',    'default' => 'Kelola data masjid/mushalla, verifikasi pengajuan, undangan akun pengurus, dan laporan wilayah Anda.'),
-                'dash_sub_masjid'   => array('label' => 'Subjudul Dashboard Admin Masjid',       'default' => 'Kelola profil, pengurus dan kaum/marbot, buku kas, jadwal, dan pengajuan masjid Anda.'),
-                'btn_kirim_pg'      => array('label' => 'Tombol Kirim Pengumuman (Dashboard)',   'default' => 'Kirim Pengumuman'),
-                'btn_buat_pengajuan'=> array('label' => 'Tombol Buat Pengajuan (Dashboard)',     'default' => 'Buat Pengajuan'),
-                'btn_link_masjid'   => array('label' => 'Tombol Buat Link Akun Masjid',          'default' => 'Buat Link Akun Masjid')
+                'dash_sub_dewaman'    => array('label' => 'Subjudul Dashboard Dewaman',            'default' => 'Panel Master Dewaman — Kendali penuh lintas sistem dan pengaturan menu, teks, serta fitur sistem.'),
+                'dash_sub_prov'       => array('label' => 'Subjudul Dashboard Admin Prov.',        'default' => 'Admin Prov. (PW DMI Kalteng) — Pengelolaan data dan pembinaan 14 Kabupaten/Kota Kalimantan Tengah.'),
+                'dash_sub_kab'        => array('label' => 'Subjudul Dashboard PD DMI Kab/Kota',    'default' => 'Kelola data masjid/mushalla, verifikasi pengajuan, undangan akun pengurus, dan laporan wilayah Anda.'),
+                'dash_sub_masjid'     => array('label' => 'Subjudul Dashboard Admin Masjid',       'default' => 'Kelola profil, pengurus dan kaum/marbot, buku kas, jadwal, dan pengajuan masjid Anda.'),
+                'btn_kirim_pg'        => array('label' => 'Tombol Kirim Pengumuman (Dashboard)',   'default' => 'Kirim Pengumuman'),
+                'btn_buat_pengajuan'  => array('label' => 'Tombol Buat Pengajuan (Dashboard)',     'default' => 'Buat Pengajuan'),
+                'btn_link_masjid'     => array('label' => 'Tombol Buat Link Akun Masjid',          'default' => 'Buat Link Akun Masjid')
+            ),
+            'PD DMI Kab/Kota' => array(
+                'pddmi_title'         => array('label' => 'Judul Halaman Daftar PD DMI Kab/Kota',  'default' => 'PD DMI Kab/Kota & Struktur Organisasi'),
+                'pddmi_sub'           => array('label' => 'Subjudul Halaman Daftar PD DMI',        'default' => 'Kelola profil kepengurusan, struktur organisasi, masa bakti SK, arsip dokumen SK, serta akun Admin PD DMI di 14 Kabupaten/Kota Kalimantan Tengah.'),
+                'pddmi_btn_tambah'    => array('label' => 'Tombol Tambah / Input PD DMI',          'default' => 'Tambah / Input PD DMI'),
+                'pddmi_detail_sub'    => array('label' => 'Subjudul Halaman Detail PD DMI',        'default' => 'Profil sekretariat, susunan lengkap struktur pengurus (tampil di menu publik Struktur Organisasi), arsip berkas SK, dan daftar PC DMI Kecamatan.'),
+                'pddmi_struktur_sub'  => array('label' => 'Keterangan Kartu Struktur Pengurus',    'default' => 'Susunan Ketua, Wakil, Sekretaris, Bendahara, hingga Bidang-bidang sesuai SK (otomatis tampil pada menu publik Struktur Organisasi).'),
+                'pddmi_form_sub'      => array('label' => 'Subjudul Form Input/Edit PD DMI',       'default' => 'Lengkapi pimpinan harian, periode masa bakti & berkas SK kepengurusan, serta profil sekretariat PD DMI Kabupaten/Kota.')
             ),
             'Masjid & Mushalla' => array(
-                'ri_title'          => array('label' => 'Judul Halaman Masjid & Mushalla',       'default' => 'Masjid & Mushalla'),
-                'ri_sub'            => array('label' => 'Subjudul Halaman Masjid & Mushalla',    'default' => 'Pilih kategori rumah ibadah untuk melihat daftar lengkap, memantau status verifikasi, dan mengelola profil Masjid maupun Mushalla.'),
-                'ri_btn_daftar'     => array('label' => 'Tombol Daftarkan Masjid / Mushalla',    'default' => 'Daftarkan Masjid / Mushalla'),
-                'ri_card_masjid'    => array('label' => 'Judul Kartu Data Masjid',               'default' => 'Data Masjid'),
-                'ri_card_mushalla'  => array('label' => 'Judul Kartu Data Mushalla',             'default' => 'Data Mushalla')
+                'ri_title'            => array('label' => 'Judul Halaman Masjid & Mushalla',       'default' => 'Masjid & Mushalla'),
+                'ri_sub'              => array('label' => 'Subjudul Halaman Masjid & Mushalla',    'default' => 'Pilih kategori rumah ibadah untuk melihat daftar lengkap, memantau status verifikasi, dan mengelola profil Masjid maupun Mushalla.'),
+                'ri_btn_daftar'       => array('label' => 'Tombol Daftarkan Masjid / Mushalla',    'default' => 'Daftarkan Masjid / Mushalla'),
+                'ri_card_masjid'      => array('label' => 'Judul Kartu Data Masjid',               'default' => 'Data Masjid'),
+                'ri_card_mushalla'    => array('label' => 'Judul Kartu Data Mushalla',             'default' => 'Data Mushalla'),
+                'ri_verif_title'      => array('label' => 'Judul Tabel Pengajuan & Verifikasi RI', 'default' => 'Pengajuan & Verifikasi Data Masjid dan Mushalla'),
+                'ri_verif_sub'        => array('label' => 'Subjudul Tabel Pengajuan & Verifikasi', 'default' => 'Daftar pengajuan pendaftaran dan status verifikasi profil Masjid & Mushalla (Menunggu, Terverifikasi, dan Ditolak).')
             ),
-            'Pengajuan & Pengumuman' => array(
-                'pj_btn_baru'       => array('label' => 'Tombol Buat Pengajuan Baru',            'default' => 'Buat Pengajuan Baru'),
-                'pj_btn_kirim'      => array('label' => 'Tombol Kirim Pengajuan & Berkas',       'default' => 'Kirim Pengajuan & Berkas'),
-                'pj_btn_tpl'        => array('label' => 'Tombol Unduh Template Pengajuan',       'default' => 'Unduh Template Pengajuan'),
-                'pg_title'          => array('label' => 'Judul Halaman Pengumuman',              'default' => 'Pengumuman & Edaran Resmi'),
-                'pg_btn_baru'       => array('label' => 'Tombol Buat Pengumuman Baru',           'default' => 'Buat & Kirim Pengumuman Baru'),
-                'pg_btn_selengkapnya'=>array('label' => 'Tombol Selengkapnya (Pengumuman)',      'default' => 'Selengkapnya')
+            'Kas Keuangan' => array(
+                'kas_title'           => array('label' => 'Judul Halaman Rekap Kas Provinsi',      'default' => 'Kas Keuangan per Masjid & Mushalla'),
+                'kas_sub'             => array('label' => 'Subjudul Halaman Rekap Kas Provinsi',   'default' => 'Pantau saldo, pemasukan, dan pengeluaran buku kas seluruh Masjid & Mushalla (mode lihat / read-only).'),
+                'kas_masjid_sub'      => array('label' => 'Subjudul Buku Kas Admin Masjid',        'default' => 'Pencatatan pemasukan & pengeluaran kas masjid yang transparan dan siap ekspor ke Excel')
             ),
-            'Kegiatan, Artikel & Laporan' => array(
-                'kg_title'          => array('label' => 'Judul Halaman Jadwal Kegiatan',         'default' => 'Jadwal Kegiatan & Layanan Sosial'),
-                'kg_btn_tambah'     => array('label' => 'Tombol Tambah Jadwal Kegiatan',         'default' => 'Tambah Jadwal Kegiatan'),
-                'art_title'         => array('label' => 'Judul Halaman Artikel Admin',           'default' => 'Artikel Kemasjidan & Opini'),
-                'art_btn_tulis'     => array('label' => 'Tombol Tulis Artikel',                  'default' => 'Tulis Artikel'),
-                'lap_title_prov'    => array('label' => 'Judul Halaman Laporan Provinsi',        'default' => 'Laporan & Monitoring Terperinci Provinsi')
+            'Jadwal Kegiatan' => array(
+                'kg_title'            => array('label' => 'Judul Halaman Jadwal Kegiatan',         'default' => 'Jadwal Kegiatan & Layanan Sosial'),
+                'kg_sub'              => array('label' => 'Subjudul Halaman Jadwal Kegiatan',      'default' => 'Kelola dan pantau jadwal khutbah, kajian, dan kegiatan sosial per Masjid/Mushalla.'),
+                'kg_btn_tambah'       => array('label' => 'Tombol Tambah Jadwal Kegiatan',         'default' => 'Tambah Jadwal Kegiatan')
             ),
-            'Portal Publik' => array(
-                'pub_brand_main'    => array('label' => 'Nama Utama Header Publik',              'default' => 'PW DMI Prov Kalteng'),
-                'pub_brand_sub'     => array('label' => 'Subjudul Header Publik',                'default' => 'Dewan Masjid Indonesia Kalimantan Tengah'),
-                'pub_btn_login'     => array('label' => 'Tombol Login Admin (Header Publik)',    'default' => 'Login Admin'),
-                'pub_hero_sub'      => array('label' => 'Deskripsi Hero Beranda Publik',         'default' => 'Temukan profil masjid & mushalla, data pengurus, imam tetap/pengganti & marbot, tayangan DMI, artikel kemasjidan, serta statistik rumah ibadah melalui portal resmi PW DMI Prov Kalteng.')
+            'Pengurus & Marbot' => array(
+                'sdm_title'           => array('label' => 'Judul Halaman Pengurus & Marbot',       'default' => 'Pengurus dan Marbot Masjid'),
+                'sdm_sub'             => array('label' => 'Subjudul Halaman Pengurus & Marbot',    'default' => 'Kelola data diri lengkap & foto Takmir, Imam Tetap, Imam Pengganti, Khatib, Muadzin, Kaum/Marbot, Guru TPQ & Remaja Masjid.'),
+                'sdm_btn_tambah'      => array('label' => 'Tombol Tambah Pengurus / Marbot',       'default' => 'Tambah Pengurus / Marbot')
+            ),
+            'Pengajuan & Berkas' => array(
+                'pj_title_prov'       => array('label' => 'Judul Halaman Pengajuan (Provinsi)',    'default' => 'Pengajuan & Berkas Masuk Provinsi'),
+                'pj_title_kab'        => array('label' => 'Judul Halaman Pengajuan (Kab/Kota)',    'default' => 'Pengajuan & Berkas Wilayah'),
+                'pj_title_masjid'     => array('label' => 'Judul Halaman Pengajuan (Masjid)',      'default' => 'Pengajuan, Kirim Berkas & LPJ Masjid Saya'),
+                'pj_sub_prov'         => array('label' => 'Subjudul Halaman Pengajuan (Provinsi)', 'default' => 'Alur berjenjang: berkas dari Masjid diperiksa oleh PD DMI Kab/Kota lalu diajukan ke Admin Prov. (PW DMI) untuk diproses atau diminta revisi.'),
+                'pj_btn_baru'         => array('label' => 'Tombol Buat Pengajuan Baru',            'default' => 'Buat Pengajuan Baru'),
+                'pj_btn_kirim'        => array('label' => 'Tombol Kirim Pengajuan & Berkas',       'default' => 'Kirim Pengajuan & Berkas'),
+                'pj_btn_tpl'          => array('label' => 'Tombol Unduh Template Pengajuan',       'default' => 'Unduh Template Pengajuan')
+            ),
+            'Pengumuman' => array(
+                'pg_title'            => array('label' => 'Judul Halaman Pengumuman',              'default' => 'Pengumuman & Edaran Resmi'),
+                'pg_sub'              => array('label' => 'Subjudul Halaman Pengumuman',           'default' => 'Informasi dan edaran resmi PW DMI Prov Kalteng serta PD DMI Kab/Kota.'),
+                'pg_btn_baru'         => array('label' => 'Tombol Buat Pengumuman Baru',           'default' => 'Buat & Kirim Pengumuman Baru'),
+                'pg_btn_selengkapnya' => array('label' => 'Tombol Selengkapnya (Pengumuman)',      'default' => 'Selengkapnya')
+            ),
+            'Laporan & Export' => array(
+                'lap_title_prov'      => array('label' => 'Judul Halaman Laporan Provinsi',        'default' => 'Laporan & Monitoring Terperinci Provinsi'),
+                'lap_sub_prov'        => array('label' => 'Subjudul Halaman Laporan Provinsi',     'default' => 'Pantau rincian data Masjid/Mushalla, kegiatan, pengajuan dana, dan riwayat perubahan identitas lintas PD DMI Kab/Kota & Masjid se-Kalimantan Tengah.')
+            ),
+            'Media Sosial' => array(
+                'sosmed_title'        => array('label' => 'Judul Halaman Media Sosial',            'default' => 'Media Sosial Resmi'),
+                'sosmed_sub'          => array('label' => 'Subjudul Halaman Media Sosial (Prov.)', 'default' => 'Tambahkan dan kelola tautan media sosial resmi PW DMI Prov Kalteng (tampil di footer portal publik), PD DMI Kab/Kota, maupun Masjid/Mushalla.'),
+                'sosmed_btn_tambah'   => array('label' => 'Tombol Tambahkan Sosmed',               'default' => 'Tambahkan Sosmed')
+            ),
+            'Tayangan, Artikel & Berita' => array(
+                'art_title'           => array('label' => 'Judul Halaman Artikel Admin',           'default' => 'Artikel Kemasjidan & Opini'),
+                'art_btn_tulis'       => array('label' => 'Tombol Tulis Artikel',                  'default' => 'Tulis Artikel'),
+                'brt_title'           => array('label' => 'Judul Halaman Info Terkini / Berita',   'default' => 'Info Terkini & Berita'),
+                'brt_sub'             => array('label' => 'Subjudul Halaman Info Terkini',         'default' => 'Kelola berita, pengumuman resmi, dan panduan dengan filter status (Dipublish, Draft) serta kategori.')
+            ),
+            'Portal Publik: Beranda & Header' => array(
+                'pub_brand_main'      => array('label' => 'Nama Utama Header Publik',              'default' => 'PW DMI Prov Kalteng'),
+                'pub_brand_sub'       => array('label' => 'Subjudul Header Publik',                'default' => 'Dewan Masjid Indonesia Kalimantan Tengah'),
+                'pub_btn_login'       => array('label' => 'Tombol Login Admin (Header Publik)',    'default' => 'Login Admin'),
+                'pub_hero_sub'        => array('label' => 'Deskripsi Hero Beranda Publik',         'default' => 'Temukan profil masjid & mushalla, data pengurus, imam tetap/pengganti & marbot, tayangan DMI, artikel kemasjidan, serta statistik rumah ibadah melalui portal resmi PW DMI Prov Kalteng.'),
+                'pub_footer_desc'     => array('label' => 'Deskripsi Footer Portal Publik',        'default' => 'Portal resmi Pimpinan Wilayah Dewan Masjid Indonesia Provinsi Kalimantan Tengah (PW DMI Prov Kalteng) dalam menyajikan direktori Masjid & Mushalla, pendataan SDM takmir/marbot, program kemakmuran masjid, serta informasi kemasjidan di 14 Kabupaten/Kota.')
+            ),
+            'Portal Publik: Struktur Organisasi' => array(
+                'pub_so_title'        => array('label' => 'Judul Halaman Struktur Organisasi',     'default' => 'Struktur Organisasi PD DMI Kota & Kabupaten'),
+                'pub_so_sub'          => array('label' => 'Subjudul Halaman Struktur Organisasi',  'default' => 'Klik salah satu dari 14 Kota/Kabupaten di Kalimantan Tengah untuk melihat susunan pengurus lengkap, periode SK, dan sekretariat resmi.'),
+                'pub_so_detail_sub'   => array('label' => 'Subjudul Detail Struktur per Kab/Kota', 'default' => 'Susunan pengurus resmi, profil sekretariat, PC DMI Kecamatan, serta wilayah binaan.')
             )
         );
     }

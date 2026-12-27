@@ -10,8 +10,8 @@ $qs_export = http_build_query(array_filter(array(
 
 <div class="adm-page-head">
   <div>
-    <h1 class="adm-page-title">Pengurus dan Marbot Masjid</h1>
-    <p class="adm-page-sub">Kelola data diri lengkap &amp; foto Takmir, Imam Tetap, Imam Pengganti, Khatib, Muadzin, Kaum/Marbot, Guru TPQ &amp; Remaja Masjid.</p>
+    <h1 class="adm-page-title"><?= e(ui_text('sdm_title', 'Pengurus dan Marbot Masjid')) ?></h1>
+    <p class="adm-page-sub"><?= e(ui_text('sdm_sub', 'Kelola data diri lengkap & foto Takmir, Imam Tetap, Imam Pengganti, Khatib, Muadzin, Kaum/Marbot, Guru TPQ & Remaja Masjid.')) ?></p>
   </div>
   <div class="adm-page-actions">
     <?php if ($can_sdm_exp): ?>
@@ -23,7 +23,7 @@ $qs_export = http_build_query(array_filter(array(
       </button>
     <?php endif; ?>
     <a href="<?= site_url('admin/sdm/tambah') ?>" class="btn btn-adm-primary btn-sm">
-      <i class="fa-solid fa-user-plus"></i>Tambah Pengurus / Marbot
+      <i class="fa-solid fa-user-plus"></i><?= e(ui_text('sdm_btn_tambah', 'Tambah Pengurus / Marbot')) ?>
     </a>
   </div>
 </div>

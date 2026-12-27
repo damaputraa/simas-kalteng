@@ -91,6 +91,7 @@ class Public_Controller extends Simas_Controller
 
         $this->load->model('Feature_model');
         $this->load->model('Rumah_ibadah_model');
+        $this->load->model('Sosmed_model');
         $this->view_data['active_menu']                = '';
         $this->view_data['page_title']                 = 'PW DMI Prov Kalteng - Portal Data & Layanan Masjid Kalimantan Tengah';
         $this->view_data['csrf_name']                  = $this->security->get_csrf_token_name();
@@ -99,6 +100,7 @@ class Public_Controller extends Simas_Controller
         $this->view_data['logged_name']                = $this->session->userdata('nama_lengkap');
         $this->view_data['public_pendaftaran_enabled'] = $this->Feature_model->is_enabled('public', 'public_pendaftaran_masjid');
         $this->view_data['public_pd_dmi_list']         = $this->Rumah_ibadah_model->get_chart_per_kabupaten(NULL, TRUE);
+        $this->view_data['public_prov_sosmed']         = $this->Sosmed_model->get_public('provinsi');
     }
 
     protected function render($view, $data = array())

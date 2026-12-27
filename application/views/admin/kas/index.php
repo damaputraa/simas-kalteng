@@ -15,7 +15,7 @@ $can_manage = ($current_user->role_slug === 'admin_masjid');
         <span class="badge <?= ($masjid->jenis === 'Masjid') ? 'badge-simas-emerald' : 'badge-simas-gold' ?> me-1"><?= e($masjid->jenis) ?></span>
         <code><?= e($masjid->kode_registrasi) ?></code> &bull; Kec. <?= e($masjid->kecamatan_nama) ?>, <?= e($masjid->kabupaten_nama) ?>
       <?php else: ?>
-        Pencatatan pemasukan &amp; pengeluaran kas masjid yang transparan dan siap ekspor ke Excel
+        <?= e(ui_text('kas_masjid_sub', 'Pencatatan pemasukan & pengeluaran kas masjid yang transparan dan siap ekspor ke Excel')) ?>
       <?php endif; ?>
     </p>
   </div>

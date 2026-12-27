@@ -15,8 +15,19 @@
           </div>
         </div>
         <p class="small opacity-75 mb-0" style="line-height:1.7;">
-          Portal resmi Pimpinan Wilayah Dewan Masjid Indonesia Provinsi Kalimantan Tengah (PW DMI Prov Kalteng) dalam menyajikan direktori Masjid &amp; Mushalla, pendataan SDM takmir/marbot, program kemakmuran masjid, serta informasi kemasjidan di 14 Kabupaten/Kota.
+          <?= e(ui_text('pub_footer_desc', 'Portal resmi Pimpinan Wilayah Dewan Masjid Indonesia Provinsi Kalimantan Tengah (PW DMI Prov Kalteng) dalam menyajikan direktori Masjid & Mushalla, pendataan SDM takmir/marbot, program kemakmuran masjid, serta informasi kemasjidan di 14 Kabupaten/Kota.')) ?>
         </p>
+        <?php if (!empty($public_prov_sosmed)): ?>
+          <div class="d-flex flex-wrap gap-2 mt-3">
+            <?php foreach ($public_prov_sosmed as $psm):
+              $pm = Sosmed_model::platform_meta($psm->platform);
+            ?>
+              <a href="<?= e($psm->url) ?>" target="_blank" rel="noopener" class="btn btn-sm rounded-pill d-inline-flex align-items-center gap-1 px-3 py-1 text-white" style="background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.22); font-size:0.78rem;" title="<?= e($psm->platform . ': ' . $psm->nama_akun) ?>">
+                <i class="<?= e($pm['icon']) ?>" style="color:#ffe082;"></i><span><?= e($psm->nama_akun) ?></span>
+              </a>
+            <?php endforeach; ?>
+          </div>
+        <?php endif; ?>
       </div>
 
       <div class="col-6 col-md-4 col-lg-2">
@@ -24,7 +35,7 @@
         <ul class="list-unstyled small d-grid gap-2">
           <li><a href="<?= site_url('profil/masjid') ?>">Profil Masjid</a></li>
           <li><a href="<?= site_url('profil/mushalla') ?>">Profil Mushalla</a></li>
-          <li><a href="<?= site_url('pd-dmi') ?>">PD DMI Kota / Kab.</a></li>
+          <li><a href="<?= site_url('struktur-organisasi') ?>">Struktur Organisasi</a></li>
           <li><a href="<?= site_url('statistik') ?>">Statistik</a></li>
           <li><a href="<?= site_url('peta') ?>">Peta Sebaran</a></li>
           <li><a href="<?= site_url('galeri') ?>">Galeri Foto</a></li>

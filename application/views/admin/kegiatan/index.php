@@ -11,7 +11,7 @@ $st_link  = function($val) use ($base_qs) {
 <div class="adm-page-head">
   <div>
     <h1 class="adm-page-title"><?= e(ui_text('kg_title', 'Jadwal Kegiatan & Layanan Sosial')) ?></h1>
-    <p class="adm-page-sub">Kelola &amp; pantau jadwal kajian rutin, PHBI, Ramadhan, kurban &amp; layanan sosial beserta gambar publikasi dan status pelaksanaannya.</p>
+    <p class="adm-page-sub"><?= e(ui_text('kg_sub', 'Kelola & pantau jadwal kajian rutin, PHBI, Ramadhan, kurban & layanan sosial beserta gambar publikasi dan status pelaksanaannya.')) ?></p>
   </div>
   <div class="adm-page-actions">
     <button type="button" class="btn btn-adm-primary btn-sm px-3" data-bs-toggle="modal" data-bs-target="#modalTambahKegiatan">

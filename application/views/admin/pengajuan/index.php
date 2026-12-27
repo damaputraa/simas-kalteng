@@ -10,16 +10,16 @@ $show_tpl_side = (!$is_super && $has_tpl);
   <div>
     <h1 class="adm-page-title">
       <?php if ($is_super): ?>
-        Pengajuan &amp; Berkas Masuk Provinsi
+        <?= e(ui_text('pj_title_prov', 'Pengajuan & Berkas Masuk Provinsi')) ?>
       <?php elseif ($is_kab): ?>
-        Pengajuan &amp; Berkas Wilayah
+        <?= e(ui_text('pj_title_kab', 'Pengajuan & Berkas Wilayah')) ?>
       <?php else: ?>
-        Pengajuan, Kirim Berkas &amp; LPJ Masjid Saya
+        <?= e(ui_text('pj_title_masjid', 'Pengajuan, Kirim Berkas & LPJ Masjid Saya')) ?>
       <?php endif; ?>
     </h1>
     <p class="adm-page-sub">
       <?php if ($is_super): ?>
-        Alur berjenjang: berkas dari Masjid diperiksa oleh PD DMI Kab/Kota lalu diajukan ke Admin Prov. (PW DMI) untuk diproses atau diminta revisi.
+        <?= e(ui_text('pj_sub_prov', 'Alur berjenjang: berkas dari Masjid diperiksa oleh PD DMI Kab/Kota lalu diajukan ke Admin Prov. (PW DMI) untuk diproses atau diminta revisi.')) ?>
       <?php elseif ($is_kab): ?>
         Periksa kelengkapan berkas pengajuan dari Masjid/Mushalla di wilayah <strong><?= e($current_user->kabupaten_nama) ?></strong>, minta revisi atau ajukan ke Admin Prov. (PW DMI).
       <?php else: ?>

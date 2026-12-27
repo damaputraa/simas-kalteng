@@ -57,7 +57,7 @@
         </div>
 
         <button type="button" class="nav-item-link border-0 bg-transparent d-inline-flex align-items-center gap-1 <?= ($active_menu === 'pd_dmi') ? 'active' : '' ?>" data-bs-toggle="offcanvas" data-bs-target="#simasPdDmiSidebar" aria-controls="simasPdDmiSidebar">
-          <i class="fa-solid fa-sitemap" style="font-size:0.82rem; color:#ffe082;"></i><span>PD DMI Kota / Kab.</span>
+          <i class="fa-solid fa-sitemap" style="font-size:0.82rem; color:#ffe082;"></i><span>Struktur Organisasi</span>
         </button>
 
         <a href="<?= site_url('tayangan') ?>" class="nav-item-link <?= ($active_menu === 'program') ? 'active' : '' ?>">Tayangan DMI</a>
@@ -132,9 +132,9 @@
     <a href="<?= site_url('peta') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-map-location-dot fa-fw me-2 text-warning"></i>Peta Sebaran</a>
     <a href="<?= site_url('galeri') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-images fa-fw me-2 text-warning"></i>Galeri Foto</a>
 
-    <div class="text-warning text-uppercase fw-bold px-3 pt-2" style="font-size:0.7rem; letter-spacing:0.08em;">PD DMI Kota / Kab.</div>
+    <div class="text-warning text-uppercase fw-bold px-3 pt-2" style="font-size:0.7rem; letter-spacing:0.08em;">Struktur Organisasi</div>
     <button type="button" class="btn btn-link text-start text-white text-decoration-none py-2 px-3" data-bs-toggle="offcanvas" data-bs-target="#simasPdDmiSidebar" aria-controls="simasPdDmiSidebar">
-      <i class="fa-solid fa-sitemap fa-fw me-2 text-warning"></i>Buka Daftar 14 PD DMI Kota / Kab.
+      <i class="fa-solid fa-sitemap fa-fw me-2 text-warning"></i>Struktur Organisasi per Kota / Kab.
     </button>
 
     <div class="text-warning text-uppercase fw-bold px-3 pt-2" style="font-size:0.7rem; letter-spacing:0.08em;">Tayangan &amp; Layanan</div>
@@ -161,15 +161,15 @@
   </div>
 </div>
 
-<!-- Tombol Mengambang Sidebar Kiri PD DMI Kota / Kab. (Desktop, kecuali di halaman /pd-dmi yang sudah punya sidebar permanen) -->
+<!-- Tombol Mengambang Sidebar Kiri Struktur Organisasi (Desktop, kecuali di halaman /struktur-organisasi yang sudah punya sidebar permanen) -->
 <?php if ($active_menu !== 'pd_dmi'): ?>
-<button type="button" class="simas-pddmi-rail-btn d-none d-lg-inline-flex" data-bs-toggle="offcanvas" data-bs-target="#simasPdDmiSidebar" aria-controls="simasPdDmiSidebar" title="Buka Sidebar Menu PD DMI Kota / Kab.">
+<button type="button" class="simas-pddmi-rail-btn d-none d-lg-inline-flex" data-bs-toggle="offcanvas" data-bs-target="#simasPdDmiSidebar" aria-controls="simasPdDmiSidebar" title="Buka Struktur Organisasi per Kota / Kabupaten">
   <i class="fa-solid fa-sitemap"></i>
-  <span>PD DMI Kota / Kab.</span>
+  <span>Struktur Organisasi</span>
 </button>
 <?php endif; ?>
 
-<!-- Offcanvas Sidebar Menu PD DMI Kota / Kab. (14 Daerah se-Kalteng) -->
+<!-- Offcanvas Sidebar Menu Struktur Organisasi (14 Kota / Kabupaten se-Kalteng) -->
 <?php
 $hdr_pd_list = isset($public_pd_dmi_list) && is_array($public_pd_dmi_list) ? $public_pd_dmi_list : array();
 $hdr_active_kid = isset($active_kab_id) ? (int)$active_kab_id : 0;
@@ -181,8 +181,8 @@ foreach ($hdr_pd_list as $hp) { $hdr_total_all += (int)$hp->total_semua; }
     <div class="d-flex align-items-center gap-2">
       <img src="<?= e(logo_dmi_url()) ?>" alt="Logo DMI" style="height:34px;width:34px;background:#fff;border-radius:50%;padding:2px;">
       <div>
-        <h5 class="offcanvas-title h6 fw-bold mb-0" id="simasPdDmiSidebarLabel">PD DMI Kota / Kab.</h5>
-        <div style="font-size:0.72rem; color:#ffe082;">14 Daerah se-Kalimantan Tengah</div>
+        <h5 class="offcanvas-title h6 fw-bold mb-0" id="simasPdDmiSidebarLabel">Struktur Organisasi</h5>
+        <div style="font-size:0.72rem; color:#ffe082;">PD DMI 14 Kota / Kab. Kalteng</div>
       </div>
     </div>
     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Tutup"></button>
@@ -194,23 +194,23 @@ foreach ($hdr_pd_list as $hp) { $hdr_total_all += (int)$hp->total_semua; }
     </div>
   </div>
   <div class="offcanvas-body p-2 d-flex flex-column gap-1" id="pdDmiSidebarList">
-    <a href="<?= site_url('pd-dmi') ?>" class="simas-pddmi-item <?= ($active_menu === 'pd_dmi' && $hdr_active_kid === 0) ? 'active' : '' ?>" data-pd-name="semua pd dmi se kalteng">
+    <a href="<?= site_url('struktur-organisasi') ?>" class="simas-pddmi-item <?= ($active_menu === 'pd_dmi' && $hdr_active_kid === 0) ? 'active' : '' ?>" data-pd-name="semua struktur organisasi pd dmi kalteng">
       <span class="d-flex align-items-center gap-2 min-w-0">
         <i class="fa-solid fa-layer-group fa-fw"></i>
-        <span class="text-truncate">Semua PD DMI se-Kalteng (14)</span>
+        <span class="text-truncate">Semua Kota / Kab. (14)</span>
       </span>
-      <span class="simas-pddmi-count"><?= format_angka($hdr_total_all) ?></span>
+      <span class="simas-pddmi-count"><?= count($hdr_pd_list) ?></span>
     </a>
     <?php foreach ($hdr_pd_list as $pd): ?>
-      <a href="<?= site_url('pd-dmi/' . (int)$pd->id) ?>" class="simas-pddmi-item <?= ($active_menu === 'pd_dmi' && $hdr_active_kid === (int)$pd->id) ? 'active' : '' ?>" data-pd-name="<?= e(strtolower('pd dmi ' . $pd->nama)) ?>">
+      <a href="<?= site_url('struktur-organisasi/' . (int)$pd->id) ?>" class="simas-pddmi-item <?= ($active_menu === 'pd_dmi' && $hdr_active_kid === (int)$pd->id) ? 'active' : '' ?>" data-pd-name="<?= e(strtolower('struktur organisasi pd dmi ' . $pd->nama)) ?>">
         <span class="d-flex align-items-center gap-2 min-w-0">
-          <i class="fa-solid <?= ($pd->tipe === 'Kota') ? 'fa-city' : 'fa-mosque' ?> fa-fw"></i>
-          <span class="text-truncate">PD DMI <?= e($pd->nama) ?></span>
+          <i class="fa-solid <?= ($pd->tipe === 'Kota') ? 'fa-city' : 'fa-sitemap' ?> fa-fw"></i>
+          <span class="text-truncate"><?= e($pd->nama) ?></span>
         </span>
         <span class="simas-pddmi-count"><?= (int)$pd->total_semua ?></span>
       </a>
     <?php endforeach; ?>
-    <div id="pdDmiSidebarEmpty" class="text-center small text-muted py-3 d-none">Wilayah PD DMI tidak ditemukan.</div>
+    <div id="pdDmiSidebarEmpty" class="text-center small text-muted py-3 d-none">Wilayah Kota / Kabupaten tidak ditemukan.</div>
   </div>
 </div>
 
