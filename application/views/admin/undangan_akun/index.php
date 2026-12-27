@@ -18,6 +18,12 @@ $is_kab = ($current_user->role_slug === 'admin_kabkota');
   </div>
 </div>
 
+<?php if (!empty($unverified_notice)): ?>
+  <div class="alert alert-warning small mb-4">
+    <i class="fa-solid fa-lock me-2 text-warning"></i><strong>Belum Dapat Membuat Link Akun:</strong> <?= e($unverified_notice) ?>
+  </div>
+<?php endif; ?>
+
 <?php if ($new_invite):
   $invite_url = site_url('daftar-akun/' . $new_invite->token);
   $wa_text = trim($new_invite->instruksi) . "\n\nLink Pendaftaran Akun:\n" . $invite_url . "\n(Berlaku hingga " . format_tanggal_indo($new_invite->expires_at, TRUE) . ")";
@@ -58,10 +64,20 @@ $is_kab = ($current_user->role_slug === 'admin_kabkota');
         <h2 class="adm-card-title"><i class="fa-solid fa-link text-success"></i>Generate Tautan Baru</h2>
       </div>
       <div class="adm-card-body">
+        <?php if (!empty($pending_masjid_count)): ?>
+          <div class="alert alert-info py-2 px-3 small mb-3">
+            <i class="fa-solid fa-clock me-1"></i>
+            Terdapat <strong><?= (int)$pending_masjid_count ?></strong> Masjid/Mushalla yang masih <strong>Menunggu Verifikasi Admin Provinsi</strong>. Tautan akun pengurus baru dapat dibuat setelah diverifikasi oleh Admin Prov. (PW DMI).
+          </div>
+        <?php endif; ?>
+
         <?php if (empty($masjids)): ?>
           <div class="alert alert-warning small mb-0">
             <i class="fa-solid fa-triangle-exclamation me-1"></i>
-            <strong>Belum ada Masjid/Mushalla terdaftar</strong> di wilayah Anda. Silakan daftarkan data dasar Masjid/Mushalla terlebih dahulu (bisa satuan atau import Excel).
+            <strong>Belum ada Masjid/Mushalla yang berstatus Terverifikasi</strong> di wilayah Anda.
+            <?= !empty($pending_masjid_count)
+              ? 'Masjid yang baru didaftarkan harus menunggu verifikasi (disetujui) oleh <strong>Admin Prov. (PW DMI)</strong> terlebih dahulu sebelum link akun pengurus dapat dibuat.'
+              : 'Silakan daftarkan data dasar Masjid/Mushalla terlebih dahulu lalu tunggu verifikasi Admin Prov. (PW DMI).' ?>
             <div class="d-flex flex-wrap gap-2 mt-2">
               <a href="<?= site_url('admin/rumah-ibadah/tambah') ?>" class="btn btn-adm-cta-bright btn-sm"><i class="fa-solid fa-mosque"></i>Daftarkan Masjid Baru</a>
               <?php if (feature_enabled('ri_import_excel', $current_user->role_slug)): ?>
@@ -74,9 +90,9 @@ $is_kab = ($current_user->role_slug === 'admin_kabkota');
             <?= csrf_field() ?>
             <div>
               <?php $taken_map = isset($taken_masjids) && is_array($taken_masjids) ? $taken_masjids : array(); ?>
-              <label class="form-label fw-semibold">Pilih Masjid / Mushalla Terdaftar (Ketik Manual) <span class="text-danger">*</span></label>
-              <select name="rumah_ibadah_id" class="form-select form-select-sm adm-select-search" data-search-placeholder="Ketik nama masjid/mushalla terdaftar..." required>
-                <option value="">-- Pilih Masjid/Mushalla --</option>
+              <label class="form-label fw-semibold">Pilih Masjid / Mushalla Terverifikasi (Ketik Manual) <span class="text-danger">*</span></label>
+              <select name="rumah_ibadah_id" class="form-select form-select-sm adm-select-search" data-search-placeholder="Ketik nama masjid/mushalla terverifikasi..." required>
+                <option value="">-- Pilih Masjid/Mushalla Terverifikasi --</option>
                 <?php foreach ($masjids as $m):
                   $is_taken = isset($taken_map[(int)$m->id]);
                 ?>
@@ -85,7 +101,7 @@ $is_kab = ($current_user->role_slug === 'admin_kabkota');
                   </option>
                 <?php endforeach; ?>
               </select>
-              <div class="form-text">Hanya Masjid/Mushalla yang sudah terdaftar dan <strong>belum memiliki akun</strong> yang dapat dibuatkan link (maksimal 1 akun pengurus per Masjid/Mushalla).</div>
+              <div class="form-text">Hanya Masjid/Mushalla yang sudah <strong>Terverifikasi Admin Provinsi</strong> dan <strong>belum memiliki akun</strong> yang dapat dibuatkan link (maksimal 1 akun pengurus per Masjid/Mushalla).</div>
             </div>
             <div class="row g-2">
               <div class="col-sm-6">

@@ -99,20 +99,23 @@ class Rumah_ibadah extends Admin_Controller
             'ditolak'   => (int)$stats_all['status_ditolak']
         );
 
+        $jumbotron_photos = $this->Rumah_ibadah_model->get_jumbotron_photos($scope, $selected_jenis, 12);
+
         $this->render_admin('admin/rumah_ibadah/index', array(
-            'active_menu'    => 'rumah_ibadah',
-            'page_title'     => $page_title,
-            'selected_jenis' => $selected_jenis,
-            'jenis_cards'    => $jenis_cards,
-            'stats_all'      => $stats_all,
-            'kabupatens'     => $kabupatens,
-            'kecamatans'     => $kecamatans,
-            'tipologis'      => $this->Master_model->get_tipologi($selected_jenis ?: NULL),
-            'filter_status'  => $this->input->get('status', TRUE),
-            'verif_status'   => $verif_status,
-            'verif_items'    => $verif_items,
-            'verif_counts'   => $verif_counts,
-            'is_readonly'    => FALSE
+            'active_menu'      => 'rumah_ibadah',
+            'page_title'       => $page_title,
+            'selected_jenis'   => $selected_jenis,
+            'jenis_cards'      => $jenis_cards,
+            'stats_all'        => $stats_all,
+            'kabupatens'       => $kabupatens,
+            'kecamatans'       => $kecamatans,
+            'tipologis'        => $this->Master_model->get_tipologi($selected_jenis ?: NULL),
+            'filter_status'    => $this->input->get('status', TRUE),
+            'verif_status'     => $verif_status,
+            'verif_items'      => $verif_items,
+            'verif_counts'     => $verif_counts,
+            'jumbotron_photos' => $jumbotron_photos,
+            'is_readonly'      => FALSE
         ));
     }
 
@@ -158,7 +161,11 @@ class Rumah_ibadah extends Admin_Controller
                     $actions .= '<a href="' . $review_url . '" class="btn btn-adm-secondary adm-action-btn" title="Verifikasi"><i class="fa-solid fa-clipboard-check"></i></a>';
                 }
             } elseif ($is_kab) {
-                $actions .= '<a href="' . $invite_url . '" class="btn btn-adm-ghost adm-action-btn" title="Buat Link Akun Pengurus Masjid"><i class="fa-solid fa-user-plus text-primary"></i></a>';
+                if ($row->status_verifikasi === 'disetujui') {
+                    $actions .= '<a href="' . $invite_url . '" class="btn btn-adm-ghost adm-action-btn" title="Buat Link Akun Pengurus Masjid"><i class="fa-solid fa-user-plus text-primary"></i></a>';
+                } else {
+                    $actions .= '<button type="button" class="btn btn-adm-ghost adm-action-btn opacity-50" disabled title="Menunggu verifikasi Admin Provinsi sebelum membuat link akun"><i class="fa-solid fa-lock text-warning"></i></button>';
+                }
             }
             if (feature_enabled('ri_export_pdf', $role)) {
                 $actions .= '<a href="' . $cetak_url . '" target="_blank" class="btn btn-adm-ghost adm-action-btn" title="Cetak PDF"><i class="fa-solid fa-file-pdf"></i></a>';
@@ -599,9 +606,13 @@ class Rumah_ibadah extends Admin_Controller
 
                     $this->audit($is_edit ? 'ri_edit' : 'ri_tambah', 'Masjid #' . $target_id . ' (' . $payload['nama'] . ')');
                     $upload_warnings = $basic_only ? array() : array_merge($this->_process_multi_photo_upload($target_id), $doc_warnings);
-                    $msg = $is_edit
-                        ? 'Profil & data masjid berhasil diperbarui.'
-                        : 'Data dasar ' . $jenis . ' berhasil didaftarkan (Kode Registrasi dibuat otomatis). Silakan kirim Link Pembuatan Akun agar pengurus melengkapi Tahap 2-6.';
+                    if ($is_edit) {
+                        $msg = 'Profil & data masjid berhasil diperbarui.';
+                    } elseif ($is_prov) {
+                        $msg = 'Data dasar ' . $jenis . ' berhasil didaftarkan (Kode Registrasi dibuat otomatis). Silakan kirim Link Pembuatan Akun agar pengurus melengkapi Tahap 2-6.';
+                    } else {
+                        $msg = 'Data dasar ' . $jenis . ' berhasil didaftarkan dan masuk antrean verifikasi Admin Prov. (PW DMI). Link pembuatan akun pengurus baru dapat dibuat setelah data diverifikasi oleh Admin Provinsi.';
+                    }
                     if (!empty($upload_warnings)) {
                         $msg .= ' Catatan unggahan: ' . implode('; ', $upload_warnings);
                     }

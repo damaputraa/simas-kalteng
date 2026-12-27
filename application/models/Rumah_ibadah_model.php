@@ -933,4 +933,50 @@ class Rumah_ibadah_model extends CI_Model
         }
         return TRUE;
     }
+
+    /**
+     * Daftar dropdown khusus Masjid/Mushalla yang SUDAH TERVERIFIKASI (status_verifikasi = 'disetujui')
+     * Digunakan untuk pembuatan link akun pengurus masjid agar data yang masih menunggu verifikasi Provinsi tidak bisa dibuatkan link.
+     */
+    public function get_verified_dropdown_list($scope = NULL)
+    {
+        $this->db->select('ri.id, ri.kode_registrasi, ri.jenis, ri.nama, ri.status_verifikasi, k.nama AS kabupaten_nama');
+        $this->db->from('rumah_ibadah ri');
+        $this->db->join('kabupaten_kota k', 'k.id = ri.kabupaten_kota_id', 'left');
+        $this->db->where('ri.status_verifikasi', 'disetujui');
+        $this->_apply_scope($scope, 'ri');
+        $this->db->order_by('ri.jenis', 'ASC');
+        $this->db->order_by('ri.nama', 'ASC');
+        return $this->db->get()->result();
+    }
+
+    /**
+     * Ambil foto-foto masjid/mushalla yang sudah diunggah pengguna untuk ditampilkan pada Jumbotron menu Masjid & Mushalla.
+     */
+    public function get_jumbotron_photos($scope = NULL, $jenis = '', $limit = 12)
+    {
+        $this->db->select('f.id, f.file_path, f.caption, f.is_primary, ri.id AS rumah_ibadah_id, ri.nama, ri.jenis, ri.status_verifikasi, t.nama AS tipologi_nama, t.badge_color AS tipologi_badge, k.nama AS kabupaten_nama, kc.nama AS kecamatan_nama');
+        $this->db->from('rumah_ibadah_foto f');
+        $this->db->join('rumah_ibadah ri', 'ri.id = f.rumah_ibadah_id', 'inner');
+        $this->db->join('tipologi t', 't.id = ri.tipologi_id', 'left');
+        $this->db->join('kabupaten_kota k', 'k.id = ri.kabupaten_kota_id', 'left');
+        $this->db->join('kecamatan kc', 'kc.id = ri.kecamatan_id', 'left');
+        $this->_apply_scope($scope, 'ri');
+        if (in_array($jenis, array('Masjid', 'Mushalla'), TRUE)) {
+            $this->db->where('ri.jenis', $jenis);
+        }
+        $this->db->order_by('f.id', 'DESC');
+        $this->db->limit((int)$limit * 2);
+        $raw = $this->db->get()->result();
+
+        $out = array();
+        foreach ($raw as $r) {
+            $clean = ltrim(str_replace('\\', '/', (string)$r->file_path), '/');
+            if ($clean !== '' && is_file(FCPATH . $clean)) {
+                $out[] = $r;
+                if (count($out) >= (int)$limit) break;
+            }
+        }
+        return $out;
+    }
 }

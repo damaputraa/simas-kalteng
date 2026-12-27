@@ -41,6 +41,7 @@ class Undangan_akun_model extends CI_Model
         }
         $this->db->select(
             'uam.*, ri.nama AS masjid_nama, ri.jenis AS jenis_ri, ri.kode_registrasi, ri.alamat AS masjid_alamat, ' .
+            'ri.status_verifikasi AS masjid_status_verifikasi, ' .
             'ri.kecamatan_id, k.nama AS kabupaten_nama, kc.nama AS kecamatan_nama, uc.nama_lengkap AS pembuat_nama'
         );
         $this->db->from('undangan_akun_masjid uam');

@@ -21,6 +21,17 @@ class Undangan_akun extends Admin_Controller
     {
         $scope = $this->get_scope();
         $pre_mid = (int)$this->input->get('rumah_ibadah_id');
+        $unverified_notice = NULL;
+        if ($pre_mid > 0) {
+            $pre_row = $this->Rumah_ibadah_model->get_detail($pre_mid, FALSE);
+            if ($pre_row && $pre_row->status_verifikasi !== 'disetujui') {
+                $unverified_notice = 'Masjid/Mushalla "' . $pre_row->nama . '" masih berstatus '
+                    . ($pre_row->status_verifikasi === 'ditolak' ? 'Ditolak' : 'Menunggu Verifikasi Admin Provinsi')
+                    . ', sehingga belum dapat dibuatkan link akun pengurus.';
+                $pre_mid = 0;
+            }
+        }
+
         $new_invite_id = (int)$this->session->flashdata('new_invite_id');
         $new_invite = NULL;
         if ($new_invite_id > 0) {
@@ -37,14 +48,20 @@ class Undangan_akun extends Admin_Controller
             $taken_map[(int)$tr->rumah_ibadah_id] = $tr->username;
         }
 
+        // Hanya Masjid/Mushalla yang SUDAH TERVERIFIKASI Admin Prov. yang boleh dibuatkan link akun pengurus
+        $verified_masjids = $this->Rumah_ibadah_model->get_verified_dropdown_list($scope);
+        $pending_masjid_count = $this->Rumah_ibadah_model->count_pending($scope);
+
         $this->render_admin('admin/undangan_akun/index', array(
-            'active_menu'   => 'undangan_akun',
-            'page_title'    => 'Buat Link & Instruksi Akun Pengurus Masjid',
-            'items'         => $this->Undangan_akun_model->list_by_scope($scope),
-            'masjids'       => $this->Rumah_ibadah_model->get_dropdown_list($scope),
-            'taken_masjids' => $taken_map,
-            'pre_mid'       => $pre_mid,
-            'new_invite'    => $new_invite
+            'active_menu'          => 'undangan_akun',
+            'page_title'           => 'Buat Link & Instruksi Akun Pengurus Masjid',
+            'items'                => $this->Undangan_akun_model->list_by_scope($scope),
+            'masjids'              => $verified_masjids,
+            'pending_masjid_count' => $pending_masjid_count,
+            'unverified_notice'    => $unverified_notice,
+            'taken_masjids'        => $taken_map,
+            'pre_mid'              => $pre_mid,
+            'new_invite'           => $new_invite
         ));
     }
 
@@ -74,6 +91,17 @@ class Undangan_akun extends Admin_Controller
             return;
         }
         $this->assert_record_in_scope($msj, FALSE);
+
+        // Syarat wajib: Masjid/Mushalla harus SUDAH TERVERIFIKASI oleh Admin Prov. (PW DMI) terlebih dahulu
+        if ($msj->status_verifikasi !== 'disetujui') {
+            $st_lbl = ($msj->status_verifikasi === 'ditolak') ? 'Ditolak' : 'Menunggu Verifikasi';
+            $this->session->set_flashdata(
+                'error',
+                'Masjid/Mushalla "' . $msj->nama . '" masih berstatus ' . $st_lbl . ' oleh Admin Prov. (PW DMI). Link akun pengurus baru dapat dibuat setelah data masjid diverifikasi (Terverifikasi) oleh Admin Provinsi.'
+            );
+            redirect('admin/undangan-akun');
+            return;
+        }
 
         // Batas ketat: 1 Masjid/Mushalla hanya boleh memiliki 1 akun Admin Pengurus Masjid
         $existing_adm = $this->db->where('rumah_ibadah_id', (int)$msj->id)->where('role_id', 3)->get('users')->row();

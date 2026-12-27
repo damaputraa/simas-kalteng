@@ -22,6 +22,74 @@ $can_lap_exp   = feature_enabled('laporan_export_excel', $cur_role) || feature_e
     </div>
   </div>
 
+  <!-- Jumbotron Galeri Foto Masjid & Mushalla yang Sudah Diunggah Pengguna Masjid -->
+  <?php $jphotos = isset($jumbotron_photos) && is_array($jumbotron_photos) ? $jumbotron_photos : array(); ?>
+  <div class="adm-card mb-4 overflow-hidden">
+    <div class="adm-card-body p-2 p-md-3">
+      <?php if (!empty($jphotos)): ?>
+        <div id="jumbotronFotoRI" class="carousel slide rounded-4 overflow-hidden shadow-sm" data-bs-ride="carousel" data-bs-interval="5000">
+          <?php if (count($jphotos) > 1): ?>
+            <div class="carousel-indicators mb-2">
+              <?php foreach ($jphotos as $ji => $jp): ?>
+                <button type="button" data-bs-target="#jumbotronFotoRI" data-bs-slide-to="<?= $ji ?>" class="<?= ($ji === 0) ? 'active' : '' ?>" aria-label="Slide <?= $ji + 1 ?>"></button>
+              <?php endforeach; ?>
+            </div>
+          <?php endif; ?>
+          <div class="carousel-inner">
+            <?php foreach ($jphotos as $ji => $jp): ?>
+              <div class="carousel-item <?= ($ji === 0) ? 'active' : '' ?> position-relative">
+                <img src="<?= e(foto_url($jp->file_path)) ?>" class="d-block w-100" style="height:250px; object-fit:cover;" alt="<?= e($jp->nama) ?>">
+                <div class="position-absolute bottom-0 start-0 end-0 p-3 p-md-4 text-white" style="background:linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,38,33,0.88) 100%);">
+                  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2">
+                    <div>
+                      <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                        <span class="badge rounded-pill px-2 py-1" style="background:rgba(250,204,21,0.92); color:#1c1917; font-size:0.7rem;">
+                          <i class="fa-solid fa-camera me-1"></i>Foto Unggahan Masjid
+                        </span>
+                        <?php if (!empty($jp->tipologi_nama)): ?>
+                          <span class="badge bg-white bg-opacity-25 text-white border border-light border-opacity-25" style="font-size:0.7rem;"><?= e($jp->tipologi_nama) ?></span>
+                        <?php endif; ?>
+                      </div>
+                      <h2 class="h5 fw-bold mb-0 text-white"><?= e($jp->nama) ?></h2>
+                      <div class="small opacity-85">
+                        <i class="fa-solid fa-location-dot me-1 text-warning"></i><?= e($jp->kecamatan_nama ? ('Kec. ' . $jp->kecamatan_nama . ', ') : '') ?><?= e($jp->kabupaten_nama) ?>
+                        <?php if (!empty($jp->caption)): ?> &bull; <?= e($jp->caption) ?><?php endif; ?>
+                      </div>
+                    </div>
+                    <a href="<?= site_url('admin/rumah-ibadah/detail/' . (int)$jp->rumah_ibadah_id) ?>" class="btn btn-light btn-sm fw-bold px-3 flex-shrink-0" style="color:#004d44;">
+                      Lihat Profil &rarr;
+                    </a>
+                  </div>
+                </div>
+              </div>
+            <?php endforeach; ?>
+          </div>
+          <?php if (count($jphotos) > 1): ?>
+            <button class="carousel-control-prev" type="button" data-bs-target="#jumbotronFotoRI" data-bs-slide="prev" style="width:48px;">
+              <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+              <span class="visually-hidden">Sebelumnya</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#jumbotronFotoRI" data-bs-slide="next" style="width:48px;">
+              <span class="carousel-control-next-icon" aria-hidden="true"></span>
+              <span class="visually-hidden">Berikutnya</span>
+            </button>
+          <?php endif; ?>
+        </div>
+      <?php else: ?>
+        <div id="jumbotronFotoRI" class="position-relative rounded-4 overflow-hidden">
+          <img src="<?= e(base_url('assets/img/no-photo-mosque.svg')) ?>" class="d-block w-100" style="height:220px; object-fit:cover;" alt="Galeri Foto Masjid &amp; Mushalla">
+          <div class="position-absolute bottom-0 start-0 end-0 p-3 p-md-4 text-white" style="background:linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,48,38,0.88) 100%);">
+            <span class="badge rounded-pill px-2 py-1 mb-1" style="background:rgba(250,204,21,0.92); color:#1c1917; font-size:0.7rem;">
+              <i class="fa-solid fa-images me-1"></i>Jumbotron Foto Masjid &amp; Mushalla
+            </span>
+            <h2 class="h6 fw-bold mb-0 text-white">Belum Ada Foto Masjid yang Diunggah Pengguna</h2>
+            <div class="small opacity-85">Foto Masjid &amp; Mushalla yang diunggah melalui akun pengurus masjid akan tampil otomatis pada jumbotron ini.</div>
+          </div>
+        </div>
+      <?php endif; ?>
+    </div>
+  </div>
+
   <div class="row g-4 mb-4">
     <!-- Pilihan 1: Masjid (Soft Pastel Card) -->
     <div class="col-md-6">
@@ -241,6 +309,74 @@ $can_lap_exp   = feature_enabled('laporan_export_excel', $cur_role) || feature_e
         <a href="<?= site_url('admin/rumah-ibadah/tambah?jenis=' . urlencode($selected_jenis)) ?>" class="btn btn-adm-cta-bright btn-sm">
           <i class="fa-solid fa-mosque"></i>Daftarkan <?= e($selected_jenis) ?>
         </a>
+      <?php endif; ?>
+    </div>
+  </div>
+
+  <!-- Jumbotron Galeri Foto <?= e($selected_jenis) ?> yang Sudah Diunggah Pengguna -->
+  <?php $jphotos = isset($jumbotron_photos) && is_array($jumbotron_photos) ? $jumbotron_photos : array(); ?>
+  <div class="adm-card mb-4 overflow-hidden">
+    <div class="adm-card-body p-2 p-md-3">
+      <?php if (!empty($jphotos)): ?>
+        <div id="jumbotronFotoRI" class="carousel slide rounded-4 overflow-hidden shadow-sm" data-bs-ride="carousel" data-bs-interval="5000">
+          <?php if (count($jphotos) > 1): ?>
+            <div class="carousel-indicators mb-2">
+              <?php foreach ($jphotos as $ji => $jp): ?>
+                <button type="button" data-bs-target="#jumbotronFotoRI" data-bs-slide-to="<?= $ji ?>" class="<?= ($ji === 0) ? 'active' : '' ?>" aria-label="Slide <?= $ji + 1 ?>"></button>
+              <?php endforeach; ?>
+            </div>
+          <?php endif; ?>
+          <div class="carousel-inner">
+            <?php foreach ($jphotos as $ji => $jp): ?>
+              <div class="carousel-item <?= ($ji === 0) ? 'active' : '' ?> position-relative">
+                <img src="<?= e(foto_url($jp->file_path)) ?>" class="d-block w-100" style="height:240px; object-fit:cover;" alt="<?= e($jp->nama) ?>">
+                <div class="position-absolute bottom-0 start-0 end-0 p-3 p-md-4 text-white" style="background:linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,38,33,0.88) 100%);">
+                  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2">
+                    <div>
+                      <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                        <span class="badge rounded-pill px-2 py-1" style="background:rgba(250,204,21,0.92); color:#1c1917; font-size:0.7rem;">
+                          <i class="fa-solid fa-camera me-1"></i>Foto Unggahan <?= e($selected_jenis) ?>
+                        </span>
+                        <?php if (!empty($jp->tipologi_nama)): ?>
+                          <span class="badge bg-white bg-opacity-25 text-white border border-light border-opacity-25" style="font-size:0.7rem;"><?= e($jp->tipologi_nama) ?></span>
+                        <?php endif; ?>
+                      </div>
+                      <h2 class="h5 fw-bold mb-0 text-white"><?= e($jp->nama) ?></h2>
+                      <div class="small opacity-85">
+                        <i class="fa-solid fa-location-dot me-1 text-warning"></i><?= e($jp->kecamatan_nama ? ('Kec. ' . $jp->kecamatan_nama . ', ') : '') ?><?= e($jp->kabupaten_nama) ?>
+                        <?php if (!empty($jp->caption)): ?> &bull; <?= e($jp->caption) ?><?php endif; ?>
+                      </div>
+                    </div>
+                    <a href="<?= site_url('admin/rumah-ibadah/detail/' . (int)$jp->rumah_ibadah_id) ?>" class="btn btn-light btn-sm fw-bold px-3 flex-shrink-0" style="color:#004d44;">
+                      Lihat Profil &rarr;
+                    </a>
+                  </div>
+                </div>
+              </div>
+            <?php endforeach; ?>
+          </div>
+          <?php if (count($jphotos) > 1): ?>
+            <button class="carousel-control-prev" type="button" data-bs-target="#jumbotronFotoRI" data-bs-slide="prev" style="width:48px;">
+              <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+              <span class="visually-hidden">Sebelumnya</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#jumbotronFotoRI" data-bs-slide="next" style="width:48px;">
+              <span class="carousel-control-next-icon" aria-hidden="true"></span>
+              <span class="visually-hidden">Berikutnya</span>
+            </button>
+          <?php endif; ?>
+        </div>
+      <?php else: ?>
+        <div id="jumbotronFotoRI" class="position-relative rounded-4 overflow-hidden">
+          <img src="<?= e(base_url('assets/img/no-photo-mosque.svg')) ?>" class="d-block w-100" style="height:210px; object-fit:cover;" alt="Galeri Foto <?= e($selected_jenis) ?>">
+          <div class="position-absolute bottom-0 start-0 end-0 p-3 p-md-4 text-white" style="background:linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,48,38,0.88) 100%);">
+            <span class="badge rounded-pill px-2 py-1 mb-1" style="background:rgba(250,204,21,0.92); color:#1c1917; font-size:0.7rem;">
+              <i class="fa-solid fa-images me-1"></i>Jumbotron Foto <?= e($selected_jenis) ?>
+            </span>
+            <h2 class="h6 fw-bold mb-0 text-white">Belum Ada Foto <?= e($selected_jenis) ?> yang Diunggah Pengguna</h2>
+            <div class="small opacity-85">Foto <?= e($selected_jenis) ?> yang diunggah melalui akun pengurus akan tampil otomatis pada jumbotron ini.</div>
+          </div>
+        </div>
       <?php endif; ?>
     </div>
   </div>

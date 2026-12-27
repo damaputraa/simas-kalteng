@@ -97,6 +97,8 @@ class Auth extends Simas_Controller
         $invalid_reason = NULL;
         if (!$inv) {
             $invalid_reason = 'Tautan pendaftaran akun pengurus masjid tidak ditemukan atau tidak valid.';
+        } elseif (isset($inv->masjid_status_verifikasi) && $inv->masjid_status_verifikasi !== 'disetujui') {
+            $invalid_reason = 'Data Masjid/Mushalla "' . $inv->masjid_nama . '" belum diverifikasi oleh Admin Prov. (PW DMI). Tautan pembuatan akun pengurus baru dapat digunakan setelah status masjid Terverifikasi.';
         } elseif ($inv->status === 'digunakan') {
             $invalid_reason = 'Tautan ini sudah pernah digunakan untuk membuat akun. Silakan login menggunakan akun yang telah dibuat.';
         } elseif ($inv->status === 'dicabut') {

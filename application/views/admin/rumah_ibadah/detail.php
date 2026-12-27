@@ -24,7 +24,11 @@ $is_masjid = ($current_user->role_slug === 'admin_masjid');
     <?php if ($is_super): ?>
       <a href="<?= site_url('admin/verifikasi/tinjau/' . (int)$record->id) ?>" class="btn btn-adm-secondary btn-sm"><i class="fa-solid fa-clipboard-check"></i>Verifikasi</a>
     <?php elseif ($is_kab): ?>
-      <a href="<?= site_url('admin/undangan-akun?rumah_ibadah_id=' . (int)$record->id) ?>" class="btn btn-adm-secondary btn-sm"><i class="fa-solid fa-user-plus"></i>Kirim Link Akun Pengurus</a>
+      <?php if ($record->status_verifikasi === 'disetujui'): ?>
+        <a href="<?= site_url('admin/undangan-akun?rumah_ibadah_id=' . (int)$record->id) ?>" class="btn btn-adm-secondary btn-sm"><i class="fa-solid fa-user-plus"></i>Kirim Link Akun Pengurus</a>
+      <?php else: ?>
+        <button type="button" class="btn btn-adm-ghost btn-sm" disabled title="Menunggu verifikasi (Terverifikasi) dari Admin Prov. sebelum membuat link akun pengurus"><i class="fa-solid fa-lock text-warning"></i>Link Akun (Menunggu Verifikasi Prov.)</button>
+      <?php endif; ?>
     <?php endif; ?>
     <?php if (feature_enabled('ri_export_pdf', $current_user->role_slug)): ?>
       <a href="<?= site_url('profil/cetak/' . (int)$record->id) ?>" target="_blank" class="btn btn-adm-ghost btn-sm"><i class="fa-solid fa-file-pdf"></i>PDF</a>
@@ -55,11 +59,76 @@ $is_masjid = ($current_user->role_slug === 'admin_masjid');
   <div class="col-lg-8">
     <div class="card mb-4">
       <div class="card-body">
-        <div class="row g-2 mb-3">
-          <?php if (!empty($record->fotos)): foreach ($record->fotos as $ft): ?>
-            <div class="col-6 col-sm-4"><img src="<?= e(foto_url($ft->file_path)) ?>" class="img-fluid rounded-3 border" style="height:135px;width:100%;object-fit:cover;" alt=""></div>
-          <?php endforeach; else: ?>
-            <div class="col-12"><img src="<?= e(foto_url($record->foto_utama)) ?>" class="img-fluid rounded-3" style="max-height:220px;width:100%;object-fit:cover;" alt=""></div>
+        <!-- Jumbotron Foto Masjid / Mushalla yang Diunggah -->
+        <?php
+        $detail_fotos = array();
+        if (!empty($record->fotos)) {
+            foreach ($record->fotos as $ft) {
+                $clean_fp = ltrim(str_replace('\\', '/', (string)$ft->file_path), '/');
+                if ($clean_fp !== '' && is_file(FCPATH . $clean_fp)) {
+                    $detail_fotos[] = $ft;
+                }
+            }
+        }
+        ?>
+        <div class="mb-3">
+          <?php if (!empty($detail_fotos)): ?>
+            <div id="carouselDetailFotoRI" class="carousel slide rounded-4 overflow-hidden shadow-sm border" data-bs-ride="carousel" data-bs-interval="5000">
+              <?php if (count($detail_fotos) > 1): ?>
+                <div class="carousel-indicators mb-2">
+                  <?php foreach ($detail_fotos as $fi => $ft): ?>
+                    <button type="button" data-bs-target="#carouselDetailFotoRI" data-bs-slide-to="<?= $fi ?>" class="<?= ($fi === 0) ? 'active' : '' ?>" aria-label="Foto <?= $fi + 1 ?>"></button>
+                  <?php endforeach; ?>
+                </div>
+              <?php endif; ?>
+              <div class="carousel-inner">
+                <?php foreach ($detail_fotos as $fi => $ft): ?>
+                  <div class="carousel-item <?= ($fi === 0) ? 'active' : '' ?> position-relative">
+                    <img src="<?= e(foto_url($ft->file_path)) ?>" class="d-block w-100" style="height:270px;object-fit:cover;" alt="<?= e($record->nama) ?>">
+                    <div class="position-absolute bottom-0 start-0 end-0 p-3 text-white" style="background:linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,38,33,0.82) 100%);">
+                      <div class="d-flex flex-wrap justify-content-between align-items-end gap-2">
+                        <div>
+                          <div class="fw-bold"><?= e($record->nama) ?></div>
+                          <?php if (!empty($ft->caption)): ?><div class="small opacity-85"><?= e($ft->caption) ?></div><?php endif; ?>
+                        </div>
+                        <span class="badge bg-dark bg-opacity-75 text-white"><i class="fa-regular fa-images me-1"></i><?= ($fi + 1) ?> / <?= count($detail_fotos) ?></span>
+                      </div>
+                    </div>
+                  </div>
+                <?php endforeach; ?>
+              </div>
+              <?php if (count($detail_fotos) > 1): ?>
+                <button class="carousel-control-prev" type="button" data-bs-target="#carouselDetailFotoRI" data-bs-slide="prev" style="width:44px;">
+                  <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                  <span class="visually-hidden">Sebelumnya</span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#carouselDetailFotoRI" data-bs-slide="next" style="width:44px;">
+                  <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                  <span class="visually-hidden">Berikutnya</span>
+                </button>
+              <?php endif; ?>
+            </div>
+            <?php if (count($detail_fotos) > 1): ?>
+              <div class="d-flex flex-wrap gap-2 mt-2">
+                <?php foreach ($detail_fotos as $fi => $ft): ?>
+                  <button type="button" class="p-0 border rounded-3 overflow-hidden bg-transparent" data-bs-target="#carouselDetailFotoRI" data-bs-slide-to="<?= $fi ?>" style="width:76px;height:52px;" title="Tampilkan Foto <?= $fi + 1 ?>">
+                    <img src="<?= e(foto_url($ft->file_path)) ?>" style="width:100%;height:100%;object-fit:cover;" alt="">
+                  </button>
+                <?php endforeach; ?>
+              </div>
+            <?php endif; ?>
+          <?php else: ?>
+            <div class="position-relative rounded-4 overflow-hidden border">
+              <img src="<?= e(foto_url($record->foto_utama)) ?>" class="d-block w-100" style="height:230px;object-fit:cover;" alt="<?= e($record->nama) ?>">
+              <div class="position-absolute bottom-0 start-0 end-0 p-3 text-white d-flex flex-wrap justify-content-between align-items-center gap-2" style="background:linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,48,38,0.86) 100%);">
+                <div class="small"><i class="fa-regular fa-image me-1 text-warning"></i>Belum ada foto asli yang diunggah untuk <?= e($record->nama) ?>.</div>
+                <?php if ($is_masjid): ?>
+                  <a href="<?= site_url('admin/rumah-ibadah/edit/' . (int)$record->id) ?>" class="btn btn-warning btn-sm fw-bold py-1 px-3 text-dark">
+                    <i class="fa-solid fa-camera me-1"></i>Unggah Foto Masjid
+                  </a>
+                <?php endif; ?>
+              </div>
+            </div>
           <?php endif; ?>
         </div>
 
