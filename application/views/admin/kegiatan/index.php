@@ -252,7 +252,7 @@ $st_link  = function($val) use ($base_qs) {
           <div>
             <label class="form-label small fw-semibold"><i class="fa-regular fa-image text-success me-1"></i>Upload Gambar / Poster Kegiatan (Opsional — tampil menarik saat dipublikasikan)</label>
             <input type="file" name="gambar" id="inpGambarKegiatan" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp">
-            <div class="form-text">Format JPG, PNG, atau WEBP (maks. 4 MB).</div>
+            <div class="form-text">Format JPG, PNG, atau WEBP (maks. 500 KB).</div>
             <div id="previewGambarKegiatan" class="mt-2 d-none">
               <img src="" alt="Pratinjau" class="rounded-3 border" style="max-height:140px;object-fit:cover;">
             </div>

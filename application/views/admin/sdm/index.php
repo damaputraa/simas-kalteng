@@ -100,7 +100,7 @@ $qs_export = http_build_query(array_filter(array(
               <td>
                 <div class="d-flex align-items-center gap-2">
                   <?php if ($av !== ''): ?>
-                    <img src="<?= e($av) ?>" alt="" class="rounded-circle border flex-shrink-0" style="width:40px;height:40px;object-fit:cover;">
+                    <img src="<?= e($av) ?>" alt="<?= e($s->nama_lengkap) ?>" class="rounded-circle border flex-shrink-0 simas-photo-preview" data-preview-src="<?= e($av) ?>" data-preview-title="<?= e($s->nama_lengkap) ?>" data-preview-sub="<?= e($s->jabatan . (!empty($s->masjid_nama) ? (' — ' . $s->masjid_nama) : '')) ?>" title="Klik untuk melihat foto profil" style="width:40px;height:40px;object-fit:cover;">
                   <?php else: ?>
                     <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white flex-shrink-0" style="width:40px;height:40px;background:#00695c;font-size:0.78rem;"><?= e($ini) ?></div>
                   <?php endif; ?>
@@ -175,7 +175,7 @@ $qs_export = http_build_query(array_filter(array(
           <div class="mb-2">
             <label class="form-label fw-semibold">Pilih Berkas Excel (.xlsx) <span class="text-danger">*</span></label>
             <input type="file" name="file_import" class="form-control form-control-sm" accept=".xlsx" required>
-            <div class="form-text">Maksimal ukuran file 4 MB. Foto profil tiap personel dapat ditambahkan melalui tombol Edit setelah impor.</div>
+            <div class="form-text">Maksimal ukuran file 500 KB. Foto profil tiap personel dapat ditambahkan melalui tombol Edit setelah impor.</div>
           </div>
         </div>
         <div class="modal-footer">

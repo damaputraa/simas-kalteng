@@ -185,7 +185,7 @@ $periode_txt    = $profil
                 <td>
                   <div class="d-flex align-items-center gap-2">
                     <?php if ($av): ?>
-                      <img src="<?= e($av) ?>" alt="" class="rounded-circle border flex-shrink-0" style="width:34px;height:34px;object-fit:cover;">
+                      <img src="<?= e($av) ?>" alt="<?= e($pg->nama_lengkap) ?>" class="rounded-circle border flex-shrink-0 simas-photo-preview" data-preview-src="<?= e($av) ?>" data-preview-title="<?= e($pg->nama_lengkap) ?>" data-preview-sub="<?= e($pg->jabatan . ' — ' . $entity_title) ?>" title="Klik untuk melihat foto profil" style="width:34px;height:34px;object-fit:cover;">
                     <?php else: ?>
                       <span class="adm-avatar flex-shrink-0" style="width:34px;height:34px;font-size:0.72rem;"><?= e($ini) ?></span>
                     <?php endif; ?>
@@ -373,7 +373,7 @@ $periode_txt    = $profil
             </div>
           </div>
           <div>
-            <label class="form-label fw-semibold">Foto Profil (Opsional, JPG/PNG)</label>
+            <label class="form-label fw-semibold">Foto Profil (Opsional, JPG/PNG, Maks. 500 KB)</label>
             <input type="file" name="foto" class="form-control form-control-sm" accept=".jpg,.jpeg,.png,.webp">
           </div>
         </div>
@@ -418,7 +418,7 @@ $periode_txt    = $profil
             </div>
           </div>
           <div>
-            <label class="form-label fw-semibold">File SK (PDF / Scan JPG/PNG, Maks 8 MB) <span class="text-danger">*</span></label>
+            <label class="form-label fw-semibold">File SK (PDF / Scan JPG/PNG, Maks. 500 KB) <span class="text-danger">*</span></label>
             <input type="file" name="file_sk" class="form-control form-control-sm" accept=".pdf,.jpg,.jpeg,.png,.webp" required>
           </div>
           <div>

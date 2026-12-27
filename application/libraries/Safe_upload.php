@@ -8,8 +8,8 @@ defined('BASEPATH') OR exit('No direct script access allowed');
  */
 class Safe_upload
 {
-    const MAX_BYTES     = 4194304; // 4 MB gambar
-    const MAX_DOC_BYTES = 8388608; // 8 MB berkas/dokumen
+    const MAX_BYTES     = 512000; // 500 KB gambar
+    const MAX_DOC_BYTES = 512000; // 500 KB berkas/dokumen
     const MAX_DIM       = 8000;
     const OUT_WIDTH     = 1920;
 
@@ -23,7 +23,8 @@ class Safe_upload
             return FALSE;
         }
         if ((int)$file['size'] > self::MAX_BYTES) {
-            $error = $label . ': ukuran melebihi 4 MB.';
+            $kb = round(((int)$file['size']) / 1024, 1);
+            $error = $label . ': ukuran file (' . $kb . ' KB) melebihi batas maksimal 500 KB. Silakan kompres file terlebih dahulu (JPG/PNG) menggunakan tautan kompres di bawah kolom unggah.';
             return FALSE;
         }
         if (!is_uploaded_file($file['tmp_name'])) {
@@ -108,7 +109,8 @@ class Safe_upload
             return FALSE;
         }
         if ((int)$file['size'] <= 0 || (int)$file['size'] > self::MAX_DOC_BYTES) {
-            $error = $label . ': ukuran berkas harus antara 1 B hingga 8 MB.';
+            $kb = round(((int)$file['size']) / 1024, 1);
+            $error = $label . ': ukuran berkas (' . $kb . ' KB) melebihi batas maksimal 500 KB. Silakan kompres file (PDF/JPG/PNG) terlebih dahulu menggunakan tautan kompres di bawah kolom unggah.';
             return FALSE;
         }
         if (!is_uploaded_file($file['tmp_name'])) {

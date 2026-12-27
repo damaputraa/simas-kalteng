@@ -117,7 +117,7 @@ $ov = function($k, $d = '') use ($old) { return isset($old[$k]) ? $old[$k] : $d;
                   <i class="fa-solid fa-paperclip me-1"></i>Unggah Berkas Pendukung Pendaftaran (Maks. 5 Berkas)
                 </label>
                 <input type="file" name="berkas[]" class="form-control form-control-sm" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.webp">
-                <div class="form-text small">Format diizinkan: PDF, DOCX, XLSX, JPG, PNG (maksimal 8 MB per file). Contoh: SK Takmir, Surat Keterangan Domisili, Foto Bangunan Tampak Depan.</div>
+                <div class="form-text small">Format diizinkan: PDF, DOCX, XLSX, JPG, PNG (maksimal 500 KB per file). Contoh: SK Takmir, Surat Keterangan Domisili, Foto Bangunan Tampak Depan.</div>
               </div>
             </div>
 

@@ -255,8 +255,8 @@ class Sdm extends Admin_Controller
             redirect('admin/sdm');
             return;
         }
-        if ((int)$_FILES['file_import']['size'] > 4194304) {
-            $this->session->set_flashdata('error', 'Ukuran file impor melebihi batas 4 MB.');
+        if ((int)$_FILES['file_import']['size'] > 512000) {
+            $this->session->set_flashdata('error', 'Ukuran file impor melebihi batas maksimal 500 KB.');
             redirect('admin/sdm');
             return;
         }

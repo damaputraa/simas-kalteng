@@ -111,12 +111,12 @@ $custom_jb_val = isset($_POST['jabatan_custom']) ? $_POST['jabatan_custom'] : ($
     </div>
 
     <div class="col-md-4">
-      <label class="form-label small fw-semibold">Foto Profil (JPG/PNG/WEBP, maks 4 MB)</label>
+      <label class="form-label small fw-semibold">Foto Profil (JPG/PNG/WEBP, Maks. 500 KB)</label>
       <input type="file" name="foto" class="form-control" accept=".jpg,.jpeg,.png,.webp">
       <?php if ($item && !empty($item->foto_path)): ?>
         <div class="mt-2 d-flex align-items-center gap-2 small text-muted">
-          <img src="<?= e(avatar_sdm_url($item->foto_path)) ?>" alt="" class="rounded-circle border" style="width:42px;height:42px;object-fit:cover;">
-          <span>Foto saat ini tersimpan</span>
+          <img src="<?= e(avatar_sdm_url($item->foto_path)) ?>" alt="<?= e($item->nama_lengkap) ?>" class="rounded-circle border simas-photo-preview" data-preview-src="<?= e(avatar_sdm_url($item->foto_path)) ?>" data-preview-title="<?= e($item->nama_lengkap) ?>" data-preview-sub="<?= e($item->jabatan) ?>" title="Klik untuk melihat foto profil" style="width:42px;height:42px;object-fit:cover;">
+          <span>Foto saat ini tersimpan (klik foto untuk pratinjau)</span>
         </div>
       <?php endif; ?>
     </div>

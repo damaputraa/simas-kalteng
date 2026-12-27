@@ -25,7 +25,7 @@
       <div class="col-md-4"><label class="form-label small">Kategori</label><input type="text" name="kategori" class="form-control" value="<?= e($item ? $item->kategori : 'Informasi') ?>"></div>
       <div class="col-12"><label class="form-label small">Ringkasan Singkat</label><input type="text" name="ringkasan" class="form-control" value="<?= e($item ? $item->ringkasan : '') ?>" maxlength="300"></div>
       <div class="col-12"><label class="form-label small">Isi Berita <span class="text-danger">*</span></label><textarea name="isi" rows="8" class="form-control" required><?= e($item ? $item->isi : '') ?></textarea></div>
-      <div class="col-md-6"><label class="form-label small">Gambar Utama (JPG/PNG/WEBP, maks 4MB)</label><input type="file" name="gambar" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp"></div>
+      <div class="col-md-6"><label class="form-label small">Gambar Utama (JPG/PNG/WEBP, Maks. 500 KB)</label><input type="file" name="gambar" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp"></div>
       <div class="col-md-6 d-flex align-items-end">
         <div class="form-check form-switch mb-2">
           <input class="form-check-input" type="checkbox" name="is_published" value="1" id="pubSwitch" <?= (!$item || (int)$item->is_published === 1) ? 'checked' : '' ?>>

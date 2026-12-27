@@ -117,7 +117,7 @@ $old_ur   = (string)$this->input->post('uraian');
     <div class="col-12">
       <div class="p-3 rounded-3 border bg-light">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-          <label class="form-label small fw-bold mb-0"><i class="fa-solid fa-paperclip me-1 text-success"></i>Lampiran Berkas Pendukung (Maks. 5 File, @8 MB)</label>
+          <label class="form-label small fw-bold mb-0"><i class="fa-solid fa-paperclip me-1 text-success"></i>Lampiran Berkas Pendukung (Maks. 5 File, @500 KB)</label>
           <div class="d-flex flex-wrap gap-2">
             <?php if (!empty($tpl_pengajuan)): ?>
               <a href="<?= site_url('admin/pengajuan/format-dokumen') ?>" target="_blank" class="btn btn-outline-success btn-sm bg-white">

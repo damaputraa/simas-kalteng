@@ -84,7 +84,7 @@ $is_masjid = ($current_user->role_slug === 'admin_masjid');
               <div class="carousel-inner">
                 <?php foreach ($detail_fotos as $fi => $ft): ?>
                   <div class="carousel-item <?= ($fi === 0) ? 'active' : '' ?> position-relative">
-                    <img src="<?= e(foto_url($ft->file_path)) ?>" class="d-block w-100" style="height:270px;object-fit:cover;" alt="<?= e($record->nama) ?>">
+                    <img src="<?= e(foto_url($ft->file_path)) ?>" class="d-block w-100 simas-photo-preview" data-preview-src="<?= e(foto_url($ft->file_path)) ?>" data-preview-title="<?= e($record->nama) ?>" data-preview-sub="<?= e($ft->caption ?: ($record->tipologi_nama . ' — ' . $record->kabupaten_nama)) ?>" title="Klik untuk memperbesar foto" style="height:270px;object-fit:cover;" alt="<?= e($record->nama) ?>">
                     <div class="position-absolute bottom-0 start-0 end-0 p-3 text-white" style="background:linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,38,33,0.82) 100%);">
                       <div class="d-flex flex-wrap justify-content-between align-items-end gap-2">
                         <div>

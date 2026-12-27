@@ -206,6 +206,271 @@
           io.observe(el);
         }
       });
+    },
+
+    /* =====================================================================
+     * Global Lightbox / Popup Preview Foto Profil (Publik & Semua Role)
+     * ===================================================================== */
+    openPhotoPreview: function (src, title, sub) {
+      if (!src) return;
+      var modalEl = document.getElementById('simasPhotoPreviewModal');
+      if (!modalEl) {
+        var html =
+          '<div class="modal fade" id="simasPhotoPreviewModal" tabindex="-1" aria-hidden="true">' +
+            '<div class="modal-dialog modal-dialog-centered modal-lg">' +
+              '<div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">' +
+                '<div class="modal-header py-2 px-3 text-white border-0" style="background:linear-gradient(135deg,#004d44,#003630);">' +
+                  '<div class="min-w-0 pe-2">' +
+                    '<h5 class="modal-title h6 fw-bold mb-0 text-truncate" id="simasPreviewTitle">Pratinjau Foto</h5>' +
+                    '<div class="small opacity-85 text-truncate" id="simasPreviewSub" style="font-size:0.76rem; color:#ffe082;"></div>' +
+                  '</div>' +
+                  '<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>' +
+                '</div>' +
+                '<div class="modal-body p-0 simas-preview-stage">' +
+                  '<img id="simasPreviewImg" src="" alt="Pratinjau Foto">' +
+                '</div>' +
+                '<div class="modal-footer bg-white py-2 px-3 d-flex justify-content-between align-items-center">' +
+                  '<a id="simasPreviewFullLink" href="#" target="_blank" rel="noopener" class="btn btn-outline-success btn-sm">' +
+                    '<i class="fa-solid fa-up-right-from-square me-1"></i>Buka Ukuran Penuh' +
+                  '</a>' +
+                  '<button type="button" class="btn btn-secondary btn-sm px-3" data-bs-dismiss="modal">Tutup</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        $('body').append(html);
+        modalEl = document.getElementById('simasPhotoPreviewModal');
+      }
+      $('#simasPreviewImg').attr('src', src).attr('alt', title || 'Pratinjau Foto');
+      $('#simasPreviewTitle').text(title || 'Pratinjau Foto');
+      if (sub) {
+        $('#simasPreviewSub').text(sub).show();
+      } else {
+        $('#simasPreviewSub').text('').hide();
+      }
+      $('#simasPreviewFullLink').attr('href', src);
+      if (window.bootstrap && window.bootstrap.Modal) {
+        window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+      }
+    },
+
+    initPhotoPreview: function () {
+      var self = this;
+
+      function tagAutoPreviewImages(root) {
+        $(root || document).find('img').each(function () {
+          var $img = $(this);
+          if ($img.hasClass('simas-photo-preview') || $img.attr('data-no-preview') === '1') return;
+          if ($img.closest('#simasPhotoPreviewModal').length) return;
+          if ($img.closest('a[href]').length && !$img.closest('[data-gallery-item]').length) return;
+          var src = $img.attr('src') || '';
+          if (src.indexOf('/assets/uploads/') !== -1 && src.indexOf('no-photo-mosque') === -1 && src.indexOf('logo-dmi') === -1) {
+            $img.addClass('simas-photo-preview');
+            if (!$img.attr('title')) $img.attr('title', 'Klik untuk melihat foto ukuran penuh');
+          }
+        });
+      }
+
+      tagAutoPreviewImages(document);
+
+      // Re-scan when DataTables redraws
+      $(document).on('draw.dt', function (e) {
+        tagAutoPreviewImages(e.target);
+      });
+
+      $(document).on('click', '.simas-photo-preview, img[data-preview-src]', function (e) {
+        var $el = $(this);
+        var src = $el.attr('data-preview-src') || $el.attr('src') || '';
+        if (!src || src.indexOf('no-photo-mosque') !== -1) return;
+        e.preventDefault();
+        e.stopPropagation();
+
+        var title = $el.attr('data-preview-title') || $el.attr('alt') || '';
+        var sub   = $el.attr('data-preview-sub') || '';
+
+        if (!title) {
+          var $row = $el.closest('tr, .d-flex');
+          var $nm = $row.find('.fw-bold').first();
+          if ($nm.length) title = $.trim($nm.text());
+        }
+        self.openPhotoPreview(src, title || 'Pratinjau Foto', sub);
+      });
+    },
+
+    /* =====================================================================
+     * Global Batas Upload 500 KB + Link Kompres PDF/JPG/PNG + Modal Bantuan
+     * ===================================================================== */
+    ensureUploadHelpModal: function () {
+      if (document.getElementById('simasUploadHelpModal')) return;
+      var modalHtml =
+        '<div class="modal fade" id="simasUploadHelpModal" tabindex="-1" aria-hidden="true">' +
+          '<div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">' +
+            '<div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">' +
+              '<div class="modal-header text-white border-0 py-3 px-4" style="background:linear-gradient(135deg,#004d44,#00695c);">' +
+                '<div>' +
+                  '<h5 class="modal-title h6 fw-bold mb-0"><i class="fa-solid fa-circle-question text-warning me-2"></i>Informasi Upload File &amp; Cara Kompres (&le; 500 KB)</h5>' +
+                  '<div class="small opacity-85" style="font-size:0.76rem;">Panduan singkat agar file PDF, JPG, maupun PNG berhasil diunggah dengan cepat</div>' +
+                '</div>' +
+                '<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>' +
+              '</div>' +
+              '<div class="modal-body p-4 small d-grid gap-3">' +
+                '<div class="p-3 rounded-3 border" style="background:#f0fdf4; border-color:#bbf7d0 !important;">' +
+                  '<div class="fw-bold text-success mb-1"><i class="fa-solid fa-scale-balanced me-1"></i>1. Ketentuan Ukuran &amp; Format File</div>' +
+                  '<ul class="mb-0 ps-3 text-secondary">' +
+                    '<li><strong>Batas ukuran file maksimal 500 KB</strong> per file (pastikan ukuran file sudah dikompres hingga <strong>&le; 500 KB</strong> sebelum diunggah).</li>' +
+                    '<li><strong>Format Foto/Gambar:</strong> JPG, JPEG, PNG, atau WEBP.</li>' +
+                    '<li><strong>Format Dokumen/SK/Berkas:</strong> PDF (disarankan), JPG/PNG, DOC/DOCX, atau XLS/XLSX sesuai kolom unggah.</li>' +
+                    '<li>Pembatasan 500 KB menjaga proses unggah tetap lancar di jaringan seluler serta halaman portal cepat diakses.</li>' +
+                  '</ul>' +
+                '</div>' +
+                '<div class="row g-3">' +
+                  '<div class="col-md-6">' +
+                    '<div class="p-3 rounded-3 border h-100 bg-white">' +
+                      '<div class="fw-bold text-danger mb-2"><i class="fa-solid fa-file-pdf me-1"></i>2. Cara Kompres File PDF (&le; 500 KB)</div>' +
+                      '<ol class="mb-2 ps-3 text-secondary">' +
+                        '<li>Klik tombol <strong>Kompres PDF</strong> di bawah ini (membuka layanan gratis <em>iLovePDF</em>).</li>' +
+                        '<li>Klik <strong>Pilih file PDF</strong> lalu pilih berkas PDF dari HP atau komputer Anda.</li>' +
+                        '<li>Pilih <strong>Kompresi yang disarankan</strong> (atau <strong>Kompresi Ekstrem</strong> bila ukuran file awal masih di atas 2 MB).</li>' +
+                        '<li>Klik <strong>Kompres PDF</strong>, tunggu selesai, lalu unduh hasilnya dan pastikan ukuran hasil <strong>&le; 500 KB</strong>.</li>' +
+                        '<li>Kembali ke halaman aplikasi ini dan unggah file PDF hasil kompres tersebut.</li>' +
+                      '</ol>' +
+                      '<a href="https://www.ilovepdf.com/id/kompres_pdf" target="_blank" rel="noopener" class="btn btn-outline-danger btn-sm w-100 fw-semibold">' +
+                        '<i class="fa-solid fa-file-pdf me-1"></i>Buka Kompres PDF (iLovePDF)' +
+                      '</a>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="col-md-6">' +
+                    '<div class="p-3 rounded-3 border h-100 bg-white">' +
+                      '<div class="fw-bold text-success mb-2"><i class="fa-solid fa-image me-1"></i>3. Cara Kompres Foto JPG &amp; PNG (&le; 500 KB)</div>' +
+                      '<ol class="mb-2 ps-3 text-secondary">' +
+                        '<li>Klik tombol <strong>Kompres JPG</strong> atau <strong>Kompres PNG</strong> sesuai jenis foto Anda (membuka <em>iLoveIMG</em>).</li>' +
+                        '<li>Klik <strong>Pilih gambar</strong>, lalu pilih satu atau beberapa foto sekaligus.</li>' +
+                        '<li>Klik <strong>Kompres GAMBAR</strong> lalu unduh hasilnya ke perangkat Anda.</li>' +
+                        '<li><em>Tips jika foto kamera HP masih &gt; 500 KB:</em> ubah format PNG ke JPG atau perkecil lebar gambar (misal 1200 px) agar ukuran langsung turun di bawah 500 KB.</li>' +
+                      '</ol>' +
+                      '<div class="d-flex gap-2">' +
+                        '<a href="https://www.iloveimg.com/id/kompres-gambar/kompres-jpg" target="_blank" rel="noopener" class="btn btn-outline-success btn-sm flex-fill fw-semibold">' +
+                          '<i class="fa-regular fa-file-image me-1"></i>Kompres JPG' +
+                        '</a>' +
+                        '<a href="https://www.iloveimg.com/id/kompres-gambar/kompres-png" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm flex-fill fw-semibold">' +
+                          '<i class="fa-regular fa-file-image me-1"></i>Kompres PNG' +
+                        '</a>' +
+                      '</div>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="modal-footer bg-light py-2 px-4">' +
+                '<button type="button" class="btn btn-secondary btn-sm px-3" data-bs-dismiss="modal">Mengerti &amp; Tutup</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      $('body').append(modalHtml);
+    },
+
+    initUploadAid: function () {
+      var self = this;
+      var MAX_BYTES = 512000; // 500 KB
+
+      function formatKb(bytes) {
+        return (bytes / 1024).toFixed(bytes >= 102400 ? 0 : 1) + ' KB';
+      }
+
+      function enhanceInput(inp) {
+        var $inp = $(inp);
+        if ($inp.data('simasUploadEnhanced')) return;
+        $inp.data('simasUploadEnhanced', true);
+
+        var $aid = $(
+          '<div class="simas-upload-aid">' +
+            '<div class="simas-upload-aid-head">' +
+              '<span><i class="fa-solid fa-circle-info text-success me-1"></i>Batas upload file: <strong>Maks. 500 KB</strong> (pastikan file dikompres hingga <strong>&le; 500 KB</strong>).</span>' +
+              '<button type="button" class="simas-upload-help-btn" data-open-upload-help="1">' +
+                '<i class="fa-solid fa-circle-question"></i>Bantuan &amp; Cara Kompres' +
+              '</button>' +
+            '</div>' +
+            '<div class="simas-upload-aid-links">' +
+              '<span class="text-muted fw-semibold me-1">Kompres online gratis:</span>' +
+              '<a href="https://www.ilovepdf.com/id/kompres_pdf" target="_blank" rel="noopener" class="simas-compress-pill pdf"><i class="fa-solid fa-file-pdf"></i>Kompres PDF</a>' +
+              '<a href="https://www.iloveimg.com/id/kompres-gambar/kompres-jpg" target="_blank" rel="noopener" class="simas-compress-pill jpg"><i class="fa-regular fa-image"></i>Kompres JPG</a>' +
+              '<a href="https://www.iloveimg.com/id/kompres-gambar/kompres-png" target="_blank" rel="noopener" class="simas-compress-pill png"><i class="fa-regular fa-file-image"></i>Kompres PNG</a>' +
+            '</div>' +
+            '<div class="simas-upload-status d-none"></div>' +
+          '</div>'
+        );
+
+        // If hidden inside a custom dropzone (e.g. #inpFotos inside #dropZoneFotos), place aid right after the dropzone
+        var $dz = $inp.closest('#dropZoneFotos, .adm-dropzone');
+        if ($dz.length) {
+          $dz.after($aid);
+        } else {
+          $inp.after($aid);
+        }
+
+        $inp.on('change.simas500kb', function () {
+          var files = this.files;
+          var $st = $aid.find('.simas-upload-status');
+          if (!files || !files.length) {
+            $st.addClass('d-none').removeClass('is-error is-ok').text('');
+            return;
+          }
+          var oversized = [];
+          var okNames = [];
+          for (var i = 0; i < files.length; i++) {
+            var f = files[i];
+            if (f.size > MAX_BYTES) {
+              oversized.push(f.name + ' (' + formatKb(f.size) + ')');
+            } else {
+              okNames.push(f.name + ' (' + formatKb(f.size) + ')');
+            }
+          }
+          if (oversized.length > 0) {
+            this.value = '';
+            $st.removeClass('d-none is-ok').addClass('is-error').html(
+              '<i class="fa-solid fa-triangle-exclamation me-1"></i>' +
+              '<strong>File melebihi batas 500 KB:</strong> ' + SimasApp.escapeHtml(oversized.join(', ')) +
+              '. Silakan kompres terlebih dahulu menggunakan tombol <strong>Kompres PDF / JPG / PNG</strong> di atas.'
+            );
+          } else {
+            $st.removeClass('d-none is-error').addClass('is-ok').html(
+              '<i class="fa-solid fa-circle-check me-1"></i>Siap diunggah: ' + SimasApp.escapeHtml(okNames.join(', '))
+            );
+          }
+        });
+      }
+
+      $('input[type="file"]').each(function () { enhanceInput(this); });
+
+      $(document).on('click', '[data-open-upload-help="1"]', function (e) {
+        e.preventDefault();
+        self.ensureUploadHelpModal();
+        var el = document.getElementById('simasUploadHelpModal');
+        if (el && window.bootstrap && window.bootstrap.Modal) {
+          window.bootstrap.Modal.getOrCreateInstance(el).show();
+        }
+      });
+
+      // Prevent form submit if any file somehow exceeds 500 KB
+      $(document).on('submit', 'form', function (e) {
+        var bad = [];
+        $(this).find('input[type="file"]').each(function () {
+          if (!this.files) return;
+          for (var i = 0; i < this.files.length; i++) {
+            if (this.files[i].size > MAX_BYTES) {
+              bad.push(this.files[i].name + ' (' + formatKb(this.files[i].size) + ')');
+            }
+          }
+        });
+        if (bad.length > 0) {
+          e.preventDefault();
+          self.ensureUploadHelpModal();
+          var el = document.getElementById('simasUploadHelpModal');
+          if (el && window.bootstrap && window.bootstrap.Modal) {
+            window.bootstrap.Modal.getOrCreateInstance(el).show();
+          }
+        }
+      });
     }
   };
 
@@ -238,6 +503,8 @@
   $(function () {
     SimasApp.initCountUp();
     SimasApp.initReveal();
+    SimasApp.initPhotoPreview();
+    SimasApp.initUploadAid();
   });
 
   window.SimasApp = SimasApp;

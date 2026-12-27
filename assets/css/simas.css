@@ -1463,3 +1463,108 @@ body {
   border-color: #00897b !important;
   box-shadow: 0 14px 28px -18px rgba(0, 77, 68, 0.35) !important;
 }
+
+/* --- Global Photo Preview Lightbox (Publik & Semua Role) --- */
+.simas-photo-preview,
+img[data-preview-src] {
+  cursor: zoom-in !important;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+.simas-photo-preview:hover,
+img[data-preview-src]:hover {
+  transform: scale(1.04);
+  box-shadow: 0 0 0 3px rgba(0, 137, 123, 0.32), 0 8px 18px -8px rgba(0, 0, 0, 0.35);
+}
+#simasPhotoPreviewModal .simas-preview-stage {
+  background: radial-gradient(circle at center, #1e293b 0%, #0b1320 100%);
+  min-height: 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+#simasPhotoPreviewModal .simas-preview-stage img {
+  max-width: 100%;
+  max-height: 74vh;
+  object-fit: contain;
+  border-radius: 0.75rem;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+/* --- Upload 500 KB Aid & Compress Links Box --- */
+.simas-upload-aid {
+  margin-top: 0.45rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.65rem;
+  background: #f8fafc;
+  border: 1px solid #dbe5e3;
+  font-size: 0.75rem;
+  color: #334155;
+  line-height: 1.45;
+}
+.simas-upload-aid-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 0.6rem;
+}
+.simas-upload-aid-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.4rem;
+}
+.simas-compress-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.18rem 0.58rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-decoration: none !important;
+  border: 1px solid transparent;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+.simas-compress-pill:hover {
+  transform: translateY(-1px);
+  filter: brightness(0.96);
+}
+.simas-compress-pill.pdf { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+.simas-compress-pill.jpg { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+.simas-compress-pill.png { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+.simas-upload-help-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.16rem 0.56rem;
+  border-radius: 999px;
+  font-size: 0.71rem;
+  font-weight: 700;
+  background: #fffbeb;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+  cursor: pointer;
+}
+.simas-upload-help-btn:hover {
+  background: #fef3c7;
+}
+.simas-upload-status {
+  margin-top: 0.4rem;
+  padding: 0.38rem 0.6rem;
+  border-radius: 0.5rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+.simas-upload-status.is-error {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fca5a5;
+}
+.simas-upload-status.is-ok {
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #86efac;
+}

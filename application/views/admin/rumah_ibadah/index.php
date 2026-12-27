@@ -38,7 +38,7 @@ $can_lap_exp   = feature_enabled('laporan_export_excel', $cur_role) || feature_e
           <div class="carousel-inner">
             <?php foreach ($jphotos as $ji => $jp): ?>
               <div class="carousel-item <?= ($ji === 0) ? 'active' : '' ?> position-relative">
-                <img src="<?= e(foto_url($jp->file_path)) ?>" class="d-block w-100" style="height:250px; object-fit:cover;" alt="<?= e($jp->nama) ?>">
+                <img src="<?= e(foto_url($jp->file_path)) ?>" class="d-block w-100 simas-photo-preview" data-preview-src="<?= e(foto_url($jp->file_path)) ?>" data-preview-title="<?= e($jp->nama) ?>" data-preview-sub="<?= e(($jp->tipologi_nama ? ($jp->tipologi_nama . ' — ') : '') . $jp->kabupaten_nama) ?>" title="Klik untuk memperbesar foto" style="height:250px; object-fit:cover;" alt="<?= e($jp->nama) ?>">
                 <div class="position-absolute bottom-0 start-0 end-0 p-3 p-md-4 text-white" style="background:linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,38,33,0.88) 100%);">
                   <div class="d-flex flex-wrap justify-content-between align-items-end gap-2">
                     <div>
@@ -329,7 +329,7 @@ $can_lap_exp   = feature_enabled('laporan_export_excel', $cur_role) || feature_e
           <div class="carousel-inner">
             <?php foreach ($jphotos as $ji => $jp): ?>
               <div class="carousel-item <?= ($ji === 0) ? 'active' : '' ?> position-relative">
-                <img src="<?= e(foto_url($jp->file_path)) ?>" class="d-block w-100" style="height:240px; object-fit:cover;" alt="<?= e($jp->nama) ?>">
+                <img src="<?= e(foto_url($jp->file_path)) ?>" class="d-block w-100 simas-photo-preview" data-preview-src="<?= e(foto_url($jp->file_path)) ?>" data-preview-title="<?= e($jp->nama) ?>" data-preview-sub="<?= e(($jp->tipologi_nama ? ($jp->tipologi_nama . ' — ') : '') . $jp->kabupaten_nama) ?>" title="Klik untuk memperbesar foto" style="height:240px; object-fit:cover;" alt="<?= e($jp->nama) ?>">
                 <div class="position-absolute bottom-0 start-0 end-0 p-3 p-md-4 text-white" style="background:linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,38,33,0.88) 100%);">
                   <div class="d-flex flex-wrap justify-content-between align-items-end gap-2">
                     <div>
@@ -592,7 +592,7 @@ $can_lap_exp   = feature_enabled('laporan_export_excel', $cur_role) || feature_e
           <div>
             <label class="form-label fw-semibold">Unggah File Excel (.xlsx / .csv) <span class="text-danger">*</span></label>
             <input type="file" name="file_import" class="form-control form-control-sm" accept=".xlsx,.csv" required>
-            <div class="form-text">Maksimal 5 MB. Baris contoh yang diawali <code>[CONTOH]</code> akan dilewati otomatis.</div>
+            <div class="form-text">Maksimal 500 KB. Baris contoh yang diawali <code>[CONTOH]</code> akan dilewati otomatis.</div>
           </div>
         </div>
         <div class="modal-footer border-top">

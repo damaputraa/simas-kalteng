@@ -874,8 +874,8 @@ class Rumah_ibadah extends Admin_Controller
             redirect('admin/rumah-ibadah');
             return;
         }
-        if ((int)$_FILES['file_import']['size'] > 5 * 1024 * 1024) {
-            $this->session->set_flashdata('error', 'Ukuran berkas maksimal 5 MB.');
+        if ((int)$_FILES['file_import']['size'] > 512000) {
+            $this->session->set_flashdata('error', 'Ukuran berkas melebihi batas maksimal 500 KB.');
             redirect('admin/rumah-ibadah');
             return;
         }

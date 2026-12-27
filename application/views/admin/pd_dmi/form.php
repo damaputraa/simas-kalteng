@@ -164,7 +164,7 @@ $v = function($field, $default = '') use ($profil) {
           <div class="p-3 rounded-3 border bg-light">
             <label class="form-label fw-semibold mb-1"><i class="fa-solid fa-file-pdf text-danger me-1"></i>Unggah Berkas SK (PDF / Scan)</label>
             <input type="file" name="sk_file" class="form-control form-control-sm" accept=".pdf,.jpg,.jpeg,.png,.webp">
-            <div class="form-text">Maks. 8 MB. Otomatis masuk ke Arsip SK aktif pada halaman Detail.</div>
+            <div class="form-text">Maks. 500 KB. Otomatis masuk ke Arsip SK aktif pada halaman Detail.</div>
             <?php if ($v('sk_file_path')): ?>
               <div class="mt-2">
                 <a href="<?= site_url('admin/pd-dmi/sk-utama/' . (int)$selected_id) ?>" target="_blank" class="btn btn-outline-primary btn-sm w-100">

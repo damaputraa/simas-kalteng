@@ -72,7 +72,7 @@ $pin_color  = !empty($item->tipologi_warna) ? $item->tipologi_warna : ($item->je
           <div class="carousel-inner">
             <?php foreach ($photos as $idx => $ft): ?>
               <div class="carousel-item <?= ($idx === 0) ? 'active' : '' ?>">
-                <img src="<?= e(foto_url($ft->file_path)) ?>" class="simas-carousel-img" alt="<?= e($ft->caption ?: $item->nama) ?>">
+                <img src="<?= e(foto_url($ft->file_path)) ?>" class="simas-carousel-img simas-photo-preview" data-preview-src="<?= e(foto_url($ft->file_path)) ?>" data-preview-title="<?= e($item->nama) ?>" data-preview-sub="<?= e($ft->caption ?: ($item->tipologi_nama . ' — ' . $item->kabupaten_nama)) ?>" title="Klik untuk memperbesar foto" alt="<?= e($ft->caption ?: $item->nama) ?>">
                 <?php if (!empty($ft->caption)): ?>
                   <div class="carousel-caption d-none d-md-block py-2 px-3 rounded-3" style="background:rgba(0,61,54,0.82);">
                     <p class="mb-0 small"><?= e($ft->caption) ?></p>
@@ -141,7 +141,7 @@ $pin_color  = !empty($item->tipologi_warna) ? $item->tipologi_warna : ($item->je
                   <div class="col-md-6">
                     <div class="d-flex align-items-start gap-3 p-3 rounded-3 border h-100" style="background:#f8fbfa;">
                       <?php if ($av !== ''): ?>
-                        <img src="<?= e($av) ?>" alt="<?= e($p->nama_lengkap) ?>" class="rounded-circle flex-shrink-0 border" style="width:52px;height:52px;object-fit:cover;">
+                        <img src="<?= e($av) ?>" alt="<?= e($p->nama_lengkap) ?>" class="rounded-circle flex-shrink-0 border simas-photo-preview" data-preview-src="<?= e($av) ?>" data-preview-title="<?= e($p->nama_lengkap) ?>" data-preview-sub="<?= e($p->jabatan . ' — ' . $item->nama) ?>" title="Klik untuk melihat foto profil" style="width:52px;height:52px;object-fit:cover;">
                       <?php else: ?>
                         <div class="rounded-circle flex-shrink-0 d-flex align-items-center justify-content-center fw-bold text-white" style="width:52px;height:52px;background:linear-gradient(135deg,#00897b,#004d44);"><?= e($initials) ?></div>
                       <?php endif; ?>

@@ -337,7 +337,7 @@ $verif_locked = ($is_edit && in_array($record->status_verifikasi, array('disetuj
               <label for="inpFotos" class="adm-dropzone d-block mb-2" id="fotoDropzone">
                 <i class="fa-solid fa-cloud-arrow-up fa-lg mb-2" style="color:var(--adm-brand);"></i>
                 <div class="fw-semibold small">Klik atau seret foto masjid ke sini (bisa lebih dari 1)</div>
-                <div class="text-muted" style="font-size:0.74rem;">JPG, PNG, WEBP &bull; maks 4 MB/foto</div>
+                <div class="text-muted" style="font-size:0.74rem;">JPG, PNG, WEBP &bull; maks 500 KB/foto</div>
               </label>
               <input type="file" name="fotos[]" id="inpFotos" class="d-none" accept="image/jpeg,image/png,image/webp" multiple>
               <?php if ($has_photos): ?>

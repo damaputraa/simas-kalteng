@@ -318,7 +318,7 @@ foreach ($pd_list as $pdi) { $tot_kalteng_all += (int)$pdi->total_semua; }
                       <div class="col-sm-6 pub-pg-item" data-search="<?= e(strtolower($m->jabatan . ' ' . $m->nama_lengkap)) ?>">
                         <div class="p-3 rounded-3 border h-100 d-flex align-items-center gap-3 bg-light">
                           <?php if ($av): ?>
-                            <img src="<?= e($av) ?>" alt="<?= e($m->nama_lengkap) ?>" class="rounded-circle border flex-shrink-0" style="width:44px;height:44px;object-fit:cover;">
+                            <img src="<?= e($av) ?>" alt="<?= e($m->nama_lengkap) ?>" class="rounded-circle border flex-shrink-0 simas-photo-preview" data-preview-src="<?= e($av) ?>" data-preview-title="<?= e($m->nama_lengkap) ?>" data-preview-sub="<?= e($m->jabatan . ' — ' . $org_label) ?>" title="Klik untuk melihat foto profil" style="width:44px;height:44px;object-fit:cover;">
                           <?php else: ?>
                             <span class="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold flex-shrink-0" style="width:42px;height:42px;background:linear-gradient(135deg,#00695c,#004d44);color:#ffe082;font-size:0.8rem;">
                               <?= e($ini) ?>
