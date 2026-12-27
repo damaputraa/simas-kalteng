@@ -25,6 +25,8 @@ $route['statistik/kabupaten/(:num)']    = 'statistik/kabupaten/$1';
 $route['statistik/kecamatan/(:num)']    = 'statistik/kecamatan/$1';
 
 $route['peta']                          = 'peta/index';
+$route['pd-dmi']                        = 'pd_dmi/index';
+$route['pd-dmi/(:num)']                 = 'pd_dmi/detail/$1';
 $route['tentang']                       = 'tentang/index';
 
 // Pengajuan online & kirim berkas (tanpa perlu login / dari masyarakat & DKM)
@@ -33,9 +35,6 @@ $route['pengajuan/cek-status']          = 'pengajuan/cek_status';
 
 $route['info-terkini']                  = 'berita/index';
 $route['info-terkini/(:any)']           = 'berita/detail/$1';
-$route['unduh-data']                    = 'unduh/index';
-$route['unduh-data/excel']              = 'unduh/excel';
-$route['unduh-data/csv']                = 'unduh/csv';
 $route['galeri']                        = 'galeri/index';
 $route['faq']                           = 'faq/index';
 $route['kontak']                        = 'kontak/index';
@@ -63,10 +62,16 @@ $route['admin']                                = 'admin/dashboard/index';
 $route['admin/dashboard']                      = 'admin/dashboard/index';
 $route['admin/quick-search']                   = 'admin/dashboard/quick_search';
 
-// Kontrol Menu & Fitur Khusus Dewaman (Master Admin di atas Admin Prov.)
-$route['admin/fitur-akses']                    = 'admin/fitur/index';
-$route['admin/fitur-akses/simpan']             = 'admin/fitur/simpan';
-$route['admin/fitur-akses/reset-data']         = 'admin/fitur/reset_data';
+// Kontrol Menu, Fitur, Susunan Sidebar & Teks UI Khusus Dewaman (Master Admin di atas Admin Prov.)
+$route['admin/fitur-akses']                      = 'admin/fitur/index';
+$route['admin/fitur-akses/simpan']               = 'admin/fitur/simpan';
+$route['admin/fitur-akses/sidebar-simpan']       = 'admin/fitur/sidebar_simpan';
+$route['admin/fitur-akses/sidebar-reset']        = 'admin/fitur/sidebar_reset';
+$route['admin/fitur-akses/teks-simpan']          = 'admin/fitur/teks_simpan';
+$route['admin/fitur-akses/teks-frasa-tambah']    = 'admin/fitur/teks_frasa_tambah';
+$route['admin/fitur-akses/teks-frasa-hapus/(:num)'] = 'admin/fitur/teks_frasa_hapus/$1';
+$route['admin/fitur-akses/teks-reset']           = 'admin/fitur/teks_reset';
+$route['admin/fitur-akses/reset-data']           = 'admin/fitur/reset_data';
 
 // Manajemen Masjid & Mushalla (Super Admin: full; Admin Masjid: masjid sendiri; PD DMI: ringkasan agregat)
 $route['admin/masjid-saya']                    = 'admin/rumah_ibadah/masjid_saya';
@@ -99,7 +104,7 @@ $route['admin/kas/simpan']                     = 'admin/kas/simpan';
 $route['admin/kas/hapus/(:num)']               = 'admin/kas/hapus/$1';
 $route['admin/kas/export-excel']               = 'admin/kas/export_excel';
 
-// Jadwal Kegiatan & Khutbah Masjid (Super Admin & Admin Masjid)
+// Jadwal Kegiatan & Kajian Masjid (Super Admin & Admin Masjid)
 $route['admin/kegiatan']                       = 'admin/kegiatan/index';
 $route['admin/kegiatan/simpan']                = 'admin/kegiatan/simpan';
 $route['admin/kegiatan/hapus/(:num)']          = 'admin/kegiatan/hapus/$1';
@@ -122,6 +127,7 @@ $route['admin/pengajuan/lpj/(:num)']                = 'admin/pengajuan/lpj/$1';
 $route['admin/pengajuan/berkas/(:num)']             = 'admin/pengajuan/download_berkas/$1';
 $route['admin/pengajuan/file/(:num)/(:any)']        = 'admin/pengajuan/download_file/$1/$2';
 $route['admin/pengajuan/format-dokumen']            = 'admin/pengajuan/format_dokumen';
+$route['admin/pengajuan/template-default']          = 'admin/pengajuan/download_template_default';
 $route['admin/pengajuan/template-simpan']           = 'admin/pengajuan/template_simpan';
 $route['admin/pengajuan/template-hapus/(:num)']     = 'admin/pengajuan/template_hapus/$1';
 

@@ -91,12 +91,18 @@ $verif_locked = ($is_edit && in_array($record->status_verifikasi, array('disetuj
             </div>
             <div class="col-sm-6">
               <label for="inpTipologi" class="form-label small">Tipologi <span class="text-danger">*</span></label>
+              <?php $sel_tip_val = (string)$v('tipologi_id'); $old_tip_custom = (string)$this->input->post('tipologi_custom'); ?>
               <select name="tipologi_id" id="inpTipologi" class="form-select" required>
                 <option value="">-- Pilih Tipologi --</option>
                 <?php foreach ($tipologis as $t): ?>
-                  <option value="<?= (int)$t->id ?>" data-jenis="<?= e($t->jenis) ?>" <?= ((int)$v('tipologi_id') === (int)$t->id) ? 'selected' : '' ?>><?= e($t->nama) ?></option>
+                  <option value="<?= (int)$t->id ?>" data-jenis="<?= e($t->jenis) ?>" <?= ($sel_tip_val === (string)(int)$t->id) ? 'selected' : '' ?>><?= e($t->nama) ?></option>
                 <?php endforeach; ?>
+                <option value="__manual__" <?= ($sel_tip_val === '__manual__') ? 'selected' : '' ?>>Lainnya (Ketik Tipologi Manual)...</option>
               </select>
+              <div id="wrapTipologiCustom" class="mt-2 <?= ($sel_tip_val === '__manual__') ? '' : 'd-none' ?>">
+                <input type="text" name="tipologi_custom" id="inpTipologiCustom" class="form-control form-control-sm" maxlength="100" value="<?= e($old_tip_custom) ?>" placeholder="Ketik jenis tipologi baru secara manual...">
+                <div class="form-text">Contoh: Masjid Komplek / Masjid Pondok Pesantren / Mushalla Pasar</div>
+              </div>
             </div>
 
             <div class="col-md-9">
@@ -542,6 +548,15 @@ if (!$basic_only) {
 $page_script = '<script>
 $(function() {
   SimasApp.bindJenisTipologi("#inpJenis", "#inpTipologi");
+  function syncTipologiManual(doFocus) {
+    var isMan = $("#inpTipologi").val() === "__manual__";
+    $("#wrapTipologiCustom").toggleClass("d-none", !isMan);
+    $("#inpTipologiCustom").prop("required", isMan);
+    if (isMan && doFocus) $("#inpTipologiCustom").trigger("focus");
+  }
+  $("#inpTipologi").on("change", function() { syncTipologiManual(true); });
+  $("#inpJenis").on("change", function() { syncTipologiManual(false); });
+  syncTipologiManual(false);
   ' . $map_script . '
   SimasApp.bindWilayahCascade({
     kabSelector: "#formKab", kecSelector: "#formKec", kelSelector: "#formKel",

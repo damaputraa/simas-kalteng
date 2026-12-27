@@ -64,7 +64,7 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
               <div style="max-width: 660px;">
                 <span class="badge rounded-pill mb-3 px-3 py-2 shadow-sm" style="background:rgba(232,168,32,0.95); color:#002621;">Memakmurkan &amp; Dimakmurkan Masjid</span>
                 <div class="h2 fw-bold mb-2" style="line-height:1.22;">Direktori Masjid &amp; Mushalla Terverifikasi se-Kalimantan Tengah</div>
-                <p class="opacity-90 mb-0 d-none d-sm-block" style="font-size:0.95rem; line-height:1.65;">Telusuri profil rumah ibadah, peta sebaran interaktif, jadwal khutbah &amp; kajian, serta artikel kemasjidan.</p>
+                <p class="opacity-90 mb-0 d-none d-sm-block" style="font-size:0.95rem; line-height:1.65;">Telusuri profil rumah ibadah, peta sebaran interaktif, jadwal kajian &amp; kegiatan, serta artikel kemasjidan.</p>
               </div>
             </div>
           </div>
@@ -99,8 +99,7 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
             Direktori &amp; Layanan <span class="simas-headline-accent">Masjid &amp; Mushalla</span> Kalimantan Tengah
           </h1>
           <p class="text-secondary mb-0" style="max-width: 720px; font-size: 0.97rem; line-height: 1.65;">
-            Temukan profil masjid &amp; mushalla, data pengurus, imam tetap/pengganti &amp; marbot, tayangan DMI, artikel kemasjidan, serta statistik rumah ibadah melalui portal resmi
-            <strong style="color:#005f54;">PW DMI Prov Kalteng</strong>.
+            <?= e(ui_text('pub_hero_sub', 'Temukan profil masjid & mushalla, data pengurus, imam tetap/pengganti & marbot, tayangan DMI, artikel kemasjidan, serta statistik rumah ibadah melalui portal resmi PW DMI Prov Kalteng.')) ?>
           </p>
         </div>
 
@@ -748,18 +747,10 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
             <span class="badge rounded-pill px-3 py-2 mb-3" style="background:rgba(232,168,32,0.22); color:#ffe082; border:1px solid rgba(232,168,32,0.45);">
               <i class="fa-solid fa-user-shield me-1"></i>Tata Kelola Resmi PW DMI Prov Kalteng
             </span>
-            <h2 class="h3 fw-bold mb-2">Kelola Data Masjid &amp; Administrasi Melalui Panel Admin</h2>
-            <p class="small opacity-85 mb-4">
-              Pendaftaran Masjid/Mushalla, pembaruan profil &amp; SDM pengurus, pengelolaan buku kas, serta pengajuan berkas berjenjang dilakukan secara resmi melalui akun PD DMI Kab/Kota dan Admin Masjid.
+            <h2 class="h3 fw-bold mb-2">Kelola Data Masjid &amp; Administrasi Secara Berjenjang</h2>
+            <p class="small opacity-85 mb-0">
+              Pendaftaran Masjid/Mushalla, pembaruan profil &amp; SDM pengurus, pengelolaan buku kas, serta pengajuan berkas berjenjang dilakukan secara resmi oleh PD DMI Kab/Kota dan Pengurus Masjid se-Kalimantan Tengah.
             </p>
-            <div class="d-flex flex-wrap gap-2">
-              <a href="<?= site_url('auth/login') ?>" class="btn btn-simas-gold btn-simas-shimmer px-3 py-2 small">
-                <i class="fa-solid fa-right-to-bracket me-1"></i>Masuk Panel Admin
-              </a>
-              <a href="<?= site_url('unduh-data') ?>" class="btn btn-light fw-bold px-3 py-2 small" style="color:#004d44;">
-                <i class="fa-solid fa-download me-1"></i>Unduh Data Terbuka
-              </a>
-            </div>
           </div>
           <div class="col-lg-7">
             <div class="row g-3">

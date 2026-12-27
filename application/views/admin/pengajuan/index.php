@@ -34,7 +34,7 @@ $show_tpl_side = (!$is_super && $has_tpl);
       </a>
     <?php endif; ?>
     <a href="<?= site_url('admin/pengajuan/tambah') ?>" class="btn btn-adm-primary btn-sm <?= !empty($overdue_lpj) ? 'disabled' : '' ?>">
-      <i class="fa-solid fa-file-arrow-up"></i><?= $is_kab ? 'Ajukan Berkas ke Provinsi' : 'Buat Pengajuan Baru' ?>
+      <i class="fa-solid fa-file-arrow-up"></i><?= $is_kab ? 'Ajukan Berkas ke Provinsi' : e(ui_text('pj_btn_baru', 'Buat Pengajuan Baru')) ?>
     </a>
   </div>
 </div>
@@ -45,8 +45,7 @@ $show_tpl_side = (!$is_super && $has_tpl);
   <strong>Alur Resmi Berjenjang:</strong>
   <strong>1. Pengurus Masjid/Mushalla</strong> Mengajukan Berkas &rarr;
   <strong>2. Admin Kab/Kota (PD DMI)</strong> Memeriksa / Revisi &amp; Mengajukan ke Provinsi &rarr;
-  <strong>3. Admin Prov. (PW DMI)</strong> Memproses / Revisi / Menyetujui &rarr;
-  <strong>4. Pengurus / Admin Kab/Kota</strong> Mengunggah LPJ (khusus bantuan dana).
+  <strong>3. Admin Prov. (PW DMI)</strong> Memproses / Revisi / Menyetujui.
 </div>
 
 <?php if ($is_kab && !empty($pengajuan_baru)): ?>

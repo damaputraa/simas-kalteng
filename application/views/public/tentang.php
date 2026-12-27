@@ -75,18 +75,11 @@
               <i class="fa-solid fa-map-location-dot me-1"></i>Peta Sebaran Masjid
             </a>
           <?php endif; ?>
-          <a href="<?= site_url('tayangan') ?>" class="btn btn-simas-frost w-100 btn-sm">
+          <a href="<?= site_url('tayangan') ?>" class="btn btn-simas-frost w-100 btn-sm mb-2">
             <i class="fa-brands fa-youtube me-1"></i>Lihat Tayangan DMI
           </a>
-        </div>
-      </div>
-
-      <div class="card border-0 shadow-sm rounded-4">
-        <div class="card-body p-4 small">
-          <h3 class="h6 fw-bold text-success mb-2"><i class="fa-solid fa-user-shield me-2 text-warning"></i>Akses Pengurus Masjid &amp; PD DMI</h3>
-          <p class="text-muted">Pengurus Takmir (Admin Masjid) dan PD DMI Kabupaten/Kota dapat masuk ke Panel Admin untuk memperbarui data dan menerima pengumuman resmi.</p>
-          <a href="<?= site_url('auth/login') ?>" class="btn btn-simas-gold btn-sm w-100">
-            <i class="fa-solid fa-right-to-bracket me-1"></i>Masuk Panel Admin
+          <a href="<?= site_url('pd-dmi') ?>" class="btn btn-simas-frost w-100 btn-sm">
+            <i class="fa-solid fa-sitemap me-1"></i>Direktori PD DMI Kota / Kab.
           </a>
         </div>
       </div>

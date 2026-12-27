@@ -210,7 +210,9 @@ class Konten_model extends CI_Model
         $this->db->join('roles r', 'r.id = u.role_id', 'left');
         $this->db->join('kabupaten_kota k_u', 'k_u.id = u.kabupaten_kota_id', 'left');
 
-        if (is_array($scope) && !empty($scope['kabupaten_kota_id'])) {
+        if (is_array($scope) && !empty($scope['rumah_ibadah_id'])) {
+            $this->db->where('a.rumah_ibadah_id', (int)$scope['rumah_ibadah_id']);
+        } elseif (is_array($scope) && !empty($scope['kabupaten_kota_id'])) {
             $kab_id = (int)$scope['kabupaten_kota_id'];
             $this->db->group_start();
             $this->db->where('ri.kabupaten_kota_id', $kab_id);

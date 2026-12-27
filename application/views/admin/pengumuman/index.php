@@ -5,7 +5,7 @@ $is_kab   = ($current_user->role_slug === 'admin_kabkota');
 <div class="adm-page-head">
   <div>
     <h1 class="adm-page-title">Pengumuman &amp; Edaran Resmi</h1>
-    <p class="adm-page-sub">Informasi dan edaran resmi PW DMI Prov Kalteng serta PD DMI Kab/Kota. Klik judul pengumuman untuk membaca isi selengkapnya.</p>
+    <p class="adm-page-sub">Informasi dan edaran resmi PW DMI Prov Kalteng serta PD DMI Kab/Kota. Klik tombol <strong>Selengkapnya</strong> di sebelah teks <strong>Membaca isi</strong> untuk membuka detail edaran.</p>
   </div>
   <?php if ($can_publish): ?>
     <div class="adm-page-actions">
@@ -68,7 +68,7 @@ $is_kab   = ($current_user->role_slug === 'admin_kabkota');
     ?>
       <div id="pg-<?= (int)$pg->id ?>" class="adm-card adm-pg-card <?= $prio_cls ?> <?= $unread ? 'pg-unread' : '' ?>">
         <!-- Header Ringkas yang Bisa Diklik untuk Membuka/Menutup Isi Pengumuman -->
-        <div class="adm-pg-head-strip px-3 py-3 adm-pg-toggle" role="button" tabindex="0" data-bs-toggle="collapse" data-bs-target="#<?= $collapse_id ?>" aria-expanded="false" aria-controls="<?= $collapse_id ?>" style="cursor:pointer;">
+        <div class="adm-pg-head-strip px-3 py-3 adm-pg-toggle" data-target-collapse="#<?= $collapse_id ?>" style="cursor:pointer;">
           <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
             <div class="min-w-0 flex-grow-1">
               <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
@@ -92,10 +92,11 @@ $is_kab   = ($current_user->role_slug === 'admin_kabkota');
               </div>
             </div>
             <div class="d-flex align-items-center gap-2 flex-shrink-0 pt-1">
-              <span class="badge bg-white text-dark border fw-semibold px-2 py-1 adm-pg-chevron-pill">
-                <span class="adm-pg-toggle-txt">Baca Isi</span>
+              <span class="small text-muted fw-medium">Membaca isi</span>
+              <button type="button" class="btn btn-adm-primary btn-sm px-3 adm-pg-toggle-btn" data-bs-toggle="collapse" data-bs-target="#<?= $collapse_id ?>" aria-expanded="false" aria-controls="<?= $collapse_id ?>">
+                <span class="adm-pg-toggle-txt"><?= e(ui_text('pg_btn_selengkapnya', 'Selengkapnya')) ?></span>
                 <i class="fa-solid fa-chevron-down ms-1 adm-pg-chevron"></i>
-              </span>
+              </button>
             </div>
           </div>
         </div>
@@ -221,8 +222,10 @@ $is_kab   = ($current_user->role_slug === 'admin_kabkota');
 <?php endif; ?>
 
 <?php
+$pg_btn_label = ui_text('pg_btn_selengkapnya', 'Selengkapnya');
 $page_script = '<script>
 $(function() {
+  var pgBtnOpenLabel = ' . json_encode($pg_btn_label) . ';
   // Buka otomatis jika dibuka lewat hash #pg-ID dari dashboard
   if (window.location.hash && window.location.hash.indexOf("#pg-") === 0) {
     var $card = $(window.location.hash);
@@ -231,13 +234,20 @@ $(function() {
       new bootstrap.Collapse($col[0], { show: true });
     }
   }
+  $(".adm-pg-head-strip").on("click", function(e) {
+    if ($(e.target).closest("button, a, form, input").length) return;
+    var target = $(this).data("target-collapse");
+    if (target && $(target).length && typeof bootstrap !== "undefined") {
+      bootstrap.Collapse.getOrCreateInstance($(target)[0]).toggle();
+    }
+  });
   $(".adm-pg-collapse").on("show.bs.collapse", function() {
     var $card = $(this).closest(".adm-pg-card");
-    $card.find(".adm-pg-toggle-txt").text("Tutup Isi");
+    $card.find(".adm-pg-toggle-txt").text("Tutup");
     $card.find(".adm-pg-chevron").css("transform", "rotate(180deg)");
   }).on("hide.bs.collapse", function() {
     var $card = $(this).closest(".adm-pg-card");
-    $card.find(".adm-pg-toggle-txt").text("Baca Isi");
+    $card.find(".adm-pg-toggle-txt").text(pgBtnOpenLabel);
     $card.find(".adm-pg-chevron").css("transform", "rotate(0deg)");
   });
 });

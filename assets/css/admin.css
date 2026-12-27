@@ -90,11 +90,11 @@ body.adm-body {
   font-weight: 600;
 }
 
-.adm-body a {
+.adm-body a:not(.btn):not(.nav-link):not(.dropdown-item):not(.page-link):not(.adm-nav-link):not(.adm-pill-tab) {
   color: var(--adm-brand);
 }
 
-.adm-body a:hover {
+.adm-body a:not(.btn):not(.nav-link):not(.dropdown-item):not(.page-link):not(.adm-nav-link):not(.adm-pill-tab):hover {
   color: var(--adm-brand-hover);
 }
 
@@ -943,14 +943,78 @@ body.adm-sidebar-collapsed .adm-sidebar-desktop .adm-nav-link.active::before {
 }
 
 .adm-body .btn-danger {
-  background: #dc2626;
-  border-color: #dc2626;
-  color: #ffffff;
+  background: #dc2626 !important;
+  border-color: #dc2626 !important;
+  color: #ffffff !important;
 }
 
 .adm-body .btn-danger:hover {
-  background: #b91c1c;
-  border-color: #b91c1c;
+  background: #b91c1c !important;
+  border-color: #b91c1c !important;
+  color: #ffffff !important;
+}
+
+.adm-body .btn-dark {
+  background: #0f172a !important;
+  border-color: #0f172a !important;
+  color: #ffffff !important;
+}
+
+.adm-body .btn-dark:hover,
+.adm-body .btn-dark:focus {
+  background: #1e293b !important;
+  border-color: #1e293b !important;
+  color: #ffffff !important;
+}
+
+.adm-body .btn-success {
+  background: #15803d !important;
+  border-color: #15803d !important;
+  color: #ffffff !important;
+}
+
+.adm-body .btn-success:hover,
+.adm-body .btn-success:focus {
+  background: #166534 !important;
+  border-color: #166534 !important;
+  color: #ffffff !important;
+}
+
+.adm-body .btn-primary {
+  background: #0284c7 !important;
+  border-color: #0284c7 !important;
+  color: #ffffff !important;
+}
+
+.adm-body .btn-primary:hover,
+.adm-body .btn-primary:focus {
+  background: #0369a1 !important;
+  border-color: #0369a1 !important;
+  color: #ffffff !important;
+}
+
+.adm-body .btn-secondary {
+  background: #475569 !important;
+  border-color: #475569 !important;
+  color: #ffffff !important;
+}
+
+.adm-body .btn-secondary:hover {
+  background: #334155 !important;
+  border-color: #334155 !important;
+  color: #ffffff !important;
+}
+
+.adm-body .btn-warning {
+  background: #f59e0b !important;
+  border-color: #d97706 !important;
+  color: #0f172a !important;
+}
+
+.adm-body .btn-info {
+  background: #0284c7 !important;
+  border-color: #0284c7 !important;
+  color: #ffffff !important;
 }
 
 /* ============================================================================
@@ -2054,6 +2118,82 @@ body.adm-sidebar-collapsed .adm-sidebar-desktop .adm-nav-link.active::before {
 .adm-stat-card.soft-ocean .adm-stat-foot  { color: #0369a1; }
 .adm-stat-card.soft-ocean .adm-stat-icon  { background: #ffffff; color: #0284c7; border-color: #bae6fd; }
 .adm-stat-card.soft-ocean .adm-stat-vector { color: #0284c7; }
+
+.adm-stat-card.soft-amber {
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%) !important;
+  border-color: #fde68a !important;
+}
+.adm-stat-card.soft-amber .adm-stat-label { color: #92400e; }
+.adm-stat-card.soft-amber .adm-stat-value { color: #78350f; }
+.adm-stat-card.soft-amber .adm-stat-foot  { color: #b45309; }
+.adm-stat-card.soft-amber .adm-stat-icon  { background: #ffffff; color: #d97706; border-color: #fde68a; }
+.adm-stat-card.soft-amber .adm-stat-vector { color: #d97706; }
+
+.adm-stat-card.soft-slate {
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%) !important;
+  border-color: #cbd5e1 !important;
+}
+.adm-stat-card.soft-slate .adm-stat-label { color: #334155; }
+.adm-stat-card.soft-slate .adm-stat-value { color: #0f172a; }
+.adm-stat-card.soft-slate .adm-stat-foot  { color: #475569; }
+.adm-stat-card.soft-slate .adm-stat-icon  { background: #ffffff; color: #475569; border-color: #cbd5e1; }
+.adm-stat-card.soft-slate .adm-stat-vector { color: #64748b; }
+
+.adm-stat-card.adm-stat-soft .adm-stat-foot a {
+  color: inherit !important;
+  font-weight: 700;
+  text-decoration: none;
+}
+.adm-stat-card.adm-stat-soft .adm-stat-foot a:hover {
+  text-decoration: underline;
+}
+
+/* Soft Pastel Category Cards (Masjid vs Mushalla Selector - Gambar 2) */
+.adm-choice-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--adm-radius) !important;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.adm-choice-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--adm-shadow-md) !important;
+}
+.adm-choice-card > * { position: relative; z-index: 2; }
+.adm-choice-card .adm-choice-vector {
+  position: absolute;
+  right: -14px;
+  bottom: -14px;
+  width: 150px;
+  height: 150px;
+  opacity: 0.14;
+  pointer-events: none;
+  z-index: 1;
+}
+.adm-choice-card.choice-masjid {
+  background: linear-gradient(145deg, #f0fdf8 0%, #dcfce7 100%) !important;
+  border: 1px solid #86efac !important;
+  border-top: 4px solid #005f54 !important;
+}
+.adm-choice-card.choice-masjid .adm-choice-vector { color: #059669; }
+.adm-choice-card.choice-mushalla {
+  background: linear-gradient(145deg, #fffdf4 0%, #fef3c7 100%) !important;
+  border: 1px solid #fcd34d !important;
+  border-top: 4px solid #d97706 !important;
+}
+.adm-choice-card.choice-mushalla .adm-choice-vector { color: #d97706; }
+.adm-choice-metric {
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 12px;
+  backdrop-filter: blur(4px);
+}
+
+/* Active filter highlight for soft status cards (Jadwal Kegiatan) */
+.adm-stat-card.adm-stat-soft.is-active-filter {
+  box-shadow: 0 0 0 2.5px var(--adm-brand), 0 8px 20px -6px rgba(0, 95, 84, 0.25) !important;
+  transform: translateY(-2px);
+}
 
 /* Distinct Row Tint for Masjid vs Mushalla Tables */
 table.table tbody tr.ri-row-masjid > td {

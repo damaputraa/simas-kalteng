@@ -2,7 +2,7 @@
 defined('BASEPATH') OR exit('No direct script access allowed');
 
 /**
- * Jadwal Kegiatan, Khutbah Jumat, Kajian & Layanan Sosial Masjid
+ * Jadwal Kegiatan, Kajian & Layanan Sosial Masjid
  * Akses: Admin Prov. (PW DMI) / Dewaman (se-Kalteng), Admin Kab/Kota (wilayah Kab/Kota), Admin Masjid (masjid sendiri)
  */
 class Kegiatan extends Admin_Controller
@@ -58,7 +58,7 @@ class Kegiatan extends Admin_Controller
 
         $this->render_admin('admin/kegiatan/index', array(
             'active_menu'  => 'kegiatan',
-            'page_title'   => 'Jadwal Kegiatan & Khutbah Masjid',
+            'page_title'   => 'Jadwal Kegiatan & Layanan Sosial',
             'items'        => $items,
             'counts'       => $counts,
             'masjids'      => $this->Rumah_ibadah_model->get_dropdown_list($scope),
@@ -98,6 +98,22 @@ class Kegiatan extends Admin_Controller
             return;
         }
 
+        $gambar = NULL;
+        if ($id > 0 && isset($existing) && !empty($existing->gambar)) {
+            $gambar = $existing->gambar;
+        }
+        if (!empty($_FILES['gambar']['name']) && $_FILES['gambar']['error'] !== UPLOAD_ERR_NO_FILE) {
+            $this->load->library('Safe_upload');
+            $uerr = '';
+            $saved_img = $this->safe_upload->save_image($_FILES['gambar'], 'assets/uploads/kegiatan', 'kegiatan_' . $mid, $uerr, 1280);
+            if ($saved_img === FALSE) {
+                $this->session->set_flashdata('error', 'Gagal mengunggah gambar kegiatan: ' . $uerr);
+                redirect('admin/kegiatan');
+                return;
+            }
+            $gambar = $saved_img;
+        }
+
         $payload = array(
             'rumah_ibadah_id' => $mid,
             'judul'           => mb_substr($judul, 0, 180),
@@ -107,6 +123,7 @@ class Kegiatan extends Admin_Controller
             'penceramah'      => trim((string)$this->input->post('penceramah', TRUE)) ?: NULL,
             'lokasi'          => trim((string)$this->input->post('lokasi', TRUE)) ?: NULL,
             'keterangan'      => trim((string)$this->input->post('keterangan', TRUE)) ?: NULL,
+            'gambar'          => $gambar,
             'is_published'    => $this->input->post('is_published') ? 1 : 0
         );
         if ($id <= 0) $payload['created_by'] = (int)$this->current_user->id;

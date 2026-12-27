@@ -11,27 +11,26 @@ $is_masjid  = ($role === 'admin_masjid');
     <h1 class="adm-page-title">Selamat datang, <?= e($current_user->nama_lengkap) ?></h1>
     <p class="adm-page-sub">
       <?php if ($is_dewaman): ?>
-        Panel Master <strong class="text-dark">Dewaman</strong> &mdash; Kendali penuh lintas sistem dan pengaturan aktif/nonaktif menu Admin Prov. &amp; Admin Kab/Kota.
+        <?= e(ui_text('dash_sub_dewaman', 'Panel Master Dewaman — Kendali penuh lintas sistem dan pengaturan menu, teks, serta fitur sistem.')) ?>
       <?php elseif ($is_super): ?>
-        <strong class="text-dark">Admin Prov. (PW DMI Kalteng)</strong> &mdash; Pengelolaan data dan pembinaan 14 Kabupaten/Kota Kalimantan Tengah.
+        <?= e(ui_text('dash_sub_prov', 'Admin Prov. (PW DMI Kalteng) — Pengelolaan data dan pembinaan 14 Kabupaten/Kota Kalimantan Tengah.')) ?>
       <?php elseif ($is_kab): ?>
-        Dashboard Wilayah <strong class="text-dark">PD DMI <?= e($current_user->kabupaten_nama) ?></strong> &mdash; Kelola data masjid/mushalla, verifikasi pengajuan, undangan akun pengurus, dan laporan wilayah Anda.
+        Dashboard Wilayah <strong class="text-dark">PD DMI <?= e($current_user->kabupaten_nama) ?></strong> &mdash; <?= e(ui_text('dash_sub_kab', 'Kelola data masjid/mushalla, verifikasi pengajuan, undangan akun pengurus, dan laporan wilayah Anda.')) ?>
       <?php else: ?>
-        Workspace <strong class="text-dark"><?= e($my_masjid ? $my_masjid->nama : 'Masjid Binaan') ?></strong> &mdash; Kelola profil, SDM kaum/marbot, buku kas, jadwal, dan pengajuan masjid Anda.
+        Workspace <strong class="text-dark"><?= e($my_masjid ? $my_masjid->nama : 'Masjid Binaan') ?></strong> &mdash; <?= e(ui_text('dash_sub_masjid', 'Kelola profil, pengurus dan kaum/marbot, buku kas, jadwal, dan pengajuan masjid Anda.')) ?>
       <?php endif; ?>
     </p>
   </div>
   <div class="adm-page-actions">
     <?php if ($is_dewaman): ?>
-      <a href="<?= site_url('admin/fitur-akses') ?>" class="btn btn-dark btn-sm"><i class="fa-solid fa-sliders text-warning me-1"></i>Kontrol Menu &amp; Fitur</a>
+      <a href="<?= site_url('admin/fitur-akses') ?>" class="btn btn-dark btn-sm px-3"><i class="fa-solid fa-sliders text-warning me-1"></i><span>Kontrol Menu &amp; Fitur</span></a>
     <?php endif; ?>
     <?php if ($is_super): ?>
-      <?php if (feature_enabled('pengumuman', $role)): ?><a href="<?= site_url('admin/pengumuman') ?>" class="btn btn-adm-cta-bright btn-sm px-3"><i class="fa-solid fa-bullhorn"></i>Kirim Pengumuman</a><?php endif; ?>
+      <?php if (feature_enabled('pengumuman', $role)): ?><a href="<?= site_url('admin/pengumuman') ?>" class="btn btn-adm-cta-bright btn-sm px-3"><i class="fa-solid fa-bullhorn"></i><?= e(ui_text('btn_kirim_pg', 'Kirim Pengumuman')) ?></a><?php endif; ?>
     <?php elseif ($is_kab): ?>
-      <?php if (feature_enabled('undangan_akun', $role)): ?><a href="<?= site_url('admin/undangan-akun') ?>" class="btn btn-adm-primary btn-sm"><i class="fa-solid fa-user-plus"></i>Buat Link Akun Masjid</a><?php endif; ?>
+      <?php if (feature_enabled('undangan_akun', $role)): ?><a href="<?= site_url('admin/undangan-akun') ?>" class="btn btn-adm-primary btn-sm"><i class="fa-solid fa-user-plus"></i><?= e(ui_text('btn_link_masjid', 'Buat Link Akun Masjid')) ?></a><?php endif; ?>
     <?php elseif ($is_masjid && $my_masjid): ?>
-      <a href="<?= e(masjid_public_url($my_masjid)) ?>" target="_blank" class="btn btn-adm-ghost btn-sm"><i class="fa-solid fa-globe"></i>Halaman Publik</a>
-      <?php if (feature_enabled('pengajuan', $role)): ?><a href="<?= site_url('admin/pengajuan/tambah') ?>" class="btn btn-adm-primary btn-sm"><i class="fa-solid fa-file-arrow-up"></i>Buat Pengajuan</a><?php endif; ?>
+      <?php if (feature_enabled('pengajuan', $role)): ?><a href="<?= site_url('admin/pengajuan/tambah') ?>" class="btn btn-adm-primary btn-sm"><i class="fa-solid fa-file-arrow-up"></i><?= e(ui_text('btn_buat_pengajuan', 'Buat Pengajuan')) ?></a><?php endif; ?>
     <?php endif; ?>
   </div>
 </div>
@@ -82,40 +81,44 @@ $is_masjid  = ($role === 'admin_masjid');
 
     <div class="row g-3 mb-4">
       <div class="col-sm-6 col-xl-3">
-        <div class="adm-stat-card">
+        <div class="adm-stat-card adm-stat-soft soft-emerald">
+          <svg class="adm-stat-vector" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 12c-8 10-20 18-20 32v6H20v38h60V50H70v-6c0-14-12-22-20-32zm-12 52h8v24h-8V64zm16 0h8v24h-8V64z"/></svg>
           <div class="adm-stat-top">
             <span class="adm-stat-label">Status Profil Masjid</span>
-            <span class="adm-stat-icon teal"><i class="fa-solid fa-mosque"></i></span>
+            <span class="adm-stat-icon"><i class="fa-solid fa-mosque"></i></span>
           </div>
           <div class="my-1"><?= badge_verifikasi($my_masjid->status_verifikasi) ?></div>
           <div class="adm-stat-foot">Kode: <code><?= e($my_masjid->kode_registrasi) ?></code></div>
         </div>
       </div>
       <div class="col-sm-6 col-xl-3">
-        <div class="adm-stat-card">
+        <div class="adm-stat-card adm-stat-soft soft-ocean">
+          <svg class="adm-stat-vector" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><circle cx="38" cy="34" r="14"/><circle cx="66" cy="38" r="11"/><path d="M16 78c0-14 10-22 22-22s22 8 22 22H16zm40 0c0-10 7-16 16-16s16 6 16 16H56z"/></svg>
           <div class="adm-stat-top">
-            <span class="adm-stat-label">Data SDM &amp; Marbot</span>
-            <span class="adm-stat-icon blue"><i class="fa-solid fa-people-group"></i></span>
+            <span class="adm-stat-label">Pengurus &amp; Marbot</span>
+            <span class="adm-stat-icon"><i class="fa-solid fa-people-group"></i></span>
           </div>
           <div class="adm-stat-value" data-countup="<?= (int)$my_sdm_count ?>"><?= format_angka($my_sdm_count) ?></div>
-          <div class="adm-stat-foot"><a href="<?= site_url('admin/sdm') ?>">Kelola / Impor SDM &rarr;</a></div>
+          <div class="adm-stat-foot"><a href="<?= site_url('admin/sdm') ?>">Kelola Pengurus &amp; Marbot &rarr;</a></div>
         </div>
       </div>
       <div class="col-sm-6 col-xl-3">
-        <div class="adm-stat-card">
+        <div class="adm-stat-card adm-stat-soft soft-amber">
+          <svg class="adm-stat-vector" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><rect x="12" y="28" width="76" height="54" rx="10" opacity="0.55"/><rect x="18" y="18" width="58" height="14" rx="6" opacity="0.35"/><rect x="60" y="46" width="28" height="18" rx="6"/></svg>
           <div class="adm-stat-top">
             <span class="adm-stat-label">Saldo Buku Kas</span>
-            <span class="adm-stat-icon gold"><i class="fa-solid fa-wallet"></i></span>
+            <span class="adm-stat-icon"><i class="fa-solid fa-wallet"></i></span>
           </div>
           <div class="adm-stat-value" style="font-size:1.38rem;"><?= format_rupiah($my_kas ? $my_kas['saldo'] : 0) ?></div>
           <div class="adm-stat-foot"><a href="<?= site_url('admin/kas') ?>">Catat Pemasukan / Keluar &rarr;</a></div>
         </div>
       </div>
       <div class="col-sm-6 col-xl-3">
-        <div class="adm-stat-card">
+        <div class="adm-stat-card adm-stat-soft soft-indigo">
+          <svg class="adm-stat-vector" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M22 14h40l18 18v54H22V14zm36 6v16h16L58 20zM34 48h32v6H34v-6zm0 14h24v6H34v-6z"/></svg>
           <div class="adm-stat-top">
             <span class="adm-stat-label">Pengajuan Masjid</span>
-            <span class="adm-stat-icon slate"><i class="fa-solid fa-file-arrow-up"></i></span>
+            <span class="adm-stat-icon"><i class="fa-solid fa-file-arrow-up"></i></span>
           </div>
           <div class="adm-stat-value" data-countup="<?= count($my_pengajuan) ?>"><?= count($my_pengajuan) ?></div>
           <div class="adm-stat-foot"><a href="<?= site_url('admin/pengajuan') ?>">Lihat Status &amp; LPJ &rarr;</a></div>
@@ -156,7 +159,7 @@ $is_masjid  = ($role === 'admin_masjid');
         <a href="<?= site_url('admin/kegiatan') ?>" class="adm-quick-tile">
           <span class="adm-stat-icon emerald"><i class="fa-solid fa-calendar-plus"></i></span>
           <div class="min-w-0">
-            <div class="fw-bold small text-truncate">Jadwal &amp; Khutbah</div>
+            <div class="fw-bold small text-truncate">Jadwal &amp; Kegiatan</div>
             <div class="text-muted text-truncate" style="font-size:0.75rem;">Agenda rutin masjid</div>
           </div>
         </a>
@@ -198,7 +201,7 @@ $is_masjid  = ($role === 'admin_masjid');
       <div class="col-lg-6">
         <div class="adm-card h-100">
           <div class="adm-card-head">
-            <h2 class="adm-card-title"><i class="fa-solid fa-calendar-days" style="color:var(--adm-warning);"></i>Jadwal Kegiatan &amp; Khutbah</h2>
+            <h2 class="adm-card-title"><i class="fa-solid fa-calendar-days" style="color:var(--adm-warning);"></i>Jadwal Kegiatan</h2>
             <a href="<?= site_url('admin/kegiatan') ?>" class="btn btn-adm-ghost btn-sm">Kelola</a>
           </div>
           <div class="adm-card-body">
@@ -206,7 +209,7 @@ $is_masjid  = ($role === 'admin_masjid');
               <div class="adm-empty">
                 <div class="adm-empty-icon"><i class="fa-regular fa-calendar"></i></div>
                 <div class="fw-semibold text-dark small mb-1">Belum ada jadwal kegiatan</div>
-                <div class="small">Tambahkan jadwal khutbah Jumat atau kajian rutin masjid.</div>
+                <div class="small">Tambahkan jadwal kajian rutin atau kegiatan masjid.</div>
               </div>
             <?php else: ?>
               <div class="d-grid gap-2">
@@ -251,40 +254,44 @@ $is_masjid  = ($role === 'admin_masjid');
 
   <div class="row g-3 mb-4">
     <div class="col-sm-6 col-xl-3">
-      <div class="adm-stat-card">
+      <div class="adm-stat-card adm-stat-soft soft-emerald">
+        <svg class="adm-stat-vector" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 12c-8 10-20 18-20 32v6H20v38h60V50H70v-6c0-14-12-22-20-32zm-12 52h8v24h-8V64zm16 0h8v24h-8V64zM10 38c0-6 4-10 4-10s4 4 4 10v50h-8V38zm72 0c0-6 4-10 4-10s4 4 4 10v50h-8V38z"/></svg>
         <div class="adm-stat-top">
           <span class="adm-stat-label">Masjid Terdata</span>
-          <span class="adm-stat-icon teal"><i class="fa-solid fa-mosque"></i></span>
+          <span class="adm-stat-icon"><i class="fa-solid fa-mosque"></i></span>
         </div>
         <div class="adm-stat-value" data-countup="<?= (int)$stats_all['total_masjid'] ?>"><?= format_angka($stats_all['total_masjid']) ?></div>
         <div class="adm-stat-foot">Wilayah <?= e($current_user->kabupaten_nama) ?></div>
       </div>
     </div>
     <div class="col-sm-6 col-xl-3">
-      <div class="adm-stat-card">
+      <div class="adm-stat-card adm-stat-soft soft-amber">
+        <svg class="adm-stat-vector" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M54 16a34 34 0 1 0 30 50A26 26 0 1 1 54 16z"/><polygon points="72,22 75,30 84,30 77,35 79,44 72,39 65,44 67,35 60,30 69,30"/></svg>
         <div class="adm-stat-top">
           <span class="adm-stat-label">Mushalla Terdata</span>
-          <span class="adm-stat-icon gold"><i class="fa-solid fa-star-and-crescent"></i></span>
+          <span class="adm-stat-icon"><i class="fa-solid fa-star-and-crescent"></i></span>
         </div>
         <div class="adm-stat-value" data-countup="<?= (int)$stats_all['total_mushalla'] ?>"><?= format_angka($stats_all['total_mushalla']) ?></div>
         <div class="adm-stat-foot">Terverifikasi: <strong><?= format_angka($stats_approved['total_mushalla']) ?></strong></div>
       </div>
     </div>
     <div class="col-sm-6 col-xl-3">
-      <div class="adm-stat-card">
+      <div class="adm-stat-card adm-stat-soft soft-rose">
+        <svg class="adm-stat-vector" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M74 22a18 18 0 0 0-22 22L20 76a6 6 0 0 0 8 8l32-32a18 18 0 0 0 22-22l-10 10-8-8 10-10z"/></svg>
         <div class="adm-stat-top">
           <span class="adm-stat-label">Kondisi Perlu Renovasi</span>
-          <span class="adm-stat-icon slate"><i class="fa-solid fa-screwdriver-wrench"></i></span>
+          <span class="adm-stat-icon"><i class="fa-solid fa-screwdriver-wrench"></i></span>
         </div>
         <div class="adm-stat-value" data-countup="<?= (int)($stats_all['kondisi_ringan'] + $stats_all['kondisi_berat']) ?>"><?= format_angka($stats_all['kondisi_ringan'] + $stats_all['kondisi_berat']) ?></div>
         <div class="adm-stat-foot">Ringan: <?= (int)$stats_all['kondisi_ringan'] ?> &bull; Berat: <?= (int)$stats_all['kondisi_berat'] ?></div>
       </div>
     </div>
     <div class="col-sm-6 col-xl-3">
-      <div class="adm-stat-card">
+      <div class="adm-stat-card adm-stat-soft soft-ocean">
+        <svg class="adm-stat-vector" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M18 24h64v52H18V24zm8 12v28h48V36H26zm10 8h28v5H36v-5zm0 10h20v5H36v-5z"/></svg>
         <div class="adm-stat-top">
           <span class="adm-stat-label">Pengajuan Masuk Wilayah</span>
-          <span class="adm-stat-icon blue"><i class="fa-solid fa-share-from-square"></i></span>
+          <span class="adm-stat-icon"><i class="fa-solid fa-share-from-square"></i></span>
         </div>
         <div class="adm-stat-value" data-countup="<?= (int)($kab_pengajuan ? $kab_pengajuan['total'] : 0) ?>"><?= format_angka($kab_pengajuan ? $kab_pengajuan['total'] : 0) ?></div>
         <div class="adm-stat-foot"><a href="<?= site_url('admin/pengajuan') ?>">Verifikasi &amp; Teruskan &rarr;</a></div>
@@ -341,30 +348,33 @@ $is_masjid  = ($role === 'admin_masjid');
   <!-- ==================== DASHBOARD ADMIN PROV. (PW DMI PROV KALTENG) ==================== -->
   <div class="row g-3 mb-4">
     <div class="col-md-4">
-      <div class="adm-stat-card">
+      <div class="adm-stat-card adm-stat-soft soft-emerald">
+        <svg class="adm-stat-vector" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 12c-8 10-20 18-20 32v6H20v38h60V50H70v-6c0-14-12-22-20-32zm-12 52h8v24h-8V64zm16 0h8v24h-8V64zM10 38c0-6 4-10 4-10s4 4 4 10v50h-8V38zm72 0c0-6 4-10 4-10s4 4 4 10v50h-8V38z"/></svg>
         <div class="adm-stat-top">
           <span class="adm-stat-label">Total Masjid &amp; Mushalla</span>
-          <span class="adm-stat-icon teal"><i class="fa-solid fa-mosque"></i></span>
+          <span class="adm-stat-icon"><i class="fa-solid fa-mosque"></i></span>
         </div>
         <div class="adm-stat-value" data-countup="<?= (int)$stats_all['total_semua'] ?>"><?= format_angka($stats_all['total_semua']) ?></div>
-        <div class="adm-stat-foot">Masjid: <strong class="text-dark"><?= format_angka($stats_all['total_masjid']) ?></strong> &bull; Mushalla: <strong class="text-dark"><?= format_angka($stats_all['total_mushalla']) ?></strong></div>
+        <div class="adm-stat-foot">Masjid: <strong><?= format_angka($stats_all['total_masjid']) ?></strong> &bull; Mushalla: <strong><?= format_angka($stats_all['total_mushalla']) ?></strong></div>
       </div>
     </div>
     <div class="col-md-4">
-      <div class="adm-stat-card">
+      <div class="adm-stat-card adm-stat-soft soft-indigo">
+        <svg class="adm-stat-vector" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><circle cx="38" cy="34" r="14"/><circle cx="66" cy="38" r="11"/><path d="M16 78c0-14 10-22 22-22s22 8 22 22H16zm40 0c0-10 7-16 16-16s16 6 16 16H56z"/></svg>
         <div class="adm-stat-top">
           <span class="adm-stat-label">Pengurus &amp; Marbot Masjid</span>
-          <span class="adm-stat-icon slate"><i class="fa-solid fa-people-group"></i></span>
+          <span class="adm-stat-icon"><i class="fa-solid fa-people-group"></i></span>
         </div>
         <div class="adm-stat-value" data-countup="<?= (int)$sys_counts['sdm'] ?>"><?= format_angka($sys_counts['sdm']) ?></div>
-        <div class="adm-stat-foot">Akun User Terdaftar: <strong class="text-dark"><?= (int)$sys_counts['users'] ?></strong></div>
+        <div class="adm-stat-foot">Akun User Terdaftar: <strong><?= (int)$sys_counts['users'] ?></strong></div>
       </div>
     </div>
     <div class="col-md-4">
-      <div class="adm-stat-card">
+      <div class="adm-stat-card adm-stat-soft soft-amber">
+        <svg class="adm-stat-vector" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M32 14h36v12H32V14zm-12 10h8v6h44v-6h8v62H20V24zm18 28l9 9 18-18 5 5-23 23-14-14 5-5z"/></svg>
         <div class="adm-stat-top">
           <span class="adm-stat-label">Antrean Verifikasi</span>
-          <span class="adm-stat-icon gold"><i class="fa-solid fa-clipboard-check"></i></span>
+          <span class="adm-stat-icon"><i class="fa-solid fa-clipboard-check"></i></span>
         </div>
         <div class="adm-stat-value" data-countup="<?= (int)$stats_all['status_menunggu'] ?>"><?= format_angka($stats_all['status_menunggu']) ?></div>
         <div class="adm-stat-foot"><a href="<?= site_url('admin/rumah-ibadah#secVerifikasi') ?>">Tinjau antrean &rarr;</a></div>

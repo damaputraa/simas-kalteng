@@ -34,8 +34,8 @@
           <img src="<?= e(logo_dmi_url()) ?>" alt="Logo PW DMI Prov Kalteng" title="PW DMI Prov Kalteng" style="background:#fff; border-radius:50%; padding:2px;">
         </span>
         <span class="simas-brand-text ms-1">
-          <span class="brand-main d-block">PW DMI Prov Kalteng</span>
-          <span class="brand-sub d-none d-sm-block">Dewan Masjid Indonesia Kalimantan Tengah</span>
+          <span class="brand-main d-block"><?= e(ui_text('pub_brand_main', 'PW DMI Prov Kalteng')) ?></span>
+          <span class="brand-sub d-none d-sm-block"><?= e(ui_text('pub_brand_sub', 'Dewan Masjid Indonesia Kalimantan Tengah')) ?></span>
         </span>
       </a>
 
@@ -56,6 +56,10 @@
           </ul>
         </div>
 
+        <button type="button" class="nav-item-link border-0 bg-transparent d-inline-flex align-items-center gap-1 <?= ($active_menu === 'pd_dmi') ? 'active' : '' ?>" data-bs-toggle="offcanvas" data-bs-target="#simasPdDmiSidebar" aria-controls="simasPdDmiSidebar">
+          <i class="fa-solid fa-sitemap" style="font-size:0.82rem; color:#ffe082;"></i><span>PD DMI Kota / Kab.</span>
+        </button>
+
         <a href="<?= site_url('tayangan') ?>" class="nav-item-link <?= ($active_menu === 'program') ? 'active' : '' ?>">Tayangan DMI</a>
 
         <?php if (!empty($public_pendaftaran_enabled)): ?>
@@ -66,12 +70,8 @@
             <ul class="dropdown-menu simas-dropdown-menu">
               <li><a class="dropdown-item" href="<?= site_url('pengajuan') ?>"><i class="fa-solid fa-mosque"></i>Pendaftaran Masjid / Mushalla</a></li>
               <li><a class="dropdown-item" href="<?= site_url('pengajuan/cek-status') ?>"><i class="fa-solid fa-magnifying-glass"></i>Cek Status Pendaftaran</a></li>
-              <li><hr class="dropdown-divider"></li>
-              <li><a class="dropdown-item" href="<?= site_url('unduh-data') ?>"><i class="fa-solid fa-download"></i>Unduh Data Terbuka</a></li>
             </ul>
           </div>
-        <?php else: ?>
-          <a href="<?= site_url('unduh-data') ?>" class="nav-item-link <?= in_array($active_menu, array('unduh', 'pengajuan'), TRUE) ? 'active' : '' ?>">Unduh Data</a>
         <?php endif; ?>
 
         <a href="<?= site_url('artikel') ?>" class="nav-item-link <?= ($active_menu === 'artikel') ? 'active' : '' ?>">Artikel</a>
@@ -98,7 +98,7 @@
           </a>
         <?php else: ?>
           <a href="<?= site_url('auth/login') ?>" class="btn btn-simas-gold btn-simas-shimmer btn-sm px-3 py-2 d-none d-sm-inline-flex align-items-center gap-1 text-nowrap flex-shrink-0">
-            <i class="fa-solid fa-right-to-bracket"></i><span>Login Admin</span>
+            <i class="fa-solid fa-right-to-bracket"></i><span><?= e(ui_text('pub_btn_login', 'Login Admin')) ?></span>
           </a>
         <?php endif; ?>
 
@@ -132,13 +132,17 @@
     <a href="<?= site_url('peta') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-map-location-dot fa-fw me-2 text-warning"></i>Peta Sebaran</a>
     <a href="<?= site_url('galeri') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-images fa-fw me-2 text-warning"></i>Galeri Foto</a>
 
+    <div class="text-warning text-uppercase fw-bold px-3 pt-2" style="font-size:0.7rem; letter-spacing:0.08em;">PD DMI Kota / Kab.</div>
+    <button type="button" class="btn btn-link text-start text-white text-decoration-none py-2 px-3" data-bs-toggle="offcanvas" data-bs-target="#simasPdDmiSidebar" aria-controls="simasPdDmiSidebar">
+      <i class="fa-solid fa-sitemap fa-fw me-2 text-warning"></i>Buka Daftar 14 PD DMI Kota / Kab.
+    </button>
+
     <div class="text-warning text-uppercase fw-bold px-3 pt-2" style="font-size:0.7rem; letter-spacing:0.08em;">Tayangan &amp; Layanan</div>
     <a href="<?= site_url('tayangan') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-brands fa-youtube fa-fw me-2 text-warning"></i>Tayangan DMI</a>
     <?php if (!empty($public_pendaftaran_enabled)): ?>
       <a href="<?= site_url('pengajuan') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-mosque fa-fw me-2 text-warning"></i>Pendaftaran Masjid / Mushalla</a>
       <a href="<?= site_url('pengajuan/cek-status') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-magnifying-glass fa-fw me-2 text-warning"></i>Cek Status Pendaftaran</a>
     <?php endif; ?>
-    <a href="<?= site_url('unduh-data') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-download fa-fw me-2 text-warning"></i>Unduh Data Terbuka</a>
 
     <div class="text-warning text-uppercase fw-bold px-3 pt-2" style="font-size:0.7rem; letter-spacing:0.08em;">Publikasi &amp; Informasi</div>
     <a href="<?= site_url('artikel') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-book-open fa-fw me-2 text-warning"></i>Artikel</a>
@@ -151,9 +155,62 @@
       <?php if (!empty($is_logged_in)): ?>
         <a href="<?= site_url('admin/dashboard') ?>" class="btn btn-simas-gold w-100 py-2"><i class="fa-solid fa-gauge-high me-1"></i>Dashboard Admin</a>
       <?php else: ?>
-        <a href="<?= site_url('auth/login') ?>" class="btn btn-simas-gold w-100 py-2"><i class="fa-solid fa-right-to-bracket me-1"></i>Login Admin</a>
+        <a href="<?= site_url('auth/login') ?>" class="btn btn-simas-gold w-100 py-2"><i class="fa-solid fa-right-to-bracket me-1"></i><?= e(ui_text('pub_btn_login', 'Login Admin')) ?></a>
       <?php endif; ?>
     </div>
+  </div>
+</div>
+
+<!-- Tombol Mengambang Sidebar Kiri PD DMI Kota / Kab. (Desktop, kecuali di halaman /pd-dmi yang sudah punya sidebar permanen) -->
+<?php if ($active_menu !== 'pd_dmi'): ?>
+<button type="button" class="simas-pddmi-rail-btn d-none d-lg-inline-flex" data-bs-toggle="offcanvas" data-bs-target="#simasPdDmiSidebar" aria-controls="simasPdDmiSidebar" title="Buka Sidebar Menu PD DMI Kota / Kab.">
+  <i class="fa-solid fa-sitemap"></i>
+  <span>PD DMI Kota / Kab.</span>
+</button>
+<?php endif; ?>
+
+<!-- Offcanvas Sidebar Menu PD DMI Kota / Kab. (14 Daerah se-Kalteng) -->
+<?php
+$hdr_pd_list = isset($public_pd_dmi_list) && is_array($public_pd_dmi_list) ? $public_pd_dmi_list : array();
+$hdr_active_kid = isset($active_kab_id) ? (int)$active_kab_id : 0;
+$hdr_total_all = 0;
+foreach ($hdr_pd_list as $hp) { $hdr_total_all += (int)$hp->total_semua; }
+?>
+<div class="offcanvas offcanvas-start simas-pddmi-offcanvas" tabindex="-1" id="simasPdDmiSidebar" aria-labelledby="simasPdDmiSidebarLabel">
+  <div class="offcanvas-header text-white border-bottom border-light border-opacity-25" style="background:linear-gradient(135deg,#004d44,#002d27);">
+    <div class="d-flex align-items-center gap-2">
+      <img src="<?= e(logo_dmi_url()) ?>" alt="Logo DMI" style="height:34px;width:34px;background:#fff;border-radius:50%;padding:2px;">
+      <div>
+        <h5 class="offcanvas-title h6 fw-bold mb-0" id="simasPdDmiSidebarLabel">PD DMI Kota / Kab.</h5>
+        <div style="font-size:0.72rem; color:#ffe082;">14 Daerah se-Kalimantan Tengah</div>
+      </div>
+    </div>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Tutup"></button>
+  </div>
+  <div class="p-3 border-bottom bg-light">
+    <div class="input-group input-group-sm">
+      <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
+      <input type="search" id="pdDmiSidebarSearch" class="form-control border-start-0 ps-0" placeholder="Cari Kota / Kabupaten...">
+    </div>
+  </div>
+  <div class="offcanvas-body p-2 d-flex flex-column gap-1" id="pdDmiSidebarList">
+    <a href="<?= site_url('pd-dmi') ?>" class="simas-pddmi-item <?= ($active_menu === 'pd_dmi' && $hdr_active_kid === 0) ? 'active' : '' ?>" data-pd-name="semua pd dmi se kalteng">
+      <span class="d-flex align-items-center gap-2 min-w-0">
+        <i class="fa-solid fa-layer-group fa-fw"></i>
+        <span class="text-truncate">Semua PD DMI se-Kalteng (14)</span>
+      </span>
+      <span class="simas-pddmi-count"><?= format_angka($hdr_total_all) ?></span>
+    </a>
+    <?php foreach ($hdr_pd_list as $pd): ?>
+      <a href="<?= site_url('pd-dmi/' . (int)$pd->id) ?>" class="simas-pddmi-item <?= ($active_menu === 'pd_dmi' && $hdr_active_kid === (int)$pd->id) ? 'active' : '' ?>" data-pd-name="<?= e(strtolower('pd dmi ' . $pd->nama)) ?>">
+        <span class="d-flex align-items-center gap-2 min-w-0">
+          <i class="fa-solid <?= ($pd->tipe === 'Kota') ? 'fa-city' : 'fa-mosque' ?> fa-fw"></i>
+          <span class="text-truncate">PD DMI <?= e($pd->nama) ?></span>
+        </span>
+        <span class="simas-pddmi-count"><?= (int)$pd->total_semua ?></span>
+      </a>
+    <?php endforeach; ?>
+    <div id="pdDmiSidebarEmpty" class="text-center small text-muted py-3 d-none">Wilayah PD DMI tidak ditemukan.</div>
   </div>
 </div>
 

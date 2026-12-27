@@ -21,6 +21,34 @@ class Master_model extends CI_Model
         return $this->db->get_where('tipologi', array('id' => (int)$id))->row();
     }
 
+    public function find_or_create_tipologi($jenis, $nama)
+    {
+        $jenis = ($jenis === 'Mushalla') ? 'Mushalla' : 'Masjid';
+        $nama  = trim(preg_replace('/\s+/', ' ', (string)$nama));
+        if ($nama === '') {
+            return NULL;
+        }
+        $existing = $this->db->where('jenis', $jenis)
+            ->where('LOWER(nama)', mb_strtolower($nama))
+            ->get('tipologi')->row();
+        if ($existing) {
+            return (int)$existing->id;
+        }
+        $max_ur  = $this->db->select_max('urutan')->where('jenis', $jenis)->get('tipologi')->row();
+        $next_ur = ($max_ur && $max_ur->urutan) ? ((int)$max_ur->urutan + 1) : 1;
+        $kode    = str_pad((string)$next_ur, 2, '0', STR_PAD_LEFT);
+        $this->db->insert('tipologi', array(
+            'jenis'       => $jenis,
+            'kode_dmi'    => $kode,
+            'nama'        => mb_substr($nama, 0, 100),
+            'deskripsi'   => 'Tipologi ' . $jenis . ' ditambahkan manual',
+            'warna'       => ($jenis === 'Mushalla') ? '#E8A820' : '#00897B',
+            'badge_color' => ($jenis === 'Mushalla') ? 'gold' : 'emerald',
+            'urutan'      => $next_ur
+        ));
+        return (int)$this->db->insert_id();
+    }
+
     public function save_tipologi($data, $id = NULL)
     {
         if (!empty($id)) {

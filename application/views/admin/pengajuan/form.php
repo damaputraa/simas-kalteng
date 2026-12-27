@@ -22,7 +22,11 @@ $old_ur   = (string)$this->input->post('uraian');
   <div class="adm-page-actions">
     <?php if (!empty($tpl_pengajuan)): ?>
       <a href="<?= site_url('admin/pengajuan/format-dokumen') ?>" target="_blank" class="btn btn-adm-secondary btn-sm">
-        <i class="fa-brands fa-google-drive"></i>Unduh Format Pengajuan
+        <i class="fa-solid fa-file-arrow-down"></i><?= e(ui_text('pj_btn_tpl', 'Unduh Template Pengajuan')) ?>
+      </a>
+    <?php else: ?>
+      <a href="<?= site_url('admin/pengajuan/template-default') ?>" class="btn btn-adm-secondary btn-sm">
+        <i class="fa-solid fa-file-arrow-down"></i><?= e(ui_text('pj_btn_tpl', 'Unduh Template Pengajuan')) ?>
       </a>
     <?php endif; ?>
     <a href="<?= site_url('admin/pengajuan') ?>" class="btn btn-adm-ghost btn-sm">&larr; Kembali</a>
@@ -112,14 +116,27 @@ $old_ur   = (string)$this->input->post('uraian');
 
     <div class="col-12">
       <div class="p-3 rounded-3 border bg-light">
-        <label class="form-label small fw-bold mb-1"><i class="fa-solid fa-paperclip me-1 text-success"></i>Lampiran Berkas Pendukung (Maks. 5 File, @8 MB)</label>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+          <label class="form-label small fw-bold mb-0"><i class="fa-solid fa-paperclip me-1 text-success"></i>Lampiran Berkas Pendukung (Maks. 5 File, @8 MB)</label>
+          <div class="d-flex flex-wrap gap-2">
+            <?php if (!empty($tpl_pengajuan)): ?>
+              <a href="<?= site_url('admin/pengajuan/format-dokumen') ?>" target="_blank" class="btn btn-outline-success btn-sm bg-white">
+                <i class="fa-solid fa-file-arrow-down me-1"></i><?= e(ui_text('pj_btn_tpl', 'Unduh Template Pengajuan')) ?>
+              </a>
+            <?php else: ?>
+              <a href="<?= site_url('admin/pengajuan/template-default') ?>" class="btn btn-outline-success btn-sm bg-white">
+                <i class="fa-solid fa-file-arrow-down me-1"></i><?= e(ui_text('pj_btn_tpl', 'Unduh Template Pengajuan')) ?>
+              </a>
+            <?php endif; ?>
+          </div>
+        </div>
         <input type="file" name="berkas[]" class="form-control form-control-sm" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.webp">
         <div class="form-text">Format: PDF, DOCX, XLSX, JPG, PNG. Berkas tersimpan terproteksi sesuai hak akses berjenjang (Masjid &rarr; Kab/Kota &rarr; Admin Prov. PW DMI).</div>
       </div>
     </div>
 
     <div class="col-12 pt-3 mt-2 border-top d-flex flex-wrap gap-2">
-      <button type="submit" class="btn btn-adm-primary px-4"><i class="fa-solid fa-paper-plane"></i>Kirim Pengajuan &amp; Berkas</button>
+      <button type="submit" class="btn btn-adm-primary px-4"><i class="fa-solid fa-paper-plane"></i><?= e(ui_text('pj_btn_kirim', 'Kirim Pengajuan & Berkas')) ?></button>
       <a href="<?= site_url('admin/pengajuan') ?>" class="btn btn-adm-ghost">Batal</a>
     </div>
   </form>

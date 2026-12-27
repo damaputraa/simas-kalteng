@@ -342,7 +342,7 @@ class Rumah_ibadah extends Admin_Controller
 
         if ($this->input->method(TRUE) === 'POST') {
             $this->form_validation->set_rules('jenis', 'Jenis Rumah Ibadah', 'required|in_list[Masjid,Mushalla]');
-            $this->form_validation->set_rules('tipologi_id', 'Tipologi', 'required|integer');
+            $this->form_validation->set_rules('tipologi_id', 'Tipologi', 'required');
             $this->form_validation->set_rules('nama', 'Nama Masjid/Mushalla', 'trim|required|max_length[180]');
             $this->form_validation->set_rules('alamat', 'Alamat', 'trim|required|max_length[255]');
             $this->form_validation->set_rules('kelurahan_id', 'Kelurahan/Desa', 'required|integer');
@@ -368,10 +368,24 @@ class Rumah_ibadah extends Admin_Controller
             }
 
             $jenis       = $this->input->post('jenis', TRUE);
-            $tipologi_id = (int)$this->input->post('tipologi_id');
-            $tip_obj     = $this->Master_model->get_tipologi_by_id($tipologi_id);
-            if (!$tip_obj || $tip_obj->jenis !== $jenis) {
-                $errors[] = 'Tipologi yang dipilih tidak sesuai dengan jenis rumah ibadah.';
+            $raw_tip_id  = trim((string)$this->input->post('tipologi_id', TRUE));
+            $tip_custom  = trim((string)$this->input->post('tipologi_custom', TRUE));
+            if ($raw_tip_id === '__manual__') {
+                if (mb_strlen($tip_custom) < 3) {
+                    $errors[] = 'Ketik nama tipologi manual minimal 3 karakter.';
+                    $tipologi_id = 0;
+                } else {
+                    $tipologi_id = (int)$this->Master_model->find_or_create_tipologi($jenis, $tip_custom);
+                    if ($tipologi_id <= 0) {
+                        $errors[] = 'Gagal menyimpan tipologi manual.';
+                    }
+                }
+            } else {
+                $tipologi_id = (int)$raw_tip_id;
+                $tip_obj     = $this->Master_model->get_tipologi_by_id($tipologi_id);
+                if (!$tip_obj || $tip_obj->jenis !== $jenis) {
+                    $errors[] = 'Tipologi yang dipilih tidak sesuai dengan jenis rumah ibadah.';
+                }
             }
 
             // Kode Registrasi DMI selalu otomatis (tidak diinput manual)
@@ -523,9 +537,9 @@ class Rumah_ibadah extends Admin_Controller
                         }
                     }
                 } elseif (!$is_edit) {
-                    // Input baru oleh Admin Kab/Kota masuk antrean verifikasi Admin Prov. (PW DMI)
-                    $payload['status_verifikasi'] = 'menunggu';
-                    $payload['catatan_verifikasi'] = 'Didaftarkan oleh PD DMI ' . $this->current_user->kabupaten_nama . ', menunggu kelengkapan Tahap 2-6 & verifikasi Admin Prov. (PW DMI).';
+                    // Input baru oleh Admin Kab/Kota masuk antrean verifikasi Admin Prov. (PW DMI) tanpa catatan notifikasi awal
+                    $payload['status_verifikasi']  = 'menunggu';
+                    $payload['catatan_verifikasi'] = NULL;
                 }
 
                 // Siapkan data sensitif (hanya saat pengisian lengkap oleh Admin Masjid)
@@ -1030,7 +1044,7 @@ class Rumah_ibadah extends Admin_Controller
                 'verified_at'          => $is_prov ? date('Y-m-d H:i:s') : NULL,
                 'catatan_verifikasi'   => $is_prov
                     ? 'Diimpor via Excel oleh Admin Prov. (PW DMI).'
-                    : ('Diimpor via Excel oleh PD DMI ' . $this->current_user->kabupaten_nama . ', menunggu kelengkapan Tahap 2-6 & verifikasi Admin Prov. (PW DMI).')
+                    : NULL
             );
 
             $ok = $this->Rumah_ibadah_model->create(

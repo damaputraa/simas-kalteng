@@ -24,7 +24,6 @@ foreach ($name_parts as $np) {
 if ($initials === '') $initials = 'DM';
 
 $role_short_label = role_display_label($role);
-$pengajuan_notif_count = $is_kab ? (int)$pengajuan_baru : (int)$pengajuan_open;
 $notif_total = $is_super
     ? ((int)$pending_count + (int)$pengajuan_open + (int)$pesan_unread)
     : ($is_kab
@@ -35,282 +34,74 @@ $can = function ($key) use ($role) {
     return feature_enabled($key, $role);
 };
 
+$render_sidebar_badge = function ($badge_key) use ($unread_pengumuman, $pending_count, $pengajuan_open, $pengajuan_baru, $pesan_unread, $can) {
+    if ($badge_key === 'master_badge') {
+        return '<span class="adm-nav-badge" style="background:#0f172a;color:#fbbf24;border-color:#0f172a;">Master</span>';
+    }
+    if ($badge_key === 'unread_pengumuman' && !empty($unread_pengumuman)) {
+        return '<span class="adm-nav-badge">' . (int)$unread_pengumuman . '</span>';
+    }
+    if ($badge_key === 'pending_verif' && !empty($pending_count) && $can('verifikasi')) {
+        return '<span class="adm-nav-badge" title="' . (int)$pending_count . ' menunggu verifikasi">' . (int)$pending_count . '</span>';
+    }
+    if ($badge_key === 'pending_count' && !empty($pending_count)) {
+        return '<span class="adm-nav-badge" title="' . (int)$pending_count . ' menunggu verifikasi">' . (int)$pending_count . '</span>';
+    }
+    if ($badge_key === 'pengajuan_open' && !empty($pengajuan_open)) {
+        return '<span class="adm-nav-badge info">' . (int)$pengajuan_open . '</span>';
+    }
+    if ($badge_key === 'pengajuan_kab') {
+        if (!empty($pengajuan_baru)) {
+            return '<span class="adm-nav-badge danger" title="' . (int)$pengajuan_baru . ' pengajuan baru masuk">' . (int)$pengajuan_baru . '</span>';
+        }
+        if (!empty($pengajuan_open)) {
+            return '<span class="adm-nav-badge info">' . (int)$pengajuan_open . '</span>';
+        }
+    }
+    if ($badge_key === 'pesan_unread' && !empty($pesan_unread)) {
+        return '<span class="adm-nav-badge">' . (int)$pesan_unread . '</span>';
+    }
+    return '';
+};
+
+$nav_items = isset($sidebar_items) && is_array($sidebar_items)
+    ? $sidebar_items
+    : $this->Feature_model->get_sidebar_items($role);
+
 ob_start();
 ?>
   <div class="adm-sidebar-scroll">
-    <a class="adm-nav-link <?= ($active_menu === 'dashboard') ? 'active' : '' ?>" href="<?= site_url('admin/dashboard') ?>" title="Dashboard">
-      <i class="fa-solid fa-house-chimney"></i>
-      <span class="adm-nav-label">Dashboard</span>
-    </a>
-
-    <?php if ($is_dewaman): ?>
-      <div class="adm-nav-group">Master Kontrol Dewaman</div>
-      <a class="adm-nav-link <?= ($active_menu === 'fitur_akses') ? 'active' : '' ?>" href="<?= site_url('admin/fitur-akses') ?>" title="Kontrol Menu &amp; Fitur">
-        <i class="fa-solid fa-sliders"></i>
-        <span class="adm-nav-label">Kontrol Menu &amp; Fitur</span>
-        <span class="adm-nav-badge" style="background:#0f172a;color:#fbbf24;border-color:#0f172a;">Master</span>
+    <?php
+    $last_group = '';
+    foreach ($nav_items as $ni):
+        if (!empty($ni['feature']) && !$can($ni['feature'])) {
+            continue;
+        }
+        if (!empty($ni['require_templates']) && empty($has_pengajuan_templates)) {
+            continue;
+        }
+        $grp = isset($ni['group']) ? (string)$ni['group'] : '';
+        if ($grp !== '' && $grp !== 'Utama' && $grp !== $last_group):
+            $last_group = $grp;
+    ?>
+      <div class="adm-nav-group"><?= e($grp) ?></div>
+    <?php endif;
+        $is_act = !empty($ni['active']) && in_array($active_menu, $ni['active'], TRUE);
+        $href   = ($ni['url'] === '') ? site_url() : site_url($ni['url']);
+        $target = !empty($ni['target']) ? ' target="' . e($ni['target']) . '"' : '';
+        $badge_html = !empty($ni['badge']) ? $render_sidebar_badge($ni['badge']) : '';
+    ?>
+      <a class="adm-nav-link <?= $is_act ? 'active' : '' ?>" href="<?= e($href) ?>"<?= $target ?> title="<?= e($ni['label']) ?>">
+        <i class="<?= e($ni['icon']) ?>"></i>
+        <span class="adm-nav-label"><?= e($ni['label']) ?></span>
+        <?= $badge_html ?>
       </a>
-    <?php endif; ?>
-
-    <!-- Pengumuman Web (Semua Role sesuai feature toggle) -->
-    <?php if ($can('pengumuman')): ?>
-      <a class="adm-nav-link <?= ($active_menu === 'pengumuman') ? 'active' : '' ?>" href="<?= site_url('admin/pengumuman') ?>" title="Pengumuman Web">
-        <i class="fa-solid fa-bullhorn"></i>
-        <span class="adm-nav-label">Pengumuman</span>
-        <?php if (!empty($unread_pengumuman)): ?>
-          <span class="adm-nav-badge"><?= (int)$unread_pengumuman ?></span>
-        <?php endif; ?>
-      </a>
-    <?php endif; ?>
-
-    <?php if ($is_masjid): ?>
-      <div class="adm-nav-group">Manajemen Masjid Saya</div>
-      <?php if ($can('rumah_ibadah')): ?>
-        <a class="adm-nav-link <?= ($active_menu === 'rumah_ibadah') ? 'active' : '' ?>" href="<?= site_url('admin/masjid-saya') ?>" title="Profil &amp; Data Masjid">
-          <i class="fa-solid fa-mosque"></i>
-          <span class="adm-nav-label">Profil &amp; Legalitas</span>
-        </a>
-      <?php endif; ?>
-      <?php if ($can('sdm')): ?>
-        <a class="adm-nav-link <?= ($active_menu === 'sdm') ? 'active' : '' ?>" href="<?= site_url('admin/sdm') ?>" title="Pengurus dan Marbot Masjid">
-          <i class="fa-solid fa-people-group"></i>
-          <span class="adm-nav-label">Pengurus &amp; Marbot</span>
-        </a>
-      <?php endif; ?>
-      <?php if ($can('kas')): ?>
-        <a class="adm-nav-link <?= ($active_menu === 'kas') ? 'active' : '' ?>" href="<?= site_url('admin/kas') ?>" title="Buku Kas Digital">
-          <i class="fa-solid fa-wallet"></i>
-          <span class="adm-nav-label">Buku Kas Masjid</span>
-        </a>
-      <?php endif; ?>
-      <?php if ($can('kegiatan')): ?>
-        <a class="adm-nav-link <?= ($active_menu === 'kegiatan') ? 'active' : '' ?>" href="<?= site_url('admin/kegiatan') ?>" title="Jadwal Kegiatan &amp; Khutbah">
-          <i class="fa-solid fa-calendar-days"></i>
-          <span class="adm-nav-label">Jadwal &amp; Kegiatan</span>
-        </a>
-      <?php endif; ?>
-      <?php if ($can('pengajuan')): ?>
-        <a class="adm-nav-link <?= ($active_menu === 'pengajuan') ? 'active' : '' ?>" href="<?= site_url('admin/pengajuan') ?>" title="Pengajuan &amp; LPJ">
-          <i class="fa-solid fa-file-arrow-up"></i>
-          <span class="adm-nav-label">Pengajuan &amp; LPJ</span>
-          <?php if (!empty($pengajuan_open)): ?>
-            <span class="adm-nav-badge info"><?= (int)$pengajuan_open ?></span>
-          <?php endif; ?>
-        </a>
-        <?php if (!empty($has_pengajuan_templates)): ?>
-          <a class="adm-nav-link <?= ($active_menu === 'format_dokumen') ? 'active' : '' ?>" href="<?= site_url('admin/pengajuan/format-dokumen') ?>" title="Unduh Format Pengajuan &amp; LPJ">
-            <i class="fa-solid fa-file-arrow-down"></i>
-            <span class="adm-nav-label">Format Pengajuan &amp; LPJ</span>
-          </a>
-        <?php endif; ?>
-      <?php endif; ?>
-    <?php endif; ?>
-
-    <?php if ($is_kab): ?>
-      <div class="adm-nav-group">Wilayah PD DMI Kab/Kota</div>
-      <?php if ($can('rumah_ibadah')): ?>
-        <a class="adm-nav-link <?= ($active_menu === 'rumah_ibadah') ? 'active' : '' ?>" href="<?= site_url('admin/rumah-ibadah') ?>" title="Masjid &amp; Mushalla Wilayah">
-          <i class="fa-solid fa-mosque"></i>
-          <span class="adm-nav-label">Masjid &amp; Mushalla</span>
-          <?php if (!empty($pending_count)): ?>
-            <span class="adm-nav-badge" title="<?= (int)$pending_count ?> menunggu verifikasi"><?= (int)$pending_count ?></span>
-          <?php endif; ?>
-        </a>
-      <?php endif; ?>
-      <?php if ($can('pengajuan')): ?>
-        <a class="adm-nav-link <?= ($active_menu === 'pengajuan') ? 'active' : '' ?>" href="<?= site_url('admin/pengajuan') ?>" title="Pengajuan &amp; Berkas">
-          <i class="fa-solid fa-share-from-square"></i>
-          <span class="adm-nav-label">Pengajuan &amp; Berkas</span>
-          <?php if (!empty($pengajuan_baru)): ?>
-            <span class="adm-nav-badge danger" title="<?= (int)$pengajuan_baru ?> pengajuan baru masuk"><?= (int)$pengajuan_baru ?></span>
-          <?php elseif (!empty($pengajuan_open)): ?>
-            <span class="adm-nav-badge info"><?= (int)$pengajuan_open ?></span>
-          <?php endif; ?>
-        </a>
-        <?php if (!empty($has_pengajuan_templates)): ?>
-          <a class="adm-nav-link <?= ($active_menu === 'format_dokumen') ? 'active' : '' ?>" href="<?= site_url('admin/pengajuan/format-dokumen') ?>" title="Download Format Pengajuan &amp; LPJ">
-            <i class="fa-solid fa-file-arrow-down"></i>
-            <span class="adm-nav-label">Format Pengajuan &amp; LPJ</span>
-          </a>
-        <?php endif; ?>
-      <?php endif; ?>
-      <?php if ($can('undangan_akun')): ?>
-        <a class="adm-nav-link <?= ($active_menu === 'undangan_akun') ? 'active' : '' ?>" href="<?= site_url('admin/undangan-akun') ?>" title="Link Pembuatan Akun Pengurus Masjid">
-          <i class="fa-solid fa-user-plus"></i>
-          <span class="adm-nav-label">Buat Link Akun Masjid</span>
-        </a>
-      <?php endif; ?>
-      <?php if ($can('kegiatan')): ?>
-        <a class="adm-nav-link <?= ($active_menu === 'kegiatan') ? 'active' : '' ?>" href="<?= site_url('admin/kegiatan') ?>" title="Jadwal Kegiatan Wilayah">
-          <i class="fa-solid fa-calendar-days"></i>
-          <span class="adm-nav-label">Jadwal Kegiatan</span>
-        </a>
-      <?php endif; ?>
-      <?php if ($can('tulisan')): ?>
-        <a class="adm-nav-link <?= ($active_menu === 'tulisan') ? 'active' : '' ?>" href="<?= site_url('admin/tulisan') ?>" title="Artikel Kemasjidan">
-          <i class="fa-solid fa-book-open"></i>
-          <span class="adm-nav-label">Artikel</span>
-        </a>
-      <?php endif; ?>
-      <?php if ($can('laporan')): ?>
-        <a class="adm-nav-link <?= ($active_menu === 'laporan') ? 'active' : '' ?>" href="<?= site_url('admin/laporan') ?>" title="Laporan &amp; Export Wilayah">
-          <i class="fa-solid fa-file-export"></i>
-          <span class="adm-nav-label">Laporan &amp; Export</span>
-        </a>
-      <?php endif; ?>
-    <?php endif; ?>
-
-    <?php if ($is_super): ?>
-      <?php if ($can('rumah_ibadah') || $can('kas') || $can('kegiatan') || $can('sdm') || $can('pengajuan') || $can('laporan') || $can('undangan_akun')): ?>
-        <div class="adm-nav-group">Operasional Provinsi</div>
-      <?php endif; ?>
-      <?php if ($can('rumah_ibadah')): ?>
-        <a class="adm-nav-link <?= ($active_menu === 'rumah_ibadah' || $active_menu === 'verifikasi') ? 'active' : '' ?>" href="<?= site_url('admin/rumah-ibadah') ?>" title="Masjid &amp; Mushalla">
-          <i class="fa-solid fa-mosque"></i>
-          <span class="adm-nav-label">Masjid &amp; Mushalla</span>
-          <?php if (!empty($pending_count) && $can('verifikasi')): ?>
-            <span class="adm-nav-badge" title="<?= (int)$pending_count ?> menunggu verifikasi"><?= (int)$pending_count ?></span>
-          <?php endif; ?>
-        </a>
-      <?php endif; ?>
-      <?php if ($can('kas')): ?>
-        <a class="adm-nav-link <?= ($active_menu === 'kas') ? 'active' : '' ?>" href="<?= site_url('admin/kas') ?>" title="Kas Masjid &amp; Mushalla">
-          <i class="fa-solid fa-wallet"></i>
-          <span class="adm-nav-label">Kas Masjid &amp; Mushalla</span>
-        </a>
-      <?php endif; ?>
-      <?php if ($can('kegiatan')): ?>
-        <a class="adm-nav-link <?= ($active_menu === 'kegiatan') ? 'active' : '' ?>" href="<?= site_url('admin/kegiatan') ?>" title="Jadwal Kegiatan">
-          <i class="fa-solid fa-calendar-days"></i>
-          <span class="adm-nav-label">Jadwal Kegiatan</span>
-        </a>
-      <?php endif; ?>
-      <?php if ($can('sdm')): ?>
-        <a class="adm-nav-link <?= ($active_menu === 'sdm') ? 'active' : '' ?>" href="<?= site_url('admin/sdm') ?>" title="Pengurus dan Marbot Masjid">
-          <i class="fa-solid fa-people-group"></i>
-          <span class="adm-nav-label">Pengurus dan Marbot Masjid</span>
-        </a>
-      <?php endif; ?>
-      <?php if ($can('pengajuan')): ?>
-        <a class="adm-nav-link <?= ($active_menu === 'pengajuan') ? 'active' : '' ?>" href="<?= site_url('admin/pengajuan') ?>" title="Pengajuan &amp; Berkas">
-          <i class="fa-solid fa-inbox"></i>
-          <span class="adm-nav-label">Pengajuan &amp; Berkas</span>
-          <?php if (!empty($pengajuan_open)): ?>
-            <span class="adm-nav-badge info"><?= (int)$pengajuan_open ?></span>
-          <?php endif; ?>
-        </a>
-      <?php endif; ?>
-      <?php if ($can('laporan')): ?>
-        <a class="adm-nav-link <?= ($active_menu === 'laporan') ? 'active' : '' ?>" href="<?= site_url('admin/laporan') ?>" title="Laporan Lengkap">
-          <i class="fa-solid fa-file-export"></i>
-          <span class="adm-nav-label">Laporan &amp; Export</span>
-        </a>
-      <?php endif; ?>
-      <?php if ($can('undangan_akun')): ?>
-        <a class="adm-nav-link <?= ($active_menu === 'undangan_akun') ? 'active' : '' ?>" href="<?= site_url('admin/undangan-akun') ?>" title="Link Pembuatan Akun Masjid">
-          <i class="fa-solid fa-user-plus"></i>
-          <span class="adm-nav-label">Buat Link Akun Masjid</span>
-        </a>
-      <?php endif; ?>
-
-      <?php if ($can('program') || $can('tulisan') || $can('artikel') || $can('pertanyaan') || $can('pesan')): ?>
-        <div class="adm-nav-group">Tayangan &amp; Konten</div>
-      <?php endif; ?>
-      <?php if ($can('program')): ?>
-        <a class="adm-nav-link <?= ($active_menu === 'program') ? 'active' : '' ?>" href="<?= site_url('admin/program') ?>" title="Tayangan DMI (YouTube)">
-          <i class="fa-brands fa-youtube"></i>
-          <span class="adm-nav-label">Tayangan DMI</span>
-        </a>
-      <?php endif; ?>
-      <?php if ($can('tulisan')): ?>
-        <a class="adm-nav-link <?= ($active_menu === 'tulisan') ? 'active' : '' ?>" href="<?= site_url('admin/tulisan') ?>" title="Artikel Kemasjidan">
-          <i class="fa-solid fa-book-open"></i>
-          <span class="adm-nav-label">Artikel</span>
-        </a>
-      <?php endif; ?>
-      <?php if ($can('artikel')): ?>
-        <a class="adm-nav-link <?= ($active_menu === 'artikel') ? 'active' : '' ?>" href="<?= site_url('admin/artikel') ?>" title="Info Terkini / Berita">
-          <i class="fa-solid fa-newspaper"></i>
-          <span class="adm-nav-label">Info Terkini / Berita</span>
-        </a>
-      <?php endif; ?>
-      <?php if ($can('pertanyaan')): ?>
-        <a class="adm-nav-link <?= ($active_menu === 'pertanyaan') ? 'active' : '' ?>" href="<?= site_url('admin/pertanyaan') ?>" title="Kelola FAQ">
-          <i class="fa-solid fa-circle-question"></i>
-          <span class="adm-nav-label">Kelola FAQ</span>
-        </a>
-      <?php endif; ?>
-      <?php if ($can('pesan')): ?>
-        <a class="adm-nav-link <?= ($active_menu === 'pesan') ? 'active' : '' ?>" href="<?= site_url('admin/pesan') ?>" title="Pesan Kontak">
-          <i class="fa-solid fa-envelope"></i>
-          <span class="adm-nav-label">Pesan Kontak</span>
-          <?php if (!empty($pesan_unread)): ?>
-            <span class="adm-nav-badge"><?= (int)$pesan_unread ?></span>
-          <?php endif; ?>
-        </a>
-      <?php endif; ?>
-
-      <?php if ($can('pengajuan') || $can('master_wilayah') || $can('master_tipologi') || $can('master_fasilitas') || $can('master_status_tanah') || $can('users') || $can('audit')): ?>
-        <div class="adm-nav-group">Master &amp; Sistem</div>
-      <?php endif; ?>
-      <?php if ($can('pengajuan')): ?>
-        <a class="adm-nav-link <?= ($active_menu === 'format_dokumen') ? 'active' : '' ?>" href="<?= site_url('admin/pengajuan/format-dokumen') ?>" title="Template Format &amp; LPJ (Google Drive)">
-          <i class="fa-brands fa-google-drive"></i>
-          <span class="adm-nav-label">Template Format &amp; LPJ</span>
-        </a>
-      <?php endif; ?>
-      <?php if ($can('master_wilayah')): ?>
-        <a class="adm-nav-link <?= ($active_menu === 'master_wilayah') ? 'active' : '' ?>" href="<?= site_url('admin/master/wilayah') ?>" title="Wilayah Kalteng">
-          <i class="fa-solid fa-map-location-dot"></i>
-          <span class="adm-nav-label">Wilayah Kalteng</span>
-        </a>
-      <?php endif; ?>
-      <?php if ($can('master_tipologi')): ?>
-        <a class="adm-nav-link <?= ($active_menu === 'master_tipologi') ? 'active' : '' ?>" href="<?= site_url('admin/master/tipologi') ?>" title="Tipologi">
-          <i class="fa-solid fa-tags"></i>
-          <span class="adm-nav-label">Tipologi</span>
-        </a>
-      <?php endif; ?>
-      <?php if ($can('master_fasilitas')): ?>
-        <a class="adm-nav-link <?= ($active_menu === 'master_fasilitas') ? 'active' : '' ?>" href="<?= site_url('admin/master/fasilitas') ?>" title="Fasilitas">
-          <i class="fa-solid fa-list-check"></i>
-          <span class="adm-nav-label">Fasilitas</span>
-        </a>
-      <?php endif; ?>
-      <?php if ($can('master_status_tanah')): ?>
-        <a class="adm-nav-link <?= ($active_menu === 'master_status_tanah') ? 'active' : '' ?>" href="<?= site_url('admin/master/status-tanah') ?>" title="Status Tanah">
-          <i class="fa-solid fa-file-contract"></i>
-          <span class="adm-nav-label">Status Tanah</span>
-        </a>
-      <?php endif; ?>
-      <?php if ($can('users')): ?>
-        <a class="adm-nav-link <?= ($active_menu === 'users') ? 'active' : '' ?>" href="<?= site_url('admin/users') ?>" title="Manajemen User">
-          <i class="fa-solid fa-users-gear"></i>
-          <span class="adm-nav-label">Manajemen User</span>
-        </a>
-      <?php endif; ?>
-      <?php if ($can('audit')): ?>
-        <a class="adm-nav-link <?= ($active_menu === 'audit') ? 'active' : '' ?>" href="<?= site_url('admin/audit') ?>" title="Audit Log">
-          <i class="fa-solid fa-shield-halved"></i>
-          <span class="adm-nav-label">Audit Log</span>
-        </a>
-      <?php endif; ?>
-    <?php endif; ?>
-
-    <div class="adm-nav-group">Akun</div>
-    <a class="adm-nav-link <?= ($active_menu === 'akun') ? 'active' : '' ?>" href="<?= site_url('admin/akun') ?>" title="Keamanan Akun">
-      <i class="fa-solid fa-key"></i>
-      <span class="adm-nav-label">Keamanan Akun</span>
-    </a>
-    <a class="adm-nav-link" href="<?= site_url() ?>" target="_blank" title="Portal Publik">
-      <i class="fa-solid fa-arrow-up-right-from-square"></i>
-      <span class="adm-nav-label">Portal Publik</span>
-    </a>
+    <?php endforeach; ?>
   </div>
 <?php
 $sidebar_body = ob_get_clean();
-$css_simas_ver = @filemtime(FCPATH . 'assets/css/simas.css') ?: '20261225';
-$css_admin_ver = @filemtime(FCPATH . 'assets/css/admin.css') ?: '20261225';
+$css_simas_ver = @filemtime(FCPATH . 'assets/css/simas.css') ?: '20261227';
+$css_admin_ver = @filemtime(FCPATH . 'assets/css/admin.css') ?: '20261227';
 ?>
 <!doctype html>
 <html lang="id">
@@ -411,12 +202,6 @@ $css_admin_ver = @filemtime(FCPATH . 'assets/css/admin.css') ?: '20261225';
           <i class="fa-solid fa-location-dot" style="color:var(--adm-brand);"></i>
           <span class="text-truncate" style="max-width:210px;"><?= e($scope_short) ?></span>
         </span>
-
-        <?php if ($is_masjid && $can('pengajuan')): ?>
-          <a href="<?= site_url('admin/pengajuan/tambah') ?>" class="btn btn-adm-primary btn-sm d-none d-sm-inline-flex px-3" style="height:38px;">
-            <i class="fa-solid fa-file-arrow-up"></i><span class="d-none d-md-inline">Buat Pengajuan</span>
-          </a>
-        <?php endif; ?>
 
         <!-- Notifications Dropdown -->
         <div class="dropdown">

@@ -2,7 +2,7 @@
 defined('BASEPATH') OR exit('No direct script access allowed');
 
 /**
- * Model Jadwal Kegiatan, Khutbah Jumat, Kajian & Layanan Sosial Masjid
+ * Model Jadwal Kegiatan, Kajian & Layanan Sosial Masjid
  */
 class Kegiatan_model extends CI_Model
 {

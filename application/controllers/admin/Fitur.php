@@ -2,9 +2,9 @@
 defined('BASEPATH') OR exit('No direct script access allowed');
 
 /**
- * Kontrol Menu & Fitur Sistem — KHUSUS DEWAMAN (Master Admin di atas Admin Prov.)
- * Mengaktifkan / menonaktifkan menu dan fitur pada akun Admin Prov. (PW DMI),
- * Admin Kab/Kota (PD DMI), Admin Masjid (DKM), serta fitur opsional Portal Publik.
+ * Kontrol Menu, Fitur, Susunan Sidebar, Nama Menu & Teks UI — KHUSUS DEWAMAN
+ * Mengaktifkan / menonaktifkan menu & fitur, mengatur urutan & nama menu sidebar per role,
+ * serta mengubah kalimat / label / teks tombol di berbagai halaman secara real-time.
  */
 class Fitur extends Admin_Controller
 {
@@ -17,10 +17,23 @@ class Fitur extends Admin_Controller
 
     public function index()
     {
-        $registry = Feature_model::registry();
+        $registry         = Feature_model::registry();
+        $sidebar_registry = Feature_model::sidebar_registry();
+        $ui_text_registry = Feature_model::ui_text_registry();
+
+        $section = trim((string)$this->input->get('section', TRUE));
+        if (!in_array($section, array('fitur', 'sidebar', 'teks'), TRUE)) {
+            $section = 'fitur';
+        }
+
         $active_tab = trim((string)$this->input->get('role', TRUE));
         if (!isset($registry[$active_tab])) {
             $active_tab = 'super_admin';
+        }
+
+        $sidebar_role = trim((string)$this->input->get('srole', TRUE));
+        if (!isset($sidebar_registry[$sidebar_role])) {
+            $sidebar_role = 'super_admin';
         }
 
         $maps = array();
@@ -28,12 +41,23 @@ class Fitur extends Admin_Controller
             $maps[$rk] = $this->Feature_model->get_role_map($rk);
         }
 
+        $sidebar_items_edit = $this->Feature_model->get_sidebar_items($sidebar_role);
+        $key_overrides      = $this->Feature_model->get_all_key_overrides();
+        $phrase_overrides   = $this->Feature_model->get_phrase_overrides();
+
         $this->render_admin('admin/fitur/index', array(
-            'active_menu' => 'fitur_akses',
-            'page_title'  => 'Kontrol Menu & Fitur (Dewaman)',
-            'registry'    => $registry,
-            'maps'        => $maps,
-            'active_tab'  => $active_tab
+            'active_menu'        => 'fitur_akses',
+            'page_title'         => 'Kontrol Menu, Sidebar & Teks UI (Dewaman)',
+            'section'            => $section,
+            'registry'           => $registry,
+            'maps'               => $maps,
+            'active_tab'         => $active_tab,
+            'sidebar_registry'   => $sidebar_registry,
+            'sidebar_role'       => $sidebar_role,
+            'sidebar_items_edit' => $sidebar_items_edit,
+            'ui_text_registry'   => $ui_text_registry,
+            'key_overrides'      => $key_overrides,
+            'phrase_overrides'   => $phrase_overrides
         ));
     }
 
@@ -60,7 +84,105 @@ class Fitur extends Admin_Controller
         $this->Feature_model->save_role_features($role_slug, $enabled, (int)$this->current_user->id);
         $this->audit('dewaman_fitur_update', 'Dewaman mengubah akses fitur untuk role ' . $role_slug . ' (' . count($enabled) . ' aktif)');
         $this->session->set_flashdata('success', 'Pengaturan menu & fitur untuk ' . $registry[$role_slug]['label'] . ' berhasil disimpan.');
-        redirect('admin/fitur-akses?role=' . urlencode($role_slug));
+        redirect('admin/fitur-akses?section=fitur&role=' . urlencode($role_slug));
+    }
+
+    public function sidebar_simpan()
+    {
+        if ($this->input->method(TRUE) !== 'POST') {
+            redirect('admin/fitur-akses?section=sidebar');
+            return;
+        }
+
+        $role_slug = trim((string)$this->input->post('role_slug', TRUE));
+        $all = Feature_model::sidebar_registry();
+        if (!isset($all[$role_slug])) {
+            $this->session->set_flashdata('error', 'Role sidebar tidak valid.');
+            redirect('admin/fitur-akses?section=sidebar');
+            return;
+        }
+
+        $ordered_keys = $this->input->post('menu_order');
+        $labels_map   = $this->input->post('menu_label');
+        if (!is_array($ordered_keys)) $ordered_keys = array();
+        if (!is_array($labels_map))   $labels_map   = array();
+
+        $this->Feature_model->save_sidebar_config($role_slug, $ordered_keys, $labels_map, (int)$this->current_user->id);
+        $this->audit('dewaman_sidebar_update', 'Dewaman memperbarui susunan & nama menu sidebar untuk role ' . $role_slug);
+        $this->session->set_flashdata('success', 'Susunan & nama menu sidebar untuk ' . $all[$role_slug]['label'] . ' berhasil disimpan dan langsung aktif.');
+        redirect('admin/fitur-akses?section=sidebar&srole=' . urlencode($role_slug));
+    }
+
+    public function sidebar_reset()
+    {
+        if ($this->input->method(TRUE) !== 'POST') {
+            redirect('admin/fitur-akses?section=sidebar');
+            return;
+        }
+        $role_slug = trim((string)$this->input->post('role_slug', TRUE));
+        $all = Feature_model::sidebar_registry();
+        if (isset($all[$role_slug])) {
+            $this->Feature_model->reset_sidebar_config($role_slug);
+            $this->audit('dewaman_sidebar_reset', 'Dewaman mereset susunan & nama menu sidebar role ' . $role_slug);
+            $this->session->set_flashdata('success', 'Susunan & nama menu sidebar untuk ' . $all[$role_slug]['label'] . ' dikembalikan ke bawaan.');
+        }
+        redirect('admin/fitur-akses?section=sidebar&srole=' . urlencode($role_slug));
+    }
+
+    public function teks_simpan()
+    {
+        if ($this->input->method(TRUE) !== 'POST') {
+            redirect('admin/fitur-akses?section=teks');
+            return;
+        }
+        $pairs = $this->input->post('ui_texts');
+        if (!is_array($pairs)) $pairs = array();
+        $this->Feature_model->save_key_overrides($pairs, (int)$this->current_user->id);
+        $this->audit('dewaman_teks_update', 'Dewaman memperbarui teks menu & tombol sistem');
+        $this->session->set_flashdata('success', 'Perubahan kalimat/teks menu dan tombol berhasil disimpan.');
+        redirect('admin/fitur-akses?section=teks');
+    }
+
+    public function teks_frasa_tambah()
+    {
+        if ($this->input->method(TRUE) !== 'POST') {
+            redirect('admin/fitur-akses?section=teks');
+            return;
+        }
+        $scope_area = trim((string)$this->input->post('scope_area', TRUE));
+        $orig       = trim((string)$this->input->post('original_text'));
+        $cust       = trim((string)$this->input->post('custom_text'));
+
+        if (mb_strlen($orig) < 2 || mb_strlen($cust) < 1) {
+            $this->session->set_flashdata('error', 'Teks asli (minimal 2 karakter) dan teks pengganti wajib diisi.');
+            redirect('admin/fitur-akses?section=teks#secFrasa');
+            return;
+        }
+
+        $this->Feature_model->add_phrase_override($scope_area, $orig, $cust, (int)$this->current_user->id);
+        $this->audit('dewaman_frasa_tambah', 'Ganti teks [' . $scope_area . ']: "' . $orig . '" -> "' . $cust . '"');
+        $this->session->set_flashdata('success', 'Aturan penggantian teks berhasil ditambahkan dan langsung berlaku.');
+        redirect('admin/fitur-akses?section=teks#secFrasa');
+    }
+
+    public function teks_frasa_hapus($id)
+    {
+        if ($this->input->method(TRUE) === 'POST') {
+            $this->Feature_model->delete_phrase_override((int)$id);
+            $this->audit('dewaman_frasa_hapus', 'Hapus aturan penggantian teks #' . (int)$id);
+            $this->session->set_flashdata('success', 'Aturan penggantian teks berhasil dihapus.');
+        }
+        redirect('admin/fitur-akses?section=teks#secFrasa');
+    }
+
+    public function teks_reset()
+    {
+        if ($this->input->method(TRUE) === 'POST') {
+            $this->Feature_model->reset_all_text_overrides();
+            $this->audit('dewaman_teks_reset', 'Dewaman mereset seluruh penyesuaian teks ke default');
+            $this->session->set_flashdata('success', 'Seluruh teks menu dan tombol dikembalikan ke bawaan awal.');
+        }
+        redirect('admin/fitur-akses?section=teks');
     }
 
     /**
@@ -107,7 +229,6 @@ class Fitur extends Admin_Controller
                 $this->db->truncate($tbl);
             }
         }
-        // Hapus akun admin_masjid yang sebelumnya terhubung ke data dummy
         $this->db->where('role_id', 3)->delete('users');
         $this->db->query('SET FOREIGN_KEY_CHECKS = 1');
 

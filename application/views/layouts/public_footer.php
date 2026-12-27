@@ -24,6 +24,7 @@
         <ul class="list-unstyled small d-grid gap-2">
           <li><a href="<?= site_url('profil/masjid') ?>">Profil Masjid</a></li>
           <li><a href="<?= site_url('profil/mushalla') ?>">Profil Mushalla</a></li>
+          <li><a href="<?= site_url('pd-dmi') ?>">PD DMI Kota / Kab.</a></li>
           <li><a href="<?= site_url('statistik') ?>">Statistik</a></li>
           <li><a href="<?= site_url('peta') ?>">Peta Sebaran</a></li>
           <li><a href="<?= site_url('galeri') ?>">Galeri Foto</a></li>
@@ -38,7 +39,6 @@
             <li><a href="<?= site_url('pengajuan') ?>">Pendaftaran Masjid / Mushalla</a></li>
             <li><a href="<?= site_url('pengajuan/cek-status') ?>">Cek Status Pendaftaran</a></li>
           <?php endif; ?>
-          <li><a href="<?= site_url('unduh-data') ?>">Unduh Data</a></li>
           <li><a href="<?= site_url('artikel') ?>">Artikel</a></li>
           <li><a href="<?= site_url('info-terkini') ?>">Info Terkini</a></li>
           <li><a href="<?= site_url('tentang') ?>">Tentang PW DMI</a></li>
@@ -81,6 +81,32 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script src="<?= e(base_url('assets/js/simas.js')) ?>?v=<?= e(@filemtime(FCPATH . 'assets/js/simas.js') ?: '20261223') ?>"></script>
+<script>
+(function () {
+  function bindPdDmiFilter(inputId, listId, emptyId) {
+    var inp = document.getElementById(inputId);
+    var list = document.getElementById(listId);
+    if (!inp || !list) return;
+    inp.addEventListener('input', function () {
+      var q = (inp.value || '').toLowerCase().trim();
+      var items = list.querySelectorAll('.simas-pddmi-item');
+      var vis = 0;
+      items.forEach(function (el) {
+        var name = (el.getAttribute('data-pd-name') || el.textContent || '').toLowerCase();
+        var show = (q === '' || name.indexOf(q) !== -1);
+        el.classList.toggle('d-none', !show);
+        if (show) vis++;
+      });
+      if (emptyId) {
+        var em = document.getElementById(emptyId);
+        if (em) em.classList.toggle('d-none', vis > 0);
+      }
+    });
+  }
+  bindPdDmiFilter('pdDmiSidebarSearch', 'pdDmiSidebarList', 'pdDmiSidebarEmpty');
+  bindPdDmiFilter('pdDmiPageSidebarSearch', 'pdDmiPageSidebarList', null);
+})();
+</script>
 <?php if (isset($page_script) && $page_script !== ''): ?>
   <?= $page_script ?>
 <?php endif; ?>

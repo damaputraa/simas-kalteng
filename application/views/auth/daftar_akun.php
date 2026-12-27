@@ -37,10 +37,39 @@
           </div>
           <div class="fw-bold text-dark fs-6"><?= e($invite->masjid_nama) ?></div>
           <div class="small text-muted"><?= e($invite->masjid_alamat) ?>, Kec. <?= e($invite->kecamatan_nama) ?>, <?= e($invite->kabupaten_nama) ?></div>
-          <?php if (!empty($invite->instruksi)): ?>
+          <?php if (!empty($invite->instruksi)):
+            // Normalisasi instruksi lama bila masih memuat poin 1/4 versi sebelumnya
+            $inst_raw = (string)$invite->instruksi;
+            $inst_lines = preg_split('/\r\n|\r|\n/', $inst_raw);
+            $inst_clean = array();
+            $step_no = 0;
+            $in_steps = FALSE;
+            foreach ($inst_lines as $ln) {
+                $trim_ln = trim($ln);
+                if (stripos($trim_ln, 'Langkah aktivasi') === 0) {
+                    $in_steps = TRUE;
+                    $inst_clean[] = $ln;
+                    continue;
+                }
+                if ($in_steps && preg_match('/^\d+\.\s*(.+)$/', $trim_ln, $mm)) {
+                    $txt_step = trim($mm[1]);
+                    if (stripos($txt_step, 'Buka tautan pendaftaran akun di bawah ini') === 0) {
+                        continue;
+                    }
+                    if (stripos($txt_step, 'Setelah selesai, masuk ke Panel Admin Masjid untuk melengkapi') === 0) {
+                        $txt_step = 'Setelah selesai, masuk ke Panel Admin Masjid untuk melengkapi data bangunan masjid/mushalla, pengurus/marbot, buku kas, jadwal kegiatan, dan data lainnya.';
+                    }
+                    $step_no++;
+                    $inst_clean[] = $step_no . '. ' . $txt_step;
+                } else {
+                    $inst_clean[] = $ln;
+                }
+            }
+            $inst_display = implode("\n", $inst_clean);
+          ?>
             <div class="mt-3 p-3 rounded-3 bg-light border small text-secondary" style="line-height:1.6;">
               <div class="fw-bold text-dark mb-1"><i class="fa-solid fa-circle-info text-success me-1"></i>Instruksi dari PD DMI <?= e($invite->kabupaten_nama) ?>:</div>
-              <?= nl2br(e($invite->instruksi)) ?>
+              <?= nl2br(e($inst_display)) ?>
             </div>
           <?php endif; ?>
         </div>
@@ -66,7 +95,7 @@
             <div class="col-md-6">
               <label class="form-label fw-semibold">Jabatan di Masjid</label>
               <?php
-              $jab_opts_da = array('Ketua Masjid / Takmir', 'Sekretaris Masjid', 'Bendahara Masjid', 'Pengurus Masjid', 'Imam Tetap', 'Imam Pengganti', 'Khatib', 'Muadzin', 'Marbot / Kaum', 'Guru Mengaji / TPQ', 'Remaja Masjid');
+              $jab_opts_da = array('Ketua Masjid / Takmir', 'Sekretaris Masjid', 'Bendahara Masjid', 'Pengurus Masjid', 'Remaja Masjid');
               $da_jab_sel = set_value('jabatan_select', 'Pengurus Masjid');
               ?>
               <select name="jabatan_select" id="daJabSel" class="form-select">
@@ -105,8 +134,7 @@
                 <button type="button" class="btn btn-adm-ghost px-3 btn-toggle-pw" data-target="#daPw2" aria-label="Lihat konfirmasi sandi"><i class="fa-regular fa-eye"></i></button>
               </div>
             </div>
-            <div class="col-12 pt-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
-              <a href="<?= site_url('auth/login') ?>" class="small text-decoration-none">&larr; Sudah punya akun? Masuk</a>
+            <div class="col-12 pt-2 d-flex flex-wrap justify-content-end align-items-center gap-2">
               <button type="submit" class="btn btn-adm-primary px-4 py-2"><i class="fa-solid fa-check me-1"></i>Aktifkan Akun Pengurus</button>
             </div>
           </form>

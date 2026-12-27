@@ -20,6 +20,8 @@ SET FOREIGN_KEY_CHECKS = 0;
 -- ----------------------------------------------------------------------------
 -- Drop tables in reverse dependency order for clean re-import
 -- ----------------------------------------------------------------------------
+DROP TABLE IF EXISTS `ui_text_overrides`;
+DROP TABLE IF EXISTS `sidebar_menu_config`;
 DROP TABLE IF EXISTS `feature_settings`;
 DROP TABLE IF EXISTS `undangan_akun_masjid`;
 DROP TABLE IF EXISTS `pengajuan_template`;
@@ -370,7 +372,7 @@ CREATE TABLE `kas_transaksi` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------------------------------------------------------
--- 14. Tabel Jadwal Kegiatan, Khutbah & Layanan Sosial Masjid
+-- 14. Tabel Jadwal Kegiatan, Kajian & Layanan Sosial Masjid
 -- ----------------------------------------------------------------------------
 CREATE TABLE `kegiatan_masjid` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -382,6 +384,7 @@ CREATE TABLE `kegiatan_masjid` (
   `penceramah` VARCHAR(120) DEFAULT NULL,
   `lokasi` VARCHAR(150) DEFAULT NULL,
   `keterangan` TEXT,
+  `gambar` VARCHAR(255) DEFAULT NULL,
   `is_published` TINYINT(1) NOT NULL DEFAULT 1,
   `created_by` INT UNSIGNED DEFAULT NULL,
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -748,6 +751,39 @@ CREATE TABLE `undangan_akun_masjid` (
   CONSTRAINT `fk_uam_created` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON UPDATE CASCADE ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- ----------------------------------------------------------------------------
+-- 29. Tabel Konfigurasi Susunan & Nama Menu Sidebar (Khusus Dewaman)
+-- ----------------------------------------------------------------------------
+CREATE TABLE `sidebar_menu_config` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `role_slug` VARCHAR(40) NOT NULL,
+  `menu_key` VARCHAR(60) NOT NULL,
+  `custom_label` VARCHAR(120) DEFAULT NULL,
+  `sort_order` SMALLINT UNSIGNED NOT NULL DEFAULT 100,
+  `updated_by` INT UNSIGNED DEFAULT NULL,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_smc_role_menu` (`role_slug`, `menu_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------------------------
+-- 30. Tabel Ubah Kalimat / Teks Menu & Tombol UI (Khusus Dewaman)
+-- ----------------------------------------------------------------------------
+CREATE TABLE `ui_text_overrides` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `override_type` ENUM('key','phrase') NOT NULL DEFAULT 'key',
+  `scope_area` ENUM('all','admin','public') NOT NULL DEFAULT 'all',
+  `text_key` VARCHAR(120) DEFAULT NULL,
+  `original_text` VARCHAR(255) DEFAULT NULL,
+  `custom_text` TEXT NOT NULL,
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `updated_by` INT UNSIGNED DEFAULT NULL,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_uto_key` (`text_key`),
+  KEY `idx_uto_type_active` (`override_type`, `is_active`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 
 -- ============================================================================
 -- SEED DATA AWAL PW DMI PROV KALTENG
@@ -913,18 +949,19 @@ INSERT INTO `users` (`id`, `role_id`, `kabupaten_kota_id`, `kecamatan_id`, `ruma
 (15, 2, 13,   NULL, NULL, 'PD DMI Kabupaten Lamandau',           'pd_lamandau',     'pd.lamandau@dmikalteng.com',     '$2y$10$cLkerQcz7WpbEk09ualvYODYX9Wxsbp4JVPSJRSrTTy.aZR/3l/lW', NULL, 'Admin PD DMI Kab. Lamandau', 1),
 (16, 2, 14,   NULL, NULL, 'PD DMI Kabupaten Sukamara',           'pd_sukamara',     'pd.sukamara@dmikalteng.com',     '$2y$10$cLkerQcz7WpbEk09ualvYODYX9Wxsbp4JVPSJRSrTTy.aZR/3l/lW', NULL, 'Admin PD DMI Kab. Sukamara', 1);
 
--- 7. Tipologi Masjid (6) & Mushalla (4)
+-- 7. Tipologi Masjid (7) & Mushalla (4)
 INSERT INTO `tipologi` (`id`, `jenis`, `kode_dmi`, `nama`, `deskripsi`, `badge_color`, `warna`, `urutan`) VALUES
-(1,  'Masjid',   '1', 'Masjid Raya',              'Masjid tingkat provinsi di ibu kota provinsi sebagai pusat syiar dan pembinaan umat Islam Kalimantan Tengah.', 'success',   '#0B6E4F', 1),
-(2,  'Masjid',   '2', 'Masjid Agung',             'Masjid tingkat kabupaten/kota di pusat pemerintahan daerah sebagai pusat kegiatan keagamaan kabupaten/kota.', 'primary',   '#1565C0', 2),
-(3,  'Masjid',   '3', 'Masjid Besar',             'Masjid tingkat kecamatan sebagai pusat dakwah dan pembinaan takmir di wilayah kecamatan.', 'info',      '#7B1FA2', 3),
-(4,  'Masjid',   '4', 'Masjid Jami',              'Masjid di pusat pemukiman kelurahan/desa yang menyelenggarakan shalat Jumat dan pembinaan jamaah.', 'emerald',   '#00897B', 4),
-(5,  'Masjid',   '5', 'Masjid Bersejarah',        'Masjid di kawasan peninggalan sejarah yang memiliki nilai historis dan budaya bagi masyarakat.', 'warning',   '#C8941A', 5),
-(6,  'Masjid',   '6', 'Masjid di Tempat Publik',  'Masjid di kawasan publik seperti perkantoran, bandara, terminal, kampus, rumah sakit, atau pusat niaga.', 'secondary', '#546E7A', 6),
-(7,  'Mushalla', '1', 'Mushalla Perumahan',       'Mushalla atau langgar di lingkungan pemukiman warga / komplek perumahan.', 'gold',      '#F59E0B', 1),
-(8,  'Mushalla', '2', 'Mushalla Perkantoran',     'Mushalla di lingkungan instansi, BUMN, atau perkantoran swasta.', 'dark',      '#E11D48', 2),
-(9,  'Mushalla', '3', 'Mushalla Pendidikan',      'Mushalla di lingkungan sekolah, madrasah, pondok pesantren, atau perguruan tinggi.', 'info',      '#0EA5E9', 3),
-(10, 'Mushalla', '4', 'Mushalla di Tempat Publik','Mushalla di area pelayanan publik seperti pasar, rumah sakit, pelabuhan, bandara, atau taman wisata.', 'secondary', '#64748B', 4);
+(1,  'Masjid',   '1', 'Masjid Raya',               'Masjid tingkat provinsi di ibu kota provinsi sebagai pusat syiar dan pembinaan umat Islam Kalimantan Tengah.', 'success',   '#0B6E4F', 1),
+(2,  'Masjid',   '2', 'Masjid Agung',              'Masjid tingkat kabupaten/kota di pusat pemerintahan daerah sebagai pusat kegiatan keagamaan kabupaten/kota.', 'primary',   '#1565C0', 2),
+(3,  'Masjid',   '3', 'Masjid Besar',              'Masjid tingkat kecamatan sebagai pusat dakwah dan pembinaan takmir di wilayah kecamatan.', 'info',      '#7B1FA2', 3),
+(4,  'Masjid',   '4', 'Masjid Jami',               'Masjid di pusat pemukiman kelurahan/desa yang menyelenggarakan shalat Jumat dan pembinaan jamaah.', 'emerald',   '#00897B', 4),
+(5,  'Masjid',   '5', 'Masjid Bersejarah',         'Masjid di kawasan peninggalan sejarah yang memiliki nilai historis dan budaya bagi masyarakat.', 'warning',   '#C8941A', 5),
+(6,  'Masjid',   '6', 'Masjid di Tempat Publik',   'Masjid di kawasan publik seperti perkantoran, bandara, terminal, kampus, rumah sakit, atau pusat niaga.', 'secondary', '#546E7A', 6),
+(7,  'Mushalla', '1', 'Mushalla Perumahan',        'Mushalla atau langgar di lingkungan pemukiman warga / komplek perumahan.', 'gold',      '#F59E0B', 1),
+(8,  'Mushalla', '2', 'Mushalla Perkantoran',      'Mushalla di lingkungan instansi, BUMN, atau perkantoran swasta.', 'dark',      '#E11D48', 2),
+(9,  'Mushalla', '3', 'Mushalla Pendidikan',       'Mushalla di lingkungan sekolah, madrasah, pondok pesantren, atau perguruan tinggi.', 'info',      '#0EA5E9', 3),
+(10, 'Mushalla', '4', 'Mushalla di Tempat Publik', 'Mushalla di area pelayanan publik seperti pasar, rumah sakit, pelabuhan, bandara, atau taman wisata.', 'secondary', '#64748B', 4),
+(11, 'Masjid',   '7', 'Masjid Sekitar Permukiman', 'Masjid yang berada di lingkungan atau sekitar permukiman warga.', 'emerald', '#00897B', 7);
 
 -- 8. Master Status Tanah
 INSERT INTO `status_tanah` (`id`, `nama`, `keterangan`) VALUES

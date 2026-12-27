@@ -29,7 +29,9 @@ $is_masjid = ($current_user->role_slug === 'admin_masjid');
     <?php if (feature_enabled('ri_export_pdf', $current_user->role_slug)): ?>
       <a href="<?= site_url('profil/cetak/' . (int)$record->id) ?>" target="_blank" class="btn btn-adm-ghost btn-sm"><i class="fa-solid fa-file-pdf"></i>PDF</a>
     <?php endif; ?>
-    <a href="<?= e(masjid_public_url($record)) ?>" target="_blank" class="btn btn-adm-ghost btn-sm"><i class="fa-solid fa-globe"></i>Publik</a>
+    <?php if (!$is_masjid): ?>
+      <a href="<?= e(masjid_public_url($record)) ?>" target="_blank" class="btn btn-adm-ghost btn-sm"><i class="fa-solid fa-globe"></i>Publik</a>
+    <?php endif; ?>
   </div>
 </div>
 
@@ -43,8 +45,8 @@ $is_masjid = ($current_user->role_slug === 'admin_masjid');
   </div>
 <?php endif; ?>
 
-<?php if (!empty($record->catatan_verifikasi)): ?>
-  <div class="alert <?= $record->status_verifikasi === 'ditolak' ? 'alert-danger' : ($record->status_verifikasi === 'disetujui' ? 'alert-success' : 'alert-warning') ?> border-0 rounded-3 small mb-3">
+<?php if (!empty($record->catatan_verifikasi) && $record->status_verifikasi !== 'menunggu'): ?>
+  <div class="alert <?= $record->status_verifikasi === 'ditolak' ? 'alert-danger' : 'alert-success' ?> border-0 rounded-3 small mb-3">
     <strong>Catatan Verifikasi PW DMI Prov Kalteng:</strong> <?= e($record->catatan_verifikasi) ?>
   </div>
 <?php endif; ?>

@@ -90,6 +90,7 @@ class Public_Controller extends Simas_Controller
         date_default_timezone_set('Asia/Jakarta');
 
         $this->load->model('Feature_model');
+        $this->load->model('Rumah_ibadah_model');
         $this->view_data['active_menu']                = '';
         $this->view_data['page_title']                 = 'PW DMI Prov Kalteng - Portal Data & Layanan Masjid Kalimantan Tengah';
         $this->view_data['csrf_name']                  = $this->security->get_csrf_token_name();
@@ -97,14 +98,17 @@ class Public_Controller extends Simas_Controller
         $this->view_data['is_logged_in']               = is_logged_in();
         $this->view_data['logged_name']                = $this->session->userdata('nama_lengkap');
         $this->view_data['public_pendaftaran_enabled'] = $this->Feature_model->is_enabled('public', 'public_pendaftaran_masjid');
+        $this->view_data['public_pd_dmi_list']         = $this->Rumah_ibadah_model->get_chart_per_kabupaten(NULL, TRUE);
     }
 
     protected function render($view, $data = array())
     {
         $merged = array_merge($this->view_data, $data);
-        $this->load->view('layouts/public_header', $merged);
-        $this->load->view($view, $merged);
-        $this->load->view('layouts/public_footer', $merged);
+        $html  = $this->load->view('layouts/public_header', $merged, TRUE);
+        $html .= $this->load->view($view, $merged, TRUE);
+        $html .= $this->load->view('layouts/public_footer', $merged, TRUE);
+        $html  = $this->Feature_model->apply_html_phrase_overrides($html, 'public');
+        $this->output->append_output($html);
     }
 }
 
@@ -304,8 +308,14 @@ class Admin_Controller extends Simas_Controller
     protected function render_admin($view, $data = array())
     {
         $merged = array_merge($this->view_data, $data);
-        $this->load->view('layouts/admin_header', $merged);
-        $this->load->view($view, $merged);
-        $this->load->view('layouts/admin_footer', $merged);
+        $merged['sidebar_items'] = $this->Feature_model->get_sidebar_items($this->current_user->role_slug);
+        $html  = $this->load->view('layouts/admin_header', $merged, TRUE);
+        $html .= $this->load->view($view, $merged, TRUE);
+        $html .= $this->load->view('layouts/admin_footer', $merged, TRUE);
+        // Jangan ubah teks di halaman editor Dewaman sendiri agar teks asli tetap terbaca utuh
+        if (!isset($merged['active_menu']) || $merged['active_menu'] !== 'fitur_akses') {
+            $html = $this->Feature_model->apply_html_phrase_overrides($html, 'admin');
+        }
+        $this->output->append_output($html);
     }
 }

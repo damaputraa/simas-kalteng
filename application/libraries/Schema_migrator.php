@@ -8,7 +8,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
  */
 class Schema_migrator
 {
-    const SCHEMA_VERSION = '2026_12_25_v1';
+    const SCHEMA_VERSION = '2026_12_27_v2';
 
     protected $CI;
 
@@ -162,6 +162,64 @@ class Schema_migrator
                 'feature_key' => 'public_pendaftaran_masjid',
                 'is_enabled'  => 0
             ));
+        }
+
+        // 9. Tabel sidebar_menu_config (Dewaman: atur susunan & ubah nama menu sidebar per role)
+        $db->query("
+            CREATE TABLE IF NOT EXISTS `sidebar_menu_config` (
+              `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+              `role_slug` VARCHAR(40) NOT NULL,
+              `menu_key` VARCHAR(60) NOT NULL,
+              `custom_label` VARCHAR(120) DEFAULT NULL,
+              `sort_order` SMALLINT UNSIGNED NOT NULL DEFAULT 100,
+              `updated_by` INT UNSIGNED DEFAULT NULL,
+              `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+              PRIMARY KEY (`id`),
+              UNIQUE KEY `uq_smc_role_menu` (`role_slug`, `menu_key`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ");
+
+        // 10. Tabel ui_text_overrides (Dewaman: ubah kalimat/teks di berbagai menu & tombol)
+        $db->query("
+            CREATE TABLE IF NOT EXISTS `ui_text_overrides` (
+              `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+              `override_type` ENUM('key','phrase') NOT NULL DEFAULT 'key',
+              `scope_area` ENUM('all','admin','public') NOT NULL DEFAULT 'all',
+              `text_key` VARCHAR(120) DEFAULT NULL,
+              `original_text` VARCHAR(255) DEFAULT NULL,
+              `custom_text` TEXT NOT NULL,
+              `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+              `updated_by` INT UNSIGNED DEFAULT NULL,
+              `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+              PRIMARY KEY (`id`),
+              UNIQUE KEY `uq_uto_key` (`text_key`),
+              KEY `idx_uto_type_active` (`override_type`, `is_active`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ");
+
+        // 11. Tambah kolom gambar pada kegiatan_masjid (upload poster/foto kegiatan)
+        if ($db->table_exists('kegiatan_masjid') && !$db->field_exists('gambar', 'kegiatan_masjid')) {
+            $db->query("ALTER TABLE `kegiatan_masjid` ADD COLUMN `gambar` VARCHAR(255) DEFAULT NULL AFTER `keterangan`");
+        }
+
+        // 12. Pastikan tipologi "Masjid Sekitar Permukiman" tersedia
+        if ($db->table_exists('tipologi')) {
+            $exists_tip = $db->where('jenis', 'Masjid')
+                ->where('LOWER(nama)', 'masjid sekitar permukiman')
+                ->get('tipologi')->row();
+            if (!$exists_tip) {
+                $max_ur = $db->select_max('urutan')->where('jenis', 'Masjid')->get('tipologi')->row();
+                $next_ur = ($max_ur && $max_ur->urutan) ? ((int)$max_ur->urutan + 1) : 7;
+                $db->insert('tipologi', array(
+                    'jenis'       => 'Masjid',
+                    'kode_dmi'    => str_pad((string)$next_ur, 2, '0', STR_PAD_LEFT),
+                    'nama'        => 'Masjid Sekitar Permukiman',
+                    'deskripsi'   => 'Masjid yang berada di lingkungan atau sekitar permukiman warga',
+                    'warna'       => '#00897B',
+                    'badge_color' => 'emerald',
+                    'urutan'      => $next_ur
+                ));
+            }
         }
 
         @file_put_contents($flag_file, date('Y-m-d H:i:s'));

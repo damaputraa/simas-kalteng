@@ -184,28 +184,37 @@ $pin_color  = !empty($item->tipologi_warna) ? $item->tipologi_warna : ($item->je
             <?php endif; ?>
           </div>
 
-          <!-- Tab 4: Jadwal Kegiatan & Khutbah -->
+          <!-- Tab 4: Jadwal Kegiatan -->
           <div class="tab-pane fade" id="tabKegiatan">
             <?php if (!empty($kegiatan)): ?>
-              <div class="d-grid gap-2 mb-3">
+              <div class="d-grid gap-3 mb-3">
                 <?php foreach ($kegiatan as $kg):
                   $st_kg = kegiatan_status_info($kg->tanggal, isset($kg->waktu) ? $kg->waktu : '');
                 ?>
                   <div class="p-3 rounded-3 border" style="background:#f8fbfa;">
-                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
-                      <div class="d-flex flex-wrap align-items-center gap-1">
-                        <span class="badge bg-success-subtle text-success border border-success-subtle"><?= e($kg->kategori) ?></span>
-                        <?= $st_kg['badge'] ?>
+                    <div class="row g-3 align-items-center">
+                      <?php if (!empty($kg->gambar)): ?>
+                        <div class="col-sm-4">
+                          <img src="<?= e(foto_url($kg->gambar)) ?>" alt="<?= e($kg->judul) ?>" class="img-fluid rounded-3 border w-100" style="height:125px;object-fit:cover;">
+                        </div>
+                      <?php endif; ?>
+                      <div class="<?= !empty($kg->gambar) ? 'col-sm-8' : 'col-12' ?>">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                          <div class="d-flex flex-wrap align-items-center gap-1">
+                            <span class="badge bg-success-subtle text-success border border-success-subtle"><?= e($kg->kategori) ?></span>
+                            <?= $st_kg['badge'] ?>
+                          </div>
+                          <small class="text-muted"><i class="fa-regular fa-calendar me-1"></i><?= e(format_tanggal_indo($kg->tanggal)) ?><?= $kg->waktu ? ' &bull; ' . e($kg->waktu) : '' ?></small>
+                        </div>
+                        <div class="fw-bold small text-dark"><?= e($kg->judul) ?></div>
+                        <?php if (!empty($kg->penceramah)): ?>
+                          <div class="small text-muted mt-1"><i class="fa-solid fa-user-tie me-1 text-success"></i>Pengisi / Pemateri: <?= e($kg->penceramah) ?></div>
+                        <?php endif; ?>
+                        <?php if (!empty($kg->keterangan)): ?>
+                          <div class="small text-secondary mt-1"><?= e($kg->keterangan) ?></div>
+                        <?php endif; ?>
                       </div>
-                      <small class="text-muted"><i class="fa-regular fa-calendar me-1"></i><?= e(format_tanggal_indo($kg->tanggal)) ?><?= $kg->waktu ? ' &bull; ' . e($kg->waktu) : '' ?></small>
                     </div>
-                    <div class="fw-bold small text-dark"><?= e($kg->judul) ?></div>
-                    <?php if (!empty($kg->penceramah)): ?>
-                      <div class="small text-muted mt-1"><i class="fa-solid fa-user-tie me-1 text-success"></i>Pengisi / Khatib: <?= e($kg->penceramah) ?></div>
-                    <?php endif; ?>
-                    <?php if (!empty($kg->keterangan)): ?>
-                      <div class="small text-secondary mt-1"><?= e($kg->keterangan) ?></div>
-                    <?php endif; ?>
                   </div>
                 <?php endforeach; ?>
               </div>

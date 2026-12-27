@@ -87,10 +87,9 @@ class Undangan_akun extends Admin_Controller
             $instruksi = "Assalamu'alaikum Warahmatullahi Wabarakatuh.\n\n"
                 . "Berikut tautan resmi pembuatan akun Pengurus (Admin Masjid) untuk " . $msj->nama . " (" . $msj->kode_registrasi . ").\n"
                 . "Langkah aktivasi:\n"
-                . "1. Buka tautan pendaftaran akun di bawah ini.\n"
-                . "2. Pastikan nama Masjid/Mushalla yang tampil sudah sesuai.\n"
-                . "3. Isi Nama Lengkap, Username, Email, Nomor HP, dan buat Password yang kuat (min. 8 karakter dengan huruf besar, huruf kecil, dan angka).\n"
-                . "4. Setelah selesai, masuk ke Panel Admin Masjid untuk melengkapi data pengurus/marbot, buku kas, jadwal kegiatan, dan pengajuan berkas.";
+                . "1. Pastikan nama Masjid/Mushalla yang tampil sudah sesuai.\n"
+                . "2. Isi Nama Lengkap, Username, Email, Nomor HP, dan buat Password yang kuat (min. 8 karakter dengan huruf besar, huruf kecil, dan angka).\n"
+                . "3. Setelah selesai, masuk ke Panel Admin Masjid untuk melengkapi data bangunan masjid/mushalla, pengurus/marbot, buku kas, jadwal kegiatan, dan data lainnya.";
         }
 
         $token = bin2hex(random_bytes(20));

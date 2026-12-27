@@ -13,7 +13,7 @@ $tab_url = function($t) use ($filters) {
 
 <div class="adm-page-head">
   <div>
-    <h1 class="adm-page-title"><?= $is_kab ? ('Laporan &amp; Monitoring Wilayah ' . e($current_user->kabupaten_nama)) : 'Laporan &amp; Monitoring Terperinci Provinsi' ?></h1>
+    <h1 class="adm-page-title"><?= $is_kab ? ('Laporan &amp; Monitoring Wilayah ' . e($current_user->kabupaten_nama)) : e(ui_text('lap_title_prov', 'Laporan & Monitoring Terperinci Provinsi')) ?></h1>
     <p class="adm-page-sub">
       <?= $is_kab
         ? 'Pantau rincian data Masjid/Mushalla, kegiatan, pengajuan dana, dan perubahan identitas khusus masjid di wilayah <strong>' . e($current_user->kabupaten_nama) . '</strong> serta ekspor Excel/PDF.'
@@ -30,10 +30,11 @@ $tab_url = function($t) use ($filters) {
   </div>
 </div>
 
-<!-- 4 Ringkasan Monitoring -->
+<!-- 4 Ringkasan Monitoring (Soft Pastel Smooth Cards seperti Kas Keuangan) -->
 <div class="row g-3 mb-4">
   <div class="col-sm-6 col-xl-3">
-    <a href="<?= e($tab_url('masjid')) ?>" class="adm-stat-card adm-stat-full full-indigo">
+    <a href="<?= e($tab_url('masjid')) ?>" class="adm-stat-card adm-stat-soft soft-indigo text-decoration-none <?= ($active_tab === 'masjid') ? 'is-active-filter' : '' ?>">
+      <svg class="adm-stat-vector" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 12c-8 10-20 18-20 32v6H20v38h60V50H70v-6c0-14-12-22-20-32zm-12 52h8v24h-8V64zm16 0h8v24h-8V64zM10 38c0-6 4-10 4-10s4 4 4 10v50h-8V38zm72 0c0-6 4-10 4-10s4 4 4 10v50h-8V38z"/></svg>
       <div class="adm-stat-top">
         <span class="adm-stat-label">Masjid &amp; Mushalla</span>
         <span class="adm-stat-icon"><i class="fa-solid fa-mosque"></i></span>
@@ -43,17 +44,19 @@ $tab_url = function($t) use ($filters) {
     </a>
   </div>
   <div class="col-sm-6 col-xl-3">
-    <a href="<?= e($tab_url('kegiatan')) ?>" class="adm-stat-card adm-stat-full full-emerald">
+    <a href="<?= e($tab_url('kegiatan')) ?>" class="adm-stat-card adm-stat-soft soft-emerald text-decoration-none <?= ($active_tab === 'kegiatan') ? 'is-active-filter' : '' ?>">
+      <svg class="adm-stat-vector" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><rect x="16" y="22" width="68" height="62" rx="10" opacity="0.55"/><rect x="16" y="22" width="68" height="18" rx="6"/><circle cx="34" cy="58" r="6"/><circle cx="54" cy="58" r="6"/><circle cx="72" cy="58" r="6"/></svg>
       <div class="adm-stat-top">
         <span class="adm-stat-label">Rincian Kegiatan</span>
         <span class="adm-stat-icon"><i class="fa-solid fa-calendar-days"></i></span>
       </div>
       <div class="adm-stat-value"><?= format_angka($totals['kegiatan']) ?></div>
-      <div class="adm-stat-foot">Agenda khutbah, kajian &amp; sosial</div>
+      <div class="adm-stat-foot">Agenda kajian, pembinaan &amp; sosial</div>
     </a>
   </div>
   <div class="col-sm-6 col-xl-3">
-    <a href="<?= e($tab_url('pengajuan')) ?>" class="adm-stat-card adm-stat-full full-ocean">
+    <a href="<?= e($tab_url('pengajuan')) ?>" class="adm-stat-card adm-stat-soft soft-ocean text-decoration-none <?= ($active_tab === 'pengajuan') ? 'is-active-filter' : '' ?>">
+      <svg class="adm-stat-vector" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><rect x="12" y="28" width="76" height="54" rx="10" opacity="0.55"/><rect x="18" y="18" width="58" height="14" rx="6" opacity="0.35"/><rect x="60" y="46" width="28" height="18" rx="6"/></svg>
       <div class="adm-stat-top">
         <span class="adm-stat-label">Pengajuan Dana &amp; Berkas</span>
         <span class="adm-stat-icon"><i class="fa-solid fa-hand-holding-dollar"></i></span>
@@ -63,7 +66,8 @@ $tab_url = function($t) use ($filters) {
     </a>
   </div>
   <div class="col-sm-6 col-xl-3">
-    <a href="<?= e($tab_url('perubahan')) ?>" class="adm-stat-card adm-stat-full full-amber">
+    <a href="<?= e($tab_url('perubahan')) ?>" class="adm-stat-card adm-stat-soft soft-amber text-decoration-none <?= ($active_tab === 'perubahan') ? 'is-active-filter' : '' ?>">
+      <svg class="adm-stat-vector" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" aria-hidden="true"><circle cx="50" cy="50" r="34" opacity="0.65"/><polyline points="50 30 50 52 66 60"/></svg>
       <div class="adm-stat-top">
         <span class="adm-stat-label">Perubahan Identitas</span>
         <span class="adm-stat-icon"><i class="fa-solid fa-clock-rotate-left"></i></span>
@@ -74,10 +78,10 @@ $tab_url = function($t) use ($filters) {
   </div>
 </div>
 
-<!-- Filter Bar -->
+<!-- Filter Bar (Proporsional Penuh 12 Kolom di Setiap Baris) -->
 <div class="card mb-4">
   <div class="card-body py-3">
-    <form method="get" action="<?= site_url('admin/laporan') ?>" class="row g-2 align-items-end adm-filter-bar">
+    <form method="get" action="<?= site_url('admin/laporan') ?>" class="row g-2 g-md-3 align-items-end adm-filter-bar">
       <input type="hidden" name="tab" value="<?= e($active_tab) ?>">
       <?php if (!$is_kab): ?>
         <div class="col-sm-6 col-md-3">
@@ -98,7 +102,7 @@ $tab_url = function($t) use ($filters) {
         </select>
       </div>
 
-      <div class="col-sm-6 col-md-3">
+      <div class="col-sm-6 col-md-<?= $is_kab ? '5' : '3' ?>">
         <label class="form-label mb-1">Masjid / Mushalla (Ketik Manual)</label>
         <select name="rumah_ibadah_id" class="form-select form-select-sm adm-select-search" data-search-placeholder="Ketik nama masjid/mushalla...">
           <option value="">-- Semua Masjid/Mushalla --</option>
@@ -127,17 +131,17 @@ $tab_url = function($t) use ($filters) {
         </select>
       </div>
 
-      <div class="col-6 col-md-3">
+      <div class="col-6 col-md-4">
         <label class="form-label mb-1">Dari Tanggal</label>
         <input type="date" name="dari" class="form-control form-control-sm" value="<?= e($filters['dari']) ?>">
       </div>
-      <div class="col-6 col-md-3">
+      <div class="col-6 col-md-4">
         <label class="form-label mb-1">Sampai Tanggal</label>
         <input type="date" name="sampai" class="form-control form-control-sm" value="<?= e($filters['sampai']) ?>">
       </div>
-      <div class="col-md-3 d-flex gap-2">
+      <div class="col-12 col-md-4 d-flex gap-2">
         <button type="submit" class="btn btn-adm-primary btn-sm flex-fill"><i class="fa-solid fa-filter"></i>Tampilkan</button>
-        <a href="<?= site_url('admin/laporan?tab=' . urlencode($active_tab)) ?>" class="btn btn-adm-ghost btn-sm">Reset</a>
+        <a href="<?= site_url('admin/laporan?tab=' . urlencode($active_tab)) ?>" class="btn btn-adm-ghost btn-sm px-3">Reset</a>
       </div>
     </form>
   </div>

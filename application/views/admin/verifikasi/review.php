@@ -125,7 +125,7 @@
             <input type="hidden" name="decision" id="verifDecisionInput" value="setujui">
             <div class="mb-3">
               <label for="catatanVerif" class="form-label small">Catatan Verifikasi / Alasan Penolakan</label>
-              <textarea name="catatan" id="catatanVerif" rows="4" class="form-control" placeholder="Tuliskan rincian hasil verifikasi atau alasan penolakan (wajib jika menolak)..."><?= e($record->catatan_verifikasi) ?></textarea>
+              <textarea name="catatan" id="catatanVerif" rows="4" class="form-control" placeholder="Tuliskan catatan verifikasi atau alasan penolakan (akan otomatis dikirim ke Pengumuman PD DMI Kab/Kota pendaftar)..."></textarea>
               <div id="catatanErr" class="invalid-feedback">Catatan alasan penolakan wajib diisi terlebih dahulu.</div>
             </div>
             <div class="d-grid gap-2">

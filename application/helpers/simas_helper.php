@@ -316,6 +316,17 @@ if (!function_exists('feature_enabled')) {
     }
 }
 
+if (!function_exists('ui_text')) {
+    function ui_text($key, $default = '')
+    {
+        $CI =& get_instance();
+        if (!isset($CI->Feature_model)) {
+            $CI->load->model('Feature_model');
+        }
+        return $CI->Feature_model->get_ui_text($key, $default);
+    }
+}
+
 if (!function_exists('badge_prioritas')) {
     function badge_prioritas($prioritas)
     {

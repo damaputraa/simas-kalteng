@@ -1,3 +1,4 @@
+<?php $is_masjid = ($current_user->role_slug === 'admin_masjid'); ?>
 <div class="adm-page-head">
   <div>
     <h1 class="adm-page-title"><?= $item ? 'Edit Artikel Kemasjidan' : 'Tulis Artikel Baru' ?></h1>
@@ -37,16 +38,27 @@
         </datalist>
       </div>
 
-      <div class="col-md-6">
-        <label class="form-label">Terkait Masjid / Mushalla (Opsional — Ketik Manual)</label>
-        <select name="rumah_ibadah_id" class="form-select adm-select-search" data-search-placeholder="Kosongkan untuk artikel umum DMI, atau ketik nama masjid...">
-          <option value="">-- Artikel Umum PW / PD DMI --</option>
-          <?php $sel_msj_id = (int)($item && isset($item->rumah_ibadah_id) ? $item->rumah_ibadah_id : set_value('rumah_ibadah_id')); ?>
-          <?php foreach ($masjids as $m): ?>
-            <option value="<?= (int)$m->id ?>" <?= ($sel_msj_id === (int)$m->id) ? 'selected' : '' ?>>[<?= e($m->jenis) ?>] <?= e($m->nama) ?> (<?= e($m->kabupaten_nama) ?>)</option>
-          <?php endforeach; ?>
-        </select>
-      </div>
+      <?php if ($is_masjid): ?>
+        <div class="col-md-6">
+          <label class="form-label">Asal Artikel (Otomatis Terkunci)</label>
+          <div class="form-control bg-light d-flex align-items-center gap-2 text-dark fw-semibold">
+            <i class="fa-solid fa-mosque text-success"></i>
+            <span><?= e(!empty($my_masjid) ? ($my_masjid->nama . ' (' . $my_masjid->kabupaten_nama . ')') : 'Masjid / Mushalla Anda') ?></span>
+          </div>
+          <div class="form-text">Artikel otomatis dibuat atas nama Masjid/Mushalla akun Anda.</div>
+        </div>
+      <?php else: ?>
+        <div class="col-md-6">
+          <label class="form-label">Terkait Masjid / Mushalla (Opsional — Ketik Manual)</label>
+          <select name="rumah_ibadah_id" class="form-select adm-select-search" data-search-placeholder="Kosongkan untuk artikel umum DMI, atau ketik nama masjid...">
+            <option value="">-- Artikel Umum PW / PD DMI --</option>
+            <?php $sel_msj_id = (int)($item && isset($item->rumah_ibadah_id) ? $item->rumah_ibadah_id : set_value('rumah_ibadah_id')); ?>
+            <?php foreach ($masjids as $m): ?>
+              <option value="<?= (int)$m->id ?>" <?= ($sel_msj_id === (int)$m->id) ? 'selected' : '' ?>>[<?= e($m->jenis) ?>] <?= e($m->nama) ?> (<?= e($m->kabupaten_nama) ?>)</option>
+            <?php endforeach; ?>
+          </select>
+        </div>
+      <?php endif; ?>
       <div class="col-md-6">
         <label class="form-label">Nama Penulis</label>
         <input type="text" name="penulis" class="form-control" value="<?= e($item ? $item->penulis : $current_user->nama_lengkap) ?>">
@@ -71,10 +83,12 @@
       </div>
 
       <div class="col-12 d-flex flex-wrap gap-4 pt-1">
-        <div class="form-check form-switch">
-          <input class="form-check-input" type="checkbox" name="is_featured" value="1" id="artFeat" <?= ($item && (int)$item->is_featured === 1) ? 'checked' : '' ?>>
-          <label class="form-check-label small" for="artFeat">Tandai sebagai Artikel Pilihan / Utama</label>
-        </div>
+        <?php if (!$is_masjid): ?>
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" name="is_featured" value="1" id="artFeat" <?= ($item && (int)$item->is_featured === 1) ? 'checked' : '' ?>>
+            <label class="form-check-label small" for="artFeat">Tandai sebagai Artikel Pilihan / Utama</label>
+          </div>
+        <?php endif; ?>
         <div class="form-check form-switch">
           <input class="form-check-input" type="checkbox" name="is_published" value="1" id="artPub" <?= (!$item || (int)$item->is_published === 1) ? 'checked' : '' ?>>
           <label class="form-check-label small" for="artPub">Publikasikan di Portal Publik</label>

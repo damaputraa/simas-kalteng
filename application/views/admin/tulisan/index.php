@@ -1,11 +1,18 @@
+<?php $is_masjid = ($current_user->role_slug === 'admin_masjid'); ?>
 <div class="adm-page-head">
   <div>
-    <h1 class="adm-page-title">Artikel Kemasjidan &amp; Opini</h1>
-    <p class="adm-page-sub">Kelola artikel wawasan kemasjidan, panduan takmir, dan tulisan dakwah dengan filter per Masjid/Mushalla untuk Admin Prov. &amp; Admin Kab/Kota.</p>
+    <h1 class="adm-page-title"><?= $is_masjid ? 'Artikel Masjid Saya' : e(ui_text('art_title', 'Artikel Kemasjidan & Opini')) ?></h1>
+    <p class="adm-page-sub">
+      <?php if ($is_masjid): ?>
+        Tulis dan kelola artikel wawasan kemasjidan atas nama <strong><?= e(!empty($my_masjid) ? $my_masjid->nama : 'Masjid/Mushalla Anda') ?></strong>.
+      <?php else: ?>
+        Kelola artikel wawasan kemasjidan, panduan takmir, dan tulisan dakwah dengan filter per Masjid/Mushalla untuk Admin Prov. &amp; Admin Kab/Kota.
+      <?php endif; ?>
+    </p>
   </div>
   <div class="adm-page-actions">
     <a href="<?= site_url('artikel') ?>" target="_blank" class="btn btn-adm-ghost btn-sm"><i class="fa-solid fa-globe"></i>Lihat Halaman Artikel</a>
-    <a href="<?= site_url('admin/tulisan/tambah') ?>" class="btn btn-adm-primary btn-sm"><i class="fa-solid fa-plus"></i>Tulis Artikel</a>
+    <a href="<?= site_url('admin/tulisan/tambah') ?>" class="btn btn-adm-primary btn-sm"><i class="fa-solid fa-plus"></i><?= e(ui_text('art_btn_tulis', 'Tulis Artikel')) ?></a>
   </div>
 </div>
 
@@ -13,28 +20,30 @@
 <div class="adm-card mb-4">
   <div class="adm-card-body py-3">
     <form method="get" action="<?= site_url('admin/tulisan') ?>" class="row g-2 g-md-3 align-items-end adm-filter-bar">
-      <div class="col-sm-6 col-lg-2">
-        <label class="form-label mb-1">Jenis Unit</label>
-        <select name="jenis" class="form-select form-select-sm">
-          <option value="">Semua</option>
-          <option value="Masjid" <?= ($filters['jenis'] === 'Masjid') ? 'selected' : '' ?>>Masjid</option>
-          <option value="Mushalla" <?= ($filters['jenis'] === 'Mushalla') ? 'selected' : '' ?>>Mushalla</option>
-          <option value="umum" <?= ($filters['jenis'] === 'umum') ? 'selected' : '' ?>>Artikel Umum DMI</option>
-        </select>
-      </div>
-      <div class="col-sm-6 col-lg-5">
-        <label class="form-label mb-1">Filter Masjid / Mushalla (Ketik Manual)</label>
-        <select name="rumah_ibadah_id" class="form-select form-select-sm adm-select-search" data-search-placeholder="Ketik nama Masjid / Mushalla...">
-          <option value="">-- Semua Masjid &amp; Mushalla --</option>
-          <option value="umum" <?= ($filters['rumah_ibadah_id'] === 'umum') ? 'selected' : '' ?>>Artikel Umum (Tidak Terikat Masjid)</option>
-          <?php foreach ($masjids as $m): ?>
-            <option value="<?= (int)$m->id ?>" <?= ((string)$filters['rumah_ibadah_id'] === (string)$m->id) ? 'selected' : '' ?>>
-              [<?= e($m->jenis) ?>] <?= e($m->nama) ?> (<?= e($m->kabupaten_nama) ?>)
-            </option>
-          <?php endforeach; ?>
-        </select>
-      </div>
-      <div class="col-sm-6 col-lg-2">
+      <?php if (!$is_masjid): ?>
+        <div class="col-sm-6 col-lg-2">
+          <label class="form-label mb-1">Jenis Unit</label>
+          <select name="jenis" class="form-select form-select-sm">
+            <option value="">Semua</option>
+            <option value="Masjid" <?= ($filters['jenis'] === 'Masjid') ? 'selected' : '' ?>>Masjid</option>
+            <option value="Mushalla" <?= ($filters['jenis'] === 'Mushalla') ? 'selected' : '' ?>>Mushalla</option>
+            <option value="umum" <?= ($filters['jenis'] === 'umum') ? 'selected' : '' ?>>Artikel Umum DMI</option>
+          </select>
+        </div>
+        <div class="col-sm-6 col-lg-5">
+          <label class="form-label mb-1">Filter Masjid / Mushalla (Ketik Manual)</label>
+          <select name="rumah_ibadah_id" class="form-select form-select-sm adm-select-search" data-search-placeholder="Ketik nama Masjid / Mushalla...">
+            <option value="">-- Semua Masjid &amp; Mushalla --</option>
+            <option value="umum" <?= ($filters['rumah_ibadah_id'] === 'umum') ? 'selected' : '' ?>>Artikel Umum (Tidak Terikat Masjid)</option>
+            <?php foreach ($masjids as $m): ?>
+              <option value="<?= (int)$m->id ?>" <?= ((string)$filters['rumah_ibadah_id'] === (string)$m->id) ? 'selected' : '' ?>>
+                [<?= e($m->jenis) ?>] <?= e($m->nama) ?> (<?= e($m->kabupaten_nama) ?>)
+              </option>
+            <?php endforeach; ?>
+          </select>
+        </div>
+      <?php endif; ?>
+      <div class="col-sm-6 col-lg-<?= $is_masjid ? '8' : '2' ?>">
         <label class="form-label mb-1">Status</label>
         <select name="status" class="form-select form-select-sm">
           <option value="">Semua Status</option>
@@ -42,7 +51,7 @@
           <option value="draft" <?= ($filters['status'] === 'draft') ? 'selected' : '' ?>>Draft</option>
         </select>
       </div>
-      <div class="col-sm-6 col-lg-3 d-flex gap-2">
+      <div class="col-sm-6 col-lg-<?= $is_masjid ? '4' : '3' ?> d-flex gap-2">
         <button type="submit" class="btn btn-adm-primary btn-sm flex-fill"><i class="fa-solid fa-filter"></i>Filter</button>
         <a href="<?= site_url('admin/tulisan') ?>" class="btn btn-adm-ghost btn-sm">Reset</a>
       </div>

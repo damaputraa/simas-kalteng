@@ -108,6 +108,64 @@ class Pengajuan extends Admin_Controller
         ));
     }
 
+    /**
+     * Unduh Template Standar Pengajuan Berkas (.doc / Word-kompatibel)
+     * agar tombol "Unduh Template Pengajuan" pada form selalu siap dipakai.
+     */
+    public function download_template_default()
+    {
+        $this->require_roles(array('super_admin', 'admin_kabkota', 'admin_masjid'));
+        $filename = 'Template-Pengajuan-Berkas-PW-DMI-Kalteng.doc';
+        $html = '<!doctype html><html><head><meta charset="utf-8"><style>'
+            . 'body{font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.5;color:#111;}'
+            . 'h2,h3{margin:0 0 6px 0;text-align:center;}'
+            . 'hr{border:0;border-top:2px solid #005f54;margin:10px 0 16px 0;}'
+            . 'table{width:100%;border-collapse:collapse;margin:10px 0;}'
+            . 'td,th{border:1px solid #cbd5e1;padding:6px 8px;vertical-align:top;}'
+            . '.noborder td{border:none;padding:3px 4px;}'
+            . '</style></head><body>'
+            . '<h2>TEMPLATE SURAT &amp; PROPOSAL PENGAJUAN BERKAS</h2>'
+            . '<h3>PW DMI PROVINSI KALIMANTAN TENGAH</h3>'
+            . '<p style="text-align:center;font-size:9.5pt;color:#444;margin:0;">Sekretariat: Jl. G. Obos (Kompleks Gedung MUI Prov. Kalteng), Palangka Raya 73111 &bull; Telp: 0536 123456</p>'
+            . '<hr>'
+            . '<table class="noborder">'
+            . '<tr><td style="width:26%;">Nomor Surat</td><td>: ..... / DKM-..... / ..... / ' . date('Y') . '</td></tr>'
+            . '<tr><td>Lampiran</td><td>: 1 (Satu) Berkas</td></tr>'
+            . '<tr><td>Perihal</td><td>: <strong>Permohonan / Pengajuan ..............................</strong></td></tr>'
+            . '</table>'
+            . '<p>Kepada Yth.<br><strong>Ketua PD DMI Kabupaten/Kota ..............................</strong><br>Cq. <strong>Ketua PW DMI Provinsi Kalimantan Tengah</strong><br>di Tempat</p>'
+            . '<p><em>Assalamu\'alaikum Warahmatullahi Wabarakatuh.</em></p>'
+            . '<p>Dengan hormat, kami Pengurus Takmir Masjid/Mushalla di bawah ini mengajukan permohonan beserta kelengkapan berkas pendukung sebagai berikut:</p>'
+            . '<table>'
+            . '<tr><th style="width:35%;text-align:left;background:#f0faf9;">Nama Masjid / Mushalla</th><td>....................................................................</td></tr>'
+            . '<tr><th style="text-align:left;background:#f0faf9;">Kode Registrasi DMI</th><td>DMI-62.xx-xxxx</td></tr>'
+            . '<tr><th style="text-align:left;background:#f0faf9;">Alamat Lengkap &amp; Wilayah</th><td>Jl. ...................., Kel./Desa ...................., Kec. ...................., Kab./Kota ....................</td></tr>'
+            . '<tr><th style="text-align:left;background:#f0faf9;">Kategori Pengajuan</th><td>[Bantuan Dana / Rehabilitasi / Akustik / Operasional / Lainnya]</td></tr>'
+            . '<tr><th style="text-align:left;background:#f0faf9;">Estimasi Nominal (Jika Dana)</th><td>Rp ....................................</td></tr>'
+            . '<tr><th style="text-align:left;background:#f0faf9;">Nama Ketua Takmir &amp; No. HP</th><td>.................................... / 08....................</td></tr>'
+            . '</table>'
+            . '<p><strong>I. Latar Belakang &amp; Tujuan Pengajuan</strong><br>(Uraikan latar belakang, kondisi terkini masjid/mushalla, serta manfaat kegiatan/bantuan bagi jamaah.)</p>'
+            . '<p><strong>II. Rincian Kebutuhan / RAB Ringkas</strong></p>'
+            . '<table><thead><tr style="background:#f0faf9;"><th style="width:8%;">No</th><th>Uraian Kebutuhan / Item</th><th style="width:18%;">Volume</th><th style="width:24%;">Estimasi Biaya (Rp)</th></tr></thead>'
+            . '<tbody><tr><td>1</td><td>..............................................</td><td>...</td><td>Rp ...</td></tr>'
+            . '<tr><td>2</td><td>..............................................</td><td>...</td><td>Rp ...</td></tr>'
+            . '<tr><th colspan="3" style="text-align:right;">Total Estimasi</th><th>Rp ...</th></tr></tbody></table>'
+            . '<p><strong>III. Daftar Lampiran Berkas Pendukung:</strong></p>'
+            . '<ol><li>Fotokopi / Scan SK Kepengurusan Takmir yang masih berlaku.</li><li>Foto kondisi terkini Masjid / Mushalla (tampak depan &amp; bagian yang diajukan).</li><li>Dokumen pendukung lainnya (RAB lengkap / surat rekomendasi PD DMI).</li></ol>'
+            . '<p>Demikian pengajuan ini kami sampaikan. Atas perhatian dan dukungan PW DMI Prov Kalteng serta PD DMI Kabupaten/Kota, kami ucapkan terima kasih.<br><em>Wassalamu\'alaikum Warahmatullahi Wabarakatuh.</em></p>'
+            . '<table class="noborder" style="margin-top:24px;"><tr>'
+            . '<td style="width:50%;text-align:center;">Mengetahui,<br><strong>Ketua Takmir Masjid / Mushalla</strong><br><br><br><br>( ........................................ )</td>'
+            . '<td style="width:50%;text-align:center;">Palangka Raya, ........ ' . date('Y') . '<br><strong>Sekretaris / Pemohon</strong><br><br><br><br>( ........................................ )</td>'
+            . '</tr></table></body></html>';
+
+        if (ob_get_length()) { @ob_end_clean(); }
+        header('Content-Type: application/msword; charset=utf-8');
+        header('Content-Disposition: attachment; filename="' . $filename . '"');
+        header('X-Content-Type-Options: nosniff');
+        echo $html;
+        exit;
+    }
+
     public function template_simpan()
     {
         $this->require_roles('super_admin');
