@@ -65,11 +65,32 @@ $ov = function($k, $d = '') use ($old) { return isset($old[$k]) ? $old[$k] : $d;
             </div>
           </div>
           <ul class="list-unstyled d-grid gap-3 text-secondary">
-            <li><i class="fa-solid fa-location-dot me-2 text-success"></i><strong>Alamat Sekretariat:</strong><br>Jl. G. Obos (Kompleks Gedung MUI Prov. Kalteng)<br>Palangka Raya, Kalimantan Tengah 73111</li>
-            <li><i class="fa-solid fa-phone me-2 text-success"></i><strong>Telepon:</strong> 0536 123456</li>
+            <li><i class="fa-solid fa-location-dot me-2 text-success"></i><strong>Alamat Sekretariat:</strong><br>Jl. G. Obos Induk No 1A Komplek Perum Pemda, Kel. Menteng<br>Kota Palangka Raya, Kalimantan Tengah</li>
+            <li><i class="fa-solid fa-phone me-2 text-success"></i><strong>Telepon / HP:</strong> 0812 5096 181 / 0813 4977 5319</li>
             <li><i class="fa-solid fa-envelope me-2 text-success"></i><strong>Email:</strong> kalteng@dmikalteng.com</li>
             <li><i class="fa-solid fa-clock me-2 text-success"></i><strong>Jam Layanan:</strong> Senin &ndash; Jumat, 08.00 &ndash; 16.00 WIB</li>
           </ul>
+          <?php if (!empty($public_prov_sosmed)): ?>
+            <div class="pt-3 mt-3 border-top">
+              <div class="fw-bold text-success mb-2"><i class="fa-solid fa-share-nodes text-warning me-2"></i>Media Sosial Resmi PW DMI Prov Kalteng</div>
+              <div class="d-grid gap-2">
+                <?php foreach ($public_prov_sosmed as $psm):
+                  $pm = Sosmed_model::platform_meta($psm->platform);
+                ?>
+                  <a href="<?= e($psm->url) ?>" target="_blank" rel="noopener" class="p-2 px-3 rounded-3 border bg-white text-decoration-none d-flex align-items-center justify-content-between gap-2">
+                    <span class="d-flex align-items-center gap-2 min-w-0">
+                      <i class="<?= e($pm['icon']) ?> fa-fw" style="color:<?= e($pm['color']) ?>; font-size:1.05rem;"></i>
+                      <span class="min-w-0">
+                        <span class="d-block fw-bold text-dark small text-truncate"><?= e($psm->nama_akun) ?></span>
+                        <span class="d-block text-muted" style="font-size:0.72rem;"><?= e($psm->platform) ?></span>
+                      </span>
+                    </span>
+                    <i class="fa-solid fa-arrow-up-right-from-square small text-muted"></i>
+                  </a>
+                <?php endforeach; ?>
+              </div>
+            </div>
+          <?php endif; ?>
         </div>
       </div>
     </div>

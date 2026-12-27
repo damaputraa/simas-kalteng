@@ -81,6 +81,47 @@ $qs = http_build_query(array_filter($filters));
   </div>
 </div>
 
+<!-- 1B. Kartu Struktur PW DMI Provinsi Kalimantan Tengah -->
+<?php if (!empty($prov_row)): ?>
+<div class="adm-card mb-4" style="border-left:5px solid #005f54 !important; background:linear-gradient(135deg, #f4fbf8 0%, #ffffff 70%);">
+  <div class="adm-card-body py-3 px-3 px-md-4">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+      <div class="min-w-0">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+          <span class="badge badge-simas-gold"><i class="fa-solid fa-crown me-1"></i>Tingkat Provinsi</span>
+          <?= Pd_dmi_model::badge_sk_status($prov_row->sk_status) ?>
+          <?php if (!empty($prov_row->periode_text)): ?><span class="badge-simas-id">Periode <?= e($prov_row->periode_text) ?></span><?php endif; ?>
+          <span class="badge bg-white text-dark border"><i class="fa-solid fa-people-group text-success me-1"></i><?= (int)$prov_row->total_pengurus ?> Pengurus</span>
+          <span class="badge bg-white text-dark border"><i class="fa-solid fa-user-shield text-primary me-1"></i>Akun Prov: <?= (int)$prov_row->total_admin_pd ?>/2</span>
+        </div>
+        <h2 class="h5 fw-bold text-dark mb-1">PW DMI Provinsi Kalimantan Tengah</h2>
+        <div class="small text-secondary d-flex flex-wrap gap-3">
+          <span><strong>Ketua:</strong> <?= e($prov_row->nama_ketua ?: '-') ?></span>
+          <?php if (!empty($prov_row->nama_ketua_harian)): ?>
+            <span><strong>Ketua Harian:</strong> <?= e($prov_row->nama_ketua_harian) ?></span>
+          <?php endif; ?>
+          <span><strong>Sekretaris:</strong> <?= e($prov_row->nama_sekretaris ?: '-') ?></span>
+          <?php if (!empty($prov_row->nomor_sk)): ?>
+            <span><strong>No. SK:</strong> <code><?= e($prov_row->nomor_sk) ?></code></span>
+          <?php endif; ?>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap gap-2 flex-shrink-0">
+        <a href="<?= site_url('struktur-organisasi/provinsi') ?>" target="_blank" class="btn btn-adm-ghost btn-sm">
+          <i class="fa-solid fa-globe text-primary"></i>Publik Provinsi
+        </a>
+        <a href="<?= site_url('admin/pd-dmi/provinsi/form') ?>" class="btn btn-outline-success btn-sm">
+          <i class="fa-solid fa-pen"></i>Edit Profil &amp; SK
+        </a>
+        <a href="<?= site_url('admin/pd-dmi/provinsi') ?>" class="btn btn-adm-primary btn-sm px-3">
+          <i class="fa-solid fa-sitemap"></i>Kelola Struktur Provinsi
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+<?php endif; ?>
+
 <!-- 2. Filter & Aksi Utama -->
 <div class="adm-card mb-4">
   <div class="adm-card-body py-3">

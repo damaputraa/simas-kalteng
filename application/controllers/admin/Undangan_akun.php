@@ -41,11 +41,13 @@ class Undangan_akun extends Admin_Controller
             }
         }
 
-        // Daftar Masjid yang sudah memiliki 1 akun Admin Masjid
+        // Hitung jumlah akun Admin Masjid yang sudah ada per Masjid (batas maksimal 2 akun per Masjid/Mushalla)
         $taken_map = array();
         $rows_taken = $this->db->select('rumah_ibadah_id, username')->from('users')->where('role_id', 3)->where('rumah_ibadah_id IS NOT NULL', NULL, FALSE)->get()->result();
         foreach ($rows_taken as $tr) {
-            $taken_map[(int)$tr->rumah_ibadah_id] = $tr->username;
+            $mid_k = (int)$tr->rumah_ibadah_id;
+            if (!isset($taken_map[$mid_k])) $taken_map[$mid_k] = array();
+            $taken_map[$mid_k][] = $tr->username;
         }
 
         // Hanya Masjid/Mushalla yang SUDAH TERVERIFIKASI Admin Prov. yang boleh dibuatkan link akun pengurus
@@ -103,10 +105,10 @@ class Undangan_akun extends Admin_Controller
             return;
         }
 
-        // Batas ketat: 1 Masjid/Mushalla hanya boleh memiliki 1 akun Admin Pengurus Masjid
-        $existing_adm = $this->db->where('rumah_ibadah_id', (int)$msj->id)->where('role_id', 3)->get('users')->row();
-        if ($existing_adm) {
-            $this->session->set_flashdata('error', 'Masjid/Mushalla "' . $msj->nama . '" sudah memiliki 1 akun Admin Masjid (' . $existing_adm->username . '). Setiap Masjid/Mushalla tidak dapat memiliki lebih dari 1 akun pengurus.');
+        // Batas ketat: 1 Masjid/Mushalla maksimal 2 akun Admin Pengurus Masjid
+        $existing_cnt = (int)$this->db->where('rumah_ibadah_id', (int)$msj->id)->where('role_id', 3)->count_all_results('users');
+        if ($existing_cnt >= 2) {
+            $this->session->set_flashdata('error', 'Masjid/Mushalla "' . $msj->nama . '" sudah mencapai batas maksimal 2 akun Admin Masjid. Tidak dapat membuat link tambahan.');
             redirect('admin/undangan-akun');
             return;
         }

@@ -17,17 +17,24 @@
         <p class="small opacity-75 mb-0" style="line-height:1.7;">
           <?= e(ui_text('pub_footer_desc', 'Portal resmi Pimpinan Wilayah Dewan Masjid Indonesia Provinsi Kalimantan Tengah (PW DMI Prov Kalteng) dalam menyajikan direktori Masjid & Mushalla, pendataan SDM takmir/marbot, program kemakmuran masjid, serta informasi kemasjidan di 14 Kabupaten/Kota.')) ?>
         </p>
-        <?php if (!empty($public_prov_sosmed)): ?>
-          <div class="d-flex flex-wrap gap-2 mt-3">
-            <?php foreach ($public_prov_sosmed as $psm):
-              $pm = Sosmed_model::platform_meta($psm->platform);
-            ?>
-              <a href="<?= e($psm->url) ?>" target="_blank" rel="noopener" class="btn btn-sm rounded-pill d-inline-flex align-items-center gap-1 px-3 py-1 text-white" style="background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.22); font-size:0.78rem;" title="<?= e($psm->platform . ': ' . $psm->nama_akun) ?>">
-                <i class="<?= e($pm['icon']) ?>" style="color:#ffe082;"></i><span><?= e($psm->nama_akun) ?></span>
-              </a>
-            <?php endforeach; ?>
+        <div class="mt-3 pt-2 border-top border-light border-opacity-10">
+          <div class="small fw-bold text-uppercase mb-2" style="color:#ffe082; font-size:0.72rem; letter-spacing:0.06em;">
+            <i class="fa-solid fa-share-nodes me-1"></i>Media Sosial Resmi PW DMI Prov Kalteng
           </div>
-        <?php endif; ?>
+          <?php if (!empty($public_prov_sosmed)): ?>
+            <div class="d-flex flex-wrap gap-2">
+              <?php foreach ($public_prov_sosmed as $psm):
+                $pm = Sosmed_model::platform_meta($psm->platform);
+              ?>
+                <a href="<?= e($psm->url) ?>" target="_blank" rel="noopener" class="btn btn-sm rounded-pill d-inline-flex align-items-center gap-2 px-3 py-1 text-white" style="background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28); font-size:0.78rem;" title="<?= e($psm->platform . ': ' . $psm->nama_akun) ?>">
+                  <i class="<?= e($pm['icon']) ?>" style="color:#ffe082;"></i><span><?= e($psm->nama_akun) ?></span>
+                </a>
+              <?php endforeach; ?>
+            </div>
+          <?php else: ?>
+            <div class="small opacity-75" style="font-size:0.78rem;">Tautan media sosial resmi PW DMI Prov Kalteng dapat ditambahkan melalui menu <em>Media Sosial</em> di Panel Admin Provinsi.</div>
+          <?php endif; ?>
+        </div>
       </div>
 
       <div class="col-6 col-md-4 col-lg-2">
@@ -63,11 +70,11 @@
         <ul class="list-unstyled small d-grid gap-2 opacity-85">
           <li class="d-flex gap-2">
             <i class="fa-solid fa-location-dot mt-1" style="color:#e8a820;"></i>
-            <span><strong>PW DMI Prov Kalteng</strong><br>Jl. G. Obos (Kompleks Gedung MUI Prov. Kalteng)<br>Palangka Raya, Kalimantan Tengah 73111</span>
+            <span><strong>PW DMI Prov Kalteng</strong><br>Jl. G. Obos Induk No 1A Komplek Perum Pemda, Kel. Menteng<br>Kota Palangka Raya, Kalimantan Tengah</span>
           </li>
           <li class="d-flex gap-2">
             <i class="fa-solid fa-phone mt-1" style="color:#e8a820;"></i>
-            <span>0536 123456 &bull; Sekretariat PW DMI Prov Kalteng</span>
+            <span>0812 5096 181 / 0813 4977 5319 &bull; Sekretariat PW DMI Prov Kalteng</span>
           </li>
           <li class="d-flex gap-2">
             <i class="fa-solid fa-envelope mt-1" style="color:#e8a820;"></i>

@@ -9,7 +9,7 @@ $is_kab  = ($role === 'admin_kabkota');
     <h1 class="adm-page-title"><?= e(ui_text('sosmed_title', 'Media Sosial Resmi')) ?></h1>
     <p class="adm-page-sub">
       <?php if ($is_prov): ?>
-        <?= e(ui_text('sosmed_sub', 'Tambahkan dan kelola tautan media sosial resmi PW DMI Prov Kalteng (tampil di footer portal publik), PD DMI Kab/Kota, maupun Masjid/Mushalla.')) ?>
+        <?= e(ui_text('sosmed_sub', 'Tambahkan dan kelola tautan media sosial resmi PW DMI Prov Kalteng (tampil di Footer, Struktur Organisasi Provinsi, Tentang, & Kontak publik), PD DMI Kab/Kota, maupun Masjid/Mushalla.')) ?>
       <?php elseif ($is_kab): ?>
         Tambahkan tautan media sosial resmi <strong>PD DMI <?= e($current_user->kabupaten_nama) ?></strong> (otomatis tampil di halaman publik Struktur Organisasi wilayah Anda).
       <?php else: ?>
@@ -163,7 +163,7 @@ $is_kab  = ($role === 'admin_kabkota');
             <div>
               <label class="form-label fw-semibold">Tampilkan Untuk <span class="text-danger">*</span></label>
               <select name="scope_type" id="smScope" class="form-select form-select-sm">
-                <option value="provinsi">PW DMI Prov Kalteng (Footer Portal Publik)</option>
+                <option value="provinsi">PW DMI Prov Kalteng (Footer, Struktur Provinsi, Tentang &amp; Kontak Publik)</option>
                 <option value="kabkota">PD DMI Kabupaten / Kota (Halaman Struktur Organisasi)</option>
                 <option value="masjid">Masjid / Mushalla (Halaman Profil Masjid)</option>
               </select>

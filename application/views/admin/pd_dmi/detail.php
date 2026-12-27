@@ -1,14 +1,18 @@
 <?php
-$kab       = $detail['kabupaten'];
-$profil    = $detail['profil'];
-$sk_status = $detail['sk_status'];
-$pengurus  = $detail['pengurus'];
-$grouped   = $detail['grouped_pengurus'];
-$sk_list   = $detail['sk_riwayat'];
-$pc_list   = $detail['pc_kecamatan'];
-$admins    = $detail['admins'];
-$is_prov   = is_prov_admin($current_user->role_slug);
-$periode_txt = $profil
+$kab            = $detail['kabupaten'];
+$is_prov_entity = !empty($detail['is_provinsi']);
+$entity_prefix  = $is_prov_entity ? 'PW DMI' : 'PD DMI';
+$entity_title   = $is_prov_entity ? 'PW DMI Provinsi Kalimantan Tengah' : ('PD DMI ' . $kab->nama);
+$pub_url        = $is_prov_entity ? site_url('struktur-organisasi/provinsi') : site_url('struktur-organisasi/' . (int)$kab->id);
+$edit_form_url  = $is_prov_entity ? site_url('admin/pd-dmi/provinsi/form') : site_url('admin/pd-dmi/form/' . (int)$kab->id);
+$profil         = $detail['profil'];
+$sk_status      = $detail['sk_status'];
+$pengurus       = $detail['pengurus'];
+$sk_list        = $detail['sk_riwayat'];
+$pc_list        = $detail['pc_kecamatan'];
+$admins         = $detail['admins'];
+$is_prov        = is_prov_admin($current_user->role_slug);
+$periode_txt    = $profil
     ? (!empty($profil->periode_label) ? $profil->periode_label : ((!empty($profil->periode_mulai) && !empty($profil->periode_selesai)) ? ($profil->periode_mulai . '-' . $profil->periode_selesai) : '-'))
     : '-';
 ?>
@@ -16,27 +20,27 @@ $periode_txt = $profil
 <div class="adm-page-head">
   <div>
     <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-      <span class="badge <?= ($kab->tipe === 'Kota') ? 'badge-simas-gold' : 'badge-simas-emerald' ?>"><?= e($kab->tipe) ?></span>
+      <span class="badge <?= ($is_prov_entity || $kab->tipe === 'Kota') ? 'badge-simas-gold' : 'badge-simas-emerald' ?>"><?= e($kab->tipe) ?></span>
       <?= Pd_dmi_model::badge_sk_status($sk_status) ?>
       <?php if ($periode_txt !== '-'): ?><span class="badge-simas-id">Periode <?= e($periode_txt) ?></span><?php endif; ?>
     </div>
-    <h1 class="adm-page-title">PD DMI <?= e($kab->nama) ?></h1>
-    <p class="adm-page-sub"><?= e(ui_text('pddmi_detail_sub', 'Profil sekretariat, susunan lengkap struktur pengurus (tampil di menu publik Struktur Organisasi), arsip berkas SK, dan daftar PC DMI Kecamatan.')) ?></p>
+    <h1 class="adm-page-title"><?= e($entity_title) ?></h1>
+    <p class="adm-page-sub"><?= e(ui_text('pddmi_detail_sub', 'Profil sekretariat, susunan lengkap struktur pengurus (tampil di menu publik Struktur Organisasi), dan arsip berkas SK.')) ?></p>
   </div>
   <div class="adm-page-actions">
-    <a href="<?= site_url('struktur-organisasi/' . (int)$kab->id) ?>" target="_blank" class="btn btn-adm-ghost btn-sm">
+    <a href="<?= $pub_url ?>" target="_blank" class="btn btn-adm-ghost btn-sm">
       <i class="fa-solid fa-globe text-primary"></i>Lihat Publik
     </a>
-    <a href="<?= site_url('admin/pd-dmi/form/' . (int)$kab->id) ?>" class="btn btn-adm-primary btn-sm">
+    <a href="<?= $edit_form_url ?>" class="btn btn-adm-primary btn-sm">
       <i class="fa-solid fa-pen"></i>Edit Profil &amp; SK
     </a>
     <?php if ($is_prov): ?>
-      <a href="<?= site_url('admin/pd-dmi') ?>" class="btn btn-adm-ghost btn-sm">&larr; Daftar 14 Kab/Kota</a>
+      <a href="<?= site_url('admin/pd-dmi') ?>" class="btn btn-adm-ghost btn-sm">&larr; Daftar Provinsi &amp; 14 Kab/Kota</a>
     <?php endif; ?>
   </div>
 </div>
 
-<!-- 1. Profil & Alamat Sekretariat + Statistik Binaan + Akun Admin PD -->
+<!-- 1. Profil & Alamat Sekretariat + Statistik Binaan + Akun Admin -->
 <div class="row g-4 mb-4">
   <div class="col-lg-7">
     <div class="adm-card h-100">
@@ -52,20 +56,22 @@ $periode_txt = $profil
         <?php if (!$profil): ?>
           <div class="adm-empty py-4">
             <div class="adm-empty-icon"><i class="fa-solid fa-building-circle-exclamation"></i></div>
-            <div class="fw-semibold text-dark small mb-1">Profil PD DMI <?= e($kab->nama) ?> belum dilengkapi</div>
+            <div class="fw-semibold text-dark small mb-1">Profil <?= e($entity_title) ?> belum dilengkapi</div>
             <div class="small mb-3">Tambahkan nama pimpinan harian, nomor SK, periode masa bakti, dan alamat sekretariat.</div>
-            <a href="<?= site_url('admin/pd-dmi/form/' . (int)$kab->id) ?>" class="btn btn-adm-primary btn-sm"><i class="fa-solid fa-plus"></i>Input Profil Sekarang</a>
+            <a href="<?= $edit_form_url ?>" class="btn btn-adm-primary btn-sm"><i class="fa-solid fa-plus"></i>Input Profil Sekarang</a>
           </div>
         <?php else: ?>
           <div class="table-responsive">
             <table class="table table-sm table-borderless small mb-0">
-              <tr class="border-bottom"><th class="text-muted py-2" style="width:32%;">Ketua PD DMI</th><td class="py-2 fw-bold text-dark"><?= e($profil->nama_ketua ?: '-') ?><?= !empty($profil->hp_ketua) ? ' <span class="text-muted fw-normal ms-1">(' . e($profil->hp_ketua) . ')</span>' : '' ?></td></tr>
+              <tr class="border-bottom"><th class="text-muted py-2" style="width:32%;">Ketua <?= e($entity_prefix) ?></th><td class="py-2 fw-bold text-dark"><?= e($profil->nama_ketua ?: '-') ?><?= !empty($profil->hp_ketua) ? ' <span class="text-muted fw-normal ms-1">(' . e($profil->hp_ketua) . ')</span>' : '' ?></td></tr>
+              <?php if (!empty($profil->nama_ketua_harian)): ?>
+                <tr class="border-bottom"><th class="text-muted py-2">Ketua Harian</th><td class="py-2 fw-semibold text-dark"><?= e($profil->nama_ketua_harian) ?><?= !empty($profil->hp_ketua_harian) ? ' <span class="text-muted fw-normal ms-1">(' . e($profil->hp_ketua_harian) . ')</span>' : '' ?></td></tr>
+              <?php endif; ?>
               <tr class="border-bottom"><th class="text-muted py-2">Sekretaris</th><td class="py-2"><?= e($profil->nama_sekretaris ?: '-') ?><?= !empty($profil->hp_sekretaris) ? ' <span class="text-muted ms-1">(' . e($profil->hp_sekretaris) . ')</span>' : '' ?></td></tr>
               <tr class="border-bottom"><th class="text-muted py-2">Bendahara</th><td class="py-2"><?= e($profil->nama_bendahara ?: '-') ?><?= !empty($profil->hp_bendahara) ? ' <span class="text-muted ms-1">(' . e($profil->hp_bendahara) . ')</span>' : '' ?></td></tr>
               <tr class="border-bottom"><th class="text-muted py-2">Nomor &amp; Masa SK</th><td class="py-2"><code><?= e($profil->nomor_sk ?: '-') ?></code><?= !empty($profil->berlaku_sampai) ? (' &bull; Berlaku s/d <strong>' . e(format_tanggal_indo($profil->berlaku_sampai)) . '</strong>') : '' ?></td></tr>
               <tr class="border-bottom"><th class="text-muted py-2">Alamat Sekretariat</th><td class="py-2"><?= nl2br(e($profil->alamat_sekretariat ?: '-')) ?></td></tr>
-              <tr class="border-bottom"><th class="text-muted py-2">Kontak &amp; Email</th><td class="py-2"><?= e($profil->kontak_resmi ?: '-') ?><?= !empty($profil->email) ? (' &bull; ' . e($profil->email)) : '' ?></td></tr>
-              <tr><th class="text-muted py-2">Website / Medsos</th><td class="py-2"><?= e($profil->website ?: '-') ?><?= !empty($profil->media_sosial) ? (' &bull; ' . e($profil->media_sosial)) : '' ?></td></tr>
+              <tr><th class="text-muted py-2">Kontak &amp; Email</th><td class="py-2"><?= e($profil->kontak_resmi ?: '-') ?><?= !empty($profil->email) ? (' &bull; ' . e($profil->email)) : '' ?></td></tr>
             </table>
           </div>
         <?php endif; ?>
@@ -78,19 +84,19 @@ $periode_txt = $profil
       <!-- Ringkasan Binaan -->
       <div class="adm-card">
         <div class="adm-card-head py-2 px-3">
-          <h2 class="adm-card-title" style="font-size:0.9rem;"><i class="fa-solid fa-mosque text-success"></i>Statistik Binaan Wilayah</h2>
-          <a href="<?= site_url('admin/rumah-ibadah?jenis=Masjid&kabupaten_kota_id=' . (int)$kab->id) ?>" class="btn btn-adm-ghost btn-sm py-1 px-2" style="font-size:0.75rem;">Buka Data &rarr;</a>
+          <h2 class="adm-card-title" style="font-size:0.9rem;"><i class="fa-solid fa-mosque text-success"></i>Statistik Binaan <?= $is_prov_entity ? 'Se-Kalteng' : 'Wilayah' ?></h2>
+          <a href="<?= $is_prov_entity ? site_url('admin/rumah-ibadah') : site_url('admin/rumah-ibadah?jenis=Masjid&kabupaten_kota_id=' . (int)$kab->id) ?>" class="btn btn-adm-ghost btn-sm py-1 px-2" style="font-size:0.75rem;">Buka Data &rarr;</a>
         </div>
         <div class="adm-card-body py-3">
           <div class="row g-2 text-center">
             <div class="col-4">
-              <a href="<?= site_url('admin/rumah-ibadah?jenis=Masjid&kabupaten_kota_id=' . (int)$kab->id) ?>" class="d-block p-2 rounded-3 border bg-light text-decoration-none">
+              <a href="<?= $is_prov_entity ? site_url('admin/rumah-ibadah?jenis=Masjid') : site_url('admin/rumah-ibadah?jenis=Masjid&kabupaten_kota_id=' . (int)$kab->id) ?>" class="d-block p-2 rounded-3 border bg-light text-decoration-none">
                 <div class="fs-5 fw-bold text-success tabular-nums"><?= format_angka($stats_binaan['total_masjid']) ?></div>
                 <div class="small text-muted">Masjid</div>
               </a>
             </div>
             <div class="col-4">
-              <a href="<?= site_url('admin/rumah-ibadah?jenis=Mushalla&kabupaten_kota_id=' . (int)$kab->id) ?>" class="d-block p-2 rounded-3 border bg-light text-decoration-none">
+              <a href="<?= $is_prov_entity ? site_url('admin/rumah-ibadah?jenis=Mushalla') : site_url('admin/rumah-ibadah?jenis=Mushalla&kabupaten_kota_id=' . (int)$kab->id) ?>" class="d-block p-2 rounded-3 border bg-light text-decoration-none">
                 <div class="fs-5 fw-bold text-warning-emphasis tabular-nums"><?= format_angka($stats_binaan['total_mushalla']) ?></div>
                 <div class="small text-muted">Mushalla</div>
               </a>
@@ -98,26 +104,28 @@ $periode_txt = $profil
             <div class="col-4">
               <div class="p-2 rounded-3 border bg-light">
                 <div class="fs-5 fw-bold text-dark tabular-nums"><?= count($pengurus) ?></div>
-                <div class="small text-muted">Pengurus PD</div>
+                <div class="small text-muted">Pengurus <?= $is_prov_entity ? 'PW' : 'PD' ?></div>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Akun Login Admin PD -->
+      <!-- Akun Login Admin (Maksimal 2 Akun) -->
       <div class="adm-card">
         <div class="adm-card-head py-2 px-3">
-          <h2 class="adm-card-title" style="font-size:0.9rem;"><i class="fa-solid fa-user-shield text-primary"></i>Akun Admin PD DMI</h2>
-          <?php if ($is_prov): ?>
-            <a href="<?= site_url('admin/users/tambah?role=admin_kabkota&kabupaten_kota_id=' . (int)$kab->id) ?>" class="btn btn-adm-primary btn-sm py-1 px-2" style="font-size:0.75rem;">
+          <h2 class="adm-card-title" style="font-size:0.9rem;"><i class="fa-solid fa-user-shield text-primary"></i>Akun <?= $is_prov_entity ? 'Admin Prov. (PW DMI)' : 'Admin PD DMI' ?> (<?= count($admins) ?>/2)</h2>
+          <?php if ($is_prov && count($admins) < 2): ?>
+            <a href="<?= $is_prov_entity ? site_url('admin/users/tambah?role=super_admin') : site_url('admin/users/tambah?role=admin_kabkota&kabupaten_kota_id=' . (int)$kab->id) ?>" class="btn btn-adm-primary btn-sm py-1 px-2" style="font-size:0.75rem;">
               <i class="fa-solid fa-user-plus"></i>Buat Akun
             </a>
+          <?php elseif (count($admins) >= 2): ?>
+            <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size:0.7rem;">Kuota Penuh (2/2)</span>
           <?php endif; ?>
         </div>
         <div class="adm-card-body py-2 px-3 small">
           <?php if (empty($admins)): ?>
-            <div class="text-muted py-2">Belum ada akun login <strong>Admin Kab/Kota (PD DMI)</strong> untuk wilayah ini.</div>
+            <div class="text-muted py-2">Belum ada akun login <strong><?= $is_prov_entity ? 'Admin Prov. (PW DMI)' : 'Admin Kab/Kota (PD DMI)' ?></strong>.</div>
           <?php else: ?>
             <div class="d-grid gap-2 py-1">
               <?php foreach ($admins as $ad): ?>
@@ -142,7 +150,7 @@ $periode_txt = $profil
   <div class="adm-card-head">
     <div>
       <h2 class="adm-card-title"><i class="fa-solid fa-people-group text-success"></i>Struktur Pengurus Lengkap (<?= count($pengurus) ?> Orang)</h2>
-      <div class="small text-muted mt-1"><?= e(ui_text('pddmi_struktur_sub', 'Susunan Ketua, Wakil, Sekretaris, Bendahara, hingga Bidang-bidang sesuai SK (otomatis tampil pada menu publik Struktur Organisasi).')) ?></div>
+      <div class="small text-muted mt-1"><?= e(ui_text('pddmi_struktur_sub', 'Susunan lengkap pengurus sesuai SK (otomatis tampil pada menu publik Struktur Organisasi).')) ?></div>
     </div>
     <button type="button" class="btn btn-adm-primary btn-sm" id="btnTambahPengurusPD" data-bs-toggle="modal" data-bs-target="#modalPengurusPD">
       <i class="fa-solid fa-user-plus"></i>Tambah Pengurus
@@ -153,15 +161,14 @@ $periode_txt = $profil
       <div class="adm-empty py-4">
         <div class="adm-empty-icon"><i class="fa-solid fa-sitemap"></i></div>
         <div class="fw-semibold text-dark small mb-1">Belum ada susunan pengurus tercatat</div>
-        <div class="small">Klik tombol <strong>Tambah Pengurus</strong> di kanan atas untuk mengisi struktur organisasi PD DMI <?= e($kab->nama) ?>.</div>
+        <div class="small">Klik tombol <strong>Tambah Pengurus</strong> di kanan atas untuk mengisi struktur organisasi <?= e($entity_title) ?>.</div>
       </div>
     <?php else: ?>
       <div class="table-responsive">
-        <table class="table table-hover align-middle adm-table adm-datatable w-100 small" data-dt-placeholder="Cari nama pengurus, jabatan, atau bidang..." data-dt-empty="Belum ada pengurus.">
+        <table class="table table-hover align-middle adm-table adm-datatable w-100 small" data-dt-placeholder="Cari nama pengurus atau jabatan..." data-dt-empty="Belum ada pengurus.">
           <thead>
             <tr>
               <th style="width:60px;">Urut</th>
-              <th>Kelompok / Bidang</th>
               <th>Nama &amp; Foto</th>
               <th>Jabatan</th>
               <th>Kontak / WA</th>
@@ -171,11 +178,10 @@ $periode_txt = $profil
           <tbody>
             <?php foreach ($pengurus as $pg):
               $av = avatar_sdm_url($pg->foto_path);
-              $ini = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $pg->nama_lengkap), 0, 2) ?: 'PD');
+              $ini = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $pg->nama_lengkap), 0, 2) ?: 'DM');
             ?>
               <tr>
                 <td class="text-muted tabular-nums"><?= (int)$pg->urutan ?></td>
-                <td><span class="badge badge-simas-emerald"><?= e($pg->kelompok) ?></span></td>
                 <td>
                   <div class="d-flex align-items-center gap-2">
                     <?php if ($av): ?>
@@ -192,14 +198,13 @@ $periode_txt = $profil
                   <div class="d-inline-flex gap-1">
                     <button type="button" class="btn btn-outline-success adm-action-btn btn-edit-pg-pd"
                       data-id="<?= (int)$pg->id ?>"
-                      data-kelompok="<?= e($pg->kelompok) ?>"
                       data-jabatan="<?= e($pg->jabatan) ?>"
                       data-nama="<?= e($pg->nama_lengkap) ?>"
                       data-hp="<?= e($pg->no_hp) ?>"
                       data-urutan="<?= (int)$pg->urutan ?>" title="Edit Pengurus">
                       <i class="fa-solid fa-pen"></i>
                     </button>
-                    <form action="<?= site_url('admin/pd-dmi/pengurus-hapus/' . (int)$pg->id) ?>" method="post" class="d-inline" data-confirm="Hapus pengurus &ldquo;<?= e($pg->nama_lengkap) ?>&rdquo; dari struktur PD DMI?">
+                    <form action="<?= site_url('admin/pd-dmi/pengurus-hapus/' . (int)$pg->id) ?>" method="post" class="d-inline" data-confirm="Hapus pengurus &ldquo;<?= e($pg->nama_lengkap) ?>&rdquo; dari struktur?">
                       <?= csrf_field() ?>
                       <button type="submit" class="btn btn-outline-danger adm-action-btn" title="Hapus"><i class="fa-solid fa-trash"></i></button>
                     </form>
@@ -214,10 +219,10 @@ $periode_txt = $profil
   </div>
 </div>
 
-<!-- 3. Arsip Berkas SK & 4. Daftar PC DMI Kecamatan -->
+<!-- 3. Arsip Berkas SK & (khusus Kab/Kota) 4. Daftar PC DMI Kecamatan -->
 <div class="row g-4">
   <!-- Arsip Berkas SK -->
-  <div class="col-lg-6" id="tabSk">
+  <div class="<?= $is_prov_entity ? 'col-12' : 'col-lg-6' ?>" id="tabSk">
     <div class="adm-card h-100">
       <div class="adm-card-head">
         <h2 class="adm-card-title"><i class="fa-solid fa-file-pdf text-danger"></i>Arsip Berkas SK (<?= count($sk_list) ?>)</h2>
@@ -267,6 +272,7 @@ $periode_txt = $profil
     </div>
   </div>
 
+  <?php if (!$is_prov_entity): ?>
   <!-- Daftar PC DMI Kecamatan (Opsional) -->
   <div class="col-lg-6" id="tabPc">
     <div class="adm-card h-100">
@@ -333,14 +339,15 @@ $periode_txt = $profil
       </div>
     </div>
   </div>
+  <?php endif; ?>
 </div>
 
-<!-- Modal Tambah / Edit Pengurus Struktur PD DMI -->
+<!-- Modal Tambah / Edit Pengurus Struktur PW / PD DMI -->
 <div class="modal fade" id="modalPengurusPD" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content border-0 shadow-lg rounded-4">
       <div class="modal-header bg-white border-bottom">
-        <h5 class="modal-title h6 fw-bold" id="modalPgTitle"><i class="fa-solid fa-user-plus text-success me-2"></i>Tambah Pengurus PD DMI</h5>
+        <h5 class="modal-title h6 fw-bold" id="modalPgTitle"><i class="fa-solid fa-user-plus text-success me-2"></i>Tambah Pengurus <?= e($entity_prefix) ?></h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
       </div>
       <form action="<?= site_url('admin/pd-dmi/pengurus-simpan/' . (int)$kab->id) ?>" method="post" enctype="multipart/form-data">
@@ -348,18 +355,8 @@ $periode_txt = $profil
         <input type="hidden" name="id" id="pgPdId" value="0">
         <div class="modal-body d-grid gap-3 small">
           <div>
-            <label class="form-label fw-semibold">Kelompok / Bidang <span class="text-danger">*</span></label>
-            <select name="kelompok" id="pgPdKelompok" class="form-select form-select-sm" required>
-              <?php foreach ($kelompok_options as $ko): ?>
-                <option value="<?= e($ko) ?>"><?= e($ko) ?></option>
-              <?php endforeach; ?>
-              <option value="__lainnya__">+ Bidang / Bagian Lainnya (Ketik Manual)</option>
-            </select>
-            <input type="text" name="kelompok_custom" id="pgPdKelCustom" class="form-control form-control-sm mt-2 d-none" placeholder="Ketik nama bidang/bagian sesuai SK...">
-          </div>
-          <div>
             <label class="form-label fw-semibold">Jabatan <span class="text-danger">*</span></label>
-            <input type="text" name="jabatan" id="pgPdJabatan" class="form-control form-control-sm" placeholder="Contoh: Ketua, Wakil Ketua I, Sekretaris, Ketua Bidang, Anggota..." required>
+            <input type="text" name="jabatan" id="pgPdJabatan" class="form-control form-control-sm" placeholder="Contoh: Ketua, Ketua Harian, Sekretaris, Bendahara, Ketua Departemen..." required>
           </div>
           <div>
             <label class="form-label fw-semibold">Nama Lengkap &amp; Gelar <span class="text-danger">*</span></label>
@@ -514,38 +511,21 @@ $periode_txt = $profil
 $default_urutan = (count($pengurus) + 1) * 10;
 $page_script = '<script>
 $(function() {
-  function syncKelompok() {
-    var v = $("#pgPdKelompok").val();
-    var show = (v === "__lainnya__");
-    $("#pgPdKelCustom").toggleClass("d-none", !show).prop("required", show);
-  }
-  $("#pgPdKelompok").on("change", syncKelompok);
-
   $("#btnTambahPengurusPD").on("click", function() {
     $("#pgPdId").val("0");
-    $("#pgPdKelompok").val("Pimpinan Harian");
-    $("#pgPdKelCustom").val("").addClass("d-none").prop("required", false);
     $("#pgPdJabatan, #pgPdNama, #pgPdHp").val("");
     $("#pgPdUrutan").val("' . $default_urutan . '");
-    $("#modalPgTitle").html("<i class=\"fa-solid fa-user-plus text-success me-2\"></i>Tambah Pengurus PD DMI");
+    $("#modalPgTitle").html("<i class=\"fa-solid fa-user-plus text-success me-2\"></i>Tambah Pengurus ' . e($entity_prefix) . '");
   });
 
   $(document).on("click", ".btn-edit-pg-pd", function() {
     var $b = $(this);
     $("#pgPdId").val($b.data("id"));
-    var kel = String($b.data("kelompok") || "");
-    if ($("#pgPdKelompok option[value=\"" + kel.replace(/"/g, "\\\"") + "\"]").length) {
-      $("#pgPdKelompok").val(kel);
-      $("#pgPdKelCustom").val("").addClass("d-none").prop("required", false);
-    } else {
-      $("#pgPdKelompok").val("__lainnya__");
-      $("#pgPdKelCustom").val(kel).removeClass("d-none").prop("required", true);
-    }
     $("#pgPdJabatan").val($b.data("jabatan"));
     $("#pgPdNama").val($b.data("nama"));
     $("#pgPdHp").val($b.data("hp"));
     $("#pgPdUrutan").val($b.data("urutan"));
-    $("#modalPgTitle").html("<i class=\"fa-solid fa-pen text-warning me-2\"></i>Edit Pengurus PD DMI");
+    $("#modalPgTitle").html("<i class=\"fa-solid fa-pen text-warning me-2\"></i>Edit Pengurus ' . e($entity_prefix) . '");
     new bootstrap.Modal(document.getElementById("modalPengurusPD")).show();
   });
 

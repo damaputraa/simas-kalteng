@@ -1,5 +1,8 @@
 <?php
-$is_kab = ($current_user->role_slug === 'admin_kabkota');
+$is_kab         = ($current_user->role_slug === 'admin_kabkota');
+$is_prov_entity = !empty($is_prov_entity);
+$entity_name    = $is_prov_entity ? 'PW DMI Provinsi Kalimantan Tengah' : ($kabupaten ? ('PD DMI ' . $kabupaten->nama) : 'PD DMI Kab/Kota');
+$back_url       = $is_prov_entity ? site_url('admin/pd-dmi/provinsi') : ($selected_id > 0 ? site_url('admin/pd-dmi/detail/' . (int)$selected_id) : site_url('admin/pd-dmi'));
 $v = function($field, $default = '') use ($profil) {
     return ($profil && isset($profil->$field) && $profil->$field !== NULL) ? $profil->$field : $default;
 };
@@ -7,16 +10,20 @@ $v = function($field, $default = '') use ($profil) {
 
 <div class="adm-page-head">
   <div>
-    <h1 class="adm-page-title"><?= $kabupaten ? ('Edit Profil PD DMI ' . e($kabupaten->nama)) : 'Tambah / Input Data PD DMI Kab/Kota' ?></h1>
-    <p class="adm-page-sub"><?= e(ui_text('pddmi_form_sub', 'Lengkapi pimpinan harian, periode masa bakti & berkas SK kepengurusan, serta profil sekretariat PD DMI Kabupaten/Kota.')) ?></p>
+    <h1 class="adm-page-title"><?= $is_prov_entity ? 'Edit Profil &amp; SK PW DMI Provinsi Kalimantan Tengah' : ($kabupaten ? ('Edit Profil PD DMI ' . e($kabupaten->nama)) : 'Tambah / Input Data PD DMI Kab/Kota') ?></h1>
+    <p class="adm-page-sub"><?= e(ui_text('pddmi_form_sub', 'Lengkapi pimpinan harian, periode masa bakti & berkas SK kepengurusan, serta profil sekretariat.')) ?></p>
   </div>
   <div class="adm-page-actions">
-    <a href="<?= $selected_id > 0 ? site_url('admin/pd-dmi/detail/' . (int)$selected_id) : site_url('admin/pd-dmi') ?>" class="btn btn-adm-ghost btn-sm">&larr; Kembali</a>
+    <a href="<?= $back_url ?>" class="btn btn-adm-ghost btn-sm">&larr; Kembali</a>
   </div>
 </div>
 
 <form action="<?= site_url('admin/pd-dmi/simpan') ?>" method="post" enctype="multipart/form-data">
   <?= csrf_field() ?>
+  <?php if ($is_prov_entity): ?>
+    <input type="hidden" name="is_provinsi" value="1">
+    <input type="hidden" name="kabupaten_kota_id" value="0">
+  <?php endif; ?>
 
   <div class="row g-4">
     <div class="col-lg-8">
@@ -28,8 +35,10 @@ $v = function($field, $default = '') use ($profil) {
         <div class="adm-card-body">
           <div class="row g-3 small">
             <div class="col-12">
-              <label class="form-label fw-semibold">Kabupaten / Kota <span class="text-danger">*</span></label>
-              <?php if ($is_kab): ?>
+              <label class="form-label fw-semibold"><?= $is_prov_entity ? 'Tingkat Wilayah' : 'Kabupaten / Kota' ?> <span class="text-danger">*</span></label>
+              <?php if ($is_prov_entity): ?>
+                <input type="text" class="form-control fw-semibold" value="PW DMI Provinsi Kalimantan Tengah" readonly>
+              <?php elseif ($is_kab): ?>
                 <input type="hidden" name="kabupaten_kota_id" value="<?= (int)$current_user->kabupaten_kota_id ?>">
                 <input type="text" class="form-control" value="<?= e($current_user->kabupaten_nama) ?>" readonly>
               <?php else: ?>
@@ -43,7 +52,7 @@ $v = function($field, $default = '') use ($profil) {
             </div>
 
             <div class="col-md-7">
-              <label class="form-label fw-semibold">Nama Ketua PD DMI</label>
+              <label class="form-label fw-semibold">Nama Ketua <?= $is_prov_entity ? 'Umum PW DMI' : 'PD DMI' ?></label>
               <input type="text" name="nama_ketua" class="form-control" value="<?= e($v('nama_ketua')) ?>" placeholder="Contoh: KH. Ahmad ... / H. ...">
             </div>
             <div class="col-md-5">
@@ -52,7 +61,16 @@ $v = function($field, $default = '') use ($profil) {
             </div>
 
             <div class="col-md-7">
-              <label class="form-label fw-semibold">Nama Sekretaris PD DMI</label>
+              <label class="form-label fw-semibold">Nama Ketua Harian (Opsional)</label>
+              <input type="text" name="nama_ketua_harian" class="form-control" value="<?= e($v('nama_ketua_harian')) ?>" placeholder="Nama lengkap Ketua Harian">
+            </div>
+            <div class="col-md-5">
+              <label class="form-label fw-semibold">No. HP / WhatsApp Ketua Harian</label>
+              <input type="text" name="hp_ketua_harian" class="form-control" value="<?= e($v('hp_ketua_harian')) ?>" placeholder="08xxxxxxxxxx">
+            </div>
+
+            <div class="col-md-7">
+              <label class="form-label fw-semibold">Nama Sekretaris <?= $is_prov_entity ? 'PW DMI' : 'PD DMI' ?></label>
               <input type="text" name="nama_sekretaris" class="form-control" value="<?= e($v('nama_sekretaris')) ?>" placeholder="Nama lengkap Sekretaris">
             </div>
             <div class="col-md-5">
@@ -61,7 +79,7 @@ $v = function($field, $default = '') use ($profil) {
             </div>
 
             <div class="col-md-7">
-              <label class="form-label fw-semibold">Nama Bendahara PD DMI</label>
+              <label class="form-label fw-semibold">Nama Bendahara <?= $is_prov_entity ? 'PW DMI' : 'PD DMI' ?></label>
               <input type="text" name="nama_bendahara" class="form-control" value="<?= e($v('nama_bendahara')) ?>" placeholder="Nama lengkap Bendahara">
             </div>
             <div class="col-md-5">
@@ -162,8 +180,8 @@ $v = function($field, $default = '') use ($profil) {
           </div>
 
           <div class="d-grid gap-2 pt-2 border-top">
-            <button type="submit" class="btn btn-adm-primary py-2"><i class="fa-solid fa-floppy-disk"></i>Simpan Data PD DMI</button>
-            <a href="<?= $selected_id > 0 ? site_url('admin/pd-dmi/detail/' . (int)$selected_id) : site_url('admin/pd-dmi') ?>" class="btn btn-adm-ghost btn-sm">Batal</a>
+            <button type="submit" class="btn btn-adm-primary py-2"><i class="fa-solid fa-floppy-disk"></i>Simpan Data <?= $is_prov_entity ? 'PW DMI Provinsi' : 'PD DMI' ?></button>
+            <a href="<?= $back_url ?>" class="btn btn-adm-ghost btn-sm">Batal</a>
           </div>
         </div>
       </div>

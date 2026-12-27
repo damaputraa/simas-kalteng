@@ -26,6 +26,8 @@ $route['statistik/kecamatan/(:num)']    = 'statistik/kecamatan/$1';
 
 $route['peta']                          = 'peta/index';
 $route['struktur-organisasi']           = 'pd_dmi/index';
+$route['struktur-organisasi/provinsi']  = 'pd_dmi/provinsi';
+$route['struktur-organisasi/sk/provinsi'] = 'pd_dmi/unduh_sk/0';
 $route['struktur-organisasi/(:num)']    = 'pd_dmi/detail/$1';
 $route['struktur-organisasi/sk/(:num)'] = 'pd_dmi/unduh_sk/$1';
 $route['pd-dmi']                        = 'pd_dmi/index';
@@ -76,8 +78,10 @@ $route['admin/fitur-akses/teks-frasa-hapus/(:num)'] = 'admin/fitur/teks_frasa_ha
 $route['admin/fitur-akses/teks-reset']           = 'admin/fitur/teks_reset';
 $route['admin/fitur-akses/reset-data']           = 'admin/fitur/reset_data';
 
-// Manajemen PD DMI Kab/Kota & Struktur Organisasi (Admin Prov. & PD DMI Kab/Kota)
+// Manajemen PW DMI Provinsi & PD DMI Kab/Kota & Struktur Organisasi (Admin Prov. & PD DMI Kab/Kota)
 $route['admin/pd-dmi']                           = 'admin/pd_dmi/index';
+$route['admin/pd-dmi/provinsi']                  = 'admin/pd_dmi/detail/0';
+$route['admin/pd-dmi/provinsi/form']             = 'admin/pd_dmi/form/0';
 $route['admin/pd-dmi/detail/(:num)']             = 'admin/pd_dmi/detail/$1';
 $route['admin/pd-dmi/form']                      = 'admin/pd_dmi/form';
 $route['admin/pd-dmi/form/(:num)']               = 'admin/pd_dmi/form/$1';

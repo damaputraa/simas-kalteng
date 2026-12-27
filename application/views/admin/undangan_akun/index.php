@@ -94,14 +94,16 @@ $is_kab = ($current_user->role_slug === 'admin_kabkota');
               <select name="rumah_ibadah_id" class="form-select form-select-sm adm-select-search" data-search-placeholder="Ketik nama masjid/mushalla terverifikasi..." required>
                 <option value="">-- Pilih Masjid/Mushalla Terverifikasi --</option>
                 <?php foreach ($masjids as $m):
-                  $is_taken = isset($taken_map[(int)$m->id]);
+                  $m_users = isset($taken_map[(int)$m->id]) && is_array($taken_map[(int)$m->id]) ? $taken_map[(int)$m->id] : array();
+                  $m_cnt   = count($m_users);
+                  $is_full = ($m_cnt >= 2);
                 ?>
-                  <option value="<?= (int)$m->id ?>" <?= ((int)$pre_mid === (int)$m->id && !$is_taken) ? 'selected' : '' ?> <?= $is_taken ? 'disabled data-hidden="1"' : '' ?>>
-                    [<?= e($m->jenis) ?>] <?= e($m->nama) ?><?= $is_taken ? (' (Sudah punya akun: ' . e($taken_map[(int)$m->id]) . ')') : '' ?>
+                  <option value="<?= (int)$m->id ?>" <?= ((int)$pre_mid === (int)$m->id && !$is_full) ? 'selected' : '' ?> <?= $is_full ? 'disabled data-hidden="1"' : '' ?>>
+                    [<?= e($m->jenis) ?>] <?= e($m->nama) ?><?= $m_cnt > 0 ? (' (' . $m_cnt . '/2 akun: ' . e(implode(', ', $m_users)) . ($is_full ? ' — Penuh' : '') . ')') : '' ?>
                   </option>
                 <?php endforeach; ?>
               </select>
-              <div class="form-text">Hanya Masjid/Mushalla yang sudah <strong>Terverifikasi Admin Provinsi</strong> dan <strong>belum memiliki akun</strong> yang dapat dibuatkan link (maksimal 1 akun pengurus per Masjid/Mushalla).</div>
+              <div class="form-text">Hanya Masjid/Mushalla yang sudah <strong>Terverifikasi Admin Provinsi</strong> dan belum penuh kuotanya yang dapat dibuatkan link (maksimal <strong>2 akun</strong> pengurus per Masjid/Mushalla).</div>
             </div>
             <div class="row g-2">
               <div class="col-sm-6">

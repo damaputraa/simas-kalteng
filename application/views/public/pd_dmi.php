@@ -1,6 +1,10 @@
 <?php
-$pd_list = isset($public_pd_dmi_list) && is_array($public_pd_dmi_list) ? $public_pd_dmi_list : array();
-$active_kid = isset($active_kab_id) ? (int)$active_kab_id : 0;
+$pd_list     = isset($public_pd_dmi_list) && is_array($public_pd_dmi_list) ? $public_pd_dmi_list : array();
+$active_kid  = isset($active_kab_id) ? (int)$active_kab_id : 0;
+$is_provinsi = !empty($is_provinsi);
+$org_label   = $is_provinsi ? 'PW DMI Provinsi Kalimantan Tengah' : ($selected_kab ? ('PD DMI ' . $selected_kab->nama) : '');
+$tot_kalteng_all = 0;
+foreach ($pd_list as $pdi) { $tot_kalteng_all += (int)$pdi->total_semua; }
 ?>
 
 <section class="simas-page-banner">
@@ -10,7 +14,7 @@ $active_kid = isset($active_kab_id) ? (int)$active_kab_id : 0;
         <li class="breadcrumb-item"><a href="<?= site_url() ?>" class="text-warning text-decoration-none">Beranda</a></li>
         <?php if ($selected_kab): ?>
           <li class="breadcrumb-item"><a href="<?= site_url('struktur-organisasi') ?>" class="text-warning text-decoration-none">Struktur Organisasi</a></li>
-          <li class="breadcrumb-item active text-white" aria-current="page">PD DMI <?= e($selected_kab->nama) ?></li>
+          <li class="breadcrumb-item active text-white" aria-current="page"><?= e($org_label) ?></li>
         <?php else: ?>
           <li class="breadcrumb-item active text-white" aria-current="page">Struktur Organisasi</li>
         <?php endif; ?>
@@ -22,16 +26,16 @@ $active_kid = isset($active_kab_id) ? (int)$active_kab_id : 0;
           <i class="fa-solid fa-sitemap me-1"></i>Struktur Organisasi &amp; Kepengurusan DMI Kalteng
         </span>
         <?php if ($selected_kab): ?>
-          <h1 class="h3 fw-bold mb-1">Struktur Organisasi PD DMI <?= e($selected_kab->nama) ?></h1>
-          <p class="small opacity-90 mb-0"><?= e(ui_text('pub_so_detail_sub', 'Susunan pengurus resmi, profil sekretariat, PC DMI Kecamatan, serta wilayah binaan.')) ?></p>
+          <h1 class="h3 fw-bold mb-1">Struktur Organisasi <?= e($org_label) ?></h1>
+          <p class="small opacity-90 mb-0"><?= e(ui_text('pub_so_detail_sub', 'Susunan pengurus resmi, profil sekretariat, serta statistik binaan.')) ?></p>
         <?php else: ?>
-          <h1 class="h3 fw-bold mb-1"><?= e(ui_text('pub_so_title', 'Struktur Organisasi PD DMI Kota & Kabupaten')) ?></h1>
-          <p class="small opacity-90 mb-0"><?= e(ui_text('pub_so_sub', 'Klik salah satu dari 14 Kota/Kabupaten di Kalimantan Tengah untuk melihat susunan pengurus lengkap, periode SK, dan sekretariat resmi.')) ?></p>
+          <h1 class="h3 fw-bold mb-1"><?= e(ui_text('pub_so_title', 'Struktur Organisasi PW DMI Provinsi & PD DMI Kota / Kabupaten')) ?></h1>
+          <p class="small opacity-90 mb-0"><?= e(ui_text('pub_so_sub', 'Pilih PW DMI Provinsi Kalimantan Tengah atau salah satu dari 14 Kota/Kabupaten untuk melihat susunan pengurus lengkap, periode SK, dan sekretariat resmi.')) ?></p>
         <?php endif; ?>
       </div>
       <div class="d-lg-none">
         <button type="button" class="btn btn-simas-gold btn-sm px-3 py-2" data-bs-toggle="offcanvas" data-bs-target="#simasPdDmiSidebar" aria-controls="simasPdDmiSidebar">
-          <i class="fa-solid fa-bars-staggered me-1"></i>Pilih Kota / Kabupaten
+          <i class="fa-solid fa-bars-staggered me-1"></i>Pilih Provinsi / Kab-Kota
         </button>
       </div>
     </div>
@@ -40,7 +44,7 @@ $active_kid = isset($active_kab_id) ? (int)$active_kab_id : 0;
 
 <section class="container-xxl px-3 px-lg-4 py-4 mb-4">
   <div class="row g-4 align-items-start">
-    <!-- Sidebar Daftar 14 Kota / Kabupaten -->
+    <!-- Sidebar Daftar Provinsi + 14 Kota / Kabupaten -->
     <aside class="col-lg-3 d-none d-lg-block">
       <div class="simas-pddmi-sidebar-card sticky-lg-top" style="top:86px;">
         <div class="p-3 border-bottom" style="background:linear-gradient(135deg,#004d44,#003630); color:#fff; border-radius:1rem 1rem 0 0;">
@@ -48,21 +52,28 @@ $active_kid = isset($active_kab_id) ? (int)$active_kab_id : 0;
             <i class="fa-solid fa-sitemap text-warning"></i>
             <h2 class="h6 fw-bold mb-0">Struktur Organisasi</h2>
           </div>
-          <div style="font-size:0.74rem; opacity:0.85;">Pilih 14 Kota / Kabupaten Kalteng</div>
+          <div style="font-size:0.74rem; opacity:0.85;">Provinsi &amp; 14 Kota / Kabupaten</div>
         </div>
         <div class="p-2 border-bottom bg-light">
           <div class="input-group input-group-sm">
             <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
-            <input type="search" id="pdDmiPageSidebarSearch" class="form-control border-start-0 ps-0" placeholder="Cari Kota / Kab...">
+            <input type="search" id="pdDmiPageSidebarSearch" class="form-control border-start-0 ps-0" placeholder="Cari Provinsi / Kota / Kab...">
           </div>
         </div>
         <div class="p-2 simas-pddmi-list-scroll" id="pdDmiPageSidebarList">
-          <a href="<?= site_url('struktur-organisasi') ?>" class="simas-pddmi-item <?= ($active_kid === 0) ? 'active' : '' ?>" data-pd-name="semua struktur organisasi pd dmi kalteng">
+          <a href="<?= site_url('struktur-organisasi') ?>" class="simas-pddmi-item <?= ($active_kid === 0) ? 'active' : '' ?>" data-pd-name="semua struktur organisasi pw pd dmi kalteng">
             <span class="d-flex align-items-center gap-2 min-w-0">
               <i class="fa-solid fa-layer-group fa-fw"></i>
-              <span class="text-truncate">Semua Kota / Kab. (14)</span>
+              <span class="text-truncate">Semua (Provinsi &amp; 14 Kab/Kota)</span>
             </span>
-            <span class="simas-pddmi-count"><?= count($pd_list) ?></span>
+            <span class="simas-pddmi-count"><?= count($pd_list) + 1 ?></span>
+          </a>
+          <a href="<?= site_url('struktur-organisasi/provinsi') ?>" class="simas-pddmi-item <?= ($active_kid === -1) ? 'active' : '' ?>" data-pd-name="pw dmi provinsi kalimantan tengah struktur organisasi provinsi" style="border-left:3px solid #e8a820;">
+            <span class="d-flex align-items-center gap-2 min-w-0">
+              <i class="fa-solid fa-crown fa-fw text-warning"></i>
+              <span class="text-truncate fw-bold">PW DMI Provinsi Kalteng</span>
+            </span>
+            <span class="simas-pddmi-count"><?= (int)$tot_kalteng_all ?></span>
           </a>
           <?php foreach ($pd_list as $pd):
             $is_act = ($active_kid === (int)$pd->id);
@@ -114,6 +125,31 @@ $active_kid = isset($active_kab_id) ? (int)$active_kab_id : 0;
           </div>
         </div>
 
+        <!-- Kartu Unggulan: PW DMI Provinsi Kalimantan Tengah -->
+        <?php if (!empty($prov_row)): ?>
+          <a href="<?= site_url('struktur-organisasi/provinsi') ?>" class="card border-0 shadow-sm rounded-4 mb-4 text-decoration-none overflow-hidden simas-pddmi-grid-card" style="background:linear-gradient(135deg,#004d44 0%, #00695c 65%, #004d44 100%); color:#fff;">
+            <div class="card-body p-3 p-md-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+              <div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                  <span class="badge rounded-pill px-3 py-1" style="background:rgba(250,204,21,0.92); color:#1c1917; font-size:0.72rem;">
+                    <i class="fa-solid fa-crown me-1"></i>Tingkat Provinsi (PW DMI)
+                  </span>
+                  <?php if (!empty($prov_row->periode_text)): ?>
+                    <span class="badge bg-white bg-opacity-15 text-white border border-light border-opacity-25">Periode <?= e($prov_row->periode_text) ?></span>
+                  <?php endif; ?>
+                </div>
+                <h2 class="h5 fw-bold text-white mb-1">PW DMI Provinsi Kalimantan Tengah</h2>
+                <div class="small opacity-90 d-flex flex-wrap gap-3">
+                  <?php if (!empty($prov_row->nama_ketua)): ?><span><i class="fa-solid fa-user-tie text-warning me-1"></i>Ketua: <strong><?= e($prov_row->nama_ketua) ?></strong></span><?php endif; ?>
+                  <?php if (!empty($prov_row->nama_ketua_harian)): ?><span>Ketua Harian: <strong><?= e($prov_row->nama_ketua_harian) ?></strong></span><?php endif; ?>
+                  <span><i class="fa-solid fa-people-group text-warning me-1"></i><strong><?= (int)$prov_row->total_pengurus ?></strong> Pengurus</span>
+                </div>
+              </div>
+              <span class="btn btn-simas-gold btn-sm px-3 py-2 flex-shrink-0">Lihat Struktur Provinsi &rarr;</span>
+            </div>
+          </a>
+        <?php endif; ?>
+
         <!-- Grid 14 Kota / Kabupaten (Bisa Langsung Diklik!) -->
         <div class="row g-3">
           <?php foreach ($pd_rows as $r): ?>
@@ -153,19 +189,19 @@ $active_kid = isset($active_kab_id) ? (int)$active_kab_id : 0;
       <?php else:
         $profil   = $pd_detail['profil'];
         $sk_st    = $pd_detail['sk_status'];
-        $grouped  = $pd_detail['grouped_pengurus'];
         $pengurus = $pd_detail['pengurus'];
         $pc_list  = $pd_detail['pc_kecamatan'];
+        $sk_pub_url = $is_provinsi ? site_url('struktur-organisasi/sk/provinsi') : site_url('struktur-organisasi/sk/' . (int)$selected_kab->id);
         $periode_txt = $profil
             ? (!empty($profil->periode_label) ? $profil->periode_label : ((!empty($profil->periode_mulai) && !empty($profil->periode_selesai)) ? ($profil->periode_mulai . '-' . $profil->periode_selesai) : ''))
             : '';
       ?>
-        <!-- 1. Profil & Alamat Sekretariat PD DMI -->
+        <!-- 1. Profil & Alamat Sekretariat PW / PD DMI -->
         <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
           <div class="card-header bg-white py-3 px-3 px-md-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div>
               <h2 class="h6 fw-bold mb-0" style="color:#004d44;">
-                <i class="fa-solid fa-building text-warning me-2"></i>Profil &amp; Sekretariat PD DMI <?= e($selected_kab->nama) ?>
+                <i class="fa-solid fa-building text-warning me-2"></i>Profil &amp; Sekretariat <?= e($org_label) ?>
               </h2>
             </div>
             <div class="d-flex flex-wrap align-items-center gap-2">
@@ -174,7 +210,7 @@ $active_kid = isset($active_kab_id) ? (int)$active_kab_id : 0;
               <?php endif; ?>
               <?= Pd_dmi_model::badge_sk_status($sk_st) ?>
               <?php if ($profil && !empty($profil->sk_file_path)): ?>
-                <a href="<?= site_url('struktur-organisasi/sk/' . (int)$selected_kab->id) ?>" target="_blank" class="btn btn-simas-teal btn-sm py-1 px-3">
+                <a href="<?= $sk_pub_url ?>" target="_blank" class="btn btn-simas-teal btn-sm py-1 px-3">
                   <i class="fa-solid fa-file-pdf me-1"></i>Lihat SK (PDF)
                 </a>
               <?php endif; ?>
@@ -184,20 +220,34 @@ $active_kid = isset($active_kab_id) ? (int)$active_kab_id : 0;
             <?php if (!$profil): ?>
               <div class="text-center py-3 text-muted small">
                 <i class="fa-solid fa-sitemap fa-2x opacity-25 mb-2 d-block"></i>
-                Data profil sekretariat dan susunan pengurus <strong>PD DMI <?= e($selected_kab->nama) ?></strong> sedang dalam tahap pembaruan oleh Admin.
+                Data profil sekretariat dan susunan pengurus <strong><?= e($org_label) ?></strong> sedang dalam tahap pembaruan oleh Admin.
               </div>
-            <?php else: ?>
+            <?php else:
+              $has_kh = !empty($profil->nama_ketua_harian);
+              $col_cls = $has_kh ? 'col-sm-6 col-xl-3' : 'col-md-4';
+            ?>
               <div class="row g-3 small">
-                <div class="col-md-4">
+                <div class="<?= $col_cls ?>">
                   <div class="p-3 rounded-3 border h-100" style="background:#f4fbf8; border-color:#cbe9dd !important;">
-                    <div class="text-muted text-uppercase fw-bold" style="font-size:0.68rem; letter-spacing:0.06em;">Ketua PD DMI</div>
+                    <div class="text-muted text-uppercase fw-bold" style="font-size:0.68rem; letter-spacing:0.06em;">Ketua <?= $is_provinsi ? 'PW DMI' : 'PD DMI' ?></div>
                     <div class="fw-bold text-dark fs-6 mt-1"><?= e($profil->nama_ketua ?: '-') ?></div>
                     <?php if (!empty($profil->hp_ketua)): ?>
                       <div class="text-success mt-1"><i class="fa-brands fa-whatsapp me-1"></i><?= e($profil->hp_ketua) ?></div>
                     <?php endif; ?>
                   </div>
                 </div>
-                <div class="col-md-4">
+                <?php if ($has_kh): ?>
+                  <div class="<?= $col_cls ?>">
+                    <div class="p-3 rounded-3 border h-100" style="background:#fffdf4; border-color:#fde68a !important;">
+                      <div class="text-muted text-uppercase fw-bold" style="font-size:0.68rem; letter-spacing:0.06em;">Ketua Harian</div>
+                      <div class="fw-bold text-dark fs-6 mt-1"><?= e($profil->nama_ketua_harian) ?></div>
+                      <?php if (!empty($profil->hp_ketua_harian)): ?>
+                        <div class="text-muted mt-1"><i class="fa-solid fa-phone me-1"></i><?= e($profil->hp_ketua_harian) ?></div>
+                      <?php endif; ?>
+                    </div>
+                  </div>
+                <?php endif; ?>
+                <div class="<?= $col_cls ?>">
                   <div class="p-3 rounded-3 border h-100 bg-light">
                     <div class="text-muted text-uppercase fw-bold" style="font-size:0.68rem; letter-spacing:0.06em;">Sekretaris</div>
                     <div class="fw-bold text-dark fs-6 mt-1"><?= e($profil->nama_sekretaris ?: '-') ?></div>
@@ -206,7 +256,7 @@ $active_kid = isset($active_kab_id) ? (int)$active_kab_id : 0;
                     <?php endif; ?>
                   </div>
                 </div>
-                <div class="col-md-4">
+                <div class="<?= $col_cls ?>">
                   <div class="p-3 rounded-3 border h-100 bg-light">
                     <div class="text-muted text-uppercase fw-bold" style="font-size:0.68rem; letter-spacing:0.06em;">Bendahara</div>
                     <div class="fw-bold text-dark fs-6 mt-1"><?= e($profil->nama_bendahara ?: '-') ?></div>
@@ -230,12 +280,6 @@ $active_kid = isset($active_kab_id) ? (int)$active_kab_id : 0;
                         <?= e($profil->kontak_resmi ?: '-') ?><?= !empty($profil->email) ? (' &bull; ' . e($profil->email)) : '' ?>
                       </div>
                     <?php endif; ?>
-                    <?php if (!empty($profil->website) || !empty($profil->media_sosial)): ?>
-                      <div class="col-md-6">
-                        <i class="fa-solid fa-globe text-primary me-2"></i><strong>Kanal Resmi:</strong>
-                        <?= e($profil->website ?: '') ?><?= (!empty($profil->website) && !empty($profil->media_sosial)) ? ' &bull; ' : '' ?><?= e($profil->media_sosial ?: '') ?>
-                      </div>
-                    <?php endif; ?>
                   </div>
                 </div>
               </div>
@@ -254,48 +298,41 @@ $active_kid = isset($active_kab_id) ? (int)$active_kab_id : 0;
                 <span class="badge bg-success-subtle text-success border border-success-subtle"><?= count($pengurus) ?> Pengurus Terdata</span>
               </div>
               <div class="card-body p-3 p-md-4">
-                <?php if (empty($grouped)): ?>
+                <?php if (empty($pengurus)): ?>
                   <div class="text-center py-4 text-muted small">
                     <i class="fa-solid fa-users fa-2x opacity-25 mb-2 d-block"></i>
-                    Daftar lengkap pengurus <strong>PD DMI <?= e($selected_kab->nama) ?></strong> belum diinput.
+                    Daftar lengkap pengurus <strong><?= e($org_label) ?></strong> belum diinput.
                   </div>
                 <?php else: ?>
-                  <div class="d-grid gap-4">
-                    <?php foreach ($grouped as $grp_name => $members):
-                      $is_harian = (stripos($grp_name, 'Pimpinan Harian') !== FALSE);
+                  <?php if (count($pengurus) > 6): ?>
+                    <div class="input-group input-group-sm mb-3">
+                      <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
+                      <input type="search" id="filterPengurusPublik" class="form-control border-start-0 ps-0" placeholder="Cari nama pengurus atau jabatan...">
+                    </div>
+                  <?php endif; ?>
+                  <div class="row g-2" id="listPengurusPublik">
+                    <?php foreach ($pengurus as $m):
+                      $av = avatar_sdm_url($m->foto_path);
+                      $ini = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $m->nama_lengkap), 0, 2) ?: 'DM');
                     ?>
-                      <div>
-                        <div class="d-flex align-items-center gap-2 mb-3">
-                          <span class="rounded-pill px-3 py-1 fw-bold small" style="background:<?= $is_harian ? '#005f54;color:#fff;' : '#e8f5ef;color:#005f54;' ?>">
-                            <i class="fa-solid <?= $is_harian ? 'fa-star' : 'fa-layer-group' ?> me-1"></i><?= e($grp_name) ?>
-                          </span>
-                          <span class="flex-grow-1 border-bottom"></span>
-                        </div>
-                        <div class="row g-3">
-                          <?php foreach ($members as $m):
-                            $av = avatar_sdm_url($m->foto_path);
-                            $ini = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $m->nama_lengkap), 0, 2) ?: 'DM');
-                          ?>
-                            <div class="<?= (count($members) === 1) ? 'col-12' : 'col-sm-6' ?>">
-                              <div class="p-3 rounded-3 border h-100 d-flex align-items-center gap-3 <?= $is_harian ? '' : 'bg-light' ?>" style="<?= $is_harian ? 'background:#f8fbfa; border-color:#cce7dc !important;' : '' ?>">
-                                <?php if ($av): ?>
-                                  <img src="<?= e($av) ?>" alt="<?= e($m->nama_lengkap) ?>" class="rounded-circle border flex-shrink-0" style="width:48px;height:48px;object-fit:cover;">
-                                <?php else: ?>
-                                  <span class="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold flex-shrink-0" style="width:46px;height:46px;background:<?= $is_harian ? 'linear-gradient(135deg,#00695c,#004d44);color:#ffe082;' : '#d9efe6;color:#004d44;' ?>;font-size:0.85rem;">
-                                    <?= e($ini) ?>
-                                  </span>
-                                <?php endif; ?>
-                                <div class="min-w-0">
-                                  <div class="small fw-semibold text-success"><?= e($m->jabatan) ?></div>
-                                  <div class="fw-bold text-dark"><?= e($m->nama_lengkap) ?></div>
-                                </div>
-                              </div>
-                            </div>
-                          <?php endforeach; ?>
+                      <div class="col-sm-6 pub-pg-item" data-search="<?= e(strtolower($m->jabatan . ' ' . $m->nama_lengkap)) ?>">
+                        <div class="p-3 rounded-3 border h-100 d-flex align-items-center gap-3 bg-light">
+                          <?php if ($av): ?>
+                            <img src="<?= e($av) ?>" alt="<?= e($m->nama_lengkap) ?>" class="rounded-circle border flex-shrink-0" style="width:44px;height:44px;object-fit:cover;">
+                          <?php else: ?>
+                            <span class="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold flex-shrink-0" style="width:42px;height:42px;background:linear-gradient(135deg,#00695c,#004d44);color:#ffe082;font-size:0.8rem;">
+                              <?= e($ini) ?>
+                            </span>
+                          <?php endif; ?>
+                          <div class="min-w-0">
+                            <div class="small fw-semibold text-success" style="font-size:0.76rem; line-height:1.25;"><?= e($m->jabatan) ?></div>
+                            <div class="fw-bold text-dark" style="font-size:0.88rem;"><?= e($m->nama_lengkap) ?></div>
+                          </div>
                         </div>
                       </div>
                     <?php endforeach; ?>
                   </div>
+                  <div id="emptyPengurusPublik" class="text-center small text-muted py-3 d-none">Pengurus tidak ditemukan.</div>
                 <?php endif; ?>
               </div>
             </div>
@@ -362,8 +399,8 @@ $active_kid = isset($active_kab_id) ? (int)$active_kab_id : 0;
                     </div>
                     <div class="col-6">
                       <div class="simas-pddmi-kpi kpi-teal h-100">
-                        <div class="small fw-semibold opacity-75">Kecamatan</div>
-                        <div class="h3 fw-bold mb-0"><?= count($rekap_kec) ?></div>
+                        <div class="small fw-semibold opacity-75"><?= $is_provinsi ? 'Kota / Kabupaten' : 'Kecamatan' ?></div>
+                        <div class="h3 fw-bold mb-0"><?= $is_provinsi ? (isset($total_kabkota) ? (int)$total_kabkota : 14) : count($rekap_kec) ?></div>
                       </div>
                     </div>
                     <div class="col-6">
@@ -375,14 +412,14 @@ $active_kid = isset($active_kab_id) ? (int)$active_kab_id : 0;
                   </div>
 
                   <div class="d-grid gap-2">
-                    <a href="<?= site_url('profil/masjid?kabupaten_kota_id=' . (int)$selected_kab->id) ?>" class="btn btn-simas-teal btn-sm">
-                      <i class="fa-solid fa-mosque me-1"></i>Lihat Direktori Masjid <?= e($selected_kab->nama) ?>
+                    <a href="<?= $is_provinsi ? site_url('profil/masjid') : site_url('profil/masjid?kabupaten_kota_id=' . (int)$selected_kab->id) ?>" class="btn btn-simas-teal btn-sm">
+                      <i class="fa-solid fa-mosque me-1"></i>Lihat Direktori Masjid <?= $is_provinsi ? 'Se-Kalteng' : e($selected_kab->nama) ?>
                     </a>
                     <div class="d-flex gap-2">
-                      <a href="<?= site_url('profil/mushalla?kabupaten_kota_id=' . (int)$selected_kab->id) ?>" class="btn btn-simas-frost btn-sm flex-fill">
+                      <a href="<?= $is_provinsi ? site_url('profil/mushalla') : site_url('profil/mushalla?kabupaten_kota_id=' . (int)$selected_kab->id) ?>" class="btn btn-simas-frost btn-sm flex-fill">
                         <i class="fa-solid fa-star-and-crescent me-1"></i>Mushalla
                       </a>
-                      <a href="<?= site_url('peta?kabupaten_kota_id=' . (int)$selected_kab->id) ?>" class="btn btn-simas-frost btn-sm flex-fill">
+                      <a href="<?= $is_provinsi ? site_url('peta') : site_url('peta?kabupaten_kota_id=' . (int)$selected_kab->id) ?>" class="btn btn-simas-frost btn-sm flex-fill">
                         <i class="fa-solid fa-map-location-dot me-1"></i>Peta Sebaran
                       </a>
                     </div>
@@ -394,7 +431,7 @@ $active_kid = isset($active_kab_id) ? (int)$active_kab_id : 0;
                 <div class="card border-0 shadow-sm rounded-4">
                   <div class="card-header bg-white py-3 px-3 px-md-4">
                     <h2 class="h6 fw-bold mb-0" style="color:#004d44;">
-                      <i class="fa-solid fa-share-nodes text-warning me-2"></i>Media Sosial Resmi PD DMI
+                      <i class="fa-solid fa-share-nodes text-warning me-2"></i>Media Sosial Resmi <?= $is_provinsi ? 'PW DMI Prov Kalteng' : 'PD DMI' ?>
                     </h2>
                   </div>
                   <div class="card-body p-3 d-grid gap-2">
@@ -422,3 +459,26 @@ $active_kid = isset($active_kab_id) ? (int)$active_kab_id : 0;
     </div>
   </div>
 </section>
+<?php
+$page_script = '<script>
+(function () {
+  var inp = document.getElementById("filterPengurusPublik");
+  var list = document.getElementById("listPengurusPublik");
+  if (!inp || !list) return;
+  inp.addEventListener("input", function () {
+    var q = (inp.value || "").toLowerCase().trim();
+    var items = list.querySelectorAll(".pub-pg-item");
+    var vis = 0;
+    items.forEach(function (el) {
+      var hay = (el.getAttribute("data-search") || "").toLowerCase();
+      var show = (q === "" || hay.indexOf(q) !== -1);
+      el.classList.toggle("d-none", !show);
+      if (show) vis++;
+    });
+    var em = document.getElementById("emptyPengurusPublik");
+    if (em) em.classList.toggle("d-none", vis > 0);
+  });
+})();
+</script>';
+$this->load->vars(array('page_script' => $page_script));
+?>

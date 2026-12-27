@@ -8,7 +8,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
  */
 class Schema_migrator
 {
-    const SCHEMA_VERSION = '2026_12_27_v4';
+    const SCHEMA_VERSION = '2026_12_27_v5';
 
     protected $CI;
 
@@ -416,6 +416,51 @@ class Schema_migrator
               KEY `idx_sm_scope` (`scope_type`, `kabupaten_kota_id`, `rumah_ibadah_id`, `is_active`)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
         ");
+
+        // 18. Kolom nama_ketua_harian & hp_ketua_harian pada pd_dmi + seed awal Struktur PW DMI Provinsi (kabupaten_kota_id = 0)
+        if ($db->table_exists('pd_dmi')) {
+            if (!$db->field_exists('nama_ketua_harian', 'pd_dmi')) {
+                $db->query("ALTER TABLE `pd_dmi` ADD COLUMN `nama_ketua_harian` VARCHAR(150) DEFAULT NULL AFTER `hp_ketua`");
+            }
+            if (!$db->field_exists('hp_ketua_harian', 'pd_dmi')) {
+                $db->query("ALTER TABLE `pd_dmi` ADD COLUMN `hp_ketua_harian` VARCHAR(35) DEFAULT NULL AFTER `nama_ketua_harian`");
+            }
+            $prov_exists = $db->get_where('pd_dmi', array('kabupaten_kota_id' => 0))->row();
+            if (!$prov_exists) {
+                $db->insert('pd_dmi', array(
+                    'kabupaten_kota_id'  => 0,
+                    'nama_ketua'         => 'H. Agustiar Sabran, S.I.Kom.',
+                    'nama_ketua_harian'  => 'Prof. Dr. H. Bulkani, M.Pd',
+                    'nama_sekretaris'    => "Dr. H. Rus'ansyah, S.Ag., M.Pd.",
+                    'periode_mulai'      => 2025,
+                    'periode_selesai'    => 2030,
+                    'periode_label'      => '2025-2030',
+                    'nomor_sk'           => '145.A/III/SK/PP-DMI/VII/2025',
+                    'berlaku_sampai'     => '2030-07-31',
+                    'alamat_sekretariat' => 'Jl. G. Obos Induk No 1A Komplek Perum Pemda, Kel. Menteng, Kota Palangka Raya',
+                    'email'              => 'kalteng@dmikalteng.com',
+                    'kontak_resmi'       => '0812 5096 181 / 0813 4977 5319'
+                ));
+                $cnt_prov_pg = (int)$db->where('kabupaten_kota_id', 0)->count_all_results('pd_dmi_pengurus');
+                if ($cnt_prov_pg === 0) {
+                    $seed_prov_pg = array(
+                        array('Ketua Umum', 'H. Agustiar Sabran, S.I.Kom.', 10),
+                        array('Ketua Harian', 'Prof. Dr. H. Bulkani, M.Pd', 20),
+                        array('Sekretaris', "Dr. H. Rus'ansyah, S.Ag., M.Pd.", 30)
+                    );
+                    foreach ($seed_prov_pg as $spg) {
+                        $db->insert('pd_dmi_pengurus', array(
+                            'kabupaten_kota_id' => 0,
+                            'kelompok'          => 'Pengurus',
+                            'jabatan'           => $spg[0],
+                            'nama_lengkap'      => $spg[1],
+                            'urutan'            => $spg[2],
+                            'is_active'         => 1
+                        ));
+                    }
+                }
+            }
+        }
 
         @file_put_contents($flag_file, date('Y-m-d H:i:s'));
     }

@@ -22,10 +22,16 @@ class Pd_dmi extends Admin_Controller
     private function _assert_kab_scope($kab_id)
     {
         $kab_id = (int)$kab_id;
-        if ($this->current_user->role_slug === 'admin_kabkota' && $kab_id !== (int)$this->current_user->kabupaten_kota_id) {
+        if ($this->current_user->role_slug === 'admin_kabkota' && ($kab_id <= 0 || $kab_id !== (int)$this->current_user->kabupaten_kota_id)) {
             show_error('Akses Ditolak (403). Anda hanya diizinkan mengelola data PD DMI untuk wilayah Kabupaten/Kota Anda sendiri.', 403, 'Wilayah Terkunci');
             exit;
         }
+    }
+
+    private function _detail_redirect_url($kab_id, $hash = '')
+    {
+        $kab_id = (int)$kab_id;
+        return ($kab_id === 0 ? 'admin/pd-dmi/provinsi' : ('admin/pd-dmi/detail/' . $kab_id)) . $hash;
     }
 
     public function index()
@@ -39,6 +45,7 @@ class Pd_dmi extends Admin_Controller
         $q         = trim((string)$this->input->get('q', TRUE));
         $status_sk = trim((string)$this->input->get('status_sk', TRUE));
 
+        $prov_row  = $this->Pd_dmi_model->get_provinsi_summary(FALSE);
         $all_rows  = $this->Pd_dmi_model->get_all_with_summary();
         $kpi       = $this->Pd_dmi_model->get_kpi_summary($all_rows);
         $items     = $this->Pd_dmi_model->get_all_with_summary(array(
@@ -48,7 +55,8 @@ class Pd_dmi extends Admin_Controller
 
         $this->render_admin('admin/pd_dmi/index', array(
             'active_menu' => 'pd_dmi',
-            'page_title'  => 'PD DMI Kab/Kota & Struktur Organisasi',
+            'page_title'  => 'Struktur PW DMI Provinsi & PD DMI Kab/Kota',
+            'prov_row'    => $prov_row,
             'items'       => $items,
             'kpi'         => $kpi,
             'filters'     => array('q' => $q, 'status_sk' => $status_sk),
@@ -56,7 +64,7 @@ class Pd_dmi extends Admin_Controller
         ));
     }
 
-    public function detail($kab_id)
+    public function detail($kab_id = 0)
     {
         $kab_id = (int)$kab_id;
         $this->_assert_kab_scope($kab_id);
@@ -67,43 +75,58 @@ class Pd_dmi extends Admin_Controller
             return;
         }
 
-        $stats_binaan = $this->Rumah_ibadah_model->get_summary_stats(array('kabupaten_kota_id' => $kab_id), FALSE);
-        $kecamatans   = $this->Wilayah_model->get_kecamatan_by_kabupaten($kab_id);
+        $is_prov_entity = !empty($detail['is_provinsi']);
+        $stats_binaan = $this->Rumah_ibadah_model->get_summary_stats($is_prov_entity ? NULL : array('kabupaten_kota_id' => $kab_id), FALSE);
+        $kecamatans   = $is_prov_entity ? array() : $this->Wilayah_model->get_kecamatan_by_kabupaten($kab_id);
 
         $this->render_admin('admin/pd_dmi/detail', array(
-            'active_menu'      => 'pd_dmi',
-            'page_title'       => 'Detail PD DMI ' . $detail['kabupaten']->nama,
-            'detail'           => $detail,
-            'stats_binaan'     => $stats_binaan,
-            'kecamatans'       => $kecamatans,
-            'kelompok_options' => Pd_dmi_model::kelompok_pengurus_options()
+            'active_menu'    => 'pd_dmi',
+            'page_title'     => $is_prov_entity ? 'Struktur PW DMI Provinsi Kalimantan Tengah' : ('Detail PD DMI ' . $detail['kabupaten']->nama),
+            'is_prov_entity' => $is_prov_entity,
+            'detail'         => $detail,
+            'stats_binaan'   => $stats_binaan,
+            'kecamatans'     => $kecamatans
         ));
     }
 
-    public function form($kab_id = 0)
+    public function form($kab_id = NULL)
     {
-        $kab_id = (int)$kab_id;
+        $is_prov_entity = FALSE;
         if ($this->current_user->role_slug === 'admin_kabkota') {
             $kab_id = (int)$this->current_user->kabupaten_kota_id;
+        } elseif ($kab_id !== NULL && (string)$kab_id === '0') {
+            $kab_id = 0;
+            $is_prov_entity = TRUE;
+        } else {
+            $kab_id = ($kab_id !== NULL) ? (int)$kab_id : -1;
         }
-        if ($kab_id > 0) {
+
+        if ($kab_id >= 0) {
             $this->_assert_kab_scope($kab_id);
         }
 
         $kabupatens = $this->Wilayah_model->get_all_kabupaten();
-        $detail     = ($kab_id > 0) ? $this->Pd_dmi_model->get_detail_by_kab($kab_id) : NULL;
-        if ($kab_id > 0 && !$detail) {
+        $detail     = ($kab_id >= 0) ? $this->Pd_dmi_model->get_detail_by_kab($kab_id) : NULL;
+        if ($kab_id >= 0 && !$detail) {
             show_404();
             return;
         }
 
+        $page_title = 'Tambah / Input Data PD DMI Kab/Kota';
+        if ($is_prov_entity) {
+            $page_title = 'Edit Profil & SK PW DMI Provinsi Kalimantan Tengah';
+        } elseif ($detail) {
+            $page_title = 'Edit PD DMI ' . $detail['kabupaten']->nama;
+        }
+
         $this->render_admin('admin/pd_dmi/form', array(
-            'active_menu' => 'pd_dmi',
-            'page_title'  => $detail ? ('Edit PD DMI ' . $detail['kabupaten']->nama) : 'Tambah / Input Data PD DMI Kab/Kota',
-            'kabupatens'  => $kabupatens,
-            'selected_id' => $kab_id,
-            'profil'      => $detail ? $detail['profil'] : NULL,
-            'kabupaten'   => $detail ? $detail['kabupaten'] : NULL
+            'active_menu'    => 'pd_dmi',
+            'page_title'     => $page_title,
+            'is_prov_entity' => $is_prov_entity,
+            'kabupatens'     => $kabupatens,
+            'selected_id'    => $kab_id,
+            'profil'         => $detail ? $detail['profil'] : NULL,
+            'kabupaten'      => $detail ? $detail['kabupaten'] : NULL
         ));
     }
 
@@ -114,22 +137,31 @@ class Pd_dmi extends Admin_Controller
             return;
         }
 
-        $kab_id = ($this->current_user->role_slug === 'admin_kabkota')
-            ? (int)$this->current_user->kabupaten_kota_id
-            : (int)$this->input->post('kabupaten_kota_id');
-
-        if ($kab_id <= 0) {
-            $this->session->set_flashdata('error', 'Wilayah Kabupaten/Kota wajib dipilih.');
-            redirect('admin/pd-dmi/form');
-            return;
+        $is_prov_post = ($this->current_user->role_slug !== 'admin_kabkota' && (string)$this->input->post('is_provinsi') === '1');
+        if ($is_prov_post) {
+            $kab_id = 0;
+        } else {
+            $kab_id = ($this->current_user->role_slug === 'admin_kabkota')
+                ? (int)$this->current_user->kabupaten_kota_id
+                : (int)$this->input->post('kabupaten_kota_id');
+            if ($kab_id <= 0) {
+                $this->session->set_flashdata('error', 'Wilayah Kabupaten/Kota wajib dipilih.');
+                redirect('admin/pd-dmi/form');
+                return;
+            }
         }
         $this->_assert_kab_scope($kab_id);
 
-        $kab = $this->Wilayah_model->get_kabupaten($kab_id);
-        if (!$kab) {
-            $this->session->set_flashdata('error', 'Wilayah Kabupaten/Kota tidak ditemukan.');
-            redirect('admin/pd-dmi');
-            return;
+        if ($kab_id === 0) {
+            $entity_label = 'PW DMI Provinsi Kalimantan Tengah';
+        } else {
+            $kab = $this->Wilayah_model->get_kabupaten($kab_id);
+            if (!$kab) {
+                $this->session->set_flashdata('error', 'Wilayah Kabupaten/Kota tidak ditemukan.');
+                redirect('admin/pd-dmi');
+                return;
+            }
+            $entity_label = 'PD DMI ' . $kab->nama;
         }
 
         $periode_mulai   = (int)$this->input->post('periode_mulai') ?: NULL;
@@ -147,6 +179,8 @@ class Pd_dmi extends Admin_Controller
         $payload = array(
             'nama_ketua'         => trim((string)$this->input->post('nama_ketua', TRUE)) ?: NULL,
             'hp_ketua'           => trim((string)$this->input->post('hp_ketua', TRUE)) ?: NULL,
+            'nama_ketua_harian'  => trim((string)$this->input->post('nama_ketua_harian', TRUE)) ?: NULL,
+            'hp_ketua_harian'    => trim((string)$this->input->post('hp_ketua_harian', TRUE)) ?: NULL,
             'nama_sekretaris'    => trim((string)$this->input->post('nama_sekretaris', TRUE)) ?: NULL,
             'hp_sekretaris'      => trim((string)$this->input->post('hp_sekretaris', TRUE)) ?: NULL,
             'nama_bendahara'     => trim((string)$this->input->post('nama_bendahara', TRUE)) ?: NULL,
@@ -170,10 +204,10 @@ class Pd_dmi extends Admin_Controller
         $uploaded_sk_name = NULL;
         if (!empty($_FILES['sk_file']['name']) && $_FILES['sk_file']['error'] !== UPLOAD_ERR_NO_FILE) {
             $err = '';
-            $sv = $this->safe_upload->save_document($_FILES['sk_file'], 'assets/uploads/pd_dmi', 'sk_pd_' . $kab_id, $err);
+            $sv = $this->safe_upload->save_document($_FILES['sk_file'], 'assets/uploads/pd_dmi', ($kab_id === 0 ? 'sk_pw_prov' : ('sk_pd_' . $kab_id)), $err);
             if ($sv === FALSE) {
                 $this->session->set_flashdata('error', 'Gagal mengunggah berkas SK: ' . $err);
-                redirect('admin/pd-dmi/form/' . $kab_id);
+                redirect($kab_id === 0 ? 'admin/pd-dmi/provinsi/form' : ('admin/pd-dmi/form/' . $kab_id));
                 return;
             }
             $payload['sk_file_path'] = $sv;
@@ -187,45 +221,42 @@ class Pd_dmi extends Admin_Controller
             $this->Pd_dmi_model->add_sk(array(
                 'kabupaten_kota_id' => $kab_id,
                 'periode_label'     => $payload['periode_label'],
-                'nomor_sk'          => $payload['nomor_sk'] ?: ('SK PD DMI ' . $kab->nama),
+                'nomor_sk'          => $payload['nomor_sk'] ?: ('SK ' . $entity_label),
                 'tanggal_sk'        => $payload['tanggal_sk'],
                 'berlaku_sampai'    => $payload['berlaku_sampai'],
                 'file_path'         => $uploaded_sk,
                 'nama_file'         => $uploaded_sk_name,
-                'keterangan'        => 'SK Kepengurusan Aktif PD DMI ' . $kab->nama,
+                'keterangan'        => 'SK Kepengurusan Aktif ' . $entity_label,
                 'is_current'        => 1,
                 'uploaded_by'       => (int)$this->current_user->id
             ));
         }
 
-        $this->audit('pd_dmi_simpan', 'Simpan profil PD DMI ' . $kab->nama . ' (Ketua: ' . ($payload['nama_ketua'] ?: '-') . ')');
-        $this->session->set_flashdata('success', 'Data PD DMI ' . $kab->nama . ' berhasil disimpan.');
-        redirect('admin/pd-dmi/detail/' . $kab_id);
+        $this->audit('pd_dmi_simpan', 'Simpan profil ' . $entity_label . ' (Ketua: ' . ($payload['nama_ketua'] ?: '-') . ')');
+        $this->session->set_flashdata('success', 'Data ' . $entity_label . ' berhasil disimpan.');
+        redirect($this->_detail_redirect_url($kab_id));
     }
 
-    // ---------- CRUD Struktur Pengurus PD DMI ----------
+    // ---------- CRUD Struktur Pengurus PW / PD DMI ----------
     public function pengurus_simpan($kab_id)
     {
         $kab_id = (int)$kab_id;
         $this->_assert_kab_scope($kab_id);
         if ($this->input->method(TRUE) !== 'POST') {
-            redirect('admin/pd-dmi/detail/' . $kab_id);
+            redirect($this->_detail_redirect_url($kab_id));
             return;
         }
 
-        $id          = (int)$this->input->post('id');
-        $kel_sel     = trim((string)$this->input->post('kelompok', TRUE));
-        $kel_custom  = trim((string)$this->input->post('kelompok_custom', TRUE));
-        $kelompok    = ($kel_sel === '__lainnya__' && $kel_custom !== '') ? $kel_custom : ($kel_sel !== '__lainnya__' ? $kel_sel : '');
-        $jabatan     = trim((string)$this->input->post('jabatan', TRUE));
-        $nama        = trim((string)$this->input->post('nama_lengkap', TRUE));
-        $no_hp       = trim((string)$this->input->post('no_hp', TRUE));
-        $urutan      = (int)$this->input->post('urutan');
+        $id       = (int)$this->input->post('id');
+        $jabatan  = trim((string)$this->input->post('jabatan', TRUE));
+        $nama     = trim((string)$this->input->post('nama_lengkap', TRUE));
+        $no_hp    = trim((string)$this->input->post('no_hp', TRUE));
+        $urutan   = (int)$this->input->post('urutan');
         if ($urutan <= 0) $urutan = 10;
 
-        if ($kelompok === '' || $jabatan === '' || $nama === '') {
-            $this->session->set_flashdata('error', 'Kelompok/Bidang, Jabatan, dan Nama Lengkap pengurus wajib diisi.');
-            redirect('admin/pd-dmi/detail/' . $kab_id . '#tabStruktur');
+        if ($jabatan === '' || $nama === '') {
+            $this->session->set_flashdata('error', 'Jabatan dan Nama Lengkap pengurus wajib diisi.');
+            redirect($this->_detail_redirect_url($kab_id, '#tabStruktur'));
             return;
         }
 
@@ -237,7 +268,7 @@ class Pd_dmi extends Admin_Controller
 
         $payload = array(
             'kabupaten_kota_id' => $kab_id,
-            'kelompok'          => mb_substr($kelompok, 0, 120),
+            'kelompok'          => 'Pengurus',
             'jabatan'           => mb_substr($jabatan, 0, 140),
             'nama_lengkap'      => mb_substr($nama, 0, 150),
             'no_hp'             => $no_hp !== '' ? mb_substr($no_hp, 0, 35) : NULL,
@@ -247,10 +278,10 @@ class Pd_dmi extends Admin_Controller
 
         if (!empty($_FILES['foto']['name']) && $_FILES['foto']['error'] !== UPLOAD_ERR_NO_FILE) {
             $err = '';
-            $sv = $this->safe_upload->save_avatar($_FILES['foto'], 'assets/uploads/pd_dmi/foto', 'pg_pd_' . $kab_id, $err);
+            $sv = $this->safe_upload->save_avatar($_FILES['foto'], 'assets/uploads/pd_dmi/foto', ($kab_id === 0 ? 'pg_pw_prov' : ('pg_pd_' . $kab_id)), $err);
             if ($sv === FALSE) {
                 $this->session->set_flashdata('error', 'Gagal mengunggah foto pengurus: ' . $err);
-                redirect('admin/pd-dmi/detail/' . $kab_id . '#tabStruktur');
+                redirect($this->_detail_redirect_url($kab_id, '#tabStruktur'));
                 return;
             }
             if ($existing && !empty($existing->foto_path)) {
@@ -261,9 +292,9 @@ class Pd_dmi extends Admin_Controller
         }
 
         $this->Pd_dmi_model->save_pengurus($payload, $existing ? (int)$existing->id : NULL);
-        $this->audit('pd_dmi_pengurus_simpan', 'Kab #' . $kab_id . ': ' . $jabatan . ' - ' . $nama);
+        $this->audit('pd_dmi_pengurus_simpan', ($kab_id === 0 ? 'PW Prov' : ('Kab #' . $kab_id)) . ': ' . $jabatan . ' - ' . $nama);
         $this->session->set_flashdata('success', 'Data pengurus "' . $nama . '" (' . $jabatan . ') berhasil disimpan.');
-        redirect('admin/pd-dmi/detail/' . $kab_id . '#tabStruktur');
+        redirect($this->_detail_redirect_url($kab_id, '#tabStruktur'));
     }
 
     public function pengurus_hapus($id)
@@ -277,7 +308,7 @@ class Pd_dmi extends Admin_Controller
             $this->audit('pd_dmi_pengurus_hapus', 'Hapus pengurus #' . (int)$id . ' (' . $row->nama_lengkap . ')');
             $this->session->set_flashdata('success', 'Pengurus "' . $row->nama_lengkap . '" berhasil dihapus.');
         }
-        redirect('admin/pd-dmi/detail/' . (int)$row->kabupaten_kota_id . '#tabStruktur');
+        redirect($this->_detail_redirect_url((int)$row->kabupaten_kota_id, '#tabStruktur'));
     }
 
     // ---------- CRUD Arsip Berkas SK ----------
@@ -286,7 +317,7 @@ class Pd_dmi extends Admin_Controller
         $kab_id = (int)$kab_id;
         $this->_assert_kab_scope($kab_id);
         if ($this->input->method(TRUE) !== 'POST') {
-            redirect('admin/pd-dmi/detail/' . $kab_id);
+            redirect($this->_detail_redirect_url($kab_id));
             return;
         }
 
@@ -302,20 +333,20 @@ class Pd_dmi extends Admin_Controller
 
         if ($nomor_sk === '') {
             $this->session->set_flashdata('error', 'Nomor SK wajib diisi.');
-            redirect('admin/pd-dmi/detail/' . $kab_id . '#tabSk');
+            redirect($this->_detail_redirect_url($kab_id, '#tabSk'));
             return;
         }
         if (empty($_FILES['file_sk']['name']) || $_FILES['file_sk']['error'] !== UPLOAD_ERR_OK) {
             $this->session->set_flashdata('error', 'Berkas SK (PDF / JPG / PNG) wajib diunggah.');
-            redirect('admin/pd-dmi/detail/' . $kab_id . '#tabSk');
+            redirect($this->_detail_redirect_url($kab_id, '#tabSk'));
             return;
         }
 
         $err = '';
-        $sv = $this->safe_upload->save_document($_FILES['file_sk'], 'assets/uploads/pd_dmi', 'arsip_sk_' . $kab_id, $err);
+        $sv = $this->safe_upload->save_document($_FILES['file_sk'], 'assets/uploads/pd_dmi', ($kab_id === 0 ? 'arsip_sk_prov' : ('arsip_sk_' . $kab_id)), $err);
         if ($sv === FALSE) {
             $this->session->set_flashdata('error', 'Gagal mengunggah berkas SK: ' . $err);
-            redirect('admin/pd-dmi/detail/' . $kab_id . '#tabSk');
+            redirect($this->_detail_redirect_url($kab_id, '#tabSk'));
             return;
         }
 
@@ -340,9 +371,9 @@ class Pd_dmi extends Admin_Controller
             $this->Pd_dmi_model->save_profil($kab_id, $upd, (int)$this->current_user->id);
         }
 
-        $this->audit('pd_dmi_sk_unggah', 'Unggah arsip SK Kab #' . $kab_id . ': ' . $nomor_sk);
+        $this->audit('pd_dmi_sk_unggah', 'Unggah arsip SK ' . ($kab_id === 0 ? 'PW Prov' : ('Kab #' . $kab_id)) . ': ' . $nomor_sk);
         $this->session->set_flashdata('success', 'Arsip berkas SK "' . $nomor_sk . '" berhasil diunggah.');
-        redirect('admin/pd-dmi/detail/' . $kab_id . '#tabSk');
+        redirect($this->_detail_redirect_url($kab_id, '#tabSk'));
     }
 
     public function sk_hapus($id)
@@ -356,7 +387,7 @@ class Pd_dmi extends Admin_Controller
             $this->audit('pd_dmi_sk_hapus', 'Hapus arsip SK #' . (int)$id . ' (' . $row->nomor_sk . ')');
             $this->session->set_flashdata('success', 'Arsip SK "' . $row->nomor_sk . '" berhasil dihapus.');
         }
-        redirect('admin/pd-dmi/detail/' . (int)$row->kabupaten_kota_id . '#tabSk');
+        redirect($this->_detail_redirect_url((int)$row->kabupaten_kota_id, '#tabSk'));
     }
 
     public function sk_unduh($id)

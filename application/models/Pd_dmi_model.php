@@ -110,6 +110,7 @@ class Pd_dmi_model extends CI_Model
                 k.tipe AS kabupaten_tipe,
                 p.id AS pd_id,
                 p.nama_ketua, p.hp_ketua,
+                p.nama_ketua_harian, p.hp_ketua_harian,
                 p.nama_sekretaris, p.hp_sekretaris,
                 p.nama_bendahara, p.hp_bendahara,
                 p.periode_mulai, p.periode_selesai, p.periode_label,
@@ -216,20 +217,94 @@ class Pd_dmi_model extends CI_Model
     }
 
     /**
-     * Ambil detail lengkap PD DMI untuk 1 Kabupaten/Kota.
+     * Ambil ringkasan Struktur Organisasi PW DMI Provinsi Kalimantan Tengah (kabupaten_kota_id = 0).
+     */
+    public function get_provinsi_summary($public_only_approved = FALSE)
+    {
+        $ri_cond = $public_only_approved ? " AND ri.status_verifikasi = 'disetujui'" : '';
+        $p = $this->db->get_where('pd_dmi', array('kabupaten_kota_id' => 0))->row();
+
+        $r = new stdClass();
+        $r->kabupaten_kota_id  = 0;
+        $r->kabupaten_kode     = '62';
+        $r->kabupaten_nama     = 'Provinsi Kalimantan Tengah';
+        $r->kabupaten_tipe     = 'Provinsi';
+        $r->pd_id              = $p ? (int)$p->id : 0;
+        $r->nama_ketua         = $p ? $p->nama_ketua : NULL;
+        $r->hp_ketua           = $p ? $p->hp_ketua : NULL;
+        $r->nama_ketua_harian  = ($p && isset($p->nama_ketua_harian)) ? $p->nama_ketua_harian : NULL;
+        $r->hp_ketua_harian    = ($p && isset($p->hp_ketua_harian)) ? $p->hp_ketua_harian : NULL;
+        $r->nama_sekretaris    = $p ? $p->nama_sekretaris : NULL;
+        $r->hp_sekretaris      = $p ? $p->hp_sekretaris : NULL;
+        $r->nama_bendahara     = $p ? $p->nama_bendahara : NULL;
+        $r->hp_bendahara       = $p ? $p->hp_bendahara : NULL;
+        $r->periode_mulai      = $p ? $p->periode_mulai : NULL;
+        $r->periode_selesai    = $p ? $p->periode_selesai : NULL;
+        $r->periode_label      = $p ? $p->periode_label : NULL;
+        $r->nomor_sk           = $p ? $p->nomor_sk : NULL;
+        $r->tanggal_sk         = $p ? $p->tanggal_sk : NULL;
+        $r->berlaku_sampai     = $p ? $p->berlaku_sampai : NULL;
+        $r->sk_file_path       = $p ? $p->sk_file_path : NULL;
+        $r->alamat_sekretariat = $p ? $p->alamat_sekretariat : NULL;
+        $r->email              = $p ? $p->email : NULL;
+        $r->kontak_resmi       = $p ? $p->kontak_resmi : NULL;
+        $r->website            = $p ? $p->website : NULL;
+        $r->media_sosial       = $p ? $p->media_sosial : NULL;
+        $r->catatan            = $p ? $p->catatan : NULL;
+
+        $ri_tot = $this->db->query(
+            "SELECT
+                SUM(CASE WHEN ri.jenis = 'Masjid' THEN 1 ELSE 0 END) AS total_masjid,
+                SUM(CASE WHEN ri.jenis = 'Mushalla' THEN 1 ELSE 0 END) AS total_mushalla,
+                COALESCE(SUM(ri.daya_tampung), 0) AS total_jamaah
+             FROM rumah_ibadah ri WHERE 1=1{$ri_cond}"
+        )->row();
+        $r->total_masjid   = $ri_tot ? (int)$ri_tot->total_masjid : 0;
+        $r->total_mushalla = $ri_tot ? (int)$ri_tot->total_mushalla : 0;
+        $r->total_jamaah   = $ri_tot ? (int)$ri_tot->total_jamaah : 0;
+        $r->total_semua    = $r->total_masjid + $r->total_mushalla;
+        $r->total_kabkota  = (int)$this->db->count_all('kabupaten_kota');
+        $r->total_pengurus = (int)$this->db->where('kabupaten_kota_id', 0)->where('is_active', 1)->count_all_results('pd_dmi_pengurus');
+        $r->total_arsip_sk = (int)$this->db->where('kabupaten_kota_id', 0)->count_all_results('pd_dmi_sk_riwayat');
+
+        $adm_rows = $this->db->select('u.username')
+            ->from('users u')->join('roles rl', 'rl.id = u.role_id', 'inner')
+            ->where('rl.slug', 'super_admin')->where('u.is_active', 1)->get()->result();
+        $r->total_admin_pd  = count($adm_rows);
+        $r->admin_usernames = implode(', ', array_map(function ($x) { return $x->username; }, $adm_rows));
+        $r->sk_status       = self::compute_sk_status($r);
+        $r->periode_text    = !empty($r->periode_label)
+            ? $r->periode_label
+            : ((!empty($r->periode_mulai) && !empty($r->periode_selesai)) ? ($r->periode_mulai . '-' . $r->periode_selesai) : '');
+        return $r;
+    }
+
+    /**
+     * Ambil detail lengkap Struktur Organisasi untuk PW DMI Provinsi (kab_id = 0) atau PD DMI 1 Kab/Kota.
      */
     public function get_detail_by_kab($kab_id)
     {
         $kab_id = (int)$kab_id;
-        $kab = $this->db->get_where('kabupaten_kota', array('id' => $kab_id))->row();
-        if (!$kab) {
-            return NULL;
+        $is_provinsi = ($kab_id === 0);
+        if ($is_provinsi) {
+            $kab = new stdClass();
+            $kab->id          = 0;
+            $kab->kode        = '62';
+            $kab->nama        = 'Provinsi Kalimantan Tengah';
+            $kab->tipe        = 'Provinsi';
+            $kab->is_provinsi = TRUE;
+        } else {
+            $kab = $this->db->get_where('kabupaten_kota', array('id' => $kab_id))->row();
+            if (!$kab) {
+                return NULL;
+            }
+            $kab->is_provinsi = FALSE;
         }
 
         $profil   = $this->db->get_where('pd_dmi', array('kabupaten_kota_id' => $kab_id))->row();
         $pengurus = $this->list_pengurus($kab_id);
         $sk_list  = $this->list_sk($kab_id);
-        $pc_list  = $this->list_pc($kab_id);
+        $pc_list  = $is_provinsi ? array() : $this->list_pc($kab_id);
 
         // Kelompokkan pengurus berdasarkan bidang/bagian sambil mempertahankan urutan
         $grouped_pengurus = array();
@@ -241,13 +316,17 @@ class Pd_dmi_model extends CI_Model
             $grouped_pengurus[$grp][] = $pg;
         }
 
-        // Akun admin_kabkota yang terhubung ke Kab/Kota ini
-        $admins = $this->db->select('u.id, u.username, u.nama_lengkap, u.email, u.no_hp, u.jabatan, u.is_active, u.last_login_at')
+        // Akun admin yang terhubung (Provinsi: super_admin; Kab/Kota: admin_kabkota)
+        $this->db->select('u.id, u.username, u.nama_lengkap, u.email, u.no_hp, u.jabatan, u.is_active, u.last_login_at')
             ->from('users u')
-            ->join('roles r', 'r.id = u.role_id', 'inner')
-            ->where('r.slug', 'admin_kabkota')
-            ->where('u.kabupaten_kota_id', $kab_id)
-            ->order_by('u.is_active', 'DESC')
+            ->join('roles r', 'r.id = u.role_id', 'inner');
+        if ($is_provinsi) {
+            $this->db->where('r.slug', 'super_admin');
+        } else {
+            $this->db->where('r.slug', 'admin_kabkota')
+                     ->where('u.kabupaten_kota_id', $kab_id);
+        }
+        $admins = $this->db->order_by('u.is_active', 'DESC')
             ->order_by('u.nama_lengkap', 'ASC')
             ->get()->result();
 
@@ -257,6 +336,7 @@ class Pd_dmi_model extends CI_Model
         $sk_status = self::compute_sk_status($summary_row);
 
         return array(
+            'is_provinsi'      => $is_provinsi,
             'kabupaten'        => $kab,
             'profil'           => $profil,
             'sk_status'        => $sk_status,
@@ -295,15 +375,16 @@ class Pd_dmi_model extends CI_Model
         $cnt_pg = (int)$this->db->where('kabupaten_kota_id', $kab_id)->count_all_results('pd_dmi_pengurus');
         if ($cnt_pg === 0) {
             $auto_rows = array(
-                array('Ketua',      $data['nama_ketua'] ?? '',      $data['hp_ketua'] ?? '',      10),
-                array('Sekretaris', $data['nama_sekretaris'] ?? '', $data['hp_sekretaris'] ?? '', 20),
-                array('Bendahara',  $data['nama_bendahara'] ?? '',  $data['hp_bendahara'] ?? '',  30)
+                array('Ketua',        $data['nama_ketua'] ?? '',        $data['hp_ketua'] ?? '',        10),
+                array('Ketua Harian', $data['nama_ketua_harian'] ?? '', $data['hp_ketua_harian'] ?? '', 20),
+                array('Sekretaris',   $data['nama_sekretaris'] ?? '',   $data['hp_sekretaris'] ?? '',   30),
+                array('Bendahara',    $data['nama_bendahara'] ?? '',    $data['hp_bendahara'] ?? '',    40)
             );
             foreach ($auto_rows as $ar) {
                 if (trim((string)$ar[1]) !== '') {
                     $this->db->insert('pd_dmi_pengurus', array(
                         'kabupaten_kota_id' => $kab_id,
-                        'kelompok'          => 'Pimpinan Harian',
+                        'kelompok'          => 'Pengurus',
                         'jabatan'           => $ar[0],
                         'nama_lengkap'      => mb_substr(trim((string)$ar[1]), 0, 150),
                         'no_hp'             => trim((string)$ar[2]) !== '' ? mb_substr(trim((string)$ar[2]), 0, 35) : NULL,
@@ -369,7 +450,7 @@ class Pd_dmi_model extends CI_Model
 
     public function add_sk($data)
     {
-        if (!empty($data['is_current']) && !empty($data['kabupaten_kota_id'])) {
+        if (!empty($data['is_current']) && isset($data['kabupaten_kota_id'])) {
             $this->db->where('kabupaten_kota_id', (int)$data['kabupaten_kota_id'])
                 ->update('pd_dmi_sk_riwayat', array('is_current' => 0));
         }

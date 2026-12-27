@@ -18,19 +18,53 @@ class Pd_dmi extends Public_Controller
 
     public function index()
     {
-        $pd_rows = $this->Pd_dmi_model->get_all_with_summary(array(), TRUE);
-        $kpi     = $this->Pd_dmi_model->get_kpi_summary($pd_rows);
-        $stats   = $this->Rumah_ibadah_model->get_summary_stats(NULL, TRUE);
+        $prov_row = $this->Pd_dmi_model->get_provinsi_summary(TRUE);
+        $pd_rows  = $this->Pd_dmi_model->get_all_with_summary(array(), TRUE);
+        $kpi      = $this->Pd_dmi_model->get_kpi_summary($pd_rows);
+        $stats    = $this->Rumah_ibadah_model->get_summary_stats(NULL, TRUE);
 
         $this->render('public/pd_dmi', array(
             'active_menu'    => 'pd_dmi',
             'active_kab_id'  => 0,
-            'page_title'     => 'Struktur Organisasi PD DMI Kota / Kabupaten se-Kalimantan Tengah - PW DMI Prov Kalteng',
+            'is_provinsi'    => FALSE,
+            'page_title'     => 'Struktur Organisasi PW DMI Provinsi & PD DMI Kota / Kabupaten - PW DMI Prov Kalteng',
             'selected_kab'   => NULL,
+            'prov_row'       => $prov_row,
             'pd_rows'        => $pd_rows,
             'pd_kpi'         => $kpi,
             'pd_detail'      => NULL,
+            'pd_sosmed'      => array(),
             'stats'          => $stats,
+            'rekap_kec'      => array(),
+            'items'          => array(),
+            'filter_jenis'   => '',
+            'filter_q'       => ''
+        ));
+    }
+
+    public function provinsi()
+    {
+        $pd_detail = $this->Pd_dmi_model->get_detail_by_kab(0);
+        if (!$pd_detail) {
+            show_404();
+            return;
+        }
+        $stats     = $this->Rumah_ibadah_model->get_summary_stats(NULL, TRUE);
+        $pd_sosmed = $this->Sosmed_model->get_public('provinsi');
+
+        $this->render('public/pd_dmi', array(
+            'active_menu'    => 'pd_dmi',
+            'active_kab_id'  => -1,
+            'is_provinsi'    => TRUE,
+            'page_title'     => 'Struktur Organisasi PW DMI Provinsi Kalimantan Tengah - PW DMI Prov Kalteng',
+            'selected_kab'   => $pd_detail['kabupaten'],
+            'prov_row'       => NULL,
+            'pd_rows'        => array(),
+            'pd_kpi'         => array(),
+            'pd_detail'      => $pd_detail,
+            'pd_sosmed'      => $pd_sosmed,
+            'stats'          => $stats,
+            'total_kabkota'  => (int)$this->db->count_all('kabupaten_kota'),
             'rekap_kec'      => array(),
             'items'          => array(),
             'filter_jenis'   => '',
@@ -98,8 +132,10 @@ class Pd_dmi extends Public_Controller
         $this->render('public/pd_dmi', array(
             'active_menu'    => 'pd_dmi',
             'active_kab_id'  => $kab_id,
+            'is_provinsi'    => FALSE,
             'page_title'     => 'Struktur Organisasi PD DMI ' . $kab->nama . ' - PW DMI Prov Kalteng',
             'selected_kab'   => $kab,
+            'prov_row'       => NULL,
             'pd_rows'        => array(),
             'pd_kpi'         => array(),
             'pd_detail'      => $pd_detail,
@@ -131,7 +167,8 @@ class Pd_dmi extends Public_Controller
         $mime_map = array('pdf' => 'application/pdf', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp');
         $mime = isset($mime_map[$ext]) ? $mime_map[$ext] : 'application/octet-stream';
         header('Content-Type: ' . $mime);
-        header('Content-Disposition: inline; filename="SK-PD-DMI-' . (int)$kab_id . '.' . $ext . '"');
+        $fname = ((int)$kab_id === 0) ? ('SK-PW-DMI-Prov-Kalteng.' . $ext) : ('SK-PD-DMI-' . (int)$kab_id . '.' . $ext);
+        header('Content-Disposition: inline; filename="' . $fname . '"');
         header('Content-Length: ' . filesize($full));
         header('X-Content-Type-Options: nosniff');
         readfile($full);

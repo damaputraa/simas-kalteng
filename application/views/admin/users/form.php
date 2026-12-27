@@ -4,10 +4,12 @@ $uv = function($field, $default = '') use ($is_edit, $user_item) {
     if ($p !== '') return $p;
     return ($is_edit && isset($user_item->$field)) ? $user_item->$field : $default;
 };
-$sel_role   = (int)$uv('role_id', !empty($pre_rid) ? (int)$pre_rid : 3);
-$sel_kab    = (int)$uv('kabupaten_kota_id', !empty($pre_kid) ? (int)$pre_kid : 0);
-$sel_masjid = (int)$uv('rumah_ibadah_id', !empty($pre_mid) ? (int)$pre_mid : 0);
-$taken_map  = isset($taken_masjids) && is_array($taken_masjids) ? $taken_masjids : array();
+$sel_role      = (int)$uv('role_id', !empty($pre_rid) ? (int)$pre_rid : 3);
+$sel_kab       = (int)$uv('kabupaten_kota_id', !empty($pre_kid) ? (int)$pre_kid : 0);
+$sel_masjid    = (int)$uv('rumah_ibadah_id', !empty($pre_mid) ? (int)$pre_mid : 0);
+$prov_cnt      = isset($prov_count) ? (int)$prov_count : 0;
+$kab_cnt_map   = isset($kab_counts) && is_array($kab_counts) ? $kab_counts : array();
+$msj_cnt_map   = isset($masjid_counts) && is_array($masjid_counts) ? $masjid_counts : array();
 
 $jab_by_role = isset($jabatan_options_by_role) && is_array($jabatan_options_by_role) ? $jabatan_options_by_role : array(
     'super_admin'   => array('Ketua Umum', 'Ketua Harian', 'Sekretaris Umum', 'Sekretaris', 'Bendahara Umum', 'Bendahara', 'Sekretariat PW DMI Prov Kalteng'),
@@ -48,7 +50,7 @@ if ($cur_jab_custom === '' && $cur_jab_sel === '__lainnya__') {
 <div class="adm-page-head">
   <div>
     <h1 class="adm-page-title"><?= $is_edit ? 'Edit Akun Pengguna' : 'Tambah Akun Pengguna Baru' ?></h1>
-    <p class="adm-page-sub">Tetapkan peran (Admin Prov. PW DMI, Admin Kab/Kota PD DMI, atau Admin Masjid). Setiap Masjid/Mushalla maksimal memiliki <strong>1 akun</strong> Admin Pengurus Masjid.</p>
+    <p class="adm-page-sub">Tetapkan peran pengguna. Batas kuota akun: maksimal <strong>2 akun</strong> Admin Prov. (PW DMI), <strong>2 akun</strong> per Kab/Kota (PD DMI), dan <strong>2 akun</strong> per Masjid/Mushalla.</p>
   </div>
   <div class="adm-page-actions">
     <a href="<?= site_url('admin/users') ?>" class="btn btn-adm-ghost btn-sm">&larr; Kembali</a>
@@ -70,8 +72,12 @@ if ($cur_jab_custom === '' && $cur_jab_sel === '__lainnya__') {
         <div class="col-md-4">
           <label for="uRole" class="form-label small fw-semibold">Role / Level Akses <span class="text-danger">*</span></label>
           <select name="role_id" id="uRole" class="form-select" required>
-            <?php foreach ($roles as $r): ?>
-              <option value="<?= (int)$r->id ?>" data-slug="<?= e($r->slug) ?>" <?= ($sel_role === (int)$r->id) ? 'selected' : '' ?>><?= e(role_display_label($r->slug)) ?></option>
+            <?php foreach ($roles as $r):
+              $is_prov_full = ($r->slug === 'super_admin' && $prov_cnt >= 2 && $sel_role !== (int)$r->id);
+            ?>
+              <option value="<?= (int)$r->id ?>" data-slug="<?= e($r->slug) ?>" <?= ($sel_role === (int)$r->id) ? 'selected' : '' ?> <?= $is_prov_full ? 'disabled' : '' ?>>
+                <?= e(role_display_label($r->slug)) ?><?= ($r->slug === 'super_admin') ? (' (' . $prov_cnt . '/2 akun)') : '' ?>
+              </option>
             <?php endforeach; ?>
           </select>
         </div>
@@ -80,27 +86,38 @@ if ($cur_jab_custom === '' && $cur_jab_sel === '__lainnya__') {
           <label for="uKab" class="form-label small fw-semibold">Kabupaten / Kota (PD DMI Kab/Kota) <span class="text-danger">*</span></label>
           <select name="kabupaten_kota_id" id="uKab" class="form-select">
             <option value="">-- Pilih Kab/Kota --</option>
-            <?php foreach ($kabupatens as $k): ?><option value="<?= (int)$k->id ?>" <?= ($sel_kab === (int)$k->id) ? 'selected' : '' ?>><?= e($k->nama) ?></option><?php endforeach; ?>
+            <?php foreach ($kabupatens as $k):
+              $k_users = isset($kab_cnt_map[(int)$k->id]) ? $kab_cnt_map[(int)$k->id] : array();
+              $k_cnt   = count($k_users);
+              $k_full  = ($k_cnt >= 2 && $sel_kab !== (int)$k->id);
+            ?>
+              <option value="<?= (int)$k->id ?>" <?= ($sel_kab === (int)$k->id) ? 'selected' : '' ?> <?= $k_full ? 'disabled' : '' ?>>
+                <?= e($k->nama) ?><?= $k_cnt > 0 ? (' (' . $k_cnt . '/2 akun: ' . e(implode(', ', $k_users)) . ($k_cnt >= 2 ? ' — Penuh' : '') . ')') : '' ?>
+              </option>
+            <?php endforeach; ?>
           </select>
+          <div class="form-text small">Setiap Kabupaten/Kota (PD DMI) maksimal memiliki <strong>2 akun</strong> Admin Kab/Kota.</div>
         </div>
 
-        <!-- Pilihan Masjid / Mushalla (Maksimal 1 akun pengurus per Masjid) -->
+        <!-- Pilihan Masjid / Mushalla (Maksimal 2 akun pengurus per Masjid) -->
         <div class="col-md-8" id="wrapUserMasjid">
           <label for="uMasjid" class="form-label small fw-semibold">Masjid / Mushalla yang Dikelola (Ketik Manual) <span class="text-danger">*</span></label>
           <select name="rumah_ibadah_id" id="uMasjid" class="form-select adm-select-search" data-search-placeholder="Ketik nama Masjid / Mushalla...">
             <option value="">-- Pilih Masjid/Mushalla Terdaftar --</option>
             <?php foreach ($masjids as $m):
-              $is_taken = isset($taken_map[(int)$m->id]);
+              $m_users = isset($msj_cnt_map[(int)$m->id]) ? $msj_cnt_map[(int)$m->id] : array();
+              $m_cnt   = count($m_users);
+              $is_full = ($m_cnt >= 2 && $sel_masjid !== (int)$m->id);
             ?>
               <option value="<?= (int)$m->id ?>"
                       data-search="<?= e($m->kode_registrasi . ' ' . $m->kabupaten_nama . ' ' . $m->jenis) ?>"
                       <?= ($sel_masjid === (int)$m->id) ? 'selected' : '' ?>
-                      <?= $is_taken ? 'disabled data-hidden="1"' : '' ?>>
-                [<?= e($m->jenis) ?>] <?= e($m->nama) ?> &mdash; <?= e($m->kabupaten_nama) ?><?= $is_taken ? (' (Sudah ada akun: ' . e($taken_map[(int)$m->id]) . ')') : '' ?>
+                      <?= $is_full ? 'disabled data-hidden="1"' : '' ?>>
+                [<?= e($m->jenis) ?>] <?= e($m->nama) ?> &mdash; <?= e($m->kabupaten_nama) ?><?= $m_cnt > 0 ? (' (' . $m_cnt . '/2 akun: ' . e(implode(', ', $m_users)) . ($m_cnt >= 2 ? ' — Penuh' : '') . ')') : '' ?>
               </option>
             <?php endforeach; ?>
           </select>
-          <div class="form-text small">Setiap Masjid/Mushalla hanya diperbolehkan memiliki <strong>1 akun</strong> Admin Pengurus Masjid.</div>
+          <div class="form-text small">Setiap Masjid/Mushalla diperbolehkan memiliki maksimal <strong>2 akun</strong> Admin Pengurus Masjid.</div>
         </div>
 
         <div class="col-md-6">

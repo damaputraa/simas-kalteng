@@ -62,10 +62,24 @@
         <div class="card-body p-4 small">
           <h3 class="h6 fw-bold text-success mb-3"><i class="fa-solid fa-building me-2 text-warning"></i>Sekretariat PW DMI Prov Kalteng</h3>
           <ul class="list-unstyled d-grid gap-2 text-secondary mb-3">
-            <li><i class="fa-solid fa-location-dot me-2 text-success"></i>Jl. G. Obos (Kompleks Gedung MUI Prov. Kalteng), Palangka Raya, Kalimantan Tengah 73111</li>
-            <li><i class="fa-solid fa-phone me-2 text-success"></i>0536 123456</li>
+            <li><i class="fa-solid fa-location-dot me-2 text-success"></i>Jl. G. Obos Induk No 1A Komplek Perum Pemda, Kel. Menteng, Kota Palangka Raya</li>
+            <li><i class="fa-solid fa-phone me-2 text-success"></i>0812 5096 181 / 0813 4977 5319</li>
             <li><i class="fa-solid fa-envelope me-2 text-success"></i>kalteng@dmikalteng.com</li>
           </ul>
+          <?php if (!empty($public_prov_sosmed)): ?>
+            <div class="mb-3 pt-2 border-top">
+              <div class="fw-bold text-success mb-2"><i class="fa-solid fa-share-nodes text-warning me-1"></i>Media Sosial Resmi</div>
+              <div class="d-flex flex-wrap gap-2">
+                <?php foreach ($public_prov_sosmed as $psm):
+                  $pm = Sosmed_model::platform_meta($psm->platform);
+                ?>
+                  <a href="<?= e($psm->url) ?>" target="_blank" rel="noopener" class="btn btn-sm rounded-pill border d-inline-flex align-items-center gap-1 px-3 py-1" style="background:<?= e($pm['bg']) ?>; color:<?= e($pm['color']) ?>; font-size:0.78rem;">
+                    <i class="<?= e($pm['icon']) ?>"></i><span class="text-dark fw-semibold"><?= e($psm->nama_akun) ?></span>
+                  </a>
+                <?php endforeach; ?>
+              </div>
+            </div>
+          <?php endif; ?>
           <?php if (!empty($public_pendaftaran_enabled)): ?>
             <a href="<?= site_url('pengajuan') ?>" class="btn btn-simas-teal w-100 btn-sm mb-2">
               <i class="fa-solid fa-mosque me-1"></i>Pendaftaran Masjid / Mushalla

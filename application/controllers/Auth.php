@@ -106,10 +106,10 @@ class Auth extends Simas_Controller
         } elseif (strtotime($inv->expires_at) < time()) {
             $invalid_reason = 'Tautan pendaftaran ini telah kedaluwarsa. Hubungi PD DMI Kabupaten/Kota untuk meminta tautan baru.';
         } else {
-            // Batas ketat: 1 Masjid/Mushalla maksimal 1 akun Admin Pengurus Masjid
-            $existing_adm = $this->db->where('rumah_ibadah_id', (int)$inv->rumah_ibadah_id)->where('role_id', 3)->get('users')->row();
-            if ($existing_adm) {
-                $invalid_reason = 'Masjid/Mushalla "' . $inv->masjid_nama . '" sudah memiliki 1 akun Admin Pengurus Masjid (' . $existing_adm->username . '). Setiap Masjid/Mushalla hanya diperbolehkan memiliki 1 akun pengurus.';
+            // Batas ketat: 1 Masjid/Mushalla maksimal 2 akun Admin Pengurus Masjid
+            $existing_cnt = (int)$this->db->where('rumah_ibadah_id', (int)$inv->rumah_ibadah_id)->where('role_id', 3)->count_all_results('users');
+            if ($existing_cnt >= 2) {
+                $invalid_reason = 'Masjid/Mushalla "' . $inv->masjid_nama . '" sudah mencapai batas maksimal 2 akun Admin Pengurus Masjid.';
             }
         }
 
@@ -133,8 +133,8 @@ class Auth extends Simas_Controller
             $password = (string)$this->input->post('password');
             $confirm  = (string)$this->input->post('password_confirm');
 
-            $dup_adm = $this->db->where('rumah_ibadah_id', (int)$inv->rumah_ibadah_id)->where('role_id', 3)->get('users')->row();
-            if ($dup_adm) $errors[] = 'Masjid/Mushalla ini sudah memiliki 1 akun Admin Masjid (' . $dup_adm->username . ').';
+            $dup_cnt = (int)$this->db->where('rumah_ibadah_id', (int)$inv->rumah_ibadah_id)->where('role_id', 3)->count_all_results('users');
+            if ($dup_cnt >= 2) $errors[] = 'Masjid/Mushalla ini sudah mencapai batas maksimal 2 akun Admin Masjid.';
 
             if (mb_strlen($nama) < 3 || mb_strlen($nama) > 120) $errors[] = 'Nama lengkap wajib diisi (3-120 karakter).';
             if (!preg_match('/^[a-zA-Z0-9_\-]{4,60}$/', $username)) $errors[] = 'Username harus 4-60 karakter (huruf, angka, garis bawah, atau tanda hubung).';

@@ -198,10 +198,33 @@ class Users extends Admin_Controller
                 $kab_id    = NULL;
                 $masjid_id = NULL;
             } elseif ($role_slug === 'super_admin') {
+                // Batas ketat: Admin Prov. (PW DMI) maksimal 2 akun
+                $this->db->from('users')->where('role_id', $role_id);
+                if ($is_edit) {
+                    $this->db->where('id !=', (int)$user->id);
+                }
+                $prov_cnt = (int)$this->db->count_all_results();
+                if ($prov_cnt >= 2) {
+                    $errors[] = 'Akun Admin Prov. (PW DMI) sudah mencapai batas maksimal 2 akun.';
+                }
                 $kab_id    = NULL;
                 $masjid_id = NULL;
             } elseif ($role_slug === 'admin_kabkota') {
-                if ($kab_id <= 0) $errors[] = 'Admin Kab/Kota (PD DMI) wajib memilih Kabupaten/Kota.';
+                if ($kab_id <= 0) {
+                    $errors[] = 'Admin Kab/Kota (PD DMI) wajib memilih Kabupaten/Kota.';
+                } else {
+                    // Batas ketat: 1 Kabupaten/Kota maksimal 2 akun Admin Kab/Kota (PD DMI)
+                    $this->db->from('users')->where('role_id', $role_id)->where('kabupaten_kota_id', $kab_id);
+                    if ($is_edit) {
+                        $this->db->where('id !=', (int)$user->id);
+                    }
+                    $kab_cnt = (int)$this->db->count_all_results();
+                    if ($kab_cnt >= 2) {
+                        $krow = $this->Wilayah_model->get_kabupaten($kab_id);
+                        $knm = $krow ? $krow->nama : ('Kab/Kota #' . $kab_id);
+                        $errors[] = 'PD DMI "' . $knm . '" sudah mencapai batas maksimal 2 akun Admin Kab/Kota.';
+                    }
+                }
                 $masjid_id = NULL;
             } elseif ($role_slug === 'admin_masjid') {
                 if ($masjid_id <= 0) {
@@ -211,14 +234,14 @@ class Users extends Admin_Controller
                     if (!$msj) {
                         $errors[] = 'Data Masjid/Mushalla tidak ditemukan.';
                     } else {
-                        // Batas ketat: 1 Masjid/Mushalla maksimal 1 akun Admin Pengurus Masjid
+                        // Batas ketat: 1 Masjid/Mushalla maksimal 2 akun Admin Pengurus Masjid
                         $this->db->from('users')->where('rumah_ibadah_id', $masjid_id)->where('role_id', 3);
                         if ($is_edit) {
                             $this->db->where('id !=', (int)$user->id);
                         }
-                        $existing_adm = $this->db->get()->row();
-                        if ($existing_adm) {
-                            $errors[] = 'Masjid/Mushalla "' . $msj->nama . '" sudah memiliki 1 akun Admin Masjid (' . $existing_adm->username . '). Setiap Masjid/Mushalla hanya diperbolehkan memiliki 1 akun pengurus.';
+                        $msj_cnt = (int)$this->db->count_all_results();
+                        if ($msj_cnt >= 2) {
+                            $errors[] = 'Masjid/Mushalla "' . $msj->nama . '" sudah mencapai batas maksimal 2 akun Admin Masjid.';
                         } else {
                             $kab_id = (int)$msj->kabupaten_kota_id;
                             $kec_id = (int)$msj->kecamatan_id;
@@ -276,29 +299,50 @@ class Users extends Admin_Controller
             }
         }
 
-        // Daftar Masjid yang sudah memiliki 1 akun Admin Masjid (kecuali milik user yang sedang diedit)
-        $taken_map = array();
+        // Hitung kuota akun terpakai (maksimal: Prov 2, per Kab/Kota 2, per Masjid 2) — kecualikan user yang sedang diedit
+        $this->db->from('users')->where('role_id', 1);
+        if ($is_edit) {
+            $this->db->where('id !=', (int)$user->id);
+        }
+        $prov_count = (int)$this->db->count_all_results();
+
+        $kab_counts = array();
+        $this->db->select('kabupaten_kota_id, username')->from('users')->where('role_id', 2)->where('kabupaten_kota_id IS NOT NULL', NULL, FALSE);
+        if ($is_edit) {
+            $this->db->where('id !=', (int)$user->id);
+        }
+        foreach ($this->db->get()->result() as $kr) {
+            $kid_k = (int)$kr->kabupaten_kota_id;
+            if (!isset($kab_counts[$kid_k])) $kab_counts[$kid_k] = array();
+            $kab_counts[$kid_k][] = $kr->username;
+        }
+
+        $masjid_counts = array();
         $this->db->select('rumah_ibadah_id, username')->from('users')->where('role_id', 3)->where('rumah_ibadah_id IS NOT NULL', NULL, FALSE);
         if ($is_edit) {
             $this->db->where('id !=', (int)$user->id);
         }
         foreach ($this->db->get()->result() as $tr) {
-            $taken_map[(int)$tr->rumah_ibadah_id] = $tr->username;
+            $mid_k = (int)$tr->rumah_ibadah_id;
+            if (!isset($masjid_counts[$mid_k])) $masjid_counts[$mid_k] = array();
+            $masjid_counts[$mid_k][] = $tr->username;
         }
 
         $this->render_admin('admin/users/form', array(
-            'active_menu'     => 'users',
-            'page_title'      => ($is_edit ? 'Edit ' : 'Tambah ') . 'Pengguna',
-            'is_edit'         => $is_edit,
-            'user_item'       => $user,
-            'pre_mid'         => $pre_mid,
-            'pre_kid'         => $pre_kid,
-            'pre_rid'         => $pre_rid,
-            'errors'          => $errors,
-            'roles'           => $this->_visible_roles(),
-            'kabupatens'      => $this->Wilayah_model->get_all_kabupaten(),
-            'masjids'         => $this->Rumah_ibadah_model->get_dropdown_list(),
-            'taken_masjids'           => $taken_map,
+            'active_menu'             => 'users',
+            'page_title'              => ($is_edit ? 'Edit ' : 'Tambah ') . 'Pengguna',
+            'is_edit'                 => $is_edit,
+            'user_item'               => $user,
+            'pre_mid'                 => $pre_mid,
+            'pre_kid'                 => $pre_kid,
+            'pre_rid'                 => $pre_rid,
+            'errors'                  => $errors,
+            'roles'                   => $this->_visible_roles(),
+            'kabupatens'              => $this->Wilayah_model->get_all_kabupaten(),
+            'masjids'                 => $this->Rumah_ibadah_model->get_dropdown_list(),
+            'prov_count'              => $prov_count,
+            'kab_counts'              => $kab_counts,
+            'masjid_counts'           => $masjid_counts,
             'jabatan_options_by_role' => self::jabatan_options_by_role(),
             'jabatan_options'         => self::jabatan_options()
         ));
