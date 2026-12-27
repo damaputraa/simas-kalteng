@@ -8,10 +8,25 @@ $sel_role   = (int)$uv('role_id', !empty($pre_rid) ? (int)$pre_rid : 3);
 $sel_kab    = (int)$uv('kabupaten_kota_id', !empty($pre_kid) ? (int)$pre_kid : 0);
 $sel_masjid = (int)$uv('rumah_ibadah_id', !empty($pre_mid) ? (int)$pre_mid : 0);
 $taken_map  = isset($taken_masjids) && is_array($taken_masjids) ? $taken_masjids : array();
-$jab_opts   = isset($jabatan_options) && is_array($jabatan_options) ? $jabatan_options : array(
-    'Ketua Masjid / Takmir', 'Sekretaris Masjid', 'Bendahara Masjid', 'Pengurus Masjid',
-    'Imam Tetap', 'Imam Pengganti', 'Khatib', 'Muadzin', 'Marbot / Kaum', 'Guru Mengaji / TPQ', 'Remaja Masjid'
+
+$jab_by_role = isset($jabatan_options_by_role) && is_array($jabatan_options_by_role) ? $jabatan_options_by_role : array(
+    'super_admin'   => array('Ketua Umum', 'Ketua Harian', 'Sekretaris Umum', 'Sekretaris', 'Bendahara Umum', 'Bendahara', 'Sekretariat PW DMI Prov Kalteng'),
+    'admin_kabkota' => array('Ketua Umum', 'Ketua Harian', 'Bendahara', 'Sekretaris'),
+    'admin_masjid'  => array('Ketua', 'Sekretaris', 'Bendahara'),
+    'dewaman'       => array('Dewaman (Master Admin)', 'Administrator Sistem')
 );
+
+$sel_role_slug = '';
+foreach ($roles as $r) {
+    if ((int)$r->id === $sel_role) {
+        $sel_role_slug = $r->slug;
+        break;
+    }
+}
+if ($sel_role_slug === '' && !empty($roles)) {
+    $sel_role_slug = $roles[0]->slug;
+}
+$jab_opts = isset($jab_by_role[$sel_role_slug]) ? $jab_by_role[$sel_role_slug] : $jab_by_role['admin_masjid'];
 
 $cur_jab_sel = set_value('jabatan_select');
 $cur_jab_val = $uv('jabatan');
@@ -138,12 +153,41 @@ if ($cur_jab_custom === '' && $cur_jab_sel === '__lainnya__') {
 </div>
 
 <?php
+$jab_map_json = json_encode($jab_by_role, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 $page_script = '<script>
 $(function() {
+  var jabatanByRole = ' . $jab_map_json . ';
   function currentRoleSlug() {
     return $("#uRole option:selected").data("slug") || "";
   }
-  function toggleScopeByRole() {
+  function syncJabatanByRole(isInitial) {
+    var slug = currentRoleSlug();
+    var opts = jabatanByRole[slug] || jabatanByRole["admin_masjid"] || [];
+    var $sel = $("#uJabatanSel");
+    var prevVal = $sel.val() || "";
+    var customVal = $("#uJabatanCustom").val() || "";
+
+    $sel.empty();
+    $sel.append($("<option>").val("").text("-- Pilih Jabatan --"));
+    $.each(opts, function(_, lbl) {
+      $sel.append($("<option>").val(lbl).text(lbl));
+    });
+    $sel.append($("<option>").val("__lainnya__").text("Lainnya (Ketik Sendiri)..."));
+
+    if (prevVal === "__lainnya__") {
+      if (!isInitial && customVal !== "" && opts.indexOf(customVal) !== -1) {
+        $sel.val(customVal);
+      } else {
+        $sel.val("__lainnya__");
+      }
+    } else if (prevVal !== "" && opts.indexOf(prevVal) !== -1) {
+      $sel.val(prevVal);
+    } else {
+      $sel.val("");
+    }
+    toggleCustomJabatan();
+  }
+  function toggleScopeByRole(isInitial) {
     var slug = currentRoleSlug();
     if (slug === "super_admin" || slug === "dewaman") {
       $("#wrapUserKab, #wrapUserMasjid").hide();
@@ -154,6 +198,7 @@ $(function() {
       $("#wrapUserKab").hide();
       $("#wrapUserMasjid").show();
     }
+    syncJabatanByRole(isInitial);
   }
   function toggleCustomJabatan() {
     var isOther = $("#uJabatanSel").val() === "__lainnya__";
@@ -171,10 +216,9 @@ $(function() {
       $ic.removeClass("fa-eye-slash").addClass("fa-eye");
     }
   });
-  $("#uRole").on("change", toggleScopeByRole);
+  $("#uRole").on("change", function() { toggleScopeByRole(false); });
   $("#uJabatanSel").on("change", toggleCustomJabatan);
-  toggleScopeByRole();
-  toggleCustomJabatan();
+  toggleScopeByRole(true);
 });
 </script>';
 $this->load->vars(array('page_script' => $page_script));

@@ -95,10 +95,11 @@
             <div class="col-md-6">
               <label class="form-label fw-semibold">Jabatan di Masjid</label>
               <?php
-              $jab_opts_da = array('Ketua Masjid / Takmir', 'Sekretaris Masjid', 'Bendahara Masjid', 'Pengurus Masjid', 'Remaja Masjid');
-              $da_jab_sel = set_value('jabatan_select', 'Pengurus Masjid');
+              $jab_opts_da = array('Ketua', 'Sekretaris', 'Bendahara');
+              $da_jab_sel = set_value('jabatan_select', '');
               ?>
               <select name="jabatan_select" id="daJabSel" class="form-select">
+                <option value="">-- Pilih Jabatan --</option>
                 <?php foreach ($jab_opts_da as $jo): ?>
                   <option value="<?= e($jo) ?>" <?= ($da_jab_sel === $jo) ? 'selected' : '' ?>><?= e($jo) ?></option>
                 <?php endforeach; ?>

@@ -15,23 +15,43 @@ class Users extends Admin_Controller
         $this->load->model('Sdm_model');
     }
 
-    public static function jabatan_options()
+    public static function jabatan_options_by_role()
     {
         return array(
-            'Ketua Masjid / Takmir',
-            'Sekretaris Masjid',
-            'Bendahara Masjid',
-            'Pengurus Masjid',
-            'Imam Tetap',
-            'Imam Pengganti',
-            'Khatib',
-            'Muadzin',
-            'Marbot / Kaum',
-            'Guru Mengaji / TPQ',
-            'Remaja Masjid',
-            'Admin PD DMI Kab/Kota',
-            'Sekretariat PW DMI Prov Kalteng'
+            'super_admin' => array(
+                'Ketua Umum',
+                'Ketua Harian',
+                'Sekretaris Umum',
+                'Sekretaris',
+                'Bendahara Umum',
+                'Bendahara',
+                'Sekretariat PW DMI Prov Kalteng'
+            ),
+            'admin_kabkota' => array(
+                'Ketua Umum',
+                'Ketua Harian',
+                'Bendahara',
+                'Sekretaris'
+            ),
+            'admin_masjid' => array(
+                'Ketua',
+                'Sekretaris',
+                'Bendahara'
+            ),
+            'dewaman' => array(
+                'Dewaman (Master Admin)',
+                'Administrator Sistem'
+            )
         );
+    }
+
+    public static function jabatan_options($role_slug = NULL)
+    {
+        $map = self::jabatan_options_by_role();
+        if ($role_slug !== NULL && isset($map[$role_slug])) {
+            return $map[$role_slug];
+        }
+        return $map['admin_masjid'];
     }
 
     private function _visible_roles()
@@ -278,8 +298,9 @@ class Users extends Admin_Controller
             'roles'           => $this->_visible_roles(),
             'kabupatens'      => $this->Wilayah_model->get_all_kabupaten(),
             'masjids'         => $this->Rumah_ibadah_model->get_dropdown_list(),
-            'taken_masjids'   => $taken_map,
-            'jabatan_options' => self::jabatan_options()
+            'taken_masjids'           => $taken_map,
+            'jabatan_options_by_role' => self::jabatan_options_by_role(),
+            'jabatan_options'         => self::jabatan_options()
         ));
     }
 
