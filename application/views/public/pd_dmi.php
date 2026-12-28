@@ -266,18 +266,19 @@ foreach ($pd_list as $pdi) { $tot_kalteng_all += (int)$pdi->total_semua; }
                   </div>
                 </div>
                 <div class="col-12">
-                  <div class="row g-2 pt-2 border-top text-secondary">
-                    <div class="col-md-6">
-                      <i class="fa-solid fa-location-dot text-success me-2"></i><strong>Sekretariat:</strong> <?= e($profil->alamat_sekretariat ?: '-') ?>
+                  <div class="d-flex flex-column gap-2 pt-2 border-top text-secondary">
+                    <div class="d-flex align-items-start gap-2">
+                      <i class="fa-solid fa-location-dot fa-fw text-success mt-1 flex-shrink-0"></i>
+                      <div><strong>Sekretariat:</strong> <?= e($profil->alamat_sekretariat ?: '-') ?></div>
                     </div>
-                    <div class="col-md-6">
-                      <i class="fa-solid fa-file-signature text-warning me-2"></i><strong>Nomor SK:</strong> <?= e($profil->nomor_sk ?: '-') ?>
-                      <?= !empty($profil->berlaku_sampai) ? (' (s/d ' . e(format_tanggal_indo($profil->berlaku_sampai)) . ')') : '' ?>
+                    <div class="d-flex align-items-start gap-2">
+                      <i class="fa-solid fa-file-signature fa-fw text-warning mt-1 flex-shrink-0"></i>
+                      <div><strong>Nomor SK:</strong> <?= e($profil->nomor_sk ?: '-') ?><?= !empty($profil->berlaku_sampai) ? (' (s/d ' . e(format_tanggal_indo($profil->berlaku_sampai)) . ')') : '' ?></div>
                     </div>
                     <?php if (!empty($profil->email) || !empty($profil->kontak_resmi)): ?>
-                      <div class="col-md-6">
-                        <i class="fa-solid fa-envelope text-success me-2"></i><strong>Kontak:</strong>
-                        <?= e($profil->kontak_resmi ?: '-') ?><?= !empty($profil->email) ? (' &bull; ' . e($profil->email)) : '' ?>
+                      <div class="d-flex align-items-start gap-2">
+                        <i class="fa-solid fa-envelope fa-fw text-success mt-1 flex-shrink-0"></i>
+                        <div><strong>Kontak:</strong> <?= e($profil->kontak_resmi ?: '-') ?><?= !empty($profil->email) ? (' &bull; ' . e($profil->email)) : '' ?></div>
                       </div>
                     <?php endif; ?>
                   </div>

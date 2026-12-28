@@ -256,9 +256,9 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
     </div>
 
     <!-- 2 Quick Utility Cards -->
-    <div class="row g-3">
-      <div class="col-md-6">
-        <a href="<?= site_url('tayangan') ?>" class="simas-quick-card teal">
+    <div class="row g-3 align-items-stretch">
+      <div class="col-md-6 d-flex">
+        <a href="<?= site_url('tayangan') ?>" class="simas-quick-card teal w-100 h-100">
           <div class="d-flex align-items-center gap-3">
             <span class="simas-quick-icon" style="background:linear-gradient(135deg,#00897b,#005f54);">
               <i class="fa-brands fa-youtube"></i>
@@ -268,12 +268,12 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
               <small class="text-muted">Lihat video dokumentasi &amp; tayangan kemakmuran masjid se-Kalteng</small>
             </div>
           </div>
-          <i class="fa-solid fa-arrow-right opacity-75"></i>
+          <i class="fa-solid fa-arrow-right opacity-75 flex-shrink-0"></i>
         </a>
       </div>
-      <div class="col-md-6">
+      <div class="col-md-6 d-flex">
         <?php if (!empty($public_pendaftaran_enabled)): ?>
-          <a href="<?= site_url('pengajuan') ?>" class="simas-quick-card gold">
+          <a href="<?= site_url('pengajuan') ?>" class="simas-quick-card gold w-100 h-100">
             <div class="d-flex align-items-center gap-3">
               <span class="simas-quick-icon" style="background:linear-gradient(135deg,#e8a820,#c8941a);">
                 <i class="fa-solid fa-mosque"></i>
@@ -283,10 +283,10 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
                 <small style="color:#8b6914;">Daftarkan profil Masjid atau Mushalla baru ke basis data PW DMI Prov Kalteng</small>
               </div>
             </div>
-            <i class="fa-solid fa-arrow-right opacity-75"></i>
+            <i class="fa-solid fa-arrow-right opacity-75 flex-shrink-0"></i>
           </a>
         <?php else: ?>
-          <a href="<?= site_url('auth/login') ?>" class="simas-quick-card gold">
+          <a href="<?= site_url('auth/login') ?>" class="simas-quick-card gold w-100 h-100">
             <div class="d-flex align-items-center gap-3">
               <span class="simas-quick-icon" style="background:linear-gradient(135deg,#e8a820,#c8941a);">
                 <i class="fa-solid fa-user-shield"></i>
@@ -296,7 +296,7 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
                 <small style="color:#8b6914;">Masuk ke panel resmi untuk pembaruan data masjid, buku kas, jadwal, dan administrasi berkas</small>
               </div>
             </div>
-            <i class="fa-solid fa-arrow-right opacity-75"></i>
+            <i class="fa-solid fa-arrow-right opacity-75 flex-shrink-0"></i>
           </a>
         <?php endif; ?>
       </div>
