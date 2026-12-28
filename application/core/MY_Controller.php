@@ -99,6 +99,8 @@ class Public_Controller extends Simas_Controller
         $this->view_data['is_logged_in']               = is_logged_in();
         $this->view_data['logged_name']                = $this->session->userdata('nama_lengkap');
         $this->view_data['public_pendaftaran_enabled'] = $this->Feature_model->is_enabled('public', 'public_pendaftaran_masjid');
+        $this->view_data['public_pd_wa_enabled']       = $this->Feature_model->is_enabled('public', 'public_pd_whatsapp');
+        $this->view_data['upload_compress_aid']        = $this->Feature_model->is_enabled('public', 'upload_compress_aid');
         $this->view_data['public_pd_dmi_list']         = $this->Rumah_ibadah_model->get_chart_per_kabupaten(NULL, TRUE);
         $this->view_data['public_prov_sosmed']         = $this->Sosmed_model->get_public('provinsi');
     }
@@ -186,6 +188,8 @@ class Admin_Controller extends Simas_Controller
         $this->view_data['unread_pengumuman']       = $this->Pengumuman_model->unread_count($user);
         $this->view_data['pesan_unread']            = $is_prov
             ? $this->Konten_model->pesan_unread() : 0;
+        $compress_role = ($user->role_slug === 'dewaman') ? 'super_admin' : $user->role_slug;
+        $this->view_data['upload_compress_aid']     = $this->Feature_model->is_enabled($compress_role, 'upload_compress_aid');
         $this->view_data['active_menu']             = '';
         $this->view_data['page_title']              = 'Panel Admin - PW DMI Prov Kalteng';
         $this->view_data['csrf_name']               = $this->security->get_csrf_token_name();

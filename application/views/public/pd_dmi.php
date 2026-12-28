@@ -63,14 +63,14 @@ foreach ($pd_list as $pdi) { $tot_kalteng_all += (int)$pdi->total_semua; }
         <div class="p-2 simas-pddmi-list-scroll" id="pdDmiPageSidebarList">
           <a href="<?= site_url('struktur-organisasi') ?>" class="simas-pddmi-item <?= ($active_kid === 0) ? 'active' : '' ?>" data-pd-name="semua struktur organisasi pw pd dmi kalteng">
             <span class="d-flex align-items-center gap-2 min-w-0">
-              <i class="fa-solid fa-layer-group fa-fw"></i>
+              <i class="fa-solid fa-sitemap fa-fw"></i>
               <span class="text-truncate">Semua (Provinsi &amp; 14 Kab/Kota)</span>
             </span>
             <span class="simas-pddmi-count"><?= count($pd_list) + 1 ?></span>
           </a>
-          <a href="<?= site_url('struktur-organisasi/provinsi') ?>" class="simas-pddmi-item <?= ($active_kid === -1) ? 'active' : '' ?>" data-pd-name="pw dmi provinsi kalimantan tengah struktur organisasi provinsi" style="border-left:3px solid #e8a820;">
+          <a href="<?= site_url('struktur-organisasi/provinsi') ?>" class="simas-pddmi-item <?= ($active_kid === -1) ? 'active' : '' ?>" data-pd-name="pw dmi provinsi kalimantan tengah struktur organisasi provinsi">
             <span class="d-flex align-items-center gap-2 min-w-0">
-              <i class="fa-solid fa-crown fa-fw text-warning"></i>
+              <i class="fa-solid fa-sitemap fa-fw"></i>
               <span class="text-truncate fw-bold">PW DMI Provinsi Kalteng</span>
             </span>
             <span class="simas-pddmi-count"><?= (int)$tot_kalteng_all ?></span>
@@ -80,7 +80,7 @@ foreach ($pd_list as $pdi) { $tot_kalteng_all += (int)$pdi->total_semua; }
           ?>
             <a href="<?= site_url('struktur-organisasi/' . (int)$pd->id) ?>" class="simas-pddmi-item <?= $is_act ? 'active' : '' ?>" data-pd-name="<?= e(strtolower('struktur organisasi pd dmi ' . $pd->nama)) ?>">
               <span class="d-flex align-items-center gap-2 min-w-0">
-                <i class="fa-solid <?= ($pd->tipe === 'Kota') ? 'fa-city' : 'fa-sitemap' ?> fa-fw"></i>
+                <i class="fa-solid fa-sitemap fa-fw"></i>
                 <span class="text-truncate"><?= e($pd->nama) ?></span>
               </span>
               <span class="simas-pddmi-count"><?= (int)$pd->total_semua ?></span>
@@ -157,8 +157,8 @@ foreach ($pd_list as $pdi) { $tot_kalteng_all += (int)$pdi->total_semua; }
               <a href="<?= site_url('struktur-organisasi/' . (int)$r->kabupaten_kota_id) ?>" class="card border-0 shadow-sm rounded-4 h-100 text-decoration-none simas-pddmi-grid-card">
                 <div class="card-body p-3 d-flex flex-column">
                   <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width:40px;height:40px;background:<?= ($r->kabupaten_tipe === 'Kota') ? '#fef3c7;color:#b45309;' : '#dcfce7;color:#15803d;' ?>">
-                      <i class="fa-solid <?= ($r->kabupaten_tipe === 'Kota') ? 'fa-city' : 'fa-sitemap' ?>"></i>
+                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width:40px;height:40px;background:#dcfce7;color:#15803d;">
+                      <i class="fa-solid fa-sitemap"></i>
                     </div>
                     <?= Pd_dmi_model::badge_sk_status($r->sk_status) ?>
                   </div>
@@ -195,6 +195,37 @@ foreach ($pd_list as $pdi) { $tot_kalteng_all += (int)$pdi->total_semua; }
         $periode_txt = $profil
             ? (!empty($profil->periode_label) ? $profil->periode_label : ((!empty($profil->periode_mulai) && !empty($profil->periode_selesai)) ? ($profil->periode_mulai . '-' . $profil->periode_selesai) : ''))
             : '';
+        $can_pub_wa = !empty($public_pd_wa_enabled);
+        $make_wa_url = function ($raw_hp, $nama_tujuan, $jab_tujuan = '') use ($org_label) {
+            $first_part = preg_split('/[\/,;]+/', (string)$raw_hp);
+            $digits = preg_replace('/\D+/', '', isset($first_part[0]) ? $first_part[0] : (string)$raw_hp);
+            if (strlen($digits) < 8) return '';
+            if (strpos($digits, '0') === 0) $digits = '62' . substr($digits, 1);
+            elseif (strpos($digits, '8') === 0) $digits = '62' . $digits;
+            $sapaan = "Assalamu'alaikum Warahmatullahi Wabarakatuh.\nYth. " . trim((string)$nama_tujuan)
+                . ($jab_tujuan !== '' ? (' (' . $jab_tujuan . ' ' . $org_label . ')') : (' (' . $org_label . ')'))
+                . ", saya ingin menghubungi pengurus terkait informasi " . $org_label . ".";
+            return 'https://wa.me/' . $digits . '?text=' . rawurlencode($sapaan);
+        };
+        // Cari nomor WhatsApp utama pengurus untuk tombol cepat di header profil
+        $primary_wa_url = '';
+        if ($can_pub_wa) {
+            $wa_candidates = array();
+            if ($profil) {
+                if (!empty($profil->hp_ketua))        $wa_candidates[] = array($profil->hp_ketua, $profil->nama_ketua ?: 'Ketua', 'Ketua');
+                if (!empty($profil->hp_ketua_harian)) $wa_candidates[] = array($profil->hp_ketua_harian, $profil->nama_ketua_harian ?: 'Ketua Harian', 'Ketua Harian');
+                if (!empty($profil->hp_sekretaris))   $wa_candidates[] = array($profil->hp_sekretaris, $profil->nama_sekretaris ?: 'Sekretaris', 'Sekretaris');
+                if (!empty($profil->hp_bendahara))    $wa_candidates[] = array($profil->hp_bendahara, $profil->nama_bendahara ?: 'Bendahara', 'Bendahara');
+                if (!empty($profil->kontak_resmi))    $wa_candidates[] = array($profil->kontak_resmi, 'Sekretariat', 'Sekretariat');
+            }
+            foreach ($pengurus as $pgc) {
+                if (!empty($pgc->no_hp)) $wa_candidates[] = array($pgc->no_hp, $pgc->nama_lengkap, $pgc->jabatan);
+            }
+            foreach ($wa_candidates as $wc) {
+                $u = $make_wa_url($wc[0], $wc[1], $wc[2]);
+                if ($u !== '') { $primary_wa_url = $u; break; }
+            }
+        }
       ?>
         <!-- 1. Profil & Alamat Sekretariat PW / PD DMI -->
         <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
@@ -209,6 +240,11 @@ foreach ($pd_list as $pdi) { $tot_kalteng_all += (int)$pdi->total_semua; }
                 <span class="badge bg-light text-dark border">Periode <?= e($periode_txt) ?></span>
               <?php endif; ?>
               <?= Pd_dmi_model::badge_sk_status($sk_st) ?>
+              <?php if ($can_pub_wa && $primary_wa_url !== ''): ?>
+                <a href="<?= e($primary_wa_url) ?>" target="_blank" rel="noopener" class="btn btn-success btn-sm py-1 px-3 fw-semibold">
+                  <i class="fa-brands fa-whatsapp me-1"></i>Hubungi via WhatsApp
+                </a>
+              <?php endif; ?>
               <?php if ($profil && !empty($profil->sk_file_path)): ?>
                 <a href="<?= $sk_pub_url ?>" target="_blank" class="btn btn-simas-teal btn-sm py-1 px-3">
                   <i class="fa-solid fa-file-pdf me-1"></i>Lihat SK (PDF)
@@ -228,40 +264,72 @@ foreach ($pd_list as $pdi) { $tot_kalteng_all += (int)$pdi->total_semua; }
             ?>
               <div class="row g-3 small">
                 <div class="<?= $col_cls ?>">
-                  <div class="p-3 rounded-3 border h-100" style="background:#f4fbf8; border-color:#cbe9dd !important;">
+                  <div class="p-3 rounded-3 border h-100 d-flex flex-column" style="background:#f4fbf8; border-color:#cbe9dd !important;">
                     <div class="text-muted text-uppercase fw-bold" style="font-size:0.68rem; letter-spacing:0.06em;">Ketua <?= $is_provinsi ? 'PW DMI' : 'PD DMI' ?></div>
                     <div class="fw-bold text-dark fs-6 mt-1"><?= e($profil->nama_ketua ?: '-') ?></div>
-                    <?php if (!empty($profil->hp_ketua)): ?>
-                      <div class="text-success mt-1"><i class="fa-brands fa-whatsapp me-1"></i><?= e($profil->hp_ketua) ?></div>
+                    <?php if (!empty($profil->hp_ketua)):
+                      $wa_k = $can_pub_wa ? $make_wa_url($profil->hp_ketua, $profil->nama_ketua ?: 'Ketua', 'Ketua') : '';
+                    ?>
+                      <?php if ($wa_k !== ''): ?>
+                        <a href="<?= e($wa_k) ?>" target="_blank" rel="noopener" class="btn btn-outline-success btn-sm mt-auto pt-1 pb-1 px-2 mt-2 d-inline-flex align-items-center gap-1 align-self-start" style="font-size:0.74rem;">
+                          <i class="fa-brands fa-whatsapp"></i><span>Hubungi WA</span>
+                        </a>
+                      <?php else: ?>
+                        <div class="text-muted mt-1"><i class="fa-solid fa-phone me-1"></i><?= e($profil->hp_ketua) ?></div>
+                      <?php endif; ?>
                     <?php endif; ?>
                   </div>
                 </div>
                 <?php if ($has_kh): ?>
                   <div class="<?= $col_cls ?>">
-                    <div class="p-3 rounded-3 border h-100" style="background:#fffdf4; border-color:#fde68a !important;">
+                    <div class="p-3 rounded-3 border h-100 d-flex flex-column" style="background:#fffdf4; border-color:#fde68a !important;">
                       <div class="text-muted text-uppercase fw-bold" style="font-size:0.68rem; letter-spacing:0.06em;">Ketua Harian</div>
                       <div class="fw-bold text-dark fs-6 mt-1"><?= e($profil->nama_ketua_harian) ?></div>
-                      <?php if (!empty($profil->hp_ketua_harian)): ?>
-                        <div class="text-muted mt-1"><i class="fa-solid fa-phone me-1"></i><?= e($profil->hp_ketua_harian) ?></div>
+                      <?php if (!empty($profil->hp_ketua_harian)):
+                        $wa_kh = $can_pub_wa ? $make_wa_url($profil->hp_ketua_harian, $profil->nama_ketua_harian, 'Ketua Harian') : '';
+                      ?>
+                        <?php if ($wa_kh !== ''): ?>
+                          <a href="<?= e($wa_kh) ?>" target="_blank" rel="noopener" class="btn btn-outline-success btn-sm mt-auto pt-1 pb-1 px-2 mt-2 d-inline-flex align-items-center gap-1 align-self-start" style="font-size:0.74rem;">
+                            <i class="fa-brands fa-whatsapp"></i><span>Hubungi WA</span>
+                          </a>
+                        <?php else: ?>
+                          <div class="text-muted mt-1"><i class="fa-solid fa-phone me-1"></i><?= e($profil->hp_ketua_harian) ?></div>
+                        <?php endif; ?>
                       <?php endif; ?>
                     </div>
                   </div>
                 <?php endif; ?>
                 <div class="<?= $col_cls ?>">
-                  <div class="p-3 rounded-3 border h-100 bg-light">
+                  <div class="p-3 rounded-3 border h-100 bg-light d-flex flex-column">
                     <div class="text-muted text-uppercase fw-bold" style="font-size:0.68rem; letter-spacing:0.06em;">Sekretaris</div>
                     <div class="fw-bold text-dark fs-6 mt-1"><?= e($profil->nama_sekretaris ?: '-') ?></div>
-                    <?php if (!empty($profil->hp_sekretaris)): ?>
-                      <div class="text-muted mt-1"><i class="fa-solid fa-phone me-1"></i><?= e($profil->hp_sekretaris) ?></div>
+                    <?php if (!empty($profil->hp_sekretaris)):
+                      $wa_s = $can_pub_wa ? $make_wa_url($profil->hp_sekretaris, $profil->nama_sekretaris ?: 'Sekretaris', 'Sekretaris') : '';
+                    ?>
+                      <?php if ($wa_s !== ''): ?>
+                        <a href="<?= e($wa_s) ?>" target="_blank" rel="noopener" class="btn btn-outline-success btn-sm mt-auto pt-1 pb-1 px-2 mt-2 d-inline-flex align-items-center gap-1 align-self-start" style="font-size:0.74rem;">
+                          <i class="fa-brands fa-whatsapp"></i><span>Hubungi WA</span>
+                        </a>
+                      <?php else: ?>
+                        <div class="text-muted mt-1"><i class="fa-solid fa-phone me-1"></i><?= e($profil->hp_sekretaris) ?></div>
+                      <?php endif; ?>
                     <?php endif; ?>
                   </div>
                 </div>
                 <div class="<?= $col_cls ?>">
-                  <div class="p-3 rounded-3 border h-100 bg-light">
+                  <div class="p-3 rounded-3 border h-100 bg-light d-flex flex-column">
                     <div class="text-muted text-uppercase fw-bold" style="font-size:0.68rem; letter-spacing:0.06em;">Bendahara</div>
                     <div class="fw-bold text-dark fs-6 mt-1"><?= e($profil->nama_bendahara ?: '-') ?></div>
-                    <?php if (!empty($profil->hp_bendahara)): ?>
-                      <div class="text-muted mt-1"><i class="fa-solid fa-phone me-1"></i><?= e($profil->hp_bendahara) ?></div>
+                    <?php if (!empty($profil->hp_bendahara)):
+                      $wa_b = $can_pub_wa ? $make_wa_url($profil->hp_bendahara, $profil->nama_bendahara ?: 'Bendahara', 'Bendahara') : '';
+                    ?>
+                      <?php if ($wa_b !== ''): ?>
+                        <a href="<?= e($wa_b) ?>" target="_blank" rel="noopener" class="btn btn-outline-success btn-sm mt-auto pt-1 pb-1 px-2 mt-2 d-inline-flex align-items-center gap-1 align-self-start" style="font-size:0.74rem;">
+                          <i class="fa-brands fa-whatsapp"></i><span>Hubungi WA</span>
+                        </a>
+                      <?php else: ?>
+                        <div class="text-muted mt-1"><i class="fa-solid fa-phone me-1"></i><?= e($profil->hp_bendahara) ?></div>
+                      <?php endif; ?>
                     <?php endif; ?>
                   </div>
                 </div>
@@ -275,10 +343,17 @@ foreach ($pd_list as $pdi) { $tot_kalteng_all += (int)$pdi->total_semua; }
                       <i class="fa-solid fa-file-signature fa-fw text-warning mt-1 flex-shrink-0"></i>
                       <div><strong>Nomor SK:</strong> <?= e($profil->nomor_sk ?: '-') ?><?= !empty($profil->berlaku_sampai) ? (' (s/d ' . e(format_tanggal_indo($profil->berlaku_sampai)) . ')') : '' ?></div>
                     </div>
-                    <?php if (!empty($profil->email) || !empty($profil->kontak_resmi)): ?>
-                      <div class="d-flex align-items-start gap-2">
-                        <i class="fa-solid fa-envelope fa-fw text-success mt-1 flex-shrink-0"></i>
+                    <?php if (!empty($profil->email) || !empty($profil->kontak_resmi)):
+                      $wa_kr = ($can_pub_wa && !empty($profil->kontak_resmi)) ? $make_wa_url($profil->kontak_resmi, 'Sekretariat', 'Sekretariat') : '';
+                    ?>
+                      <div class="d-flex flex-wrap align-items-center gap-2">
+                        <i class="fa-solid fa-envelope fa-fw text-success flex-shrink-0"></i>
                         <div><strong>Kontak:</strong> <?= e($profil->kontak_resmi ?: '-') ?><?= !empty($profil->email) ? (' &bull; ' . e($profil->email)) : '' ?></div>
+                        <?php if ($wa_kr !== ''): ?>
+                          <a href="<?= e($wa_kr) ?>" target="_blank" rel="noopener" class="badge rounded-pill text-bg-success text-decoration-none px-2 py-1">
+                            <i class="fa-brands fa-whatsapp me-1"></i>Chat WhatsApp
+                          </a>
+                        <?php endif; ?>
                       </div>
                     <?php endif; ?>
                   </div>
@@ -325,9 +400,17 @@ foreach ($pd_list as $pdi) { $tot_kalteng_all += (int)$pdi->total_semua; }
                               <?= e($ini) ?>
                             </span>
                           <?php endif; ?>
-                          <div class="min-w-0">
+                          <div class="min-w-0 flex-grow-1">
                             <div class="small fw-semibold text-success" style="font-size:0.76rem; line-height:1.25;"><?= e($m->jabatan) ?></div>
                             <div class="fw-bold text-dark" style="font-size:0.88rem;"><?= e($m->nama_lengkap) ?></div>
+                            <?php if ($can_pub_wa && !empty($m->no_hp)):
+                              $wa_m = $make_wa_url($m->no_hp, $m->nama_lengkap, $m->jabatan);
+                              if ($wa_m !== ''):
+                            ?>
+                              <a href="<?= e($wa_m) ?>" target="_blank" rel="noopener" class="badge rounded-pill bg-success-subtle text-success border border-success-subtle text-decoration-none mt-1 d-inline-flex align-items-center gap-1" style="font-size:0.7rem;">
+                                <i class="fa-brands fa-whatsapp"></i><span>Hubungi via WA</span>
+                              </a>
+                            <?php endif; endif; ?>
                           </div>
                         </div>
                       </div>
@@ -412,16 +495,20 @@ foreach ($pd_list as $pdi) { $tot_kalteng_all += (int)$pdi->total_semua; }
                     </div>
                   </div>
 
-                  <div class="d-grid gap-2">
-                    <a href="<?= $is_provinsi ? site_url('profil/masjid') : site_url('profil/masjid?kabupaten_kota_id=' . (int)$selected_kab->id) ?>" class="btn btn-simas-teal btn-sm">
-                      <i class="fa-solid fa-mosque me-1"></i>Lihat Direktori Masjid <?= $is_provinsi ? 'Se-Kalteng' : e($selected_kab->nama) ?>
-                    </a>
-                    <div class="d-flex gap-2">
-                      <a href="<?= $is_provinsi ? site_url('profil/mushalla') : site_url('profil/mushalla?kabupaten_kota_id=' . (int)$selected_kab->id) ?>" class="btn btn-simas-frost btn-sm flex-fill">
-                        <i class="fa-solid fa-star-and-crescent me-1"></i>Mushalla
+                  <div class="row g-2 align-items-stretch">
+                    <div class="col-4 d-flex">
+                      <a href="<?= $is_provinsi ? site_url('profil/masjid') : site_url('profil/masjid?kabupaten_kota_id=' . (int)$selected_kab->id) ?>" class="btn btn-simas-frost btn-sm w-100 h-100 d-inline-flex align-items-center justify-content-center flex-wrap gap-1 px-2 py-2 text-center" style="font-size:0.8rem; line-height:1.2;">
+                        <i class="fa-solid fa-mosque"></i><span>Masjid</span>
                       </a>
-                      <a href="<?= $is_provinsi ? site_url('peta') : site_url('peta?kabupaten_kota_id=' . (int)$selected_kab->id) ?>" class="btn btn-simas-frost btn-sm flex-fill">
-                        <i class="fa-solid fa-map-location-dot me-1"></i>Peta Sebaran
+                    </div>
+                    <div class="col-4 d-flex">
+                      <a href="<?= $is_provinsi ? site_url('profil/mushalla') : site_url('profil/mushalla?kabupaten_kota_id=' . (int)$selected_kab->id) ?>" class="btn btn-simas-frost btn-sm w-100 h-100 d-inline-flex align-items-center justify-content-center flex-wrap gap-1 px-2 py-2 text-center" style="font-size:0.8rem; line-height:1.2;">
+                        <i class="fa-solid fa-star-and-crescent"></i><span>Mushalla</span>
+                      </a>
+                    </div>
+                    <div class="col-4 d-flex">
+                      <a href="<?= $is_provinsi ? site_url('peta') : site_url('peta?kabupaten_kota_id=' . (int)$selected_kab->id) ?>" class="btn btn-simas-frost btn-sm w-100 h-100 d-inline-flex align-items-center justify-content-center flex-wrap gap-1 px-2 py-2 text-center" style="font-size:0.8rem; line-height:1.2;">
+                        <i class="fa-solid fa-map-location-dot"></i><span>Peta Sebaran</span>
                       </a>
                     </div>
                   </div>

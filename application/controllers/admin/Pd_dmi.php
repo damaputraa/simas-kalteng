@@ -252,7 +252,9 @@ class Pd_dmi extends Admin_Controller
         $nama     = trim((string)$this->input->post('nama_lengkap', TRUE));
         $no_hp    = trim((string)$this->input->post('no_hp', TRUE));
         $urutan   = (int)$this->input->post('urutan');
-        if ($urutan <= 0) $urutan = 10;
+        if ($urutan <= 0) {
+            $urutan = (int)$this->db->where('kabupaten_kota_id', $kab_id)->count_all_results('pd_dmi_pengurus') + 1;
+        }
 
         if ($jabatan === '' || $nama === '') {
             $this->session->set_flashdata('error', 'Jabatan dan Nama Lengkap pengurus wajib diisi.');

@@ -375,10 +375,10 @@ class Pd_dmi_model extends CI_Model
         $cnt_pg = (int)$this->db->where('kabupaten_kota_id', $kab_id)->count_all_results('pd_dmi_pengurus');
         if ($cnt_pg === 0) {
             $auto_rows = array(
-                array('Ketua',        $data['nama_ketua'] ?? '',        $data['hp_ketua'] ?? '',        10),
-                array('Ketua Harian', $data['nama_ketua_harian'] ?? '', $data['hp_ketua_harian'] ?? '', 20),
-                array('Sekretaris',   $data['nama_sekretaris'] ?? '',   $data['hp_sekretaris'] ?? '',   30),
-                array('Bendahara',    $data['nama_bendahara'] ?? '',    $data['hp_bendahara'] ?? '',    40)
+                array('Ketua',        $data['nama_ketua'] ?? '',        $data['hp_ketua'] ?? '',        1),
+                array('Ketua Harian', $data['nama_ketua_harian'] ?? '', $data['hp_ketua_harian'] ?? '', 2),
+                array('Sekretaris',   $data['nama_sekretaris'] ?? '',   $data['hp_sekretaris'] ?? '',   3),
+                array('Bendahara',    $data['nama_bendahara'] ?? '',    $data['hp_bendahara'] ?? '',    4)
             );
             foreach ($auto_rows as $ar) {
                 if (trim((string)$ar[1]) !== '') {
@@ -426,11 +426,34 @@ class Pd_dmi_model extends CI_Model
     public function delete_pengurus($id)
     {
         $row = $this->get_pengurus($id);
+        $kab_id = $row ? (int)$row->kabupaten_kota_id : NULL;
         if ($row && !empty($row->foto_path)) {
             $full = FCPATH . ltrim(str_replace('\\', '/', $row->foto_path), '/');
             if (is_file($full)) @unlink($full);
         }
-        return $this->db->where('id', (int)$id)->delete('pd_dmi_pengurus');
+        $ok = $this->db->where('id', (int)$id)->delete('pd_dmi_pengurus');
+        if ($kab_id !== NULL) {
+            $this->renumber_pengurus($kab_id);
+        }
+        return $ok;
+    }
+
+    /**
+     * Rapikan nomor urutan pengurus menjadi 1, 2, 3, dst. untuk 1 wilayah (kab_id = 0 untuk Provinsi).
+     */
+    public function renumber_pengurus($kab_id)
+    {
+        $rows = $this->db->select('id')
+            ->from('pd_dmi_pengurus')
+            ->where('kabupaten_kota_id', (int)$kab_id)
+            ->order_by('urutan', 'ASC')
+            ->order_by('id', 'ASC')
+            ->get()->result();
+        $no = 1;
+        foreach ($rows as $r) {
+            $this->db->where('id', (int)$r->id)->update('pd_dmi_pengurus', array('urutan' => $no));
+            $no++;
+        }
     }
 
     // ---------- CRUD Arsip Berkas SK Kepengurusan ----------

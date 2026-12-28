@@ -24,7 +24,7 @@ class Safe_upload
         }
         if ((int)$file['size'] > self::MAX_BYTES) {
             $kb = round(((int)$file['size']) / 1024, 1);
-            $error = $label . ': ukuran file (' . $kb . ' KB) melebihi batas maksimal 500 KB. Silakan kompres file terlebih dahulu (JPG/PNG) menggunakan tautan kompres di bawah kolom unggah.';
+            $error = $label . ': ukuran file (' . $kb . ' KB) melebihi batas maksimal 500 KB. Silakan perkecil atau kompres ukuran gambar hingga <= 500 KB terlebih dahulu.';
             return FALSE;
         }
         if (!is_uploaded_file($file['tmp_name'])) {
@@ -110,7 +110,7 @@ class Safe_upload
         }
         if ((int)$file['size'] <= 0 || (int)$file['size'] > self::MAX_DOC_BYTES) {
             $kb = round(((int)$file['size']) / 1024, 1);
-            $error = $label . ': ukuran berkas (' . $kb . ' KB) melebihi batas maksimal 500 KB. Silakan kompres file (PDF/JPG/PNG) terlebih dahulu menggunakan tautan kompres di bawah kolom unggah.';
+            $error = $label . ': ukuran berkas (' . $kb . ' KB) melebihi batas maksimal 500 KB. Silakan perkecil atau kompres ukuran berkas hingga <= 500 KB terlebih dahulu.';
             return FALSE;
         }
         if (!is_uploaded_file($file['tmp_name'])) {

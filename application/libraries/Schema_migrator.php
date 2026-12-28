@@ -8,7 +8,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
  */
 class Schema_migrator
 {
-    const SCHEMA_VERSION = '2026_12_27_v5';
+    const SCHEMA_VERSION = '2026_12_28_v6';
 
     protected $CI;
 
@@ -458,6 +458,23 @@ class Schema_migrator
                             'is_active'         => 1
                         ));
                     }
+                }
+            }
+        }
+
+        // 19. Rapikan nomor urutan pd_dmi_pengurus menjadi 1, 2, 3, dst. per wilayah (Provinsi & Kab/Kota)
+        if ($db->table_exists('pd_dmi_pengurus')) {
+            $kabs_pg = $db->query('SELECT DISTINCT kabupaten_kota_id FROM pd_dmi_pengurus')->result();
+            foreach ($kabs_pg as $kp) {
+                $kid_p = (int)$kp->kabupaten_kota_id;
+                $rows_p = $db->select('id')->from('pd_dmi_pengurus')
+                    ->where('kabupaten_kota_id', $kid_p)
+                    ->order_by('urutan', 'ASC')->order_by('id', 'ASC')
+                    ->get()->result();
+                $seq = 1;
+                foreach ($rows_p as $rp) {
+                    $db->where('id', (int)$rp->id)->update('pd_dmi_pengurus', array('urutan' => $seq));
+                    $seq++;
                 }
             }
         }

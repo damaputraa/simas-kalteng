@@ -176,12 +176,13 @@ $periode_txt    = $profil
             </tr>
           </thead>
           <tbody>
-            <?php foreach ($pengurus as $pg):
+            <?php $pg_no = 0; foreach ($pengurus as $pg):
+              $pg_no++;
               $av = avatar_sdm_url($pg->foto_path);
               $ini = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $pg->nama_lengkap), 0, 2) ?: 'DM');
             ?>
               <tr>
-                <td class="text-muted tabular-nums"><?= (int)$pg->urutan ?></td>
+                <td class="text-muted tabular-nums" data-order="<?= $pg_no ?>"><?= $pg_no ?></td>
                 <td>
                   <div class="d-flex align-items-center gap-2">
                     <?php if ($av): ?>
@@ -369,7 +370,7 @@ $periode_txt    = $profil
             </div>
             <div class="col-4">
               <label class="form-label fw-semibold">Urutan Tampil</label>
-              <input type="number" name="urutan" id="pgPdUrutan" class="form-control form-control-sm" min="1" value="<?= (count($pengurus) + 1) * 10 ?>">
+              <input type="number" name="urutan" id="pgPdUrutan" class="form-control form-control-sm" min="1" value="<?= count($pengurus) + 1 ?>">
             </div>
           </div>
           <div>
@@ -508,7 +509,7 @@ $periode_txt    = $profil
 </div>
 
 <?php
-$default_urutan = (count($pengurus) + 1) * 10;
+$default_urutan = count($pengurus) + 1;
 $page_script = '<script>
 $(function() {
   $("#btnTambahPengurusPD").on("click", function() {

@@ -111,6 +111,7 @@ $css_admin_ver = @filemtime(FCPATH . 'assets/css/admin.css') ?: '20261227';
   <meta name="base-url" content="<?= e(base_url()) ?>">
   <meta name="csrf-name" content="<?= e($csrf_name) ?>">
   <meta name="csrf-hash" content="<?= e($csrf_hash) ?>">
+  <meta name="upload-compress-aid" content="<?= !empty($upload_compress_aid) ? '1' : '0' ?>">
   <title><?= e($page_title) ?> &mdash; PW DMI Prov Kalteng</title>
   <link rel="icon" type="image/png" href="<?= e(logo_dmi_url()) ?>">
 

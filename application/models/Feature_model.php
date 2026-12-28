@@ -32,7 +32,9 @@ class Feature_model extends CI_Model
                     'kas'                 => array('label' => 'Kas Masjid & Mushalla',       'icon' => 'fa-solid fa-wallet',            'desc' => 'Pantau dan kelola buku kas per masjid/mushalla'),
                     'kegiatan'            => array('label' => 'Jadwal Kegiatan',             'icon' => 'fa-solid fa-calendar-days',     'desc' => 'Kelola dan pantau jadwal kegiatan masjid/mushalla'),
                     'laporan'             => array('label' => 'Laporan & Export',            'icon' => 'fa-solid fa-file-export',       'desc' => 'Monitoring laporan rinci & ekspor Excel/PDF'),
-                    'undangan_akun'       => array('label' => 'Link Buat Akun Masjid',       'icon' => 'fa-solid fa-user-plus',         'desc' => 'Buat tautan khusus pembuatan akun pengurus masjid'),
+                    'undangan_akun'          => array('label' => 'Link Buat Akun Masjid',       'icon' => 'fa-solid fa-user-plus',         'desc' => 'Buat tautan khusus pembuatan akun pengurus masjid'),
+                    'undangan_akun_whatsapp' => array('label' => 'Link Akun Masjid: Kirim via WhatsApp', 'icon' => 'fa-brands fa-whatsapp', 'desc' => 'Aktifkan/nonaktifkan tombol Kirim via WhatsApp pada menu Buat Link Akun Pengurus Masjid', 'default' => 1),
+                    'upload_compress_aid'    => array('label' => 'Upload File: Fitur Kompres PDF/JPG/PNG', 'icon' => 'fa-solid fa-compress', 'desc' => 'Tampilkan atau sembunyikan kotak link kompres PDF, JPG, PNG & panduan bantuan kompres di bawah kolom unggah file', 'default' => 0),
                     'program'             => array('label' => 'Tayangan DMI (YouTube)',      'icon' => 'fa-brands fa-youtube',          'desc' => 'Kelola katalog video Tayangan DMI'),
                     'tulisan'             => array('label' => 'Artikel Kemasjidan',          'icon' => 'fa-solid fa-book-open',         'desc' => 'Kelola artikel kemasjidan per masjid/mushalla'),
                     'artikel'             => array('label' => 'Info Terkini / Berita',       'icon' => 'fa-solid fa-newspaper',         'desc' => 'Kelola berita & informasi portal publik'),
@@ -65,7 +67,9 @@ class Feature_model extends CI_Model
                     'pd_dmi'        => array('label' => 'Struktur PD DMI Wilayah',    'icon' => 'fa-solid fa-sitemap',           'desc' => 'Kelola profil sekretariat, struktur pengurus, SK & PC DMI Kab/Kota sendiri'),
                     'rumah_ibadah'  => array('label' => 'Masjid & Mushalla Wilayah',  'icon' => 'fa-solid fa-mosque',            'desc' => 'Tambah, ubah & kelola data masjid/mushalla di Kab/Kota'),
                     'pengajuan'     => array('label' => 'Pengajuan, Berkas & LPJ',    'icon' => 'fa-solid fa-share-from-square', 'desc' => 'Verifikasi pengajuan masjid, teruskan ke Provinsi, unggah LPJ & unduh template'),
-                    'undangan_akun' => array('label' => 'Link Buat Akun Masjid',      'icon' => 'fa-solid fa-user-plus',         'desc' => 'Kirim link & instruksi pembuatan akun pengurus masjid terdaftar'),
+                    'undangan_akun'          => array('label' => 'Link Buat Akun Masjid',      'icon' => 'fa-solid fa-user-plus',         'desc' => 'Kirim link & instruksi pembuatan akun pengurus masjid terdaftar'),
+                    'undangan_akun_whatsapp' => array('label' => 'Link Akun Masjid: Kirim via WhatsApp', 'icon' => 'fa-brands fa-whatsapp', 'desc' => 'Aktifkan/nonaktifkan tombol Kirim via WhatsApp pada menu Buat Link Akun Pengurus Masjid', 'default' => 1),
+                    'upload_compress_aid'    => array('label' => 'Upload File: Fitur Kompres PDF/JPG/PNG', 'icon' => 'fa-solid fa-compress', 'desc' => 'Tampilkan atau sembunyikan kotak link kompres PDF, JPG, PNG & panduan bantuan kompres di bawah kolom unggah file', 'default' => 0),
                     'kegiatan'      => array('label' => 'Jadwal Kegiatan Wilayah',    'icon' => 'fa-solid fa-calendar-days',     'desc' => 'Pantau & kelola jadwal kegiatan masjid di wilayah Kab/Kota'),
                     'tulisan'       => array('label' => 'Artikel Kemasjidan',         'icon' => 'fa-solid fa-book-open',         'desc' => 'Kelola & filter artikel per masjid/mushalla di wilayah'),
                     'laporan'       => array('label' => 'Laporan & Export Wilayah',   'icon' => 'fa-solid fa-file-export',       'desc' => 'Monitoring laporan masjid, kegiatan, pengajuan dana & perubahan identitas'),
@@ -88,7 +92,8 @@ class Feature_model extends CI_Model
                     'kegiatan'     => array('label' => 'Jadwal & Kegiatan',      'icon' => 'fa-solid fa-calendar-days', 'desc' => 'Kelola jadwal kegiatan masjid'),
                     'tulisan'      => array('label' => 'Artikel Masjid',         'icon' => 'fa-solid fa-book-open',     'desc' => 'Tulis & kelola artikel atas nama masjid sendiri'),
                     'pengajuan'    => array('label' => 'Pengajuan & LPJ',        'icon' => 'fa-solid fa-file-arrow-up', 'desc' => 'Ajukan berkas ke Kab/Kota, unggah LPJ & unduh format'),
-                    'sosmed'       => array('label' => 'Media Sosial',           'icon' => 'fa-solid fa-share-nodes',   'desc' => 'Tambahkan & kelola tautan media sosial resmi masjid/mushalla'),
+                    'sosmed'              => array('label' => 'Media Sosial',           'icon' => 'fa-solid fa-share-nodes',   'desc' => 'Tambahkan & kelola tautan media sosial resmi masjid/mushalla'),
+                    'upload_compress_aid' => array('label' => 'Upload File: Fitur Kompres PDF/JPG/PNG', 'icon' => 'fa-solid fa-compress', 'desc' => 'Tampilkan atau sembunyikan kotak link kompres PDF, JPG, PNG & panduan bantuan kompres di bawah kolom unggah file', 'default' => 0),
                     // Fitur Unduh Data (Excel, PDF) & Import Excel per Menu (Default: disembunyikan)
                     'ri_export_pdf'    => array('group' => 'export_import', 'default' => 0, 'label' => 'Profil Masjid: Cetak / Unduh PDF', 'icon' => 'fa-solid fa-file-pdf', 'desc' => 'Tombol cetak/unduh PDF profil masjid'),
                     'sdm_export_excel' => array('group' => 'export_import', 'default' => 0, 'label' => 'Pengurus & Marbot: Unduh Data Excel', 'icon' => 'fa-solid fa-file-excel', 'desc' => 'Tombol export data pengurus & marbot ke Excel (.xlsx)'),
@@ -104,6 +109,18 @@ class Feature_model extends CI_Model
                         'label'   => 'Halaman Pendaftaran Masjid / Mushalla di Web Publik',
                         'icon'    => 'fa-solid fa-globe',
                         'desc'    => 'Secara default NONAKTIF agar pendaftaran & pengajuan hanya dilakukan melalui Panel Admin.',
+                        'default' => 0
+                    ),
+                    'public_pd_whatsapp' => array(
+                        'label'   => 'Struktur Organisasi: Hubungi Pengurus PD DMI via WhatsApp',
+                        'icon'    => 'fa-brands fa-whatsapp',
+                        'desc'    => 'Tampilkan atau sembunyikan tombol Hubungi via WhatsApp kepada pengurus saat pengunjung membuka profil PD DMI Kab/Kota & PW DMI Provinsi.',
+                        'default' => 1
+                    ),
+                    'upload_compress_aid' => array(
+                        'label'   => 'Upload File Publik: Fitur Kompres PDF/JPG/PNG',
+                        'icon'    => 'fa-solid fa-compress',
+                        'desc'    => 'Tampilkan atau sembunyikan kotak link kompres PDF, JPG, PNG & panduan cara kompres pada formulir unggah di Portal Publik.',
                         'default' => 0
                     )
                 )

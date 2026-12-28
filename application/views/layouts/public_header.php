@@ -6,6 +6,7 @@
   <meta name="base-url" content="<?= e(base_url()) ?>">
   <meta name="csrf-name" content="<?= e($csrf_name) ?>">
   <meta name="csrf-hash" content="<?= e($csrf_hash) ?>">
+  <meta name="upload-compress-aid" content="<?= !empty($upload_compress_aid) ? '1' : '0' ?>">
   <title><?= e($page_title) ?></title>
   <link rel="icon" type="image/png" href="<?= e(logo_dmi_url()) ?>">
 
@@ -196,14 +197,14 @@ foreach ($hdr_pd_list as $hp) { $hdr_total_all += (int)$hp->total_semua; }
   <div class="offcanvas-body p-2 d-flex flex-column gap-1" id="pdDmiSidebarList">
     <a href="<?= site_url('struktur-organisasi') ?>" class="simas-pddmi-item <?= ($active_menu === 'pd_dmi' && $hdr_active_kid === 0) ? 'active' : '' ?>" data-pd-name="semua struktur organisasi pw pd dmi kalteng">
       <span class="d-flex align-items-center gap-2 min-w-0">
-        <i class="fa-solid fa-layer-group fa-fw"></i>
+        <i class="fa-solid fa-sitemap fa-fw"></i>
         <span class="text-truncate">Semua (Provinsi &amp; 14 Kab/Kota)</span>
       </span>
       <span class="simas-pddmi-count"><?= count($hdr_pd_list) + 1 ?></span>
     </a>
-    <a href="<?= site_url('struktur-organisasi/provinsi') ?>" class="simas-pddmi-item <?= ($active_menu === 'pd_dmi' && $hdr_active_kid === -1) ? 'active' : '' ?>" data-pd-name="pw dmi provinsi kalimantan tengah struktur organisasi provinsi" style="border-left:3px solid #e8a820;">
+    <a href="<?= site_url('struktur-organisasi/provinsi') ?>" class="simas-pddmi-item <?= ($active_menu === 'pd_dmi' && $hdr_active_kid === -1) ? 'active' : '' ?>" data-pd-name="pw dmi provinsi kalimantan tengah struktur organisasi provinsi">
       <span class="d-flex align-items-center gap-2 min-w-0">
-        <i class="fa-solid fa-crown fa-fw text-warning"></i>
+        <i class="fa-solid fa-sitemap fa-fw"></i>
         <span class="text-truncate fw-bold">PW DMI Provinsi Kalteng</span>
       </span>
       <span class="simas-pddmi-count"><?= (int)$hdr_total_all ?></span>
@@ -211,7 +212,7 @@ foreach ($hdr_pd_list as $hp) { $hdr_total_all += (int)$hp->total_semua; }
     <?php foreach ($hdr_pd_list as $pd): ?>
       <a href="<?= site_url('struktur-organisasi/' . (int)$pd->id) ?>" class="simas-pddmi-item <?= ($active_menu === 'pd_dmi' && $hdr_active_kid === (int)$pd->id) ? 'active' : '' ?>" data-pd-name="<?= e(strtolower('struktur organisasi pd dmi ' . $pd->nama)) ?>">
         <span class="d-flex align-items-center gap-2 min-w-0">
-          <i class="fa-solid <?= ($pd->tipe === 'Kota') ? 'fa-city' : 'fa-sitemap' ?> fa-fw"></i>
+          <i class="fa-solid fa-sitemap fa-fw"></i>
           <span class="text-truncate"><?= e($pd->nama) ?></span>
         </span>
         <span class="simas-pddmi-count"><?= (int)$pd->total_semua ?></span>

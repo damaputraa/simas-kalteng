@@ -1,5 +1,7 @@
 <?php
 $is_kab = ($current_user->role_slug === 'admin_kabkota');
+$wa_role_check = ($current_user->role_slug === 'dewaman') ? 'super_admin' : $current_user->role_slug;
+$can_wa_invite = $this->Feature_model->is_enabled($wa_role_check, 'undangan_akun_whatsapp');
 ?>
 <div class="adm-page-head">
   <div>
@@ -49,9 +51,11 @@ $is_kab = ($current_user->role_slug === 'admin_kabkota');
         <button type="button" class="btn btn-outline-success btn-sm" onclick="copyTextValue('#newInviteFullText', this)">
           <i class="fa-regular fa-clipboard me-1"></i>Salin Link + Teks Instruksi Lengkap
         </button>
-        <a href="<?= e($wa_href) ?>" target="_blank" rel="noopener" class="btn btn-success btn-sm">
-          <i class="fa-brands fa-whatsapp me-1"></i>Kirim via WhatsApp
-        </a>
+        <?php if ($can_wa_invite): ?>
+          <a href="<?= e($wa_href) ?>" target="_blank" rel="noopener" class="btn btn-success btn-sm">
+            <i class="fa-brands fa-whatsapp me-1"></i>Kirim via WhatsApp
+          </a>
+        <?php endif; ?>
       </div>
     </div>
   </div>
@@ -186,7 +190,9 @@ $is_kab = ($current_user->role_slug === 'admin_kabkota');
                     <?php if ($st === 'aktif'): ?>
                       <div class="d-inline-flex gap-1">
                         <button type="button" class="btn btn-adm-ghost adm-action-btn" title="Salin Link" onclick="copyRawText(<?= e(json_encode($url)) ?>, this)"><i class="fa-regular fa-copy"></i></button>
-                        <a href="<?= e('https://wa.me/' . $hp_clean . '?text=' . rawurlencode($wa_msg)) ?>" target="_blank" rel="noopener" class="btn btn-outline-success adm-action-btn" title="Kirim via WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+                        <?php if ($can_wa_invite): ?>
+                          <a href="<?= e('https://wa.me/' . $hp_clean . '?text=' . rawurlencode($wa_msg)) ?>" target="_blank" rel="noopener" class="btn btn-outline-success adm-action-btn" title="Kirim via WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+                        <?php endif; ?>
                         <form action="<?= site_url('admin/undangan-akun/cabut/' . (int)$it->id) ?>" method="post" class="d-inline" data-confirm="Cabut tautan ini sehingga tidak bisa dipakai lagi?">
                           <?= csrf_field() ?>
                           <button type="submit" class="btn btn-outline-danger adm-action-btn" title="Cabut Link"><i class="fa-solid fa-ban"></i></button>
