@@ -96,6 +96,7 @@ $route['admin/pd-dmi/sk-unduh/(:num)']           = 'admin/pd_dmi/sk_unduh/$1';
 $route['admin/pd-dmi/sk-utama/(:num)']           = 'admin/pd_dmi/sk_utama/$1';
 $route['admin/pd-dmi/pc-simpan/(:num)']          = 'admin/pd_dmi/pc_simpan/$1';
 $route['admin/pd-dmi/pc-hapus/(:num)']           = 'admin/pd_dmi/pc_hapus/$1';
+$route['admin/pd-dmi/pc-toggle/(:num)']          = 'admin/pd_dmi/pc_toggle/$1';
 $route['admin/pd-dmi/export-excel']              = 'admin/pd_dmi/export_excel';
 $route['admin/pd-dmi/export-pdf']                = 'admin/pd_dmi/export_pdf';
 

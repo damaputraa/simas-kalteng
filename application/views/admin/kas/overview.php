@@ -1,15 +1,26 @@
 <?php
+$is_kab_kas = ($current_user->role_slug === 'admin_kabkota');
 $unit_label = ($jenis_filter === 'Masjid')
     ? 'Unit Masjid'
     : (($jenis_filter === 'Mushalla') ? 'Unit Mushalla' : 'Unit Masjid & Mushalla');
 $scope_foot = ($jenis_filter === 'Masjid')
-    ? 'Khusus seluruh buku kas Masjid'
-    : (($jenis_filter === 'Mushalla') ? 'Khusus seluruh buku kas Mushalla' : 'Akumulasi seluruh Masjid & Mushalla');
+    ? ($is_kab_kas ? ('Khusus buku kas Masjid ' . $current_user->kabupaten_nama) : 'Khusus seluruh buku kas Masjid')
+    : (($jenis_filter === 'Mushalla')
+        ? ($is_kab_kas ? ('Khusus buku kas Mushalla ' . $current_user->kabupaten_nama) : 'Khusus seluruh buku kas Mushalla')
+        : ($is_kab_kas ? ('Akumulasi Masjid & Mushalla ' . $current_user->kabupaten_nama) : 'Akumulasi seluruh Masjid & Mushalla'));
 ?>
 <div class="adm-page-head">
   <div>
-    <h1 class="adm-page-title"><?= e(ui_text('kas_title', 'Kas Keuangan per Masjid & Mushalla')) ?></h1>
-    <p class="adm-page-sub"><?= e(ui_text('kas_sub', 'Pilih tab filter di bawah untuk melihat totalan kas semua unit, khusus Masjid, atau khusus Mushalla secara otomatis, lalu klik Lihat Buku Kas pada unit terkait.')) ?></p>
+    <h1 class="adm-page-title">
+      <?= $is_kab_kas ? ('Kas Keuangan Wilayah — ' . e($current_user->kabupaten_nama)) : e(ui_text('kas_title', 'Kas Keuangan per Masjid & Mushalla')) ?>
+    </h1>
+    <p class="adm-page-sub">
+      <?php if ($is_kab_kas): ?>
+        Pantau rekap dan buku kas Masjid &amp; Mushalla khusus di wilayah <strong><?= e($current_user->kabupaten_nama) ?></strong> (mode lihat saja). Klik <strong>Lihat Buku Kas</strong> pada unit terkait untuk rincian transaksi.
+      <?php else: ?>
+        <?= e(ui_text('kas_sub', 'Pilih tab filter di bawah untuk melihat totalan kas semua unit, khusus Masjid, atau khusus Mushalla secara otomatis, lalu klik Lihat Buku Kas pada unit terkait.')) ?>
+      <?php endif; ?>
+    </p>
   </div>
   <div class="adm-page-actions">
     <?php if (feature_enabled('kas_export_excel', $current_user->role_slug)): ?>

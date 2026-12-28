@@ -68,6 +68,7 @@ class Feature_model extends CI_Model
                     'pd_dmi'              => array('label' => 'Struktur PD DMI Wilayah',    'icon' => 'fa-solid fa-sitemap',           'desc' => 'Kelola profil sekretariat, struktur pengurus, SK & PC DMI Kab/Kota sendiri'),
                     'pd_dmi_pc_kecamatan' => array('label' => 'PD DMI: Daftar & Akses PC DMI Kecamatan', 'icon' => 'fa-solid fa-map-pin', 'desc' => 'Tampilkan atau sembunyikan kartu Daftar PC DMI Kecamatan serta kontrol akses tambah/ubah/hapus PC DMI Kecamatan di wilayah Anda', 'default' => 1),
                     'rumah_ibadah'  => array('label' => 'Masjid & Mushalla Wilayah',  'icon' => 'fa-solid fa-mosque',            'desc' => 'Tambah, ubah & kelola data masjid/mushalla di Kab/Kota'),
+                    'kas'           => array('label' => 'Kas Masjid & Mushalla Wilayah', 'icon' => 'fa-solid fa-wallet',         'desc' => 'Pantau rekap dan buku kas Masjid & Mushalla khusus wilayah Kab/Kota Anda (mode lihat saja)'),
                     'pengajuan'     => array('label' => 'Pengajuan, Berkas & LPJ',    'icon' => 'fa-solid fa-share-from-square', 'desc' => 'Verifikasi pengajuan masjid, teruskan ke Provinsi, unggah LPJ & unduh template'),
                     'undangan_akun'          => array('label' => 'Link Buat Akun Masjid',      'icon' => 'fa-solid fa-user-plus',         'desc' => 'Kirim link & instruksi pembuatan akun pengurus masjid terdaftar'),
                     'undangan_akun_whatsapp' => array('label' => 'Link Akun Masjid: Kirim via WhatsApp', 'icon' => 'fa-brands fa-whatsapp', 'desc' => 'Aktifkan/nonaktifkan tombol Kirim via WhatsApp pada menu Buat Link Akun Pengurus Masjid', 'default' => 1),
@@ -79,6 +80,7 @@ class Feature_model extends CI_Model
                     // Fitur Unduh Data (Excel, PDF) & Import Excel per Menu (Default: disembunyikan)
                     'ri_import_excel'      => array('group' => 'export_import', 'default' => 0, 'label' => 'Masjid & Mushalla: Template & Import Excel', 'icon' => 'fa-solid fa-file-import', 'desc' => 'Unduh template Excel ber-dropdown dan import data Masjid/Mushalla wilayah'),
                     'ri_export_pdf'        => array('group' => 'export_import', 'default' => 0, 'label' => 'Masjid & Mushalla: Cetak / Unduh PDF Profil', 'icon' => 'fa-solid fa-file-pdf', 'desc' => 'Tombol cetak & unduh PDF profil pada daftar dan detail Masjid/Mushalla'),
+                    'kas_export_excel'     => array('group' => 'export_import', 'default' => 0, 'label' => 'Kas Keuangan Wilayah: Unduh Data Excel', 'icon' => 'fa-solid fa-file-excel', 'desc' => 'Tombol export rekap & buku kas keuangan wilayah ke Excel (.xlsx)'),
                     'laporan_export_excel' => array('group' => 'export_import', 'default' => 0, 'label' => 'Laporan Wilayah: Export Excel (.xlsx)', 'icon' => 'fa-solid fa-file-excel', 'desc' => 'Tombol export laporan monitoring wilayah ke Excel (.xlsx)'),
                     'laporan_export_pdf'   => array('group' => 'export_import', 'default' => 0, 'label' => 'Laporan Wilayah: Export PDF Resmi', 'icon' => 'fa-solid fa-file-pdf', 'desc' => 'Tombol export/cetak laporan monitoring wilayah ke PDF')
                 )
@@ -182,6 +184,7 @@ class Feature_model extends CI_Model
             'pengumuman'     => array('label' => 'Pengumuman',              'icon' => 'fa-solid fa-bullhorn',           'url' => 'admin/pengumuman',               'active' => array('pengumuman'),     'feature' => 'pengumuman',    'badge' => 'unread_pengumuman', 'group' => 'Utama'),
             'pd_dmi'         => array('label' => 'Struktur PD DMI Saya',    'icon' => 'fa-solid fa-sitemap',            'url' => 'admin/pd-dmi',                   'active' => array('pd_dmi'),         'feature' => 'pd_dmi',        'badge' => NULL,                'group' => 'Wilayah PD DMI Kab/Kota'),
             'rumah_ibadah'   => array('label' => 'Masjid & Mushalla',       'icon' => 'fa-solid fa-mosque',             'url' => 'admin/rumah-ibadah',             'active' => array('rumah_ibadah'),   'feature' => 'rumah_ibadah',  'badge' => 'pending_count',     'group' => 'Wilayah PD DMI Kab/Kota'),
+            'kas'            => array('label' => 'Kas Masjid & Mushalla',   'icon' => 'fa-solid fa-wallet',             'url' => 'admin/kas',                      'active' => array('kas'),            'feature' => 'kas',           'badge' => NULL,                'group' => 'Wilayah PD DMI Kab/Kota'),
             'pengajuan'      => array('label' => 'Pengajuan & Berkas',      'icon' => 'fa-solid fa-share-from-square',  'url' => 'admin/pengajuan',                'active' => array('pengajuan'),      'feature' => 'pengajuan',     'badge' => 'pengajuan_kab',     'group' => 'Wilayah PD DMI Kab/Kota'),
             'format_dokumen' => array('label' => 'Format Pengajuan & LPJ',  'icon' => 'fa-solid fa-file-arrow-down',    'url' => 'admin/pengajuan/format-dokumen', 'active' => array('format_dokumen'), 'feature' => 'pengajuan',     'badge' => NULL,                'group' => 'Wilayah PD DMI Kab/Kota', 'require_templates' => TRUE),
             'undangan_akun'  => array('label' => 'Buat Link Akun Masjid',   'icon' => 'fa-solid fa-user-plus',          'url' => 'admin/undangan-akun',            'active' => array('undangan_akun'),  'feature' => 'undangan_akun', 'badge' => NULL,                'group' => 'Wilayah PD DMI Kab/Kota'),
@@ -465,7 +468,8 @@ class Feature_model extends CI_Model
                         'card_pdd_binaan'        => array('label' => 'Detail: Statistik Binaan', 'icon' => 'fa-solid fa-mosque', 'desc' => 'Kartu jumlah Masjid, Mushalla & Pengurus'),
                         'card_pdd_admins'        => array('label' => 'Detail: Akun Login Admin PW / PD DMI', 'icon' => 'fa-solid fa-user-shield', 'desc' => 'Kartu daftar akun login Admin Provinsi atau PD Kab/Kota'),
                         'card_pdd_struktur'      => array('label' => 'Detail: Struktur Pengurus Lengkap', 'icon' => 'fa-solid fa-people-group', 'desc' => 'Kartu tabel susunan pengurus lengkap sesuai SK'),
-                        'card_pdd_sk'            => array('label' => 'Detail: Arsip Berkas SK', 'icon' => 'fa-solid fa-file-pdf', 'desc' => 'Kartu daftar unggahan & arsip dokumen SK')
+                        'card_pdd_sk'            => array('label' => 'Detail: Arsip Berkas SK', 'icon' => 'fa-solid fa-file-pdf', 'desc' => 'Kartu daftar unggahan & arsip dokumen SK'),
+                        'card_pdd_pc'            => array('label' => 'Detail: Daftar & Akses PC DMI Kecamatan', 'icon' => 'fa-solid fa-map-pin', 'desc' => 'Tampilkan atau sembunyikan kartu & akses tambah/ubah/hapus Daftar PC DMI Kecamatan')
                     ),
                     'Masjid & Mushalla' => array(
                         'card_ri_jumbotron'      => array('label' => 'Kartu Jumbotron Galeri Foto Masjid', 'icon' => 'fa-solid fa-images', 'desc' => 'Carousel jumbotron foto unggahan Masjid & Mushalla'),
@@ -556,7 +560,16 @@ class Feature_model extends CI_Model
                         'card_pdd_binaan'   => array('label' => 'Kartu Statistik Binaan Wilayah', 'icon' => 'fa-solid fa-mosque', 'desc' => 'Kartu jumlah Masjid, Mushalla & Pengurus PD'),
                         'card_pdd_admins'   => array('label' => 'Kartu Akun Login Admin PD DMI', 'icon' => 'fa-solid fa-user-shield', 'desc' => 'Kartu daftar akun login Admin PD wilayah'),
                         'card_pdd_struktur' => array('label' => 'Kartu Struktur Pengurus Lengkap', 'icon' => 'fa-solid fa-people-group', 'desc' => 'Kartu tabel susunan lengkap pengurus sesuai SK'),
-                        'card_pdd_sk'       => array('label' => 'Kartu Arsip Berkas SK', 'icon' => 'fa-solid fa-file-pdf', 'desc' => 'Kartu daftar unggahan & arsip berkas SK')
+                        'card_pdd_sk'       => array('label' => 'Kartu Arsip Berkas SK', 'icon' => 'fa-solid fa-file-pdf', 'desc' => 'Kartu daftar unggahan & arsip berkas SK'),
+                        'card_pdd_pc'       => array('label' => 'Kartu Daftar & Akses PC DMI Kecamatan', 'icon' => 'fa-solid fa-map-pin', 'desc' => 'Tampilkan atau sembunyikan kartu & akses tambah/ubah/hapus Daftar PC DMI Kecamatan pada PD DMI Kab/Kota')
+                    ),
+                    'Kas Keuangan Wilayah' => array(
+                        'card_kas_stat_unit'   => array('label' => 'Statistik: Unit Masjid & Mushalla', 'icon' => 'fa-solid fa-mosque', 'desc' => 'Kartu KPI jumlah unit buku kas di wilayah Kab/Kota'),
+                        'card_kas_stat_masuk'  => array('label' => 'Statistik: Total Pemasukan Wilayah', 'icon' => 'fa-solid fa-arrow-trend-up', 'desc' => 'Kartu KPI akumulasi pemasukan kas wilayah'),
+                        'card_kas_stat_keluar' => array('label' => 'Statistik: Total Pengeluaran Wilayah', 'icon' => 'fa-solid fa-arrow-trend-down', 'desc' => 'Kartu KPI akumulasi pengeluaran kas wilayah'),
+                        'card_kas_stat_saldo'  => array('label' => 'Statistik: Total Saldo Kas Wilayah', 'icon' => 'fa-solid fa-wallet', 'desc' => 'Kartu KPI total saldo kas aktif wilayah'),
+                        'card_kas_strip'       => array('label' => 'Kartu Strip Perbandingan Semua / Masjid / Mushalla', 'icon' => 'fa-solid fa-layer-group', 'desc' => '3 kartu strip cepat saldo Semua, Masjid & Mushalla wilayah'),
+                        'card_kas_tabel'       => array('label' => 'Kartu Tabel Buku Kas / Riwayat Transaksi', 'icon' => 'fa-solid fa-book-open', 'desc' => 'Kartu daftar buku kas unit wilayah atau riwayat transaksi')
                     ),
                     'Masjid & Mushalla Wilayah' => array(
                         'card_ri_jumbotron'      => array('label' => 'Kartu Jumbotron Galeri Foto Masjid', 'icon' => 'fa-solid fa-images', 'desc' => 'Carousel jumbotron foto unggahan Masjid & Mushalla'),
@@ -692,6 +705,7 @@ class Feature_model extends CI_Model
                         'card_pub_so_prov_banner' => array('label' => 'Kartu Unggulan PW DMI Provinsi Kalteng', 'icon' => 'fa-solid fa-crown', 'desc' => 'Kartu banner struktur PW DMI Provinsi di halaman daftar'),
                         'card_pub_so_profil'      => array('label' => 'Detail: Kartu Profil & Sekretariat PW/PD DMI', 'icon' => 'fa-solid fa-building', 'desc' => 'Kartu pimpinan harian, SK, alamat & tombol WA'),
                         'card_pub_so_pengurus'    => array('label' => 'Detail: Kartu Susunan Pengurus & Struktur', 'icon' => 'fa-solid fa-people-group', 'desc' => 'Kartu daftar personel & pencarian pengurus'),
+                        'card_pub_so_pc'          => array('label' => 'Detail: Kartu Daftar PC DMI Kecamatan', 'icon' => 'fa-solid fa-map-pin', 'desc' => 'Kartu tabel Pimpinan Cabang (PC DMI) tingkat Kecamatan'),
                         'card_pub_so_binaan'      => array('label' => 'Detail: Kartu Statistik Binaan & 3 Tombol', 'icon' => 'fa-solid fa-chart-pie', 'desc' => 'Kartu 4 angka binaan & 3 tombol Masjid/Mushalla/Peta'),
                         'card_pub_so_sosmed'      => array('label' => 'Detail: Kartu Media Sosial Resmi PW/PD DMI', 'icon' => 'fa-solid fa-share-nodes', 'desc' => 'Kartu daftar tautan media sosial resmi')
                     ),
@@ -795,6 +809,30 @@ class Feature_model extends CI_Model
         }
         if (!empty($keys)) {
             $this->db->where('role_slug', $role_slug)->where_in('feature_key', $keys)->delete('feature_settings');
+        }
+        $this->clear_cache();
+        return TRUE;
+    }
+
+    public function set_single_setting($role_slug, $feature_key, $is_enabled, $user_id = NULL)
+    {
+        $val = $is_enabled ? 1 : 0;
+        $existing = $this->db->get_where('feature_settings', array(
+            'role_slug'   => $role_slug,
+            'feature_key' => $feature_key
+        ))->row();
+        if ($existing) {
+            $this->db->where('id', (int)$existing->id)->update('feature_settings', array(
+                'is_enabled' => $val,
+                'updated_by' => $user_id
+            ));
+        } else {
+            $this->db->insert('feature_settings', array(
+                'role_slug'   => $role_slug,
+                'feature_key' => $feature_key,
+                'is_enabled'  => $val,
+                'updated_by'  => $user_id
+            ));
         }
         $this->clear_cache();
         return TRUE;

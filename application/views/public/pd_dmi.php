@@ -233,7 +233,7 @@ foreach ($pd_list as $pdi) { $tot_kalteng_all += (int)$pdi->total_semua; }
         <?php
           $cso_prof = card_enabled('card_pub_so_profil', 'public');
           $cso_pg   = card_enabled('card_pub_so_pengurus', 'public');
-          $cso_pc   = !empty($public_pd_pc_enabled) && !empty($pc_list);
+          $cso_pc   = !empty($public_pd_pc_enabled) && card_enabled('card_pub_so_pc', 'public') && !empty($pc_list);
           $cso_bin  = card_enabled('card_pub_so_binaan', 'public');
           $cso_sos  = !empty($pd_sosmed) && card_enabled('card_pub_so_sosmed', 'public');
           $has_so_left  = ($cso_pg || $cso_pc);

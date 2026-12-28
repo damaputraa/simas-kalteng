@@ -1,12 +1,14 @@
 <?php
 $is_super   = is_prov_admin($current_user->role_slug);
+$is_kab     = ($current_user->role_slug === 'admin_kabkota');
+$is_monitor = ($is_super || $is_kab);
 $can_manage = ($current_user->role_slug === 'admin_masjid');
 ?>
 <div class="adm-page-head">
   <div>
-    <?php if ($is_super): ?>
+    <?php if ($is_monitor): ?>
       <div class="mb-2">
-        <a href="<?= site_url('admin/kas') ?>" class="small fw-semibold text-decoration-none">&larr; Semua Buku Kas Masjid &amp; Mushalla</a>
+        <a href="<?= site_url('admin/kas') ?>" class="small fw-semibold text-decoration-none">&larr; <?= $is_kab ? ('Semua Buku Kas Wilayah ' . e($current_user->kabupaten_nama)) : 'Semua Buku Kas Masjid &amp; Mushalla' ?></a>
       </div>
     <?php endif; ?>
     <h1 class="adm-page-title">Buku Kas — <?= e($masjid ? $masjid->nama : 'Masjid Saya') ?></h1>
@@ -20,7 +22,7 @@ $can_manage = ($current_user->role_slug === 'admin_masjid');
     </p>
   </div>
   <div class="adm-page-actions align-items-center">
-    <?php if ($is_super && !empty($masjids)): ?>
+    <?php if ($is_monitor && !empty($masjids)): ?>
       <div class="adm-filter-bar" style="width:230px; max-width:100%;">
         <select class="form-select form-select-sm adm-select-search" data-search-placeholder="Pindah masjid/mushalla..." onchange="if(this.value) location.href='<?= site_url('admin/kas?rumah_ibadah_id=') ?>'+this.value;" aria-label="Pindah ke Buku Kas Masjid Lain">
           <?php foreach ($masjids as $m): ?>
@@ -151,7 +153,7 @@ $can_manage = ($current_user->role_slug === 'admin_masjid');
       <div class="adm-card-head">
         <h2 class="adm-card-title"><i class="fa-solid fa-receipt text-success"></i>Riwayat Transaksi Kas (<?= count($items) ?>)</h2>
         <?php if (!$can_manage): ?>
-          <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle"><i class="fa-solid fa-eye me-1"></i>Mode Lihat Saja (Admin Prov.)</span>
+          <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle"><i class="fa-solid fa-eye me-1"></i>Mode Lihat Saja (<?= $is_kab ? 'PD DMI Kab/Kota' : 'Admin Prov.' ?>)</span>
         <?php endif; ?>
       </div>
       <div class="adm-card-body">

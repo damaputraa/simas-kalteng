@@ -242,6 +242,45 @@ $periode_txt    = $profil
 </div>
 <?php endif; ?>
 
+<!-- Kontrol Cepat Dewaman: Toggle ON/OFF Daftar & Akses PC DMI Kecamatan pada PD DMI Kota/Kab -->
+<?php if (!$is_prov_entity && $cur_role === 'dewaman'):
+  $pc_kab_on  = !empty($pc_kab_enabled);
+  $pc_prov_on = !empty($pc_prov_enabled);
+?>
+<div class="adm-card mb-4" style="border-left:4px solid #1e293b !important; background:linear-gradient(135deg,#f8fafc,#ffffff);">
+  <div class="adm-card-body py-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2 small">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <span class="badge bg-dark text-warning px-2 py-1"><i class="fa-solid fa-crown me-1"></i>Kontrol Dewaman</span>
+      <span class="fw-bold text-dark"><i class="fa-solid fa-map-pin text-warning me-1"></i>Daftar &amp; Akses PC DMI Kecamatan:</span>
+      <span class="badge <?= $pc_kab_on ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-danger-subtle text-danger border border-danger-subtle' ?>">
+        PD DMI Kota/Kab: <?= $pc_kab_on ? 'ON (Aktif)' : 'OFF (Nonaktif)' ?>
+      </span>
+      <span class="badge <?= $pc_prov_on ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-danger-subtle text-danger border border-danger-subtle' ?>">
+        Admin Prov.: <?= $pc_prov_on ? 'ON (Aktif)' : 'OFF (Nonaktif)' ?>
+      </span>
+    </div>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <form action="<?= site_url('admin/pd-dmi/pc-toggle/' . (int)$kab->id) ?>" method="post" class="d-inline">
+        <?= csrf_field() ?>
+        <input type="hidden" name="target_role" value="admin_kabkota">
+        <input type="hidden" name="enabled" value="<?= $pc_kab_on ? '0' : '1' ?>">
+        <button type="submit" class="btn btn-sm <?= $pc_kab_on ? 'btn-outline-danger' : 'btn-success' ?> py-1 px-2" style="font-size:0.76rem;">
+          <i class="fa-solid <?= $pc_kab_on ? 'fa-toggle-off' : 'fa-toggle-on' ?> me-1"></i><?= $pc_kab_on ? 'Matikan di PD DMI Kota' : 'Aktifkan di PD DMI Kota' ?>
+        </button>
+      </form>
+      <form action="<?= site_url('admin/pd-dmi/pc-toggle/' . (int)$kab->id) ?>" method="post" class="d-inline">
+        <?= csrf_field() ?>
+        <input type="hidden" name="target_role" value="super_admin">
+        <input type="hidden" name="enabled" value="<?= $pc_prov_on ? '0' : '1' ?>">
+        <button type="submit" class="btn btn-sm <?= $pc_prov_on ? 'btn-outline-secondary' : 'btn-outline-success' ?> py-1 px-2" style="font-size:0.76rem;">
+          <i class="fa-solid <?= $pc_prov_on ? 'fa-toggle-off' : 'fa-toggle-on' ?> me-1"></i><?= $pc_prov_on ? 'Matikan di Admin Prov.' : 'Aktifkan di Admin Prov.' ?>
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+<?php endif; ?>
+
 <!-- 3. Arsip Berkas SK & (khusus Kab/Kota bila aktif di Dewaman) 4. Daftar PC DMI Kecamatan -->
 <?php if ($show_pdd_sk || $can_pc_kec): ?>
 <div class="row g-4">

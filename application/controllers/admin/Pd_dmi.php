@@ -34,10 +34,12 @@ class Pd_dmi extends Admin_Controller
         return ($kab_id === 0 ? 'admin/pd-dmi/provinsi' : ('admin/pd-dmi/detail/' . $kab_id)) . $hash;
     }
 
-    private function _can_pc_kecamatan()
+    private function _can_pc_kecamatan($role_override = NULL)
     {
-        $check_role = ($this->current_user->role_slug === 'dewaman') ? 'super_admin' : $this->current_user->role_slug;
-        return $this->Feature_model->is_enabled($check_role, 'pd_dmi_pc_kecamatan');
+        $r = ($role_override !== NULL) ? $role_override : $this->current_user->role_slug;
+        $check_role = ($r === 'dewaman') ? 'super_admin' : $r;
+        return $this->Feature_model->is_enabled($check_role, 'pd_dmi_pc_kecamatan')
+            && $this->Feature_model->is_card_enabled($check_role, 'card_pdd_pc');
     }
 
     private function _require_pc_kecamatan()
@@ -106,7 +108,9 @@ class Pd_dmi extends Admin_Controller
             'detail'           => $detail,
             'stats_binaan'     => $stats_binaan,
             'kecamatans'       => $kecamatans,
-            'can_pc_kecamatan' => $this->_can_pc_kecamatan()
+            'can_pc_kecamatan' => $this->_can_pc_kecamatan(),
+            'pc_kab_enabled'   => $this->_can_pc_kecamatan('admin_kabkota'),
+            'pc_prov_enabled'  => $this->_can_pc_kecamatan('super_admin')
         ));
     }
 
@@ -528,6 +532,32 @@ class Pd_dmi extends Admin_Controller
             $this->session->set_flashdata('success', 'Data PC DMI Kecamatan ' . $row->nama_kecamatan . ' berhasil dihapus.');
         }
         redirect('admin/pd-dmi/detail/' . (int)$row->kabupaten_kota_id . '#tabPc');
+    }
+
+    /**
+     * Quick Toggle ON/OFF Daftar & Akses PC DMI Kecamatan langsung dari halaman detail PD DMI Kab/Kota (Khusus Dewaman)
+     */
+    public function pc_toggle($kab_id)
+    {
+        $this->require_dewaman();
+        $kab_id = (int)$kab_id;
+        if ($this->input->method(TRUE) !== 'POST') {
+            redirect('admin/pd-dmi/detail/' . $kab_id);
+            return;
+        }
+        $target_role = trim((string)$this->input->post('target_role', TRUE));
+        if (!in_array($target_role, array('admin_kabkota', 'super_admin'), TRUE)) {
+            $target_role = 'admin_kabkota';
+        }
+        $enable = ((int)$this->input->post('enabled') === 1) ? 1 : 0;
+
+        $this->Feature_model->set_single_setting($target_role, 'pd_dmi_pc_kecamatan', $enable, (int)$this->current_user->id);
+        $this->Feature_model->set_single_setting($target_role, 'card_pdd_pc', $enable, (int)$this->current_user->id);
+
+        $role_lbl = ($target_role === 'admin_kabkota') ? 'Admin Kab/Kota (PD DMI)' : 'Admin Prov. (PW DMI)';
+        $this->audit('dewaman_pc_toggle', 'Dewaman ' . ($enable ? 'mengaktifkan' : 'menonaktifkan') . ' Daftar & Akses PC DMI Kecamatan untuk ' . $role_lbl);
+        $this->session->set_flashdata('success', 'Daftar & Akses PC DMI Kecamatan untuk ' . $role_lbl . ' berhasil ' . ($enable ? 'DIAKTIFKAN (ON)' : 'DINONAKTIFKAN (OFF)') . '.');
+        redirect('admin/pd-dmi/detail/' . $kab_id . '#tabSk');
     }
 
     // ---------- Export Excel & PDF (Terkontrol Dewaman) ----------

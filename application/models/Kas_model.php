@@ -35,6 +35,9 @@ class Kas_model extends CI_Model
         $this->db->join('kecamatan kc', 'kc.id = ri.kecamatan_id', 'inner');
         $this->db->join('kas_transaksi kt', 'kt.rumah_ibadah_id = ri.id', 'left');
 
+        if (is_array($scope) && !empty($scope['kabupaten_kota_id'])) {
+            $this->db->where('ri.kabupaten_kota_id', (int)$scope['kabupaten_kota_id']);
+        }
         if (is_array($scope) && !empty($scope['rumah_ibadah_id'])) {
             $this->db->where('ri.id', (int)$scope['rumah_ibadah_id']);
         }
@@ -54,6 +57,9 @@ class Kas_model extends CI_Model
         $this->db->from('kas_transaksi kt');
         $this->db->join('rumah_ibadah ri', 'ri.id = kt.rumah_ibadah_id', 'inner');
         $this->db->join('users u', 'u.id = kt.created_by', 'left');
+        if (is_array($scope) && !empty($scope['kabupaten_kota_id'])) {
+            $this->db->where('ri.kabupaten_kota_id', (int)$scope['kabupaten_kota_id']);
+        }
         if (is_array($scope) && !empty($scope['rumah_ibadah_id'])) {
             $this->db->where('kt.rumah_ibadah_id', (int)$scope['rumah_ibadah_id']);
         }
@@ -71,7 +77,7 @@ class Kas_model extends CI_Model
         return $this->db->get()->result();
     }
 
-    public function get_summary($rumah_ibadah_id = NULL, $jenis = '')
+    public function get_summary($rumah_ibadah_id = NULL, $jenis = '', $scope = NULL)
     {
         $this->db->select(
             "COALESCE(SUM(CASE WHEN kt.jenis='pemasukan' THEN kt.nominal ELSE 0 END), 0) AS total_masuk, " .
@@ -80,9 +86,16 @@ class Kas_model extends CI_Model
             FALSE
         );
         $this->db->from('kas_transaksi kt');
-        if (in_array($jenis, array('Masjid', 'Mushalla'), TRUE)) {
+        $has_kab_scope = (is_array($scope) && !empty($scope['kabupaten_kota_id']));
+        $has_jenis     = in_array($jenis, array('Masjid', 'Mushalla'), TRUE);
+        if ($has_jenis || $has_kab_scope) {
             $this->db->join('rumah_ibadah ri', 'ri.id = kt.rumah_ibadah_id', 'inner');
-            $this->db->where('ri.jenis', $jenis);
+            if ($has_jenis) {
+                $this->db->where('ri.jenis', $jenis);
+            }
+            if ($has_kab_scope) {
+                $this->db->where('ri.kabupaten_kota_id', (int)$scope['kabupaten_kota_id']);
+            }
         }
         if (!empty($rumah_ibadah_id)) {
             $this->db->where('kt.rumah_ibadah_id', (int)$rumah_ibadah_id);
