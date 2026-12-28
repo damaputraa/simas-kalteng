@@ -17,6 +17,8 @@ $st_url = function($st) use ($filters) {
 </div>
 
 <!-- Filter Bar: Status (Dipublish / Draft) & Kategori -->
+<?php $r_art = $current_user->role_slug; ?>
+<?php if (card_enabled('card_art_filter', $r_art)): ?>
 <div class="adm-card mb-4">
   <div class="adm-card-body py-3">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-3 mb-3 border-bottom">
@@ -62,7 +64,9 @@ $st_url = function($st) use ($filters) {
     </form>
   </div>
 </div>
+<?php endif; ?>
 
+<?php if (card_enabled('card_art_tabel', $r_art)): ?>
 <div class="card">
   <div class="card-header">
     <h2 class="adm-card-title"><i class="fa-solid fa-newspaper text-success"></i>Daftar Berita / Info Terkini (<?= count($items) ?>)</h2>
@@ -96,3 +100,4 @@ $st_url = function($st) use ($filters) {
     </div>
   </div>
 </div>
+<?php endif; ?>

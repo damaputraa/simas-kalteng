@@ -30,6 +30,7 @@
     </div>
   </div>
 
+  <?php if (card_enabled('card_faq_tabel', $current_user->role_slug)): ?>
   <div class="col-lg-8">
     <div class="card">
       <div class="card-header">
@@ -61,6 +62,7 @@
       </div>
     </div>
   </div>
+  <?php endif; ?>
 </div>
 
 <?php

@@ -5,6 +5,7 @@
   </div>
 </div>
 
+<?php if (card_enabled('card_psn_tabel', $current_user->role_slug)): ?>
 <div class="card">
   <div class="card-header">
     <h2 class="adm-card-title"><i class="fa-solid fa-envelope text-success"></i>Daftar Pesan (<?= count($items) ?>)</h2>
@@ -39,3 +40,4 @@
     </div>
   </div>
 </div>
+<?php endif; ?>

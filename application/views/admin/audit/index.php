@@ -6,7 +6,8 @@
 </div>
 
 <!-- Hosting Production Readiness Checklist -->
-<?php if (!empty($checks)): ?>
+<?php $r_aud = $current_user->role_slug; ?>
+<?php if (!empty($checks) && card_enabled('card_aud_hosting', $r_aud)): ?>
   <div class="card mb-4">
     <div class="card-header">
       <h2 class="adm-card-title"><i class="fa-solid fa-server" style="color:var(--adm-brand);"></i>Status Sistem &amp; Kesiapan Hosting</h2>
@@ -30,6 +31,7 @@
   </div>
 <?php endif; ?>
 
+<?php if (card_enabled('card_aud_tabel', $r_aud)): ?>
 <div class="card">
   <div class="card-header">
     <h2 class="adm-card-title"><i class="fa-solid fa-shield-halved text-success"></i>Catatan Aktivitas Keamanan (<?= count($items) ?>)</h2>
@@ -60,3 +62,4 @@
     </div>
   </div>
 </div>
+<?php endif; ?>

@@ -21,8 +21,16 @@ $st_link  = function($val) use ($base_qs) {
 </div>
 
 <!-- 4 Card Warna Berbeda per Status Jadwal Kegiatan (Klik untuk Filter Langsung) -->
+<?php
+  $ckg_all = card_enabled('card_kg_stat_semua', $role);
+  $ckg_run = card_enabled('card_kg_stat_berlangsung', $role);
+  $ckg_up  = card_enabled('card_kg_stat_datang', $role);
+  $ckg_end = card_enabled('card_kg_stat_selesai', $role);
+?>
+<?php if ($ckg_all || $ckg_run || $ckg_up || $ckg_end): ?>
 <div class="row g-3 mb-4">
-  <div class="col-6 col-xl-3">
+  <?php if ($ckg_all): ?>
+  <div class="col-6 col-xl">
     <a href="<?= e($st_link('')) ?>" class="adm-stat-card adm-stat-soft soft-indigo text-decoration-none <?= ($filter_st === '') ? 'is-active-filter' : '' ?>">
       <svg class="adm-stat-vector" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><rect x="16" y="22" width="68" height="62" rx="10" opacity="0.55"/><rect x="16" y="22" width="68" height="18" rx="6"/><circle cx="34" cy="58" r="6"/><circle cx="54" cy="58" r="6"/><circle cx="72" cy="58" r="6"/></svg>
       <div class="adm-stat-top">
@@ -33,7 +41,9 @@ $st_link  = function($val) use ($base_qs) {
       <div class="adm-stat-foot">Seluruh agenda tercatat</div>
     </a>
   </div>
-  <div class="col-6 col-xl-3">
+  <?php endif; ?>
+  <?php if ($ckg_run): ?>
+  <div class="col-6 col-xl">
     <a href="<?= e($st_link('berlangsung')) ?>" class="adm-stat-card adm-stat-soft soft-emerald text-decoration-none <?= ($filter_st === 'berlangsung') ? 'is-active-filter' : '' ?>">
       <svg class="adm-stat-vector" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><circle cx="50" cy="50" r="36" opacity="0.35"/><circle cx="50" cy="50" r="20"/><circle cx="50" cy="50" r="8" fill="#ffffff"/></svg>
       <div class="adm-stat-top">
@@ -44,7 +54,9 @@ $st_link  = function($val) use ($base_qs) {
       <div class="adm-stat-foot">Aktif dilaksanakan hari ini</div>
     </a>
   </div>
-  <div class="col-6 col-xl-3">
+  <?php endif; ?>
+  <?php if ($ckg_up): ?>
+  <div class="col-6 col-xl">
     <a href="<?= e($st_link('akan_datang')) ?>" class="adm-stat-card adm-stat-soft soft-ocean text-decoration-none <?= ($filter_st === 'akan_datang') ? 'is-active-filter' : '' ?>">
       <svg class="adm-stat-vector" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" aria-hidden="true"><circle cx="50" cy="50" r="34"/><polyline points="50 30 50 52 66 60"/></svg>
       <div class="adm-stat-top">
@@ -55,7 +67,9 @@ $st_link  = function($val) use ($base_qs) {
       <div class="adm-stat-foot">Terjadwal mendatang</div>
     </a>
   </div>
-  <div class="col-6 col-xl-3">
+  <?php endif; ?>
+  <?php if ($ckg_end): ?>
+  <div class="col-6 col-xl">
     <a href="<?= e($st_link('selesai')) ?>" class="adm-stat-card adm-stat-soft soft-amber text-decoration-none <?= ($filter_st === 'selesai') ? 'is-active-filter' : '' ?>">
       <svg class="adm-stat-vector" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="50" cy="50" r="34" opacity="0.5"/><polyline points="32 52 45 64 70 38"/></svg>
       <div class="adm-stat-top">
@@ -66,9 +80,12 @@ $st_link  = function($val) use ($base_qs) {
       <div class="adm-stat-foot">Agenda selesai terlaksana</div>
     </a>
   </div>
+  <?php endif; ?>
 </div>
+<?php endif; ?>
 
 <!-- Filter Bar Proporsional per Masjid / Mushalla (Ketik Manual) + Status Waktu -->
+<?php if (card_enabled('card_kg_filter', $role)): ?>
 <div class="adm-card mb-4">
   <div class="adm-card-body py-3">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-3 mb-3 border-bottom">
@@ -131,8 +148,10 @@ $st_link  = function($val) use ($base_qs) {
     </form>
   </div>
 </div>
+<?php endif; ?>
 
 <!-- Daftar Jadwal Kegiatan (Full Width) -->
+<?php if (card_enabled('card_kg_tabel', $role)): ?>
 <div class="adm-card">
   <div class="adm-card-head">
     <h2 class="adm-card-title"><i class="fa-solid fa-calendar-days text-success"></i>Daftar Jadwal Kegiatan (<?= count($items) ?>)</h2>
@@ -196,6 +215,7 @@ $st_link  = function($val) use ($base_qs) {
     </div>
   </div>
 </div>
+<?php endif; ?>
 
 <!-- Modal Popup Tambah Jadwal Kegiatan (dengan Upload Gambar) -->
 <div class="modal fade" id="modalTambahKegiatan" tabindex="-1" aria-hidden="true">

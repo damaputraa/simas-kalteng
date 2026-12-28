@@ -61,8 +61,14 @@ $can_wa_invite = $this->Feature_model->is_enabled($wa_role_check, 'undangan_akun
   </div>
 <?php endif; ?>
 
+<?php
+  $cua_f = card_enabled('card_ua_form', $current_user->role_slug);
+  $cua_r = card_enabled('card_ua_riwayat', $current_user->role_slug);
+?>
+<?php if ($cua_f || $cua_r): ?>
 <div class="row g-4">
-  <div class="col-lg-5">
+  <?php if ($cua_f): ?>
+  <div class="<?= $cua_r ? 'col-lg-5' : 'col-12' ?>">
     <div class="adm-card sticky-lg-top" style="top:84px;">
       <div class="adm-card-head">
         <h2 class="adm-card-title"><i class="fa-solid fa-link text-success"></i>Generate Tautan Baru</h2>
@@ -138,8 +144,10 @@ $can_wa_invite = $this->Feature_model->is_enabled($wa_role_check, 'undangan_akun
       </div>
     </div>
   </div>
+  <?php endif; ?>
 
-  <div class="col-lg-7">
+  <?php if ($cua_r): ?>
+  <div class="<?= $cua_f ? 'col-lg-7' : 'col-12' ?>">
     <div class="adm-card">
       <div class="adm-card-head">
         <h2 class="adm-card-title"><i class="fa-solid fa-clock-rotate-left text-success"></i>Riwayat Link Pembuatan Akun (<?= count($items) ?>)</h2>
@@ -210,7 +218,9 @@ $can_wa_invite = $this->Feature_model->is_enabled($wa_role_check, 'undangan_akun
       </div>
     </div>
   </div>
+  <?php endif; ?>
 </div>
+<?php endif; ?>
 
 <?php
 $page_script = '<script>

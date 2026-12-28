@@ -231,8 +231,15 @@ $pin_color  = !empty($item->tipologi_warna) ? $item->tipologi_warna : ($item->je
     </div>
 
     <!-- Right Column -->
+    <?php
+      $cpd_sdm = card_enabled('card_pub_pd_sdm', 'public');
+      $cpd_pet = card_enabled('card_pub_pd_peta', 'public');
+      $cpd_sos = !empty($masjid_sosmed) && card_enabled('card_pub_pd_sosmed', 'public');
+      $cpd_lpr = card_enabled('card_pub_pd_lapor', 'public');
+    ?>
     <div class="col-lg-4">
       <!-- Ringkasan SDM -->
+      <?php if ($cpd_sdm): ?>
       <div class="card border-0 shadow-sm rounded-4 mb-4">
         <div class="card-header text-white fw-bold rounded-top-4" style="background:linear-gradient(100deg,#003d36,#005f54);">
           <i class="fa-solid fa-people-group me-2" style="color:#ffe082;"></i>Ringkasan SDM &amp; Pengurus
@@ -249,8 +256,10 @@ $pin_color  = !empty($item->tipologi_warna) ? $item->tipologi_warna : ($item->je
           </div>
         </div>
       </div>
+      <?php endif; ?>
 
       <!-- Peta Lokasi -->
+      <?php if ($cpd_pet): ?>
       <div class="card border-0 shadow-sm rounded-4 mb-4">
         <div class="card-header bg-white border-bottom py-3">
           <h2 class="h6 fw-bold mb-0" style="color:#004d44;"><i class="fa-solid fa-map-location-dot me-2" style="color:#00897b;"></i>Peta Lokasi</h2>
@@ -267,9 +276,10 @@ $pin_color  = !empty($item->tipologi_warna) ? $item->tipologi_warna : ($item->je
           <?php endif; ?>
         </div>
       </div>
+      <?php endif; ?>
 
       <!-- Media Sosial Resmi Masjid -->
-      <?php if (!empty($masjid_sosmed)): ?>
+      <?php if ($cpd_sos): ?>
         <div class="card border-0 shadow-sm rounded-4 mb-4">
           <div class="card-header bg-white border-bottom py-3">
             <h2 class="h6 fw-bold mb-0" style="color:#004d44;"><i class="fa-solid fa-share-nodes me-2 text-warning"></i>Media Sosial Resmi</h2>
@@ -294,6 +304,7 @@ $pin_color  = !empty($item->tipologi_warna) ? $item->tipologi_warna : ($item->je
       <?php endif; ?>
 
       <!-- Aksi Pembaruan -->
+      <?php if ($cpd_lpr): ?>
       <div class="card border-0 shadow-sm rounded-4">
         <div class="card-body small">
           <div class="d-grid gap-2">
@@ -303,6 +314,7 @@ $pin_color  = !empty($item->tipologi_warna) ? $item->tipologi_warna : ($item->je
           </div>
         </div>
       </div>
+      <?php endif; ?>
     </div>
   </div>
 </section>
@@ -311,14 +323,17 @@ $pin_color  = !empty($item->tipologi_warna) ? $item->tipologi_warna : ($item->je
 $map_js = '';
 if ($item->latitude && $item->longitude) {
     $map_js = '
-      var lat = ' . json_encode((float)$item->latitude) . ';
-      var lng = ' . json_encode((float)$item->longitude) . ';
-      var map = L.map("mapDetailLokasi").setView([lat, lng], 15);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap" }).addTo(map);
-      var marker = L.marker([lat, lng], {
-        icon: SimasApp.createLeafletIcon(' . json_encode($item->jenis) . ', ' . json_encode($pin_color) . ')
-      }).addTo(map);
-      marker.bindPopup("<strong>" + SimasApp.escapeHtml(' . json_encode($item->nama) . ') + "</strong>").openPopup();
+      var mapEl = document.getElementById("mapDetailLokasi");
+      if (mapEl) {
+        var lat = ' . json_encode((float)$item->latitude) . ';
+        var lng = ' . json_encode((float)$item->longitude) . ';
+        var map = L.map(mapEl).setView([lat, lng], 15);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap" }).addTo(map);
+        var marker = L.marker([lat, lng], {
+          icon: SimasApp.createLeafletIcon(' . json_encode($item->jenis) . ', ' . json_encode($pin_color) . ')
+        }).addTo(map);
+        marker.bindPopup("<strong>" + SimasApp.escapeHtml(' . json_encode($item->nama) . ') + "</strong>").openPopup();
+      }
     ';
 }
 $page_script = '<script>

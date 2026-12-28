@@ -94,6 +94,7 @@ foreach ($pd_list as $pdi) { $tot_kalteng_all += (int)$pdi->total_semua; }
     <div class="col-lg-9">
       <?php if (!$selected_kab): ?>
         <!-- Ringkasan Provinsi -->
+        <?php if (card_enabled('card_pub_so_kpi', 'public')): ?>
         <div class="row g-3 mb-4">
           <div class="col-6 col-md-3">
             <div class="simas-pddmi-kpi kpi-teal">
@@ -124,9 +125,10 @@ foreach ($pd_list as $pdi) { $tot_kalteng_all += (int)$pdi->total_semua; }
             </div>
           </div>
         </div>
+        <?php endif; ?>
 
         <!-- Kartu Unggulan: PW DMI Provinsi Kalimantan Tengah -->
-        <?php if (!empty($prov_row)): ?>
+        <?php if (!empty($prov_row) && card_enabled('card_pub_so_prov_banner', 'public')): ?>
           <a href="<?= site_url('struktur-organisasi/provinsi') ?>" class="card border-0 shadow-sm rounded-4 mb-4 text-decoration-none overflow-hidden simas-pddmi-grid-card" style="background:linear-gradient(135deg,#004d44 0%, #00695c 65%, #004d44 100%); color:#fff;">
             <div class="card-body p-3 p-md-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
               <div>
@@ -228,6 +230,16 @@ foreach ($pd_list as $pdi) { $tot_kalteng_all += (int)$pdi->total_semua; }
         }
       ?>
         <!-- 1. Profil & Alamat Sekretariat PW / PD DMI -->
+        <?php
+          $cso_prof = card_enabled('card_pub_so_profil', 'public');
+          $cso_pg   = card_enabled('card_pub_so_pengurus', 'public');
+          $cso_pc   = !empty($public_pd_pc_enabled) && !empty($pc_list);
+          $cso_bin  = card_enabled('card_pub_so_binaan', 'public');
+          $cso_sos  = !empty($pd_sosmed) && card_enabled('card_pub_so_sosmed', 'public');
+          $has_so_left  = ($cso_pg || $cso_pc);
+          $has_so_right = ($cso_bin || $cso_sos);
+        ?>
+        <?php if ($cso_prof): ?>
         <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
           <div class="card-header bg-white py-3 px-3 px-md-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div>
@@ -362,10 +374,14 @@ foreach ($pd_list as $pdi) { $tot_kalteng_all += (int)$pdi->total_semua; }
             <?php endif; ?>
           </div>
         </div>
+        <?php endif; ?>
 
         <!-- 2. Susunan Pengurus (Kiri) + 4 Kartu Binaan & Sosmed (Kanan) -->
+        <?php if ($has_so_left || $has_so_right): ?>
         <div class="row g-4 align-items-start">
-          <div class="col-xl-7">
+          <?php if ($has_so_left): ?>
+          <div class="<?= $has_so_right ? 'col-xl-7' : 'col-12' ?>">
+            <?php if ($cso_pg): ?>
             <div class="card border-0 shadow-sm rounded-4 mb-4">
               <div class="card-header bg-white py-3 px-3 px-md-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <h2 class="h6 fw-bold mb-0" style="color:#004d44;">
@@ -420,9 +436,10 @@ foreach ($pd_list as $pdi) { $tot_kalteng_all += (int)$pdi->total_semua; }
                 <?php endif; ?>
               </div>
             </div>
+            <?php endif; ?>
 
-            <!-- Daftar PC DMI Kecamatan (Jika Ada) -->
-            <?php if (!empty($pc_list)): ?>
+            <!-- Daftar PC DMI Kecamatan (Jika Ada & Diaktifkan oleh Dewaman) -->
+            <?php if ($cso_pc): ?>
               <div class="card border-0 shadow-sm rounded-4">
                 <div class="card-header bg-white py-3 px-3 px-md-4 d-flex justify-content-between align-items-center">
                   <h2 class="h6 fw-bold mb-0" style="color:#004d44;">
@@ -457,10 +474,13 @@ foreach ($pd_list as $pdi) { $tot_kalteng_all += (int)$pdi->total_semua; }
               </div>
             <?php endif; ?>
           </div>
+          <?php endif; ?>
 
           <!-- Kolom Kanan: 4 Kartu Statistik Binaan (Masjid, Mushalla, Kecamatan, Kapasitas) + Tautan & Sosmed -->
-          <div class="col-xl-5">
+          <?php if ($has_so_right): ?>
+          <div class="<?= $has_so_left ? 'col-xl-5' : 'col-12' ?>">
             <div class="sticky-xl-top d-grid gap-3" style="top:86px;">
+              <?php if ($cso_bin): ?>
               <div class="card border-0 shadow-sm rounded-4">
                 <div class="card-header bg-white py-3 px-3 px-md-4">
                   <h2 class="h6 fw-bold mb-0" style="color:#004d44;">
@@ -514,8 +534,9 @@ foreach ($pd_list as $pdi) { $tot_kalteng_all += (int)$pdi->total_semua; }
                   </div>
                 </div>
               </div>
+              <?php endif; ?>
 
-              <?php if (!empty($pd_sosmed)): ?>
+              <?php if ($cso_sos): ?>
                 <div class="card border-0 shadow-sm rounded-4">
                   <div class="card-header bg-white py-3 px-3 px-md-4">
                     <h2 class="h6 fw-bold mb-0" style="color:#004d44;">
@@ -542,7 +563,9 @@ foreach ($pd_list as $pdi) { $tot_kalteng_all += (int)$pdi->total_semua; }
               <?php endif; ?>
             </div>
           </div>
+          <?php endif; ?>
         </div>
+        <?php endif; ?>
       <?php endif; ?>
     </div>
   </div>

@@ -1,7 +1,16 @@
 <?php
-$is_super  = is_prov_admin($current_user->role_slug);
-$is_kab    = ($current_user->role_slug === 'admin_kabkota');
-$is_masjid = ($current_user->role_slug === 'admin_masjid');
+$cur_role  = $current_user->role_slug;
+$is_super  = is_prov_admin($cur_role);
+$is_kab    = ($cur_role === 'admin_kabkota');
+$is_masjid = ($cur_role === 'admin_masjid');
+$c_rid_prof = card_enabled('card_rid_profil', $cur_role);
+$c_rid_sens = !empty($can_sens) && card_enabled('card_rid_sensitif', $cur_role);
+$c_rid_riw  = card_enabled('card_rid_riwayat', $cur_role);
+$c_rid_sdm  = !empty($can_sens) && card_enabled('card_rid_sdm', $cur_role);
+$c_rid_peta = card_enabled('card_rid_peta', $cur_role);
+$c_rid_kas  = !empty($can_sens) && card_enabled('card_rid_kas', $cur_role);
+$has_rid_left  = ($c_rid_prof || $c_rid_sens || $c_rid_riw);
+$has_rid_right = ($c_rid_sdm || $c_rid_peta || $c_rid_kas);
 ?>
 <div class="adm-page-head">
   <div>
@@ -55,8 +64,11 @@ $is_masjid = ($current_user->role_slug === 'admin_masjid');
   </div>
 <?php endif; ?>
 
+<?php if ($has_rid_left || $has_rid_right): ?>
 <div class="row g-4">
-  <div class="col-lg-8">
+  <?php if ($has_rid_left): ?>
+  <div class="<?= $has_rid_right ? 'col-lg-8' : 'col-12' ?>">
+    <?php if ($c_rid_prof): ?>
     <div class="card mb-4">
       <div class="card-body">
         <!-- Jumbotron Foto Masjid / Mushalla yang Diunggah -->
@@ -156,8 +168,9 @@ $is_masjid = ($current_user->role_slug === 'admin_masjid');
         </div>
       </div>
     </div>
+    <?php endif; ?>
 
-    <?php if (!empty($can_sens)): ?>
+    <?php if ($c_rid_sens): ?>
     <!-- Data Sensitif & Legalitas (Hanya Admin Prov. PW DMI & Admin Masjid Pemilik!) -->
     <div class="card mb-4 border-warning">
       <div class="card-header bg-warning-subtle d-flex justify-content-between align-items-center">
@@ -194,6 +207,7 @@ $is_masjid = ($current_user->role_slug === 'admin_masjid');
     <?php endif; ?>
 
     <!-- Riwayat Verifikasi & Pembaruan (dengan Keterangan Spesifik apa yang diperbarui/diverifikasi) -->
+    <?php if ($c_rid_riw): ?>
     <div class="card">
       <div class="card-header"><h2 class="h6 fw-bold mb-0"><i class="fa-solid fa-clock-rotate-left text-success me-2"></i>Riwayat Verifikasi &amp; Pembaruan</h2></div>
       <div class="card-body p-0">
@@ -233,10 +247,13 @@ $is_masjid = ($current_user->role_slug === 'admin_masjid');
         </div>
       </div>
     </div>
+    <?php endif; ?>
   </div>
+  <?php endif; ?>
 
-  <div class="col-lg-4">
-    <?php if (!empty($can_sens)): ?>
+  <?php if ($has_rid_right): ?>
+  <div class="<?= $has_rid_left ? 'col-lg-4' : 'col-12' ?>">
+    <?php if ($c_rid_sdm): ?>
     <!-- Pengurus & Marbot (Diposisikan di ATAS Titik Koordinat) -->
     <div class="card mb-4">
       <div class="card-header d-flex justify-content-between align-items-center">
@@ -256,6 +273,7 @@ $is_masjid = ($current_user->role_slug === 'admin_masjid');
     </div>
     <?php endif; ?>
 
+    <?php if ($c_rid_peta): ?>
     <div class="card mb-4">
       <div class="card-header"><h2 class="h6 fw-bold mb-0">Titik Koordinat</h2></div>
       <div class="card-body">
@@ -267,8 +285,9 @@ $is_masjid = ($current_user->role_slug === 'admin_masjid');
         <?php endif; ?>
       </div>
     </div>
+    <?php endif; ?>
 
-    <?php if (!empty($can_sens)): ?>
+    <?php if ($c_rid_kas): ?>
     <div class="card mb-4">
       <div class="card-header d-flex justify-content-between align-items-center">
         <h2 class="adm-card-title"><i class="fa-solid fa-wallet text-success"></i>Buku Kas <?= e($record->jenis) ?></h2>
@@ -291,14 +310,18 @@ $is_masjid = ($current_user->role_slug === 'admin_masjid');
     </div>
     <?php endif; ?>
   </div>
+  <?php endif; ?>
 </div>
+<?php endif; ?>
 
 <?php
 if ($record->latitude && $record->longitude) {
     $page_script = '<script>
     $(function() {
+      var elMap = document.getElementById("mapAdminDetail");
+      if (!elMap) return;
       var lat = ' . json_encode((float)$record->latitude) . ', lng = ' . json_encode((float)$record->longitude) . ';
-      var map = L.map("mapAdminDetail").setView([lat, lng], 15);
+      var map = L.map(elMap).setView([lat, lng], 15);
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap" }).addTo(map);
       L.marker([lat, lng]).addTo(map).bindPopup(SimasApp.escapeHtml(' . json_encode($record->nama) . ')).openPopup();
     });

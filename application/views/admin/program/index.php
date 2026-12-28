@@ -9,6 +9,7 @@
   </div>
 </div>
 
+<?php if (card_enabled('card_prog_tabel', $current_user->role_slug)): ?>
 <div class="adm-card">
   <div class="adm-card-head">
     <h2 class="adm-card-title"><i class="fa-brands fa-youtube text-danger"></i>Daftar Tayangan DMI (<?= count($items) ?>)</h2>
@@ -58,3 +59,4 @@
     </div>
   </div>
 </div>
+<?php endif; ?>

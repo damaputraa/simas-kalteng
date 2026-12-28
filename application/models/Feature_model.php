@@ -24,7 +24,8 @@ class Feature_model extends CI_Model
                 'desc'  => 'Atur menu dan fitur yang aktif pada akun Admin Prov. (PW DMI Prov Kalteng).',
                 'items' => array(
                     'pengumuman'          => array('label' => 'Pengumuman & Edaran',        'icon' => 'fa-solid fa-bullhorn',          'desc' => 'Kirim dan kelola pengumuman ke Kab/Kota & Masjid'),
-                    'pd_dmi'              => array('label' => 'PD DMI Kab/Kota',             'icon' => 'fa-solid fa-sitemap',           'desc' => 'Kelola struktur organisasi, profil sekretariat, arsip SK, & PC DMI 14 Kab/Kota'),
+                    'pd_dmi'                 => array('label' => 'PD DMI Kab/Kota',             'icon' => 'fa-solid fa-sitemap',           'desc' => 'Kelola struktur organisasi, profil sekretariat, arsip SK, & PC DMI 14 Kab/Kota'),
+                    'pd_dmi_pc_kecamatan'    => array('label' => 'PD DMI: Daftar & Akses PC DMI Kecamatan', 'icon' => 'fa-solid fa-map-pin', 'desc' => 'Tampilkan atau sembunyikan kartu Daftar PC DMI Kecamatan serta kontrol akses tambah/ubah/hapus PC DMI Kecamatan', 'default' => 1),
                     'rumah_ibadah'        => array('label' => 'Masjid & Mushalla',           'icon' => 'fa-solid fa-mosque',            'desc' => 'Kelola direktori profil masjid & mushalla'),
                     'sdm'                 => array('label' => 'Pengurus & Marbot Masjid',    'icon' => 'fa-solid fa-people-group',      'desc' => 'Kelola data SDM pengurus, imam & marbot'),
                     'pengajuan'           => array('label' => 'Pengajuan & Berkas',          'icon' => 'fa-solid fa-inbox',             'desc' => 'Tinjau pengajuan, template Google Drive, pencairan & LPJ'),
@@ -64,7 +65,8 @@ class Feature_model extends CI_Model
                 'desc'  => 'Atur menu dan fitur yang aktif pada akun Admin Kab/Kota (PD DMI).',
                 'items' => array(
                     'pengumuman'    => array('label' => 'Pengumuman Wilayah',         'icon' => 'fa-solid fa-bullhorn',          'desc' => 'Terima & kirim pengumuman ke pengurus masjid wilayah'),
-                    'pd_dmi'        => array('label' => 'Struktur PD DMI Wilayah',    'icon' => 'fa-solid fa-sitemap',           'desc' => 'Kelola profil sekretariat, struktur pengurus, SK & PC DMI Kab/Kota sendiri'),
+                    'pd_dmi'              => array('label' => 'Struktur PD DMI Wilayah',    'icon' => 'fa-solid fa-sitemap',           'desc' => 'Kelola profil sekretariat, struktur pengurus, SK & PC DMI Kab/Kota sendiri'),
+                    'pd_dmi_pc_kecamatan' => array('label' => 'PD DMI: Daftar & Akses PC DMI Kecamatan', 'icon' => 'fa-solid fa-map-pin', 'desc' => 'Tampilkan atau sembunyikan kartu Daftar PC DMI Kecamatan serta kontrol akses tambah/ubah/hapus PC DMI Kecamatan di wilayah Anda', 'default' => 1),
                     'rumah_ibadah'  => array('label' => 'Masjid & Mushalla Wilayah',  'icon' => 'fa-solid fa-mosque',            'desc' => 'Tambah, ubah & kelola data masjid/mushalla di Kab/Kota'),
                     'pengajuan'     => array('label' => 'Pengajuan, Berkas & LPJ',    'icon' => 'fa-solid fa-share-from-square', 'desc' => 'Verifikasi pengajuan masjid, teruskan ke Provinsi, unggah LPJ & unduh template'),
                     'undangan_akun'          => array('label' => 'Link Buat Akun Masjid',      'icon' => 'fa-solid fa-user-plus',         'desc' => 'Kirim link & instruksi pembuatan akun pengurus masjid terdaftar'),
@@ -115,6 +117,12 @@ class Feature_model extends CI_Model
                         'label'   => 'Struktur Organisasi: Hubungi Pengurus PD DMI via WhatsApp',
                         'icon'    => 'fa-brands fa-whatsapp',
                         'desc'    => 'Tampilkan atau sembunyikan tombol Hubungi via WhatsApp kepada pengurus saat pengunjung membuka profil PD DMI Kab/Kota & PW DMI Provinsi.',
+                        'default' => 1
+                    ),
+                    'public_pd_pc_kecamatan' => array(
+                        'label'   => 'Struktur Organisasi: Daftar PC DMI Kecamatan',
+                        'icon'    => 'fa-solid fa-map-pin',
+                        'desc'    => 'Tampilkan atau sembunyikan kartu Daftar Pimpinan Cabang (PC DMI) tingkat Kecamatan pada halaman publik Struktur Organisasi.',
                         'default' => 1
                     ),
                     'upload_compress_aid' => array(
@@ -424,6 +432,372 @@ class Feature_model extends CI_Model
         $this->db->trans_complete();
         $this->clear_cache();
         return $this->db->trans_status();
+    }
+
+    /**
+     * Katalog lengkap seluruh Kartu (Card) pada setiap menu untuk semua role + Portal Publik.
+     * Dikelola oleh Role Dewaman (ON/OFF per kartu secara granular).
+     */
+    public static function card_registry()
+    {
+        return array(
+            'super_admin' => array(
+                'label' => 'Admin Prov. (PW DMI)',
+                'desc'  => 'Atur visibilitas (tampil / sembunyi) setiap kartu (card) pada semua menu Admin Prov. (PW DMI) & pratinjau Dewaman.',
+                'menus' => array(
+                    'Dashboard' => array(
+                        'card_dash_stat_total'  => array('label' => 'Statistik: Total Masjid & Mushalla', 'icon' => 'fa-solid fa-mosque', 'desc' => 'Kartu KPI jumlah total Masjid & Mushalla se-Kalteng'),
+                        'card_dash_stat_sdm'    => array('label' => 'Statistik: Pengurus & Marbot Masjid', 'icon' => 'fa-solid fa-people-group', 'desc' => 'Kartu KPI jumlah pengurus, marbot, dan akun terdaftar'),
+                        'card_dash_stat_verif'  => array('label' => 'Statistik: Antrean Verifikasi', 'icon' => 'fa-solid fa-clipboard-check', 'desc' => 'Kartu KPI jumlah profil menunggu verifikasi Provinsi'),
+                        'card_dash_quick_tiles' => array('label' => 'Kartu Akses Cepat (4 Tile)', 'icon' => 'fa-solid fa-bolt', 'desc' => 'Baris 4 kartu pintasan: Pengurus & Marbot, Tayangan DMI, Kas Keuangan, Artikel'),
+                        'card_dash_chart'       => array('label' => 'Kartu Grafik Sebaran 14 Kab/Kota', 'icon' => 'fa-solid fa-chart-column', 'desc' => 'Grafik batang perbandingan Masjid & Mushalla per Kab/Kota'),
+                        'card_dash_pengajuan'   => array('label' => 'Kartu Pengajuan Masuk dari Kab/Kota', 'icon' => 'fa-solid fa-inbox', 'desc' => 'Daftar ringkas pengajuan terbaru yang masuk ke Provinsi')
+                    ),
+                    'PD DMI Kab/Kota' => array(
+                        'card_pd_stat_total'     => array('label' => 'Statistik: Total PD DMI', 'icon' => 'fa-solid fa-sitemap', 'desc' => 'Kartu KPI total PD DMI Kab/Kota & pengurus'),
+                        'card_pd_stat_aktif'     => array('label' => 'Statistik: Status SK Aktif', 'icon' => 'fa-solid fa-circle-check', 'desc' => 'Kartu KPI jumlah PD DMI dengan SK berlaku'),
+                        'card_pd_stat_perhatian' => array('label' => 'Statistik: Segera Habis / Kedaluwarsa', 'icon' => 'fa-solid fa-clock-rotate-left', 'desc' => 'Kartu KPI jumlah SK yang perlu perpanjangan'),
+                        'card_pd_stat_belum'     => array('label' => 'Statistik: Belum Ada Data / Akun', 'icon' => 'fa-solid fa-user-clock', 'desc' => 'Kartu KPI daerah tanpa data profil atau akun admin PD'),
+                        'card_pd_prov_banner'    => array('label' => 'Kartu Struktur PW DMI Provinsi Kalteng', 'icon' => 'fa-solid fa-crown', 'desc' => 'Kartu unggulan ringkasan struktur PW DMI tingkat Provinsi'),
+                        'card_pd_filter'         => array('label' => 'Kartu Filter & Pencarian PD DMI', 'icon' => 'fa-solid fa-filter', 'desc' => 'Kartu filter pencarian wilayah dan status SK'),
+                        'card_pd_tabel'          => array('label' => 'Kartu Tabel Daftar PD DMI Kab/Kota', 'icon' => 'fa-solid fa-table', 'desc' => 'Tabel utama daftar 14 PD DMI Kabupaten/Kota'),
+                        'card_pdd_profil'        => array('label' => 'Detail: Profil & Alamat Sekretariat', 'icon' => 'fa-solid fa-building', 'desc' => 'Kartu informasi pimpinan harian, nomor SK & sekretariat'),
+                        'card_pdd_binaan'        => array('label' => 'Detail: Statistik Binaan', 'icon' => 'fa-solid fa-mosque', 'desc' => 'Kartu jumlah Masjid, Mushalla & Pengurus'),
+                        'card_pdd_admins'        => array('label' => 'Detail: Akun Login Admin PW / PD DMI', 'icon' => 'fa-solid fa-user-shield', 'desc' => 'Kartu daftar akun login Admin Provinsi atau PD Kab/Kota'),
+                        'card_pdd_struktur'      => array('label' => 'Detail: Struktur Pengurus Lengkap', 'icon' => 'fa-solid fa-people-group', 'desc' => 'Kartu tabel susunan pengurus lengkap sesuai SK'),
+                        'card_pdd_sk'            => array('label' => 'Detail: Arsip Berkas SK', 'icon' => 'fa-solid fa-file-pdf', 'desc' => 'Kartu daftar unggahan & arsip dokumen SK')
+                    ),
+                    'Masjid & Mushalla' => array(
+                        'card_ri_jumbotron'      => array('label' => 'Kartu Jumbotron Galeri Foto Masjid', 'icon' => 'fa-solid fa-images', 'desc' => 'Carousel jumbotron foto unggahan Masjid & Mushalla'),
+                        'card_ri_pilih_masjid'   => array('label' => 'Kartu Pilihan: Data Masjid', 'icon' => 'fa-solid fa-mosque', 'desc' => 'Kartu ringkasan & tombol buka daftar Masjid'),
+                        'card_ri_pilih_mushalla' => array('label' => 'Kartu Pilihan: Data Mushalla', 'icon' => 'fa-solid fa-star-and-crescent', 'desc' => 'Kartu ringkasan & tombol buka daftar Mushalla'),
+                        'card_ri_verif_tabel'    => array('label' => 'Kartu Pengajuan & Verifikasi Data RI', 'icon' => 'fa-solid fa-clipboard-check', 'desc' => 'Tabel antrean & riwayat verifikasi Masjid/Mushalla'),
+                        'card_rid_profil'        => array('label' => 'Detail RI: Profil, Foto & Identitas', 'icon' => 'fa-solid fa-id-card', 'desc' => 'Kartu galeri foto & tabel identitas Masjid/Mushalla'),
+                        'card_rid_sensitif'      => array('label' => 'Detail RI: Data Sensitif & Legalitas', 'icon' => 'fa-solid fa-lock', 'desc' => 'Kartu rekening bank, nomor SK takmir & scan dokumen'),
+                        'card_rid_riwayat'       => array('label' => 'Detail RI: Riwayat Verifikasi & Pembaruan', 'icon' => 'fa-solid fa-clock-rotate-left', 'desc' => 'Kartu kronologi aksi verifikasi & pembaruan profil'),
+                        'card_rid_sdm'           => array('label' => 'Detail RI: Ringkasan Pengurus & Marbot', 'icon' => 'fa-solid fa-people-group', 'desc' => 'Kartu daftar ringkas personel takmir & marbot'),
+                        'card_rid_peta'          => array('label' => 'Detail RI: Titik Koordinat / Peta', 'icon' => 'fa-solid fa-map-location-dot', 'desc' => 'Kartu peta lokasi Leaflet titik koordinat'),
+                        'card_rid_kas'           => array('label' => 'Detail RI: Ringkasan Buku Kas', 'icon' => 'fa-solid fa-wallet', 'desc' => 'Kartu ringkasan pemasukan, pengeluaran & saldo kas')
+                    ),
+                    'Kas Keuangan' => array(
+                        'card_kas_stat_unit'   => array('label' => 'Statistik: Unit Masjid & Mushalla', 'icon' => 'fa-solid fa-mosque', 'desc' => 'Kartu KPI jumlah unit buku kas & total transaksi'),
+                        'card_kas_stat_masuk'  => array('label' => 'Statistik: Total Pemasukan', 'icon' => 'fa-solid fa-arrow-trend-up', 'desc' => 'Kartu KPI akumulasi pemasukan kas'),
+                        'card_kas_stat_keluar' => array('label' => 'Statistik: Total Pengeluaran', 'icon' => 'fa-solid fa-arrow-trend-down', 'desc' => 'Kartu KPI akumulasi pengeluaran kas'),
+                        'card_kas_stat_saldo'  => array('label' => 'Statistik: Total Saldo Kas', 'icon' => 'fa-solid fa-wallet', 'desc' => 'Kartu KPI total saldo kas aktif'),
+                        'card_kas_strip'       => array('label' => 'Kartu Strip Perbandingan Semua / Masjid / Mushalla', 'icon' => 'fa-solid fa-layer-group', 'desc' => '3 kartu strip cepat saldo Semua, Masjid & Mushalla'),
+                        'card_kas_tabel'       => array('label' => 'Kartu Tabel Buku Kas / Riwayat Transaksi', 'icon' => 'fa-solid fa-book-open', 'desc' => 'Kartu daftar buku kas per unit atau riwayat transaksi')
+                    ),
+                    'Jadwal Kegiatan' => array(
+                        'card_kg_stat_semua'       => array('label' => 'Statistik: Semua Jadwal', 'icon' => 'fa-solid fa-calendar-days', 'desc' => 'Kartu KPI total seluruh jadwal kegiatan'),
+                        'card_kg_stat_berlangsung' => array('label' => 'Statistik: Sedang Berlangsung', 'icon' => 'fa-solid fa-circle-dot', 'desc' => 'Kartu KPI kegiatan yang berlangsung hari ini'),
+                        'card_kg_stat_datang'      => array('label' => 'Statistik: Akan Datang', 'icon' => 'fa-regular fa-clock', 'desc' => 'Kartu KPI kegiatan terjadwal mendatang'),
+                        'card_kg_stat_selesai'     => array('label' => 'Statistik: Sudah Dilaksanakan', 'icon' => 'fa-solid fa-circle-check', 'desc' => 'Kartu KPI kegiatan yang telah selesai'),
+                        'card_kg_filter'           => array('label' => 'Kartu Filter Jadwal Kegiatan', 'icon' => 'fa-solid fa-filter', 'desc' => 'Kartu filter jenis, masjid/mushalla & kategori'),
+                        'card_kg_tabel'            => array('label' => 'Kartu Daftar Jadwal Kegiatan', 'icon' => 'fa-solid fa-table-list', 'desc' => 'Kartu tabel utama jadwal kegiatan')
+                    ),
+                    'Pengurus & Marbot' => array(
+                        'card_sdm_filter' => array('label' => 'Kartu Filter Pengurus & Marbot', 'icon' => 'fa-solid fa-filter', 'desc' => 'Kartu filter masjid, jabatan & kata kunci'),
+                        'card_sdm_tabel'  => array('label' => 'Kartu Daftar Pengurus & Marbot', 'icon' => 'fa-solid fa-people-group', 'desc' => 'Kartu tabel data personel pengurus & marbot')
+                    ),
+                    'Pengajuan & Berkas' => array(
+                        'card_pj_alur'    => array('label' => 'Kartu Info Alur Resmi Berjenjang', 'icon' => 'fa-solid fa-diagram-project', 'desc' => 'Strip informasi alur Masjid -> Kab/Kota -> Provinsi'),
+                        'card_pj_filter'  => array('label' => 'Kartu Filter & Tab Tahap Pengajuan', 'icon' => 'fa-solid fa-filter', 'desc' => 'Kartu tab tahap, filter status & kategori'),
+                        'card_pj_tabel'   => array('label' => 'Kartu Daftar Pengajuan & Berkas', 'icon' => 'fa-solid fa-inbox', 'desc' => 'Kartu tabel daftar pengajuan & berkas'),
+                        'card_pjt_berkas' => array('label' => 'Tinjau: Kartu Berkas Lampiran', 'icon' => 'fa-solid fa-paperclip', 'desc' => 'Kartu daftar lampiran & bukti transfer'),
+                        'card_pjt_lpj'    => array('label' => 'Tinjau: Kartu Laporan Pertanggungjawaban (LPJ)', 'icon' => 'fa-solid fa-file-circle-check', 'desc' => 'Kartu status & berkas LPJ'),
+                        'card_pjt_tahap1' => array('label' => 'Tinjau: Kartu Tahap 1 (PD DMI Kab/Kota)', 'icon' => 'fa-solid fa-share-from-square', 'desc' => 'Kartu rekomendasi/proses PD DMI Kab/Kota'),
+                        'card_pjt_tahap2' => array('label' => 'Tinjau: Kartu Tahap 2 (Keputusan Provinsi)', 'icon' => 'fa-solid fa-gavel', 'desc' => 'Kartu keputusan akhir Admin Prov. (PW DMI)')
+                    ),
+                    'Laporan & Export' => array(
+                        'card_lap_stat_masjid'    => array('label' => 'Statistik: Masjid & Mushalla', 'icon' => 'fa-solid fa-mosque', 'desc' => 'Kartu KPI unit sesuai filter wilayah'),
+                        'card_lap_stat_kegiatan'  => array('label' => 'Statistik: Rincian Kegiatan', 'icon' => 'fa-solid fa-calendar-days', 'desc' => 'Kartu KPI jumlah rincian kegiatan'),
+                        'card_lap_stat_pengajuan' => array('label' => 'Statistik: Pengajuan Dana & Berkas', 'icon' => 'fa-solid fa-hand-holding-dollar', 'desc' => 'Kartu KPI pengajuan dana & nominal disetujui'),
+                        'card_lap_stat_perubahan' => array('label' => 'Statistik: Perubahan Identitas', 'icon' => 'fa-solid fa-clock-rotate-left', 'desc' => 'Kartu KPI riwayat pembaruan & verifikasi'),
+                        'card_lap_filter'         => array('label' => 'Kartu Filter Laporan', 'icon' => 'fa-solid fa-filter', 'desc' => 'Kartu filter wilayah, tanggal & status profil'),
+                        'card_lap_tabel'          => array('label' => 'Kartu Tabel Monitoring Laporan', 'icon' => 'fa-solid fa-table', 'desc' => 'Kartu tab & tabel rincian laporan')
+                    ),
+                    'Buat Link Akun Masjid' => array(
+                        'card_ua_form'    => array('label' => 'Kartu Generate Tautan Baru', 'icon' => 'fa-solid fa-link', 'desc' => 'Kartu formulir pembuatan link undangan akun masjid'),
+                        'card_ua_riwayat' => array('label' => 'Kartu Riwayat Link Pembuatan Akun', 'icon' => 'fa-solid fa-clock-rotate-left', 'desc' => 'Kartu tabel daftar tautan yang telah dibuat')
+                    ),
+                    'Pengumuman, Konten & Sistem' => array(
+                        'card_pg_legenda'  => array('label' => 'Pengumuman: Legenda Prioritas & Pencarian', 'icon' => 'fa-solid fa-bullhorn', 'desc' => 'Baris legenda warna prioritas & kolom pencarian pengumuman'),
+                        'card_pg_daftar'   => array('label' => 'Pengumuman: Daftar Kartu Pengumuman', 'icon' => 'fa-solid fa-list', 'desc' => 'Daftar kartu pengumuman & edaran resmi'),
+                        'card_prog_tabel'  => array('label' => 'Tayangan DMI: Kartu Daftar Tayangan', 'icon' => 'fa-brands fa-youtube', 'desc' => 'Kartu daftar video Tayangan DMI'),
+                        'card_tul_filter'  => array('label' => 'Artikel: Kartu Filter Artikel', 'icon' => 'fa-solid fa-filter', 'desc' => 'Kartu filter jenis unit, masjid & status artikel'),
+                        'card_tul_tabel'   => array('label' => 'Artikel: Kartu Daftar Artikel', 'icon' => 'fa-solid fa-book-open', 'desc' => 'Kartu tabel daftar artikel kemasjidan'),
+                        'card_art_filter'  => array('label' => 'Berita: Kartu Filter Info Terkini', 'icon' => 'fa-solid fa-filter', 'desc' => 'Kartu filter status & kategori berita'),
+                        'card_art_tabel'   => array('label' => 'Berita: Kartu Daftar Info Terkini', 'icon' => 'fa-solid fa-newspaper', 'desc' => 'Kartu tabel daftar berita / info terkini'),
+                        'card_sos_filter'  => array('label' => 'Media Sosial: Kartu Filter Sosmed', 'icon' => 'fa-solid fa-filter', 'desc' => 'Kartu filter tingkat & platform media sosial'),
+                        'card_sos_tabel'   => array('label' => 'Media Sosial: Kartu Daftar Sosmed', 'icon' => 'fa-solid fa-share-nodes', 'desc' => 'Kartu tabel tautan media sosial'),
+                        'card_faq_tabel'   => array('label' => 'Kelola FAQ: Kartu Daftar FAQ', 'icon' => 'fa-solid fa-circle-question', 'desc' => 'Kartu daftar pertanyaan umum (FAQ)'),
+                        'card_psn_tabel'   => array('label' => 'Pesan Kontak: Kartu Daftar Pesan', 'icon' => 'fa-solid fa-envelope', 'desc' => 'Kartu daftar pesan kontak masuk'),
+                        'card_usr_tabel'   => array('label' => 'Manajemen User: Kartu Daftar Pengguna', 'icon' => 'fa-solid fa-users-gear', 'desc' => 'Kartu daftar & filter akun pengguna sistem'),
+                        'card_aud_hosting' => array('label' => 'Audit Log: Kartu Kesiapan Hosting', 'icon' => 'fa-solid fa-server', 'desc' => 'Kartu checklist status sistem & hosting'),
+                        'card_aud_tabel'   => array('label' => 'Audit Log: Kartu Aktivitas Keamanan', 'icon' => 'fa-solid fa-shield-halved', 'desc' => 'Kartu tabel catatan log aktivitas keamanan')
+                    )
+                )
+            ),
+            'admin_kabkota' => array(
+                'label' => 'Admin Kab/Kota (PD DMI)',
+                'desc'  => 'Atur visibilitas (tampil / sembunyi) setiap kartu (card) pada semua menu akun Admin Kab/Kota (PD DMI).',
+                'menus' => array(
+                    'Dashboard' => array(
+                        'card_dash_pengumuman'     => array('label' => 'Kartu Pengumuman Terbaru PW/PD DMI', 'icon' => 'fa-solid fa-bullhorn', 'desc' => 'Kartu banner pengumuman terbaru di atas dashboard'),
+                        'card_dash_stat_masjid'    => array('label' => 'Statistik: Masjid Terdata', 'icon' => 'fa-solid fa-mosque', 'desc' => 'Kartu KPI jumlah Masjid di wilayah Kab/Kota'),
+                        'card_dash_stat_mushalla'  => array('label' => 'Statistik: Mushalla Terdata', 'icon' => 'fa-solid fa-star-and-crescent', 'desc' => 'Kartu KPI jumlah Mushalla di wilayah Kab/Kota'),
+                        'card_dash_stat_renovasi'  => array('label' => 'Statistik: Kondisi Perlu Renovasi', 'icon' => 'fa-solid fa-screwdriver-wrench', 'desc' => 'Kartu KPI jumlah unit perlu renovasi ringan/berat'),
+                        'card_dash_stat_pengajuan' => array('label' => 'Statistik: Pengajuan Masuk Wilayah', 'icon' => 'fa-solid fa-share-from-square', 'desc' => 'Kartu KPI total pengajuan masuk wilayah'),
+                        'card_dash_chart'          => array('label' => 'Kartu Grafik Sebaran Kecamatan', 'icon' => 'fa-solid fa-chart-column', 'desc' => 'Grafik batang sebaran per Kecamatan'),
+                        'card_dash_rekap_kec'      => array('label' => 'Kartu Rekap per Kecamatan', 'icon' => 'fa-solid fa-table-list', 'desc' => 'Tabel ringkas rekap Masjid, Mushalla & kondisi layak per Kecamatan')
+                    ),
+                    'Struktur PD DMI Saya' => array(
+                        'card_pdd_profil'   => array('label' => 'Kartu Profil & Alamat Sekretariat', 'icon' => 'fa-solid fa-building', 'desc' => 'Kartu pimpinan harian, nomor SK & sekretariat PD DMI'),
+                        'card_pdd_binaan'   => array('label' => 'Kartu Statistik Binaan Wilayah', 'icon' => 'fa-solid fa-mosque', 'desc' => 'Kartu jumlah Masjid, Mushalla & Pengurus PD'),
+                        'card_pdd_admins'   => array('label' => 'Kartu Akun Login Admin PD DMI', 'icon' => 'fa-solid fa-user-shield', 'desc' => 'Kartu daftar akun login Admin PD wilayah'),
+                        'card_pdd_struktur' => array('label' => 'Kartu Struktur Pengurus Lengkap', 'icon' => 'fa-solid fa-people-group', 'desc' => 'Kartu tabel susunan lengkap pengurus sesuai SK'),
+                        'card_pdd_sk'       => array('label' => 'Kartu Arsip Berkas SK', 'icon' => 'fa-solid fa-file-pdf', 'desc' => 'Kartu daftar unggahan & arsip berkas SK')
+                    ),
+                    'Masjid & Mushalla Wilayah' => array(
+                        'card_ri_jumbotron'      => array('label' => 'Kartu Jumbotron Galeri Foto Masjid', 'icon' => 'fa-solid fa-images', 'desc' => 'Carousel jumbotron foto unggahan Masjid & Mushalla'),
+                        'card_ri_pilih_masjid'   => array('label' => 'Kartu Pilihan: Data Masjid', 'icon' => 'fa-solid fa-mosque', 'desc' => 'Kartu ringkasan & tombol buka daftar Masjid'),
+                        'card_ri_pilih_mushalla' => array('label' => 'Kartu Pilihan: Data Mushalla', 'icon' => 'fa-solid fa-star-and-crescent', 'desc' => 'Kartu ringkasan & tombol buka daftar Mushalla'),
+                        'card_ri_verif_tabel'    => array('label' => 'Kartu Pengajuan & Verifikasi Data RI', 'icon' => 'fa-solid fa-clipboard-check', 'desc' => 'Tabel status pengajuan & verifikasi Masjid/Mushalla wilayah'),
+                        'card_rid_profil'        => array('label' => 'Detail RI: Profil, Foto & Identitas', 'icon' => 'fa-solid fa-id-card', 'desc' => 'Kartu galeri foto & tabel identitas Masjid/Mushalla'),
+                        'card_rid_riwayat'       => array('label' => 'Detail RI: Riwayat Verifikasi & Pembaruan', 'icon' => 'fa-solid fa-clock-rotate-left', 'desc' => 'Kartu kronologi verifikasi & pembaruan profil'),
+                        'card_rid_peta'          => array('label' => 'Detail RI: Titik Koordinat / Peta', 'icon' => 'fa-solid fa-map-location-dot', 'desc' => 'Kartu peta lokasi Leaflet titik koordinat')
+                    ),
+                    'Pengajuan & Berkas' => array(
+                        'card_pj_alur'     => array('label' => 'Kartu Info Alur Resmi Berjenjang', 'icon' => 'fa-solid fa-diagram-project', 'desc' => 'Strip informasi alur Masjid -> Kab/Kota -> Provinsi'),
+                        'card_pj_filter'   => array('label' => 'Kartu Filter & Tab Tahap Pengajuan', 'icon' => 'fa-solid fa-filter', 'desc' => 'Kartu tab tahap, filter status & kategori'),
+                        'card_pj_template' => array('label' => 'Kartu Format Template Resmi', 'icon' => 'fa-solid fa-file-arrow-down', 'desc' => 'Kartu tautan unduh format pengajuan & LPJ'),
+                        'card_pj_tabel'    => array('label' => 'Kartu Daftar Pengajuan & Berkas', 'icon' => 'fa-solid fa-inbox', 'desc' => 'Kartu tabel daftar pengajuan wilayah'),
+                        'card_pjt_berkas'  => array('label' => 'Tinjau: Kartu Berkas Lampiran', 'icon' => 'fa-solid fa-paperclip', 'desc' => 'Kartu daftar berkas lampiran pengajuan'),
+                        'card_pjt_lpj'     => array('label' => 'Tinjau: Kartu Laporan Pertanggungjawaban (LPJ)', 'icon' => 'fa-solid fa-file-circle-check', 'desc' => 'Kartu unggah & status berkas LPJ'),
+                        'card_pjt_tahap1'  => array('label' => 'Tinjau: Kartu Tahap 1 (Proses PD DMI)', 'icon' => 'fa-solid fa-share-from-square', 'desc' => 'Kartu formulir verifikasi & penerusan ke Provinsi'),
+                        'card_pjt_tahap2'  => array('label' => 'Tinjau: Kartu Tahap 2 (Keputusan Provinsi)', 'icon' => 'fa-solid fa-gavel', 'desc' => 'Kartu status keputusan akhir Admin Provinsi')
+                    ),
+                    'Buat Link Akun Masjid' => array(
+                        'card_ua_form'    => array('label' => 'Kartu Generate Tautan Baru', 'icon' => 'fa-solid fa-link', 'desc' => 'Kartu formulir pembuatan link akun pengurus masjid'),
+                        'card_ua_riwayat' => array('label' => 'Kartu Riwayat Link Pembuatan Akun', 'icon' => 'fa-solid fa-clock-rotate-left', 'desc' => 'Kartu tabel riwayat tautan undangan akun')
+                    ),
+                    'Jadwal Kegiatan Wilayah' => array(
+                        'card_kg_stat_semua'       => array('label' => 'Statistik: Semua Jadwal', 'icon' => 'fa-solid fa-calendar-days', 'desc' => 'Kartu KPI total jadwal kegiatan wilayah'),
+                        'card_kg_stat_berlangsung' => array('label' => 'Statistik: Sedang Berlangsung', 'icon' => 'fa-solid fa-circle-dot', 'desc' => 'Kartu KPI kegiatan berlangsung hari ini'),
+                        'card_kg_stat_datang'      => array('label' => 'Statistik: Akan Datang', 'icon' => 'fa-regular fa-clock', 'desc' => 'Kartu KPI kegiatan terjadwal mendatang'),
+                        'card_kg_stat_selesai'     => array('label' => 'Statistik: Sudah Dilaksanakan', 'icon' => 'fa-solid fa-circle-check', 'desc' => 'Kartu KPI kegiatan selesai dilaksanakan'),
+                        'card_kg_filter'           => array('label' => 'Kartu Filter Jadwal Kegiatan', 'icon' => 'fa-solid fa-filter', 'desc' => 'Kartu filter masjid, kategori & status waktu'),
+                        'card_kg_tabel'            => array('label' => 'Kartu Daftar Jadwal Kegiatan', 'icon' => 'fa-solid fa-table-list', 'desc' => 'Kartu tabel daftar jadwal kegiatan wilayah')
+                    ),
+                    'Laporan & Export Wilayah' => array(
+                        'card_lap_stat_masjid'    => array('label' => 'Statistik: Masjid & Mushalla', 'icon' => 'fa-solid fa-mosque', 'desc' => 'Kartu KPI unit wilayah'),
+                        'card_lap_stat_kegiatan'  => array('label' => 'Statistik: Rincian Kegiatan', 'icon' => 'fa-solid fa-calendar-days', 'desc' => 'Kartu KPI kegiatan wilayah'),
+                        'card_lap_stat_pengajuan' => array('label' => 'Statistik: Pengajuan Dana & Berkas', 'icon' => 'fa-solid fa-hand-holding-dollar', 'desc' => 'Kartu KPI pengajuan dana wilayah'),
+                        'card_lap_stat_perubahan' => array('label' => 'Statistik: Perubahan Identitas', 'icon' => 'fa-solid fa-clock-rotate-left', 'desc' => 'Kartu KPI riwayat pembaruan identitas'),
+                        'card_lap_filter'         => array('label' => 'Kartu Filter Laporan', 'icon' => 'fa-solid fa-filter', 'desc' => 'Kartu filter kecamatan, unit & tanggal'),
+                        'card_lap_tabel'          => array('label' => 'Kartu Tabel Monitoring Laporan', 'icon' => 'fa-solid fa-table', 'desc' => 'Kartu tab & tabel rincian laporan wilayah')
+                    ),
+                    'Pengumuman, Artikel & Sosmed' => array(
+                        'card_pg_legenda' => array('label' => 'Pengumuman: Legenda Prioritas & Pencarian', 'icon' => 'fa-solid fa-bullhorn', 'desc' => 'Legenda warna prioritas & pencarian pengumuman'),
+                        'card_pg_daftar'  => array('label' => 'Pengumuman: Daftar Kartu Pengumuman', 'icon' => 'fa-solid fa-list', 'desc' => 'Daftar kartu pengumuman & edaran'),
+                        'card_tul_filter' => array('label' => 'Artikel: Kartu Filter Artikel', 'icon' => 'fa-solid fa-filter', 'desc' => 'Kartu filter unit & status artikel wilayah'),
+                        'card_tul_tabel'  => array('label' => 'Artikel: Kartu Daftar Artikel', 'icon' => 'fa-solid fa-book-open', 'desc' => 'Kartu tabel daftar artikel'),
+                        'card_sos_filter' => array('label' => 'Media Sosial: Kartu Filter Sosmed', 'icon' => 'fa-solid fa-filter', 'desc' => 'Kartu filter platform media sosial'),
+                        'card_sos_tabel'  => array('label' => 'Media Sosial: Kartu Daftar Sosmed', 'icon' => 'fa-solid fa-share-nodes', 'desc' => 'Kartu tabel daftar media sosial PD DMI')
+                    )
+                )
+            ),
+            'admin_masjid' => array(
+                'label' => 'Admin Masjid (DKM / Takmir)',
+                'desc'  => 'Atur visibilitas (tampil / sembunyi) setiap kartu (card) pada semua menu akun Admin Masjid / Mushalla.',
+                'menus' => array(
+                    'Dashboard' => array(
+                        'card_dash_pengumuman'     => array('label' => 'Kartu Pengumuman Terbaru PW/PD DMI', 'icon' => 'fa-solid fa-bullhorn', 'desc' => 'Kartu banner pengumuman resmi terbaru'),
+                        'card_dash_stat_status'    => array('label' => 'Statistik: Status Profil Masjid', 'icon' => 'fa-solid fa-mosque', 'desc' => 'Kartu KPI status verifikasi & kode registrasi'),
+                        'card_dash_stat_sdm'       => array('label' => 'Statistik: Pengurus & Marbot', 'icon' => 'fa-solid fa-people-group', 'desc' => 'Kartu KPI jumlah personel pengurus & marbot'),
+                        'card_dash_stat_kas'       => array('label' => 'Statistik: Saldo Buku Kas', 'icon' => 'fa-solid fa-wallet', 'desc' => 'Kartu KPI saldo akhir buku kas masjid'),
+                        'card_dash_stat_pengajuan' => array('label' => 'Statistik: Pengajuan Masjid', 'icon' => 'fa-solid fa-file-arrow-up', 'desc' => 'Kartu KPI total pengajuan masjid'),
+                        'card_dash_quick_tiles'    => array('label' => 'Kartu Akses Cepat (4 Tile)', 'icon' => 'fa-solid fa-bolt', 'desc' => 'Baris 4 pintasan: Profil, SDM, Kas, Kegiatan'),
+                        'card_dash_pengajuan_list' => array('label' => 'Kartu Pengajuan & Bantuan Terbaru', 'icon' => 'fa-solid fa-file-arrow-up', 'desc' => 'Daftar pengajuan terbaru masjid'),
+                        'card_dash_kegiatan_list'  => array('label' => 'Kartu Jadwal Kegiatan', 'icon' => 'fa-solid fa-calendar-days', 'desc' => 'Daftar ringkas jadwal kegiatan masjid')
+                    ),
+                    'Profil & Legalitas' => array(
+                        'card_rid_profil'   => array('label' => 'Kartu Profil, Foto & Identitas Masjid', 'icon' => 'fa-solid fa-mosque', 'desc' => 'Kartu galeri foto & rincian identitas masjid'),
+                        'card_rid_sensitif' => array('label' => 'Kartu Data Sensitif, Rekening & Legalitas', 'icon' => 'fa-solid fa-lock', 'desc' => 'Kartu informasi rekening, SK takmir & scan dokumen'),
+                        'card_rid_riwayat'  => array('label' => 'Kartu Riwayat Verifikasi & Pembaruan', 'icon' => 'fa-solid fa-clock-rotate-left', 'desc' => 'Kartu catatan verifikasi & pembaruan profil'),
+                        'card_rid_sdm'      => array('label' => 'Kartu Ringkasan Pengurus & Marbot', 'icon' => 'fa-solid fa-people-group', 'desc' => 'Kartu daftar ringkas takmir & marbot'),
+                        'card_rid_peta'     => array('label' => 'Kartu Titik Koordinat / Peta', 'icon' => 'fa-solid fa-map-location-dot', 'desc' => 'Kartu peta lokasi Leaflet titik koordinat'),
+                        'card_rid_kas'      => array('label' => 'Kartu Ringkasan Buku Kas', 'icon' => 'fa-solid fa-wallet', 'desc' => 'Kartu ringkasan pemasukan, pengeluaran & saldo kas')
+                    ),
+                    'Buku Kas Masjid' => array(
+                        'card_kas_stat_masuk'  => array('label' => 'Statistik: Total Pemasukan', 'icon' => 'fa-solid fa-arrow-trend-up', 'desc' => 'Kartu KPI akumulasi infak & pemasukan'),
+                        'card_kas_stat_keluar' => array('label' => 'Statistik: Total Pengeluaran', 'icon' => 'fa-solid fa-arrow-trend-down', 'desc' => 'Kartu KPI akumulasi pengeluaran kas'),
+                        'card_kas_stat_saldo'  => array('label' => 'Statistik: Saldo Kas Tercatat', 'icon' => 'fa-solid fa-wallet', 'desc' => 'Kartu KPI saldo kas masjid tercatat'),
+                        'card_kas_form'        => array('label' => 'Kartu Form Catat Transaksi Kas', 'icon' => 'fa-solid fa-circle-plus', 'desc' => 'Kartu formulir pencatatan transaksi kas'),
+                        'card_kas_tabel'       => array('label' => 'Kartu Riwayat Transaksi Kas', 'icon' => 'fa-solid fa-receipt', 'desc' => 'Kartu tabel daftar riwayat transaksi kas')
+                    ),
+                    'Jadwal & Kegiatan' => array(
+                        'card_kg_stat_semua'       => array('label' => 'Statistik: Semua Jadwal', 'icon' => 'fa-solid fa-calendar-days', 'desc' => 'Kartu KPI total jadwal kegiatan masjid'),
+                        'card_kg_stat_berlangsung' => array('label' => 'Statistik: Sedang Berlangsung', 'icon' => 'fa-solid fa-circle-dot', 'desc' => 'Kartu KPI kegiatan sedang berlangsung'),
+                        'card_kg_stat_datang'      => array('label' => 'Statistik: Akan Datang', 'icon' => 'fa-regular fa-clock', 'desc' => 'Kartu KPI kegiatan akan datang'),
+                        'card_kg_stat_selesai'     => array('label' => 'Statistik: Sudah Dilaksanakan', 'icon' => 'fa-solid fa-circle-check', 'desc' => 'Kartu KPI kegiatan sudah dilaksanakan'),
+                        'card_kg_filter'           => array('label' => 'Kartu Filter Jadwal Kegiatan', 'icon' => 'fa-solid fa-filter', 'desc' => 'Kartu filter status waktu & kategori'),
+                        'card_kg_tabel'            => array('label' => 'Kartu Daftar Jadwal Kegiatan', 'icon' => 'fa-solid fa-table-list', 'desc' => 'Kartu tabel jadwal kegiatan masjid')
+                    ),
+                    'Pengurus & Marbot' => array(
+                        'card_sdm_filter' => array('label' => 'Kartu Filter Pengurus & Marbot', 'icon' => 'fa-solid fa-filter', 'desc' => 'Kartu filter jabatan & kata kunci'),
+                        'card_sdm_tabel'  => array('label' => 'Kartu Daftar Pengurus & Marbot', 'icon' => 'fa-solid fa-people-group', 'desc' => 'Kartu tabel data personel pengurus & marbot')
+                    ),
+                    'Pengajuan & LPJ' => array(
+                        'card_pj_alur'     => array('label' => 'Kartu Info Alur Resmi Berjenjang', 'icon' => 'fa-solid fa-diagram-project', 'desc' => 'Strip informasi alur pengajuan'),
+                        'card_pj_filter'   => array('label' => 'Kartu Filter Pengajuan', 'icon' => 'fa-solid fa-filter', 'desc' => 'Kartu filter status & kategori pengajuan'),
+                        'card_pj_template' => array('label' => 'Kartu Format Template Resmi', 'icon' => 'fa-solid fa-file-arrow-down', 'desc' => 'Kartu tautan format pengajuan & LPJ'),
+                        'card_pj_tabel'    => array('label' => 'Kartu Daftar Pengajuan & LPJ', 'icon' => 'fa-solid fa-inbox', 'desc' => 'Kartu tabel daftar pengajuan masjid'),
+                        'card_pjt_berkas'  => array('label' => 'Tinjau: Kartu Berkas Lampiran', 'icon' => 'fa-solid fa-paperclip', 'desc' => 'Kartu daftar lampiran berkas'),
+                        'card_pjt_lpj'     => array('label' => 'Tinjau: Kartu Laporan Pertanggungjawaban (LPJ)', 'icon' => 'fa-solid fa-file-circle-check', 'desc' => 'Kartu status & form unggah LPJ'),
+                        'card_pjt_tahap1'  => array('label' => 'Tinjau: Kartu Tahap 1 (PD DMI Kab/Kota)', 'icon' => 'fa-solid fa-share-from-square', 'desc' => 'Kartu catatan proses PD DMI Kab/Kota'),
+                        'card_pjt_tahap2'  => array('label' => 'Tinjau: Kartu Tahap 2 (Keputusan Provinsi)', 'icon' => 'fa-solid fa-gavel', 'desc' => 'Kartu keputusan akhir Admin Prov.')
+                    ),
+                    'Pengumuman, Artikel & Sosmed' => array(
+                        'card_pg_legenda' => array('label' => 'Pengumuman: Legenda Prioritas & Pencarian', 'icon' => 'fa-solid fa-bullhorn', 'desc' => 'Legenda warna prioritas & pencarian pengumuman'),
+                        'card_pg_daftar'  => array('label' => 'Pengumuman: Daftar Kartu Pengumuman', 'icon' => 'fa-solid fa-list', 'desc' => 'Daftar kartu pengumuman & edaran'),
+                        'card_tul_filter' => array('label' => 'Artikel: Kartu Filter Artikel', 'icon' => 'fa-solid fa-filter', 'desc' => 'Kartu filter status artikel masjid'),
+                        'card_tul_tabel'  => array('label' => 'Artikel: Kartu Daftar Artikel', 'icon' => 'fa-solid fa-book-open', 'desc' => 'Kartu tabel daftar artikel masjid'),
+                        'card_sos_filter' => array('label' => 'Media Sosial: Kartu Filter Sosmed', 'icon' => 'fa-solid fa-filter', 'desc' => 'Kartu filter platform media sosial'),
+                        'card_sos_tabel'  => array('label' => 'Media Sosial: Kartu Daftar Sosmed', 'icon' => 'fa-solid fa-share-nodes', 'desc' => 'Kartu tabel media sosial masjid')
+                    )
+                )
+            ),
+            'public' => array(
+                'label' => 'Portal Publik',
+                'desc'  => 'Atur visibilitas (tampil / sembunyi) setiap kartu (card) pada halaman Portal Publik (Beranda, Struktur Organisasi, Profil Masjid & Statistik).',
+                'menus' => array(
+                    'Beranda Publik' => array(
+                        'card_pub_hero_banner'   => array('label' => 'Kartu Banner Carousel Hero', 'icon' => 'fa-solid fa-images', 'desc' => 'Slider banner utama di bagian atas Beranda'),
+                        'card_pub_jadwal_sholat' => array('label' => 'Kartu Jadwal Sholat Kalteng', 'icon' => 'fa-solid fa-moon', 'desc' => 'Widget jadwal sholat harian & bulanan 14 Kab/Kota'),
+                        'card_pub_pencarian'     => array('label' => 'Kartu Pencarian Profil Masjid & Mushalla', 'icon' => 'fa-solid fa-magnifying-glass', 'desc' => 'Kotak pencarian terpadu wilayah, tipe & tipologi'),
+                        'card_pub_quick_cards'   => array('label' => '2 Kartu Tautan Cepat (Tayangan & Panel Admin)', 'icon' => 'fa-solid fa-bolt', 'desc' => '2 kartu cepat di bawah kolom pencarian beranda'),
+                        'card_pub_artikel'       => array('label' => 'Seksi Kartu Artikel Terbaru (Sorotan)', 'icon' => 'fa-solid fa-book-open', 'desc' => 'Blok artikel utama & 4 artikel terbaru di atas statistik'),
+                        'card_pub_stat_kpi'      => array('label' => '4 Kartu Statistik KPI Kalimantan Tengah', 'icon' => 'fa-solid fa-chart-pie', 'desc' => '4 kartu KPI Masjid, Mushalla, Total & Pengurus'),
+                        'card_pub_tayangan'      => array('label' => 'Seksi Kartu Tayangan DMI (YouTube)', 'icon' => 'fa-brands fa-youtube', 'desc' => 'Deretan kartu video Tayangan DMI Prov Kalteng'),
+                        'card_pub_ringkasan'     => array('label' => '4 Kartu Ringkasan Data Provinsi', 'icon' => 'fa-solid fa-layer-group', 'desc' => '4 kartu: Data Masjid, Data Mushalla, Cakupan Wilayah, Update Terbaru'),
+                        'card_pub_grafik'        => array('label' => 'Kartu Grafik Sebaran 14 Kab/Kota', 'icon' => 'fa-solid fa-chart-column', 'desc' => 'Kartu grafik batang perbandingan per Kab/Kota'),
+                        'card_pub_peta'          => array('label' => 'Seksi Kartu Peta Sebaran Interaktif', 'icon' => 'fa-solid fa-map-location-dot', 'desc' => 'Peta geografis Leaflet & filter sebaran'),
+                        'card_pub_cta'           => array('label' => 'Kartu Banner Tata Kelola / CTA PW DMI', 'icon' => 'fa-solid fa-bullhorn', 'desc' => 'Banner ajakan & 3 kartu tata kelola PW DMI'),
+                        'card_pub_unggulan'      => array('label' => 'Seksi Kartu Masjid & Mushalla Unggulan', 'icon' => 'fa-solid fa-star', 'desc' => 'Daftar kartu profil Masjid & Mushalla pilihan'),
+                        'card_pub_berita'        => array('label' => 'Seksi Kartu Info Terkini / Berita', 'icon' => 'fa-solid fa-newspaper', 'desc' => 'Daftar kartu berita & info terkini PW DMI')
+                    ),
+                    'Struktur Organisasi Publik' => array(
+                        'card_pub_so_kpi'         => array('label' => '4 Kartu KPI Ringkasan Provinsi', 'icon' => 'fa-solid fa-chart-simple', 'desc' => '4 kartu statistik di atas daftar 14 PD DMI'),
+                        'card_pub_so_prov_banner' => array('label' => 'Kartu Unggulan PW DMI Provinsi Kalteng', 'icon' => 'fa-solid fa-crown', 'desc' => 'Kartu banner struktur PW DMI Provinsi di halaman daftar'),
+                        'card_pub_so_profil'      => array('label' => 'Detail: Kartu Profil & Sekretariat PW/PD DMI', 'icon' => 'fa-solid fa-building', 'desc' => 'Kartu pimpinan harian, SK, alamat & tombol WA'),
+                        'card_pub_so_pengurus'    => array('label' => 'Detail: Kartu Susunan Pengurus & Struktur', 'icon' => 'fa-solid fa-people-group', 'desc' => 'Kartu daftar personel & pencarian pengurus'),
+                        'card_pub_so_binaan'      => array('label' => 'Detail: Kartu Statistik Binaan & 3 Tombol', 'icon' => 'fa-solid fa-chart-pie', 'desc' => 'Kartu 4 angka binaan & 3 tombol Masjid/Mushalla/Peta'),
+                        'card_pub_so_sosmed'      => array('label' => 'Detail: Kartu Media Sosial Resmi PW/PD DMI', 'icon' => 'fa-solid fa-share-nodes', 'desc' => 'Kartu daftar tautan media sosial resmi')
+                    ),
+                    'Profil Detail Masjid & Mushalla' => array(
+                        'card_pub_pd_sdm'    => array('label' => 'Kartu Ringkasan SDM & Pengurus', 'icon' => 'fa-solid fa-people-group', 'desc' => 'Kartu angka jumlah pengurus, imam, khatib & marbot'),
+                        'card_pub_pd_peta'   => array('label' => 'Kartu Peta Lokasi & Google Maps', 'icon' => 'fa-solid fa-map-location-dot', 'desc' => 'Kartu peta lokasi Leaflet & tombol arah Google Maps'),
+                        'card_pub_pd_sosmed' => array('label' => 'Kartu Media Sosial Resmi Masjid', 'icon' => 'fa-solid fa-share-nodes', 'desc' => 'Kartu tautan media sosial masjid/mushalla'),
+                        'card_pub_pd_lapor'  => array('label' => 'Kartu Tombol Laporkan Pembaruan Data', 'icon' => 'fa-solid fa-flag', 'desc' => 'Kartu tombol pelaporan pembaruan data')
+                    ),
+                    'Statistik Publik' => array(
+                        'card_pub_st_bar'   => array('label' => 'Kartu Grafik Batang 14 Kab/Kota', 'icon' => 'fa-solid fa-chart-column', 'desc' => 'Kartu grafik jumlah Masjid & Mushalla per Kab/Kota'),
+                        'card_pub_st_pie'   => array('label' => 'Kartu Grafik Komposisi Masjid vs Mushalla', 'icon' => 'fa-solid fa-chart-pie', 'desc' => 'Kartu grafik donat perbandingan Masjid & Mushalla'),
+                        'card_pub_st_tabel' => array('label' => 'Kartu Tabel Rekapitulasi Tipologi 14 Kab/Kota', 'icon' => 'fa-solid fa-table', 'desc' => 'Kartu tabel rekap lengkap & drill-down kecamatan')
+                    )
+                )
+            )
+        );
+    }
+
+    public function is_card_enabled($role_slug, $card_key)
+    {
+        if ($role_slug === 'dewaman') {
+            $role_slug = 'super_admin';
+        }
+        $this->_load_cache();
+        if (isset(self::$cache[$role_slug]) && array_key_exists($card_key, self::$cache[$role_slug])) {
+            return (bool)self::$cache[$role_slug][$card_key];
+        }
+        $reg = self::card_registry();
+        if (isset($reg[$role_slug]['menus'])) {
+            foreach ($reg[$role_slug]['menus'] as $cards) {
+                if (isset($cards[$card_key]['default'])) {
+                    return (bool)$cards[$card_key]['default'];
+                }
+            }
+        }
+        return TRUE;
+    }
+
+    public function get_role_cards_map($role_slug)
+    {
+        $reg = self::card_registry();
+        $out = array();
+        if (!isset($reg[$role_slug]['menus'])) {
+            return $out;
+        }
+        foreach ($reg[$role_slug]['menus'] as $cards) {
+            foreach ($cards as $ckey => $meta) {
+                $out[$ckey] = $this->is_card_enabled($role_slug, $ckey);
+            }
+        }
+        return $out;
+    }
+
+    public function save_role_cards($role_slug, $enabled_keys, $user_id = NULL)
+    {
+        $reg = self::card_registry();
+        if (!isset($reg[$role_slug]['menus'])) {
+            return FALSE;
+        }
+        $enabled_set = is_array($enabled_keys) ? array_flip($enabled_keys) : array();
+        $this->db->trans_start();
+        foreach ($reg[$role_slug]['menus'] as $cards) {
+            foreach ($cards as $ckey => $meta) {
+                $val = isset($enabled_set[$ckey]) ? 1 : 0;
+                $existing = $this->db->get_where('feature_settings', array(
+                    'role_slug'   => $role_slug,
+                    'feature_key' => $ckey
+                ))->row();
+                if ($existing) {
+                    $this->db->where('id', (int)$existing->id)->update('feature_settings', array(
+                        'is_enabled' => $val,
+                        'updated_by' => $user_id
+                    ));
+                } else {
+                    $this->db->insert('feature_settings', array(
+                        'role_slug'   => $role_slug,
+                        'feature_key' => $ckey,
+                        'is_enabled'  => $val,
+                        'updated_by'  => $user_id
+                    ));
+                }
+            }
+        }
+        $this->db->trans_complete();
+        $this->clear_cache();
+        return $this->db->trans_status();
+    }
+
+    public function reset_role_cards($role_slug)
+    {
+        $reg = self::card_registry();
+        if (!isset($reg[$role_slug]['menus'])) {
+            return FALSE;
+        }
+        $keys = array();
+        foreach ($reg[$role_slug]['menus'] as $cards) {
+            foreach (array_keys($cards) as $ckey) {
+                $keys[] = $ckey;
+            }
+        }
+        if (!empty($keys)) {
+            $this->db->where('role_slug', $role_slug)->where_in('feature_key', $keys)->delete('feature_settings');
+        }
+        $this->clear_cache();
+        return TRUE;
     }
 
     /**

@@ -25,6 +25,7 @@ $is_kab  = ($role === 'admin_kabkota');
 </div>
 
 <!-- Filter Bar -->
+<?php if (card_enabled('card_sos_filter', $role)): ?>
 <div class="adm-card mb-4">
   <div class="adm-card-body py-3">
     <form method="get" action="<?= site_url('admin/sosmed') ?>" class="row g-2 align-items-end adm-filter-bar">
@@ -55,8 +56,10 @@ $is_kab  = ($role === 'admin_kabkota');
     </form>
   </div>
 </div>
+<?php endif; ?>
 
 <!-- Daftar Sosmed -->
+<?php if (card_enabled('card_sos_tabel', $role)): ?>
 <div class="adm-card">
   <div class="adm-card-head">
     <h2 class="adm-card-title"><i class="fa-solid fa-share-nodes text-success"></i>Daftar Tautan Media Sosial (<?= count($items) ?>)</h2>
@@ -146,6 +149,7 @@ $is_kab  = ($role === 'admin_kabkota');
     <?php endif; ?>
   </div>
 </div>
+<?php endif; ?>
 
 <!-- Modal Tambah / Edit Media Sosial -->
 <div class="modal fade" id="modalSosmed" tabindex="-1" aria-hidden="true">

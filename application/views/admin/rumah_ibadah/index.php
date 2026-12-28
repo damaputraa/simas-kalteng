@@ -23,6 +23,7 @@ $can_lap_exp   = feature_enabled('laporan_export_excel', $cur_role) || feature_e
   </div>
 
   <!-- Jumbotron Galeri Foto Masjid & Mushalla yang Sudah Diunggah Pengguna Masjid -->
+  <?php if (card_enabled('card_ri_jumbotron', $cur_role)): ?>
   <?php $jphotos = isset($jumbotron_photos) && is_array($jumbotron_photos) ? $jumbotron_photos : array(); ?>
   <div class="adm-card mb-4 overflow-hidden">
     <div class="adm-card-body p-2 p-md-3">
@@ -89,10 +90,17 @@ $can_lap_exp   = feature_enabled('laporan_export_excel', $cur_role) || feature_e
       <?php endif; ?>
     </div>
   </div>
+  <?php endif; ?>
 
+  <?php
+    $cri_m  = card_enabled('card_ri_pilih_masjid', $cur_role);
+    $cri_mu = card_enabled('card_ri_pilih_mushalla', $cur_role);
+  ?>
+  <?php if ($cri_m || $cri_mu): ?>
   <div class="row g-4 mb-4">
     <!-- Pilihan 1: Masjid (Soft Pastel Card) -->
-    <div class="col-md-6">
+    <?php if ($cri_m): ?>
+    <div class="<?= $cri_mu ? 'col-md-6' : 'col-12' ?>">
       <div class="adm-card adm-choice-card choice-masjid h-100">
         <svg class="adm-choice-vector" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 10c-9 11-22 20-22 35v6H18v39h64V51H72v-6c0-15-13-24-22-35zm-12 54h8v26h-8V64zm16 0h8v26h-8V64zM8 38c0-6 4-10 4-10s4 4 4 10v52H8V38zm76 0c0-6 4-10 4-10s4 4 4 10v52h-8V38z"/></svg>
         <div class="adm-card-body p-4 d-flex flex-column h-100">
@@ -141,9 +149,11 @@ $can_lap_exp   = feature_enabled('laporan_export_excel', $cur_role) || feature_e
         </div>
       </div>
     </div>
+    <?php endif; ?>
 
     <!-- Pilihan 2: Mushalla (Soft Pastel Card) -->
-    <div class="col-md-6">
+    <?php if ($cri_mu): ?>
+    <div class="<?= $cri_m ? 'col-md-6' : 'col-12' ?>">
       <div class="adm-card adm-choice-card choice-mushalla h-100">
         <svg class="adm-choice-vector" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M54 14a36 36 0 1 0 32 52A28 28 0 1 1 54 14z"/><polygon points="73,20 76,29 86,29 78,35 81,44 73,38 65,44 68,35 60,29 70,29"/></svg>
         <div class="adm-card-body p-4 d-flex flex-column h-100">
@@ -192,10 +202,13 @@ $can_lap_exp   = feature_enabled('laporan_export_excel', $cur_role) || feature_e
         </div>
       </div>
     </div>
+    <?php endif; ?>
   </div>
+  <?php endif; ?>
 
   <!-- Pengajuan & Verifikasi Data Masjid dan Mushalla (Terverifikasi, Menunggu, Ditolak) -->
   <?php $is_prov_ri = is_prov_admin($current_user->role_slug); ?>
+  <?php if (card_enabled('card_ri_verif_tabel', $cur_role)): ?>
   <div class="adm-card" id="secVerifikasi">
     <div class="adm-card-head">
       <div>
@@ -271,6 +284,7 @@ $can_lap_exp   = feature_enabled('laporan_export_excel', $cur_role) || feature_e
       </div>
     </div>
   </div>
+  <?php endif; ?>
 
 <?php else: ?>
   <!-- ==================== DAFTAR TERPISAH: MASJID ATAU MUSHALLA ==================== -->
@@ -314,6 +328,7 @@ $can_lap_exp   = feature_enabled('laporan_export_excel', $cur_role) || feature_e
   </div>
 
   <!-- Jumbotron Galeri Foto <?= e($selected_jenis) ?> yang Sudah Diunggah Pengguna -->
+  <?php if (card_enabled('card_ri_jumbotron', $cur_role)): ?>
   <?php $jphotos = isset($jumbotron_photos) && is_array($jumbotron_photos) ? $jumbotron_photos : array(); ?>
   <div class="adm-card mb-4 overflow-hidden">
     <div class="adm-card-body p-2 p-md-3">
@@ -380,6 +395,7 @@ $can_lap_exp   = feature_enabled('laporan_export_excel', $cur_role) || feature_e
       <?php endif; ?>
     </div>
   </div>
+  <?php endif; ?>
 
   <!-- Toolbar Card: Status Quick Tabs + Compact Filters -->
   <div class="card mb-4">

@@ -17,6 +17,8 @@ $is_kab   = ($current_user->role_slug === 'admin_kabkota');
 </div>
 
 <!-- Legenda Warna Prioritas Pengumuman -->
+<?php $r_pg = $current_user->role_slug; ?>
+<?php if (card_enabled('card_pg_legenda', $r_pg)): ?>
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 small">
   <div class="d-flex flex-wrap gap-2">
     <span class="badge px-3 py-2" style="background:#fee2e2; color:#991b1b; border:1px solid #fca5a5;"><i class="fa-solid fa-triangle-exclamation me-1"></i>Darurat / Segera</span>
@@ -32,12 +34,14 @@ $is_kab   = ($current_user->role_slug === 'admin_kabkota');
     </div>
   <?php endif; ?>
 </div>
+<?php endif; ?>
 
 <div id="pgSearchEmpty" class="adm-card d-none mb-3">
   <div class="adm-empty py-4"><div class="small">Tidak ada pengumuman yang cocok dengan kata kunci pencarian.</div></div>
 </div>
 
 <!-- Daftar Pengumuman (Default terlipat tanpa isi; klik untuk melebar ke bawah & lihat isi!) -->
+<?php if (card_enabled('card_pg_daftar', $r_pg)): ?>
 <div class="d-grid gap-3">
   <?php if (empty($items)): ?>
     <div class="adm-card">
@@ -142,6 +146,7 @@ $is_kab   = ($current_user->role_slug === 'admin_kabkota');
     <?php endforeach; ?>
   <?php endif; ?>
 </div>
+<?php endif; ?>
 
 <?php if ($can_publish): ?>
 <!-- Modal Popup Buat & Kirim Pengumuman Baru (Background Putih Bersih) -->

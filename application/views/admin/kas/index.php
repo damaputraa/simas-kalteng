@@ -43,8 +43,18 @@ $can_manage = ($current_user->role_slug === 'admin_masjid');
 </div>
 
 <!-- 3 Kolom Ringkasan Warna Soft dengan Ornamen Vektor -->
+<?php
+  $r_ki  = $current_user->role_slug;
+  $cki_m = card_enabled('card_kas_stat_masuk', $r_ki);
+  $cki_k = card_enabled('card_kas_stat_keluar', $r_ki);
+  $cki_s = card_enabled('card_kas_stat_saldo', $r_ki);
+  $cki_f = $can_manage && card_enabled('card_kas_form', $r_ki);
+  $cki_t = card_enabled('card_kas_tabel', $r_ki);
+?>
+<?php if ($cki_m || $cki_k || $cki_s): ?>
 <div class="row g-3 mb-4">
-  <div class="col-md-4">
+  <?php if ($cki_m): ?>
+  <div class="col-md">
     <div class="adm-stat-card adm-stat-soft soft-emerald">
       <svg class="adm-stat-vector" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="12 74 36 50 54 64 86 24"/><polyline points="64 24 86 24 86 46"/><line x1="12" y1="88" x2="88" y2="88" stroke-width="4"/></svg>
       <div class="adm-stat-top">
@@ -55,7 +65,9 @@ $can_manage = ($current_user->role_slug === 'admin_masjid');
       <div class="adm-stat-foot">Akumulasi infak, donasi &amp; penerimaan kas</div>
     </div>
   </div>
-  <div class="col-md-4">
+  <?php endif; ?>
+  <?php if ($cki_k): ?>
+  <div class="col-md">
     <div class="adm-stat-card adm-stat-soft soft-rose">
       <svg class="adm-stat-vector" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="12 26 36 50 54 36 86 76"/><polyline points="64 76 86 76 86 54"/><line x1="12" y1="88" x2="88" y2="88" stroke-width="4"/></svg>
       <div class="adm-stat-top">
@@ -66,7 +78,9 @@ $can_manage = ($current_user->role_slug === 'admin_masjid');
       <div class="adm-stat-foot">Akumulasi operasional, utilitas &amp; kegiatan</div>
     </div>
   </div>
-  <div class="col-md-4">
+  <?php endif; ?>
+  <?php if ($cki_s): ?>
+  <div class="col-md">
     <div class="adm-stat-card adm-stat-soft soft-ocean">
       <svg class="adm-stat-vector" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><rect x="12" y="28" width="76" height="54" rx="10" opacity="0.55"/><rect x="18" y="18" width="58" height="14" rx="6" opacity="0.35"/><rect x="60" y="46" width="28" height="18" rx="6"/><circle cx="70" cy="55" r="4" fill="#ffffff"/></svg>
       <div class="adm-stat-top">
@@ -77,11 +91,14 @@ $can_manage = ($current_user->role_slug === 'admin_masjid');
       <div class="adm-stat-foot">Total <?= format_angka($summary['total_transaksi']) ?> transaksi tercatat</div>
     </div>
   </div>
+  <?php endif; ?>
 </div>
+<?php endif; ?>
 
+<?php if ($cki_f || $cki_t): ?>
 <div class="row g-4">
-  <?php if ($can_manage): ?>
-    <div class="col-lg-4">
+  <?php if ($cki_f): ?>
+    <div class="<?= $cki_t ? 'col-lg-4' : 'col-12' ?>">
       <div class="adm-card sticky-lg-top" style="top:84px;">
         <div class="adm-card-head">
           <h2 class="adm-card-title"><i class="fa-solid fa-circle-plus text-success"></i>Catat Transaksi Kas</h2>
@@ -128,7 +145,8 @@ $can_manage = ($current_user->role_slug === 'admin_masjid');
     </div>
   <?php endif; ?>
 
-  <div class="<?= $can_manage ? 'col-lg-8' : 'col-12' ?>">
+  <?php if ($cki_t): ?>
+  <div class="<?= $cki_f ? 'col-lg-8' : 'col-12' ?>">
     <div class="adm-card">
       <div class="adm-card-head">
         <h2 class="adm-card-title"><i class="fa-solid fa-receipt text-success"></i>Riwayat Transaksi Kas (<?= count($items) ?>)</h2>
@@ -174,4 +192,6 @@ $can_manage = ($current_user->role_slug === 'admin_masjid');
       </div>
     </div>
   </div>
+  <?php endif; ?>
 </div>
+<?php endif; ?>

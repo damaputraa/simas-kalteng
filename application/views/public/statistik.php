@@ -26,8 +26,15 @@ foreach ($tipologis as $t) {
 
 <section class="container mt-4">
   <!-- Charts Row -->
+  <?php
+    $cst_bar = card_enabled('card_pub_st_bar', 'public');
+    $cst_pie = card_enabled('card_pub_st_pie', 'public');
+    $cst_tbl = card_enabled('card_pub_st_tabel', 'public');
+  ?>
+  <?php if ($cst_bar || $cst_pie): ?>
   <div class="row g-4 mb-4">
-    <div class="col-lg-8">
+    <?php if ($cst_bar): ?>
+    <div class="<?= $cst_pie ? 'col-lg-8' : 'col-12' ?>">
       <div class="card border-0 shadow-sm rounded-4 h-100">
         <div class="card-body p-4">
           <h2 class="h6 fw-bold text-success mb-3"><i class="fa-solid fa-chart-column me-2 text-warning"></i>Grafik Jumlah Masjid &amp; Mushalla per Kabupaten/Kota</h2>
@@ -37,7 +44,9 @@ foreach ($tipologis as $t) {
         </div>
       </div>
     </div>
-    <div class="col-lg-4">
+    <?php endif; ?>
+    <?php if ($cst_pie): ?>
+    <div class="<?= $cst_bar ? 'col-lg-4' : 'col-12' ?>">
       <div class="card border-0 shadow-sm rounded-4 h-100">
         <div class="card-body p-4 d-flex flex-column">
           <h2 class="h6 fw-bold text-success mb-3"><i class="fa-solid fa-chart-pie me-2 text-warning"></i>Komposisi Masjid vs Mushalla</h2>
@@ -50,7 +59,9 @@ foreach ($tipologis as $t) {
         </div>
       </div>
     </div>
+    <?php endif; ?>
   </div>
+  <?php endif; ?>
 
   <!-- Inline Drill-Down Preview Box (Populated via AJAX when clicking a Kab/Kota row) -->
   <div id="drilldownPreviewCard" class="card border-0 shadow-sm rounded-4 mb-4 d-none border-start border-4 border-success">
@@ -70,6 +81,7 @@ foreach ($tipologis as $t) {
   </div>
 
   <!-- Main Cross-Tabulation Rekap Table per 14 Kabupaten/Kota -->
+  <?php if ($cst_tbl): ?>
   <div class="card border-0 shadow-sm rounded-4">
     <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
       <div>
@@ -166,6 +178,7 @@ foreach ($tipologis as $t) {
       </div>
     </div>
   </div>
+  <?php endif; ?>
 </section>
 
 <?php
@@ -179,38 +192,44 @@ foreach ($chart_kab as $ck) {
 }
 $page_script = '<script>
 $(function() {
-  new Chart(document.getElementById("statBarKab"), {
-    type: "bar",
-    data: {
-      labels: ' . json_encode($labels) . ',
-      datasets: [
-        { label: "Masjid", data: ' . json_encode($d_masjid) . ', backgroundColor: "#198754", borderRadius: 4 },
-        { label: "Mushalla", data: ' . json_encode($d_mushalla) . ', backgroundColor: "#D4AF37", borderRadius: 4 }
-      ]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
-    }
-  });
+  var elBar = document.getElementById("statBarKab");
+  if (elBar) {
+    new Chart(elBar, {
+      type: "bar",
+      data: {
+        labels: ' . json_encode($labels) . ',
+        datasets: [
+          { label: "Masjid", data: ' . json_encode($d_masjid) . ', backgroundColor: "#198754", borderRadius: 4 },
+          { label: "Mushalla", data: ' . json_encode($d_mushalla) . ', backgroundColor: "#D4AF37", borderRadius: 4 }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+      }
+    });
+  }
 
-  new Chart(document.getElementById("statPieJenis"), {
-    type: "doughnut",
-    data: {
-      labels: ["Masjid", "Mushalla"],
-      datasets: [{
-        data: [' . (int)$stats['total_masjid'] . ', ' . (int)$stats['total_mushalla'] . '],
-        backgroundColor: ["#0F5132", "#D4AF37"],
-        borderWidth: 2
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: { legend: { position: "bottom" } }
-    }
-  });
+  var elPie = document.getElementById("statPieJenis");
+  if (elPie) {
+    new Chart(elPie, {
+      type: "doughnut",
+      data: {
+        labels: ["Masjid", "Mushalla"],
+        datasets: [{
+          data: [' . (int)$stats['total_masjid'] . ', ' . (int)$stats['total_mushalla'] . '],
+          backgroundColor: ["#0F5132", "#D4AF37"],
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: "bottom" } }
+      }
+    });
+  }
 
   function loadDrilldown(kabId, kabName) {
     var $card = $("#drilldownPreviewCard");

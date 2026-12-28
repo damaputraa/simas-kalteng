@@ -34,6 +34,25 @@ class Pd_dmi extends Admin_Controller
         return ($kab_id === 0 ? 'admin/pd-dmi/provinsi' : ('admin/pd-dmi/detail/' . $kab_id)) . $hash;
     }
 
+    private function _can_pc_kecamatan()
+    {
+        $check_role = ($this->current_user->role_slug === 'dewaman') ? 'super_admin' : $this->current_user->role_slug;
+        return $this->Feature_model->is_enabled($check_role, 'pd_dmi_pc_kecamatan');
+    }
+
+    private function _require_pc_kecamatan()
+    {
+        if (!$this->_can_pc_kecamatan()) {
+            $this->audit('fitur_dinonaktifkan', 'Role ' . $this->current_user->role_slug . ' mencoba mengakses fitur nonaktif: pd_dmi_pc_kecamatan');
+            show_error(
+                'Daftar & Akses PC DMI Kecamatan sedang dinonaktifkan oleh Dewaman (Master Administrator).',
+                403,
+                'Fitur Dinonaktifkan'
+            );
+            exit;
+        }
+    }
+
     public function index()
     {
         // Admin Kab/Kota langsung menuju halaman detail & kelola PD DMI wilayahnya sendiri
@@ -54,13 +73,14 @@ class Pd_dmi extends Admin_Controller
         ));
 
         $this->render_admin('admin/pd_dmi/index', array(
-            'active_menu' => 'pd_dmi',
-            'page_title'  => 'Struktur PW DMI Provinsi & PD DMI Kab/Kota',
-            'prov_row'    => $prov_row,
-            'items'       => $items,
-            'kpi'         => $kpi,
-            'filters'     => array('q' => $q, 'status_sk' => $status_sk),
-            'status_opts' => Pd_dmi_model::status_sk_options()
+            'active_menu'      => 'pd_dmi',
+            'page_title'       => 'Struktur PW DMI Provinsi & PD DMI Kab/Kota',
+            'prov_row'         => $prov_row,
+            'items'            => $items,
+            'kpi'              => $kpi,
+            'filters'          => array('q' => $q, 'status_sk' => $status_sk),
+            'status_opts'      => Pd_dmi_model::status_sk_options(),
+            'can_pc_kecamatan' => $this->_can_pc_kecamatan()
         ));
     }
 
@@ -80,12 +100,13 @@ class Pd_dmi extends Admin_Controller
         $kecamatans   = $is_prov_entity ? array() : $this->Wilayah_model->get_kecamatan_by_kabupaten($kab_id);
 
         $this->render_admin('admin/pd_dmi/detail', array(
-            'active_menu'    => 'pd_dmi',
-            'page_title'     => $is_prov_entity ? 'Struktur PW DMI Provinsi Kalimantan Tengah' : ('Detail PD DMI ' . $detail['kabupaten']->nama),
-            'is_prov_entity' => $is_prov_entity,
-            'detail'         => $detail,
-            'stats_binaan'   => $stats_binaan,
-            'kecamatans'     => $kecamatans
+            'active_menu'      => 'pd_dmi',
+            'page_title'       => $is_prov_entity ? 'Struktur PW DMI Provinsi Kalimantan Tengah' : ('Detail PD DMI ' . $detail['kabupaten']->nama),
+            'is_prov_entity'   => $is_prov_entity,
+            'detail'           => $detail,
+            'stats_binaan'     => $stats_binaan,
+            'kecamatans'       => $kecamatans,
+            'can_pc_kecamatan' => $this->_can_pc_kecamatan()
         ));
     }
 
@@ -440,6 +461,7 @@ class Pd_dmi extends Admin_Controller
     // ---------- CRUD Daftar PC DMI Kecamatan ----------
     public function pc_simpan($kab_id)
     {
+        $this->_require_pc_kecamatan();
         $kab_id = (int)$kab_id;
         $this->_assert_kab_scope($kab_id);
         if ($this->input->method(TRUE) !== 'POST') {
@@ -495,6 +517,7 @@ class Pd_dmi extends Admin_Controller
 
     public function pc_hapus($id)
     {
+        $this->_require_pc_kecamatan();
         $row = $this->Pd_dmi_model->get_pc((int)$id);
         if (!$row) { show_404(); return; }
         $this->_assert_kab_scope($row->kabupaten_kota_id);

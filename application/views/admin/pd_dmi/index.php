@@ -31,8 +31,17 @@ $qs = http_build_query(array_filter($filters));
 </div>
 
 <!-- 1. Kartu Ringkasan (Statistik Atas — 4 Kartu) -->
+<?php
+  $cpd_tot = card_enabled('card_pd_stat_total', $cur_role);
+  $cpd_akt = card_enabled('card_pd_stat_aktif', $cur_role);
+  $cpd_prh = card_enabled('card_pd_stat_perhatian', $cur_role);
+  $cpd_blm = card_enabled('card_pd_stat_belum', $cur_role);
+  $show_pc_meta = !empty($can_pc_kecamatan);
+?>
+<?php if ($cpd_tot || $cpd_akt || $cpd_prh || $cpd_blm): ?>
 <div class="row g-3 mb-4">
-  <div class="col-sm-6 col-xl-3">
+  <?php if ($cpd_tot): ?>
+  <div class="col-sm-6 col-xl">
     <a href="<?= site_url('admin/pd-dmi') ?>" class="adm-stat-card adm-stat-soft soft-indigo text-decoration-none">
       <svg class="adm-stat-vector" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" aria-hidden="true"><rect x="34" y="14" width="32" height="18" rx="4"/><line x1="50" y1="32" x2="50" y2="52"/><line x1="20" y1="52" x2="80" y2="52"/><line x1="20" y1="52" x2="20" y2="66"/><line x1="50" y1="52" x2="50" y2="66"/><line x1="80" y1="52" x2="80" y2="66"/><rect x="8" y="66" width="24" height="16" rx="3"/><rect x="38" y="66" width="24" height="16" rx="3"/><rect x="68" y="66" width="24" height="16" rx="3"/></svg>
       <div class="adm-stat-top">
@@ -43,8 +52,10 @@ $qs = http_build_query(array_filter($filters));
       <div class="adm-stat-foot">Kab/Kota se-Kalimantan Tengah &bull; <?= format_angka($kpi['total_pengurus']) ?> pengurus</div>
     </a>
   </div>
+  <?php endif; ?>
 
-  <div class="col-sm-6 col-xl-3">
+  <?php if ($cpd_akt): ?>
+  <div class="col-sm-6 col-xl">
     <a href="<?= site_url('admin/pd-dmi?status_sk=aktif') ?>" class="adm-stat-card adm-stat-soft soft-emerald text-decoration-none">
       <svg class="adm-stat-vector" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" aria-hidden="true"><circle cx="50" cy="50" r="36"/><polyline points="32 52 45 65 70 38"/></svg>
       <div class="adm-stat-top">
@@ -55,8 +66,10 @@ $qs = http_build_query(array_filter($filters));
       <div class="adm-stat-foot">Kepengurusan berjalan &amp; SK berlaku</div>
     </a>
   </div>
+  <?php endif; ?>
 
-  <div class="col-sm-6 col-xl-3">
+  <?php if ($cpd_prh): ?>
+  <div class="col-sm-6 col-xl">
     <a href="<?= site_url('admin/pd-dmi?status_sk=perhatian') ?>" class="adm-stat-card adm-stat-soft soft-rose text-decoration-none">
       <svg class="adm-stat-vector" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" aria-hidden="true"><circle cx="50" cy="50" r="36"/><polyline points="50 28 50 52 66 60"/></svg>
       <div class="adm-stat-top">
@@ -67,8 +80,10 @@ $qs = http_build_query(array_filter($filters));
       <div class="adm-stat-foot">Segera habis: <strong><?= (int)$kpi['segera_habis'] ?></strong> &bull; Kedaluwarsa: <strong><?= (int)$kpi['kedaluwarsa'] ?></strong></div>
     </a>
   </div>
+  <?php endif; ?>
 
-  <div class="col-sm-6 col-xl-3">
+  <?php if ($cpd_blm): ?>
+  <div class="col-sm-6 col-xl">
     <a href="<?= site_url('admin/pd-dmi?status_sk=belum_lengkap_akun') ?>" class="adm-stat-card adm-stat-soft soft-ocean text-decoration-none">
       <svg class="adm-stat-vector" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" aria-hidden="true"><circle cx="42" cy="36" r="16"/><path d="M16 80c2-16 14-24 26-24s24 8 26 24"/><line x1="74" y1="30" x2="74" y2="52"/><line x1="63" y1="41" x2="85" y2="41"/></svg>
       <div class="adm-stat-top">
@@ -79,10 +94,12 @@ $qs = http_build_query(array_filter($filters));
       <div class="adm-stat-foot">Data belum diisi: <strong><?= (int)$kpi['belum_ada_data'] ?></strong> &bull; Tanpa akun PD: <strong><?= (int)$kpi['belum_ada_akun'] ?></strong></div>
     </a>
   </div>
+  <?php endif; ?>
 </div>
+<?php endif; ?>
 
 <!-- 1B. Kartu Struktur PW DMI Provinsi Kalimantan Tengah -->
-<?php if (!empty($prov_row)): ?>
+<?php if (!empty($prov_row) && card_enabled('card_pd_prov_banner', $cur_role)): ?>
 <div class="adm-card mb-4" style="border-left:5px solid #005f54 !important; background:linear-gradient(135deg, #f4fbf8 0%, #ffffff 70%);">
   <div class="adm-card-body py-3 px-3 px-md-4">
     <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
@@ -123,6 +140,7 @@ $qs = http_build_query(array_filter($filters));
 <?php endif; ?>
 
 <!-- 2. Filter & Aksi Utama -->
+<?php if (card_enabled('card_pd_filter', $cur_role)): ?>
 <div class="adm-card mb-4">
   <div class="adm-card-body py-3">
     <form method="get" action="<?= site_url('admin/pd-dmi') ?>" class="row g-2 align-items-end adm-filter-bar">
@@ -148,12 +166,14 @@ $qs = http_build_query(array_filter($filters));
     </form>
   </div>
 </div>
+<?php endif; ?>
 
 <!-- 3. Tabel Daftar PD DMI Kab/Kota -->
+<?php if (card_enabled('card_pd_tabel', $cur_role)): ?>
 <div class="adm-card">
   <div class="adm-card-head">
     <h2 class="adm-card-title"><i class="fa-solid fa-sitemap text-success"></i>Daftar PD DMI Kabupaten / Kota (<?= count($items) ?>)</h2>
-    <span class="small text-muted">Klik <strong>Detail</strong> untuk mengelola struktur pengurus lengkap, arsip SK, &amp; PC DMI Kecamatan</span>
+    <span class="small text-muted">Klik <strong>Detail</strong> untuk mengelola struktur pengurus lengkap<?= $show_pc_meta ? ', arsip SK, &amp; PC DMI Kecamatan' : ' &amp; arsip SK' ?></span>
   </div>
   <div class="adm-card-body">
     <div class="table-responsive">
@@ -183,7 +203,7 @@ $qs = http_build_query(array_filter($filters));
                 <a href="<?= $detail_url ?>" class="fw-bold text-dark text-decoration-none d-block"><?= e($r->kabupaten_nama) ?></a>
                 <div class="text-muted" style="font-size:0.74rem;">
                   <span class="badge <?= ($r->kabupaten_tipe === 'Kota') ? 'badge-simas-gold' : 'badge-simas-emerald' ?> me-1" style="font-size:0.65rem;"><?= e($r->kabupaten_tipe) ?></span>
-                  <?= (int)$r->total_pengurus ?> pengurus &bull; <?= (int)$r->total_pc ?> PC Kec.
+                  <?= (int)$r->total_pengurus ?> pengurus<?php if ($show_pc_meta): ?> &bull; <?= (int)$r->total_pc ?> PC Kec.<?php endif; ?>
                 </div>
               </td>
               <td>
@@ -259,3 +279,4 @@ $qs = http_build_query(array_filter($filters));
     </div>
   </div>
 </div>
+<?php endif; ?>

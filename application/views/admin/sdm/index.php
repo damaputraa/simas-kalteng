@@ -29,6 +29,8 @@ $qs_export = http_build_query(array_filter(array(
 </div>
 
 <!-- Filter Bar -->
+<?php $r_sdm = $current_user->role_slug; ?>
+<?php if (card_enabled('card_sdm_filter', $r_sdm)): ?>
 <div class="adm-card mb-4">
   <div class="adm-card-body py-3">
     <form method="get" action="<?= site_url('admin/sdm') ?>" class="row g-2 g-md-3 align-items-end adm-filter-bar">
@@ -63,8 +65,10 @@ $qs_export = http_build_query(array_filter(array(
     </form>
   </div>
 </div>
+<?php endif; ?>
 
 <!-- Table -->
+<?php if (card_enabled('card_sdm_tabel', $r_sdm)): ?>
 <div class="adm-card">
   <div class="adm-card-head">
     <h2 class="adm-card-title"><i class="fa-solid fa-people-group text-success"></i>Daftar Pengurus &amp; Marbot Terdata (<?= count($items) ?> Orang)</h2>
@@ -139,6 +143,7 @@ $qs_export = http_build_query(array_filter(array(
   </div>
   </div>
 </div>
+<?php endif; ?>
 
 <?php if ($can_sdm_imp): ?>
 <!-- Modal Import Excel SDM -->

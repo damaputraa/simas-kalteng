@@ -21,8 +21,17 @@ $scope_foot = ($jenis_filter === 'Masjid')
 </div>
 
 <!-- 4 Soft-Color KPI Cards dengan Ornamen Vektor SVG -->
+<?php
+  $r_kas = $current_user->role_slug;
+  $ck_u  = card_enabled('card_kas_stat_unit', $r_kas);
+  $ck_m  = card_enabled('card_kas_stat_masuk', $r_kas);
+  $ck_k  = card_enabled('card_kas_stat_keluar', $r_kas);
+  $ck_s  = card_enabled('card_kas_stat_saldo', $r_kas);
+?>
+<?php if ($ck_u || $ck_m || $ck_k || $ck_s): ?>
 <div class="row g-3 mb-4">
-  <div class="col-sm-6 col-xl-3">
+  <?php if ($ck_u): ?>
+  <div class="col-sm-6 col-xl">
     <div class="adm-stat-card adm-stat-soft soft-indigo">
       <svg class="adm-stat-vector" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 12c-8 10-20 18-20 32v6H20v38h60V50H70v-6c0-14-12-22-20-32zm-12 52h8v24h-8V64zm16 0h8v24h-8V64zM10 38c0-6 4-10 4-10s4 4 4 10v50h-8V38zm72 0c0-6 4-10 4-10s4 4 4 10v50h-8V38z"/></svg>
       <div class="adm-stat-top">
@@ -33,7 +42,9 @@ $scope_foot = ($jenis_filter === 'Masjid')
       <div class="adm-stat-foot" id="kasCardTrxFoot">Total <?= format_angka($global_summary['total_transaksi']) ?> transaksi tercatat</div>
     </div>
   </div>
-  <div class="col-sm-6 col-xl-3">
+  <?php endif; ?>
+  <?php if ($ck_m): ?>
+  <div class="col-sm-6 col-xl">
     <div class="adm-stat-card adm-stat-soft soft-emerald">
       <svg class="adm-stat-vector" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="12 74 36 50 54 64 86 24"/><polyline points="64 24 86 24 86 46"/><line x1="12" y1="88" x2="88" y2="88" stroke-width="4"/></svg>
       <div class="adm-stat-top">
@@ -44,7 +55,9 @@ $scope_foot = ($jenis_filter === 'Masjid')
       <div class="adm-stat-foot"><?= e($scope_foot) ?></div>
     </div>
   </div>
-  <div class="col-sm-6 col-xl-3">
+  <?php endif; ?>
+  <?php if ($ck_k): ?>
+  <div class="col-sm-6 col-xl">
     <div class="adm-stat-card adm-stat-soft soft-rose">
       <svg class="adm-stat-vector" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="12 26 36 50 54 36 86 76"/><polyline points="64 76 86 76 86 54"/><line x1="12" y1="88" x2="88" y2="88" stroke-width="4"/></svg>
       <div class="adm-stat-top">
@@ -55,7 +68,9 @@ $scope_foot = ($jenis_filter === 'Masjid')
       <div class="adm-stat-foot"><?= e($scope_foot) ?></div>
     </div>
   </div>
-  <div class="col-sm-6 col-xl-3">
+  <?php endif; ?>
+  <?php if ($ck_s): ?>
+  <div class="col-sm-6 col-xl">
     <div class="adm-stat-card adm-stat-soft soft-ocean">
       <svg class="adm-stat-vector" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><rect x="12" y="28" width="76" height="54" rx="10" opacity="0.55"/><rect x="18" y="18" width="58" height="14" rx="6" opacity="0.35"/><rect x="60" y="46" width="28" height="18" rx="6"/><circle cx="70" cy="55" r="4" fill="#ffffff"/></svg>
       <div class="adm-stat-top">
@@ -66,9 +81,12 @@ $scope_foot = ($jenis_filter === 'Masjid')
       <div class="adm-stat-foot"><?= ($jenis_filter !== '') ? ('Saldo aktif khusus ' . e($jenis_filter)) : 'Saldo gabungan aktif' ?></div>
     </div>
   </div>
+  <?php endif; ?>
 </div>
+<?php endif; ?>
 
 <!-- Strip Perbandingan Cepat (Klik langsung untuk berpindah filter Semua / Masjid / Mushalla) -->
+<?php if (card_enabled('card_kas_strip', $r_kas)): ?>
 <div class="row g-2 mb-4">
   <div class="col-md-4">
     <a href="<?= site_url('admin/kas') ?>" class="text-decoration-none d-block p-3 rounded-3 border <?= ($jenis_filter === '') ? 'border-primary bg-primary-subtle' : 'bg-white' ?>">
@@ -95,8 +113,10 @@ $scope_foot = ($jenis_filter === 'Masjid')
     </a>
   </div>
 </div>
+<?php endif; ?>
 
 <!-- Daftar Buku Kas Masing-Masing Masjid & Mushalla -->
+<?php if (card_enabled('card_kas_tabel', $r_kas)): ?>
 <div class="adm-card">
   <div class="adm-card-head">
     <h2 class="adm-card-title"><i class="fa-solid fa-book-open text-success"></i>Buku Kas Masing-Masing Masjid &amp; Mushalla</h2>
@@ -158,6 +178,7 @@ $scope_foot = ($jenis_filter === 'Masjid')
     </div>
   </div>
 </div>
+<?php endif; ?>
 
 <?php
 $page_script = '<script>

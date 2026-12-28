@@ -12,6 +12,13 @@ $sk_list        = $detail['sk_riwayat'];
 $pc_list        = $detail['pc_kecamatan'];
 $admins         = $detail['admins'];
 $is_prov        = is_prov_admin($current_user->role_slug);
+$cur_role       = $current_user->role_slug;
+$can_pc_kec     = !$is_prov_entity && !empty($can_pc_kecamatan);
+$show_pdd_prof  = card_enabled('card_pdd_profil', $cur_role);
+$show_pdd_bin   = card_enabled('card_pdd_binaan', $cur_role);
+$show_pdd_adm   = card_enabled('card_pdd_admins', $cur_role);
+$show_pdd_str   = card_enabled('card_pdd_struktur', $cur_role);
+$show_pdd_sk    = card_enabled('card_pdd_sk', $cur_role);
 $periode_txt    = $profil
     ? (!empty($profil->periode_label) ? $profil->periode_label : ((!empty($profil->periode_mulai) && !empty($profil->periode_selesai)) ? ($profil->periode_mulai . '-' . $profil->periode_selesai) : '-'))
     : '-';
@@ -41,8 +48,12 @@ $periode_txt    = $profil
 </div>
 
 <!-- 1. Profil & Alamat Sekretariat + Statistik Binaan + Akun Admin -->
+<?php if ($show_pdd_prof || $show_pdd_bin || $show_pdd_adm):
+  $has_pdd_right = ($show_pdd_bin || $show_pdd_adm);
+?>
 <div class="row g-4 mb-4">
-  <div class="col-lg-7">
+  <?php if ($show_pdd_prof): ?>
+  <div class="<?= $has_pdd_right ? 'col-lg-7' : 'col-12' ?>">
     <div class="adm-card h-100">
       <div class="adm-card-head">
         <h2 class="adm-card-title"><i class="fa-solid fa-building text-success"></i>Profil &amp; Alamat Sekretariat</h2>
@@ -79,9 +90,13 @@ $periode_txt    = $profil
     </div>
   </div>
 
-  <div class="col-lg-5">
+  <?php endif; ?>
+
+  <?php if ($has_pdd_right): ?>
+  <div class="<?= $show_pdd_prof ? 'col-lg-5' : 'col-12' ?>">
     <div class="d-grid gap-3 h-100">
       <!-- Ringkasan Binaan -->
+      <?php if ($show_pdd_bin): ?>
       <div class="adm-card">
         <div class="adm-card-head py-2 px-3">
           <h2 class="adm-card-title" style="font-size:0.9rem;"><i class="fa-solid fa-mosque text-success"></i>Statistik Binaan <?= $is_prov_entity ? 'Se-Kalteng' : 'Wilayah' ?></h2>
@@ -112,6 +127,8 @@ $periode_txt    = $profil
       </div>
 
       <!-- Akun Login Admin (Maksimal 2 Akun) -->
+      <?php endif; ?>
+      <?php if ($show_pdd_adm): ?>
       <div class="adm-card">
         <div class="adm-card-head py-2 px-3">
           <h2 class="adm-card-title" style="font-size:0.9rem;"><i class="fa-solid fa-user-shield text-primary"></i>Akun <?= $is_prov_entity ? 'Admin Prov. (PW DMI)' : 'Admin PD DMI' ?> (<?= count($admins) ?>/2)</h2>
@@ -141,11 +158,15 @@ $periode_txt    = $profil
           <?php endif; ?>
         </div>
       </div>
+      <?php endif; ?>
     </div>
   </div>
+  <?php endif; ?>
 </div>
+<?php endif; ?>
 
 <!-- 2. Struktur Pengurus Lengkap (CRUD) -->
+<?php if ($show_pdd_str): ?>
 <div class="adm-card mb-4" id="tabStruktur">
   <div class="adm-card-head">
     <div>
@@ -219,11 +240,14 @@ $periode_txt    = $profil
     <?php endif; ?>
   </div>
 </div>
+<?php endif; ?>
 
-<!-- 3. Arsip Berkas SK & (khusus Kab/Kota) 4. Daftar PC DMI Kecamatan -->
+<!-- 3. Arsip Berkas SK & (khusus Kab/Kota bila aktif di Dewaman) 4. Daftar PC DMI Kecamatan -->
+<?php if ($show_pdd_sk || $can_pc_kec): ?>
 <div class="row g-4">
   <!-- Arsip Berkas SK -->
-  <div class="<?= $is_prov_entity ? 'col-12' : 'col-lg-6' ?>" id="tabSk">
+  <?php if ($show_pdd_sk): ?>
+  <div class="<?= $can_pc_kec ? 'col-lg-6' : 'col-12' ?>" id="tabSk">
     <div class="adm-card h-100">
       <div class="adm-card-head">
         <h2 class="adm-card-title"><i class="fa-solid fa-file-pdf text-danger"></i>Arsip Berkas SK (<?= count($sk_list) ?>)</h2>
@@ -272,10 +296,11 @@ $periode_txt    = $profil
       </div>
     </div>
   </div>
+  <?php endif; ?>
 
-  <?php if (!$is_prov_entity): ?>
-  <!-- Daftar PC DMI Kecamatan (Opsional) -->
-  <div class="col-lg-6" id="tabPc">
+  <?php if ($can_pc_kec): ?>
+  <!-- Daftar PC DMI Kecamatan (Terkontrol ON/OFF oleh Dewaman) -->
+  <div class="<?= $show_pdd_sk ? 'col-lg-6' : 'col-12' ?>" id="tabPc">
     <div class="adm-card h-100">
       <div class="adm-card-head">
         <h2 class="adm-card-title"><i class="fa-solid fa-map-pin text-warning"></i>Daftar PC DMI Kecamatan (<?= count($pc_list) ?>)</h2>
@@ -342,6 +367,7 @@ $periode_txt    = $profil
   </div>
   <?php endif; ?>
 </div>
+<?php endif; ?>
 
 <!-- Modal Tambah / Edit Pengurus Struktur PW / PD DMI -->
 <div class="modal fade" id="modalPengurusPD" tabindex="-1" aria-hidden="true">
@@ -440,6 +466,7 @@ $periode_txt    = $profil
   </div>
 </div>
 
+<?php if ($can_pc_kec): ?>
 <!-- Modal Tambah / Edit PC DMI Kecamatan -->
 <div class="modal fade" id="modalPcPD" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
@@ -507,6 +534,7 @@ $periode_txt    = $profil
     </div>
   </div>
 </div>
+<?php endif; ?>
 
 <?php
 $default_urutan = count($pengurus) + 1;

@@ -40,6 +40,7 @@ $show_tpl_side = (!$is_super && $has_tpl);
 </div>
 
 <!-- Info Strip Alur Berjenjang -->
+<?php if (card_enabled('card_pj_alur', $role)): ?>
 <div class="alert alert-info small mb-4">
   <i class="fa-solid fa-diagram-project me-2"></i>
   <strong>Alur Resmi Berjenjang:</strong>
@@ -47,6 +48,7 @@ $show_tpl_side = (!$is_super && $has_tpl);
   <strong>2. Admin Kab/Kota (PD DMI)</strong> Memeriksa / Revisi &amp; Mengajukan ke Provinsi &rarr;
   <strong>3. Admin Prov. (PW DMI)</strong> Memproses / Revisi / Menyetujui.
 </div>
+<?php endif; ?>
 
 <?php if ($is_kab && !empty($pengajuan_baru)): ?>
   <div class="alert alert-warning small d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4" style="border-left:4px solid #dc2626 !important;">
@@ -66,8 +68,14 @@ $show_tpl_side = (!$is_super && $has_tpl);
 <?php endif; ?>
 
 <!-- Card Filter & Card Link Format Template Bersebelahan (untuk Kab/Kota & Masjid saat template tersedia; kolom Google Drive Admin Prov. dipusatkan di Master & Sistem) -->
+<?php
+  $cpj_flt = card_enabled('card_pj_filter', $role);
+  $cpj_tpl = $show_tpl_side && card_enabled('card_pj_template', $role);
+?>
+<?php if ($cpj_flt || $cpj_tpl): ?>
 <div class="row g-3 mb-4 align-items-stretch">
-  <div class="<?= $show_tpl_side ? 'col-lg-7' : 'col-12' ?>">
+  <?php if ($cpj_flt): ?>
+  <div class="<?= $cpj_tpl ? 'col-lg-7' : 'col-12' ?>">
     <div class="adm-card h-100">
       <div class="adm-card-body py-3">
         <?php if ($is_super || $is_kab): ?>
@@ -127,9 +135,10 @@ $show_tpl_side = (!$is_super && $has_tpl);
       </div>
     </div>
   </div>
+  <?php endif; ?>
 
-  <?php if ($show_tpl_side): ?>
-    <div class="col-lg-5">
+  <?php if ($cpj_tpl): ?>
+    <div class="<?= $cpj_flt ? 'col-lg-5' : 'col-12' ?>">
       <div class="adm-card h-100" style="border-left:4px solid #0284c7 !important;">
         <div class="adm-card-head py-2 px-3">
           <h2 class="adm-card-title" style="font-size:0.88rem;">
@@ -174,7 +183,9 @@ $show_tpl_side = (!$is_super && $has_tpl);
     </div>
   <?php endif; ?>
 </div>
+<?php endif; ?>
 
+<?php if (card_enabled('card_pj_tabel', $role)): ?>
 <div class="adm-card">
   <div class="adm-card-head">
     <h2 class="adm-card-title">
@@ -248,3 +259,4 @@ $show_tpl_side = (!$is_super && $has_tpl);
     </div>
   </div>
 </div>
+<?php endif; ?>

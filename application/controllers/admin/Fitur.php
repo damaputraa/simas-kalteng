@@ -18,17 +18,23 @@ class Fitur extends Admin_Controller
     public function index()
     {
         $registry         = Feature_model::registry();
+        $card_registry    = Feature_model::card_registry();
         $sidebar_registry = Feature_model::sidebar_registry();
         $ui_text_registry = Feature_model::ui_text_registry();
 
         $section = trim((string)$this->input->get('section', TRUE));
-        if (!in_array($section, array('fitur', 'sidebar', 'teks'), TRUE)) {
+        if (!in_array($section, array('fitur', 'cards', 'sidebar', 'teks'), TRUE)) {
             $section = 'fitur';
         }
 
         $active_tab = trim((string)$this->input->get('role', TRUE));
         if (!isset($registry[$active_tab])) {
             $active_tab = 'super_admin';
+        }
+
+        $card_role = trim((string)$this->input->get('crole', TRUE));
+        if (!isset($card_registry[$card_role])) {
+            $card_role = 'super_admin';
         }
 
         $sidebar_role = trim((string)$this->input->get('srole', TRUE));
@@ -41,17 +47,25 @@ class Fitur extends Admin_Controller
             $maps[$rk] = $this->Feature_model->get_role_map($rk);
         }
 
+        $card_maps = array();
+        foreach (array_keys($card_registry) as $crk) {
+            $card_maps[$crk] = $this->Feature_model->get_role_cards_map($crk);
+        }
+
         $sidebar_items_edit = $this->Feature_model->get_sidebar_items($sidebar_role);
         $key_overrides      = $this->Feature_model->get_all_key_overrides();
         $phrase_overrides   = $this->Feature_model->get_phrase_overrides();
 
         $this->render_admin('admin/fitur/index', array(
             'active_menu'        => 'fitur_akses',
-            'page_title'         => 'Kontrol Menu, Sidebar & Teks UI (Dewaman)',
+            'page_title'         => 'Kontrol Menu, Kartu, Sidebar & Teks UI (Dewaman)',
             'section'            => $section,
             'registry'           => $registry,
             'maps'               => $maps,
             'active_tab'         => $active_tab,
+            'card_registry'      => $card_registry,
+            'card_maps'          => $card_maps,
+            'card_role'          => $card_role,
             'sidebar_registry'   => $sidebar_registry,
             'sidebar_role'       => $sidebar_role,
             'sidebar_items_edit' => $sidebar_items_edit,
@@ -85,6 +99,48 @@ class Fitur extends Admin_Controller
         $this->audit('dewaman_fitur_update', 'Dewaman mengubah akses fitur untuk role ' . $role_slug . ' (' . count($enabled) . ' aktif)');
         $this->session->set_flashdata('success', 'Pengaturan menu & fitur untuk ' . $registry[$role_slug]['label'] . ' berhasil disimpan.');
         redirect('admin/fitur-akses?section=fitur&role=' . urlencode($role_slug));
+    }
+
+    public function kartu_simpan()
+    {
+        if ($this->input->method(TRUE) !== 'POST') {
+            redirect('admin/fitur-akses?section=cards');
+            return;
+        }
+
+        $role_slug     = trim((string)$this->input->post('role_slug', TRUE));
+        $card_registry = Feature_model::card_registry();
+        if (!isset($card_registry[$role_slug])) {
+            $this->session->set_flashdata('error', 'Target peran kartu tidak valid.');
+            redirect('admin/fitur-akses?section=cards');
+            return;
+        }
+
+        $enabled = $this->input->post('cards');
+        if (!is_array($enabled)) {
+            $enabled = array();
+        }
+
+        $this->Feature_model->save_role_cards($role_slug, $enabled, (int)$this->current_user->id);
+        $this->audit('dewaman_kartu_update', 'Dewaman mengubah visibilitas kartu untuk role ' . $role_slug . ' (' . count($enabled) . ' tampil)');
+        $this->session->set_flashdata('success', 'Pengaturan tampil/sembunyi kartu (card) untuk ' . $card_registry[$role_slug]['label'] . ' berhasil disimpan.');
+        redirect('admin/fitur-akses?section=cards&crole=' . urlencode($role_slug));
+    }
+
+    public function kartu_reset()
+    {
+        if ($this->input->method(TRUE) !== 'POST') {
+            redirect('admin/fitur-akses?section=cards');
+            return;
+        }
+        $role_slug     = trim((string)$this->input->post('role_slug', TRUE));
+        $card_registry = Feature_model::card_registry();
+        if (isset($card_registry[$role_slug])) {
+            $this->Feature_model->reset_role_cards($role_slug);
+            $this->audit('dewaman_kartu_reset', 'Dewaman mereset visibilitas seluruh kartu untuk role ' . $role_slug);
+            $this->session->set_flashdata('success', 'Seluruh kartu pada ' . $card_registry[$role_slug]['label'] . ' dikembalikan tampil aktif (default).');
+        }
+        redirect('admin/fitur-akses?section=cards&crole=' . urlencode($role_slug));
     }
 
     public function sidebar_simpan()

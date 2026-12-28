@@ -3,22 +3,25 @@
     <div class="d-flex align-items-center gap-2 mb-1">
       <span class="badge bg-dark text-warning px-3 py-1"><i class="fa-solid fa-crown me-1"></i>Akses Eksklusif Dewaman</span>
     </div>
-    <h1 class="adm-page-title">Kontrol Menu, Sidebar &amp; Teks Sistem</h1>
-    <p class="adm-page-sub">Kelola aktif/nonaktif fitur, atur <strong>susunan &amp; nama menu sidebar</strong> per peran, serta ubah <strong>kalimat / teks menu &amp; tombol</strong> di seluruh aplikasi secara real-time.</p>
+    <h1 class="adm-page-title">Kontrol Menu, Kartu, Sidebar &amp; Teks Sistem</h1>
+    <p class="adm-page-sub">Kelola aktif/nonaktif fitur, <strong>ON/OFF seluruh kartu (card) pada setiap menu di semua peran</strong>, atur <strong>susunan &amp; nama menu sidebar</strong>, serta ubah <strong>kalimat / teks menu &amp; tombol</strong> secara real-time.</p>
   </div>
 </div>
 
-<!-- Navigasi 3 Panel Utama Dewaman -->
+<!-- Navigasi 4 Panel Utama Dewaman -->
 <div class="mb-4">
   <div class="adm-pill-tabs">
     <a href="<?= site_url('admin/fitur-akses?section=fitur') ?>" class="adm-pill-tab <?= ($section === 'fitur') ? 'active' : '' ?>">
       <i class="fa-solid fa-toggle-on"></i>1. Aktif / Nonaktif Fitur
     </a>
+    <a href="<?= site_url('admin/fitur-akses?section=cards') ?>" class="adm-pill-tab <?= ($section === 'cards') ? 'active' : '' ?>">
+      <i class="fa-solid fa-table-cells-large"></i>2. Kontrol Kartu (Card) per Menu
+    </a>
     <a href="<?= site_url('admin/fitur-akses?section=sidebar') ?>" class="adm-pill-tab <?= ($section === 'sidebar') ? 'active' : '' ?>">
-      <i class="fa-solid fa-bars-staggered"></i>2. Susunan &amp; Nama Menu Sidebar
+      <i class="fa-solid fa-bars-staggered"></i>3. Susunan &amp; Nama Menu Sidebar
     </a>
     <a href="<?= site_url('admin/fitur-akses?section=teks') ?>" class="adm-pill-tab <?= ($section === 'teks') ? 'active' : '' ?>">
-      <i class="fa-solid fa-pen-nib"></i>3. Ubah Tulisan Web per Menu
+      <i class="fa-solid fa-pen-nib"></i>4. Ubah Tulisan Web per Menu
       <?php $tot_txt = count($key_overrides) + count($phrase_overrides); if ($tot_txt > 0): ?>
         <span class="badge badge-simas-emerald ms-1"><?= $tot_txt ?></span>
       <?php endif; ?>
@@ -162,6 +165,115 @@
         </div>
         <div class="col-sm-6 col-md-4">
           <button type="submit" class="btn btn-danger btn-sm px-3 py-2"><i class="fa-solid fa-broom me-1"></i>Kosongkan Data Operasional</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+<?php elseif ($section === 'cards'): ?>
+  <!-- ==================== SECTION 2: KONTROL ON/OFF KARTU (CARD) PER MENU DI SEMUA ROLE ==================== -->
+  <div class="adm-card mb-4">
+    <div class="adm-card-head">
+      <div class="adm-pill-tabs">
+        <?php foreach ($card_registry as $crk => $crm):
+          $c_on  = count(array_filter($card_maps[$crk]));
+          $c_tot = count($card_maps[$crk]);
+        ?>
+          <a href="<?= site_url('admin/fitur-akses?section=cards&crole=' . urlencode($crk)) ?>" class="adm-pill-tab <?= ($card_role === $crk) ? 'active' : '' ?>">
+            <?= e($crm['label']) ?>
+            <span class="badge <?= ($c_on === $c_tot) ? 'badge-simas-emerald' : 'bg-warning-subtle text-dark' ?> ms-1"><?= $c_on ?>/<?= $c_tot ?></span>
+          </a>
+        <?php endforeach; ?>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" id="btnCheckAllCards" class="btn btn-adm-ghost btn-sm"><i class="fa-solid fa-check-double text-success"></i>Aktifkan Semua</button>
+        <button type="button" id="btnUncheckAllCards" class="btn btn-adm-ghost btn-sm"><i class="fa-solid fa-ban text-danger"></i>Sembunyikan Semua</button>
+        <form action="<?= site_url('admin/fitur-akses/kartu-reset') ?>" method="post" class="d-inline" data-confirm="Kembalikan seluruh kartu pada peran ini agar tampil semua (default)?">
+          <?= csrf_field() ?>
+          <input type="hidden" name="role_slug" value="<?= e($card_role) ?>">
+          <button type="submit" class="btn btn-adm-ghost btn-sm"><i class="fa-solid fa-rotate-left text-danger"></i>Reset Default</button>
+        </form>
+      </div>
+    </div>
+
+    <?php $cur_cmeta = $card_registry[$card_role]; $cur_cmap = $card_maps[$card_role]; ?>
+    <div class="adm-card-body">
+      <p class="small text-muted mb-3"><?= e($cur_cmeta['desc']) ?></p>
+
+      <div class="row g-2 mb-4 adm-filter-bar">
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold mb-1">Filter per Menu</label>
+          <select id="selMenuCard" class="form-select form-select-sm">
+            <option value="">-- Semua Menu (<?= count($cur_cmeta['menus']) ?> Menu) --</option>
+            <?php foreach ($cur_cmeta['menus'] as $mname => $mcards): ?>
+              <option value="<?= e($mname) ?>"><?= e($mname) ?> (<?= count($mcards) ?> kartu)</option>
+            <?php endforeach; ?>
+          </select>
+        </div>
+        <div class="col-md-8">
+          <label class="form-label small fw-semibold mb-1">Cari Kartu (Card)</label>
+          <input type="search" id="inpCariCard" class="form-control form-control-sm" placeholder="Ketik nama menu atau judul kartu (mis. Statistik, Jumbotron, Grafik, Kas, Jadwal Sholat)...">
+        </div>
+      </div>
+
+      <form action="<?= site_url('admin/fitur-akses/kartu-simpan') ?>" method="post">
+        <?= csrf_field() ?>
+        <input type="hidden" name="role_slug" value="<?= e($card_role) ?>">
+
+        <?php foreach ($cur_cmeta['menus'] as $menu_name => $mcards):
+          $m_on = 0;
+          foreach ($mcards as $ck => $_) { if (!empty($cur_cmap[$ck])) $m_on++; }
+        ?>
+          <div class="mb-4 pb-3 border-bottom adm-card-menu-group" data-menu-name="<?= e($menu_name) ?>">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <div class="d-flex align-items-center gap-2">
+                <span class="small fw-bold text-uppercase text-success" style="letter-spacing:0.05em;">
+                  <i class="fa-solid fa-layer-group me-1"></i><?= e($menu_name) ?>
+                </span>
+                <span class="badge bg-light text-dark border adm-card-grp-cnt"><?= $m_on ?>/<?= count($mcards) ?> Tampil</span>
+              </div>
+              <div class="d-flex gap-1">
+                <button type="button" class="btn btn-adm-ghost btn-sm py-0 px-2 btn-grp-cards-on" style="font-size:0.74rem;"><i class="fa-solid fa-eye text-success me-1"></i>Tampilkan Menu Ini</button>
+                <button type="button" class="btn btn-adm-ghost btn-sm py-0 px-2 btn-grp-cards-off" style="font-size:0.74rem;"><i class="fa-solid fa-eye-slash text-danger me-1"></i>Sembunyikan Menu Ini</button>
+              </div>
+            </div>
+
+            <div class="row g-3">
+              <?php foreach ($mcards as $ckey => $cmeta):
+                $is_on = !empty($cur_cmap[$ckey]);
+              ?>
+                <div class="col-md-6 col-xl-4 adm-card-toggle-col" data-card-search="<?= e(strtolower($menu_name . ' ' . $cmeta['label'] . ' ' . $cmeta['desc'] . ' ' . $ckey)) ?>">
+                  <label class="adm-feature-card d-flex align-items-start gap-3 p-3 rounded-3 border h-100 <?= $is_on ? 'is-on' : 'is-off' ?>" style="cursor:pointer;">
+                    <span class="adm-stat-icon <?= $is_on ? 'emerald' : 'rose' ?>" style="width:38px;height:38px;">
+                      <i class="<?= e($cmeta['icon']) ?>"></i>
+                    </span>
+                    <div class="flex-grow-1 min-w-0">
+                      <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                        <span class="fw-bold small text-dark"><?= e($cmeta['label']) ?></span>
+                        <div class="form-check form-switch m-0">
+                          <input class="form-check-input adm-card-chk" type="checkbox" name="cards[]" value="<?= e($ckey) ?>" <?= $is_on ? 'checked' : '' ?>>
+                        </div>
+                      </div>
+                      <div class="text-muted" style="font-size:0.75rem;line-height:1.4;"><?= e($cmeta['desc']) ?></div>
+                      <div class="mt-2">
+                        <span class="badge adm-fitur-badge <?= $is_on ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' ?>">
+                          <?= $is_on ? 'Tampil' : 'Disembunyikan' ?>
+                        </span>
+                      </div>
+                    </div>
+                  </label>
+                </div>
+              <?php endforeach; ?>
+            </div>
+          </div>
+        <?php endforeach; ?>
+
+        <div class="pt-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div class="small text-muted">
+            <i class="fa-solid fa-circle-info me-1 text-primary"></i>
+            Kartu yang dimatikan langsung disembunyikan pada peran terkait, dan tata letak kolom lainnya otomatis menyesuaikan secara rapi.
+          </div>
+          <button type="submit" class="btn btn-adm-primary px-4"><i class="fa-solid fa-floppy-disk"></i>Simpan Pengaturan Kartu</button>
         </div>
       </form>
     </div>
@@ -354,7 +466,7 @@
 $page_script = '<script>
 $(function() {
   // Section 1: Toggle feature switches
-  function syncCard($chk) {
+  function syncCard($chk, onLabel, offLabel) {
     var on = $chk.is(":checked");
     var $card = $chk.closest(".adm-feature-card");
     $card.toggleClass("is-on", on).toggleClass("is-off", !on);
@@ -362,11 +474,59 @@ $(function() {
     $card.find(".adm-fitur-badge")
       .toggleClass("bg-success-subtle text-success", on)
       .toggleClass("bg-danger-subtle text-danger", !on)
-      .text(on ? "Aktif" : "Dinonaktifkan");
+      .text(on ? (onLabel || "Aktif") : (offLabel || "Dinonaktifkan"));
   }
-  $(".adm-fitur-chk").on("change", function() { syncCard($(this)); });
-  $("#btnCheckAllFitur").on("click", function() { $(".adm-fitur-chk").prop("checked", true).each(function(){ syncCard($(this)); }); });
-  $("#btnUncheckAllFitur").on("click", function() { $(".adm-fitur-chk").prop("checked", false).each(function(){ syncCard($(this)); }); });
+  $(".adm-fitur-chk").on("change", function() { syncCard($(this), "Aktif", "Dinonaktifkan"); });
+  $("#btnCheckAllFitur").on("click", function() { $(".adm-fitur-chk").prop("checked", true).each(function(){ syncCard($(this), "Aktif", "Dinonaktifkan"); }); });
+  $("#btnUncheckAllFitur").on("click", function() { $(".adm-fitur-chk").prop("checked", false).each(function(){ syncCard($(this), "Aktif", "Dinonaktifkan"); }); });
+
+  // Section 2: Toggle card visibility switches per menu
+  function syncCardGroupCount($grp) {
+    var tot = $grp.find(".adm-card-chk").length;
+    var on  = $grp.find(".adm-card-chk:checked").length;
+    $grp.find(".adm-card-grp-cnt").text(on + "/" + tot + " Tampil");
+  }
+  $(".adm-card-chk").on("change", function() {
+    syncCard($(this), "Tampil", "Disembunyikan");
+    syncCardGroupCount($(this).closest(".adm-card-menu-group"));
+  });
+  $("#btnCheckAllCards").on("click", function() {
+    $(".adm-card-chk").prop("checked", true).each(function(){ syncCard($(this), "Tampil", "Disembunyikan"); });
+    $(".adm-card-menu-group").each(function(){ syncCardGroupCount($(this)); });
+  });
+  $("#btnUncheckAllCards").on("click", function() {
+    $(".adm-card-chk").prop("checked", false).each(function(){ syncCard($(this), "Tampil", "Disembunyikan"); });
+    $(".adm-card-menu-group").each(function(){ syncCardGroupCount($(this)); });
+  });
+  $(document).on("click", ".btn-grp-cards-on", function() {
+    var $g = $(this).closest(".adm-card-menu-group");
+    $g.find(".adm-card-chk").prop("checked", true).each(function(){ syncCard($(this), "Tampil", "Disembunyikan"); });
+    syncCardGroupCount($g);
+  });
+  $(document).on("click", ".btn-grp-cards-off", function() {
+    var $g = $(this).closest(".adm-card-menu-group");
+    $g.find(".adm-card-chk").prop("checked", false).each(function(){ syncCard($(this), "Tampil", "Disembunyikan"); });
+    syncCardGroupCount($g);
+  });
+  function filterCardControls() {
+    var q = ($("#inpCariCard").val() || "").toLowerCase().trim();
+    var m = ($("#selMenuCard").val() || "");
+    $(".adm-card-menu-group").each(function() {
+      var $g = $(this);
+      var gName = String($g.data("menu-name") || "");
+      if (m !== "" && gName !== m) { $g.addClass("d-none"); return; }
+      var vis = 0;
+      $g.find(".adm-card-toggle-col").each(function() {
+        var hay = String($(this).data("card-search") || "");
+        var ok = (q === "" || hay.indexOf(q) !== -1);
+        $(this).toggleClass("d-none", !ok);
+        if (ok) vis++;
+      });
+      $g.toggleClass("d-none", vis === 0);
+    });
+  }
+  $("#inpCariCard").on("input", filterCardControls);
+  $("#selMenuCard").on("change", filterCardControls);
 
   // Section 2: Reorder sidebar menu items (Up/Down buttons + Drag & Drop)
   function renumberSidebarRows() {

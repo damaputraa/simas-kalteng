@@ -70,6 +70,8 @@ $route['admin/quick-search']                   = 'admin/dashboard/quick_search';
 // Kontrol Menu, Fitur, Susunan Sidebar & Teks UI Khusus Dewaman (Master Admin di atas Admin Prov.)
 $route['admin/fitur-akses']                      = 'admin/fitur/index';
 $route['admin/fitur-akses/simpan']               = 'admin/fitur/simpan';
+$route['admin/fitur-akses/kartu-simpan']         = 'admin/fitur/kartu_simpan';
+$route['admin/fitur-akses/kartu-reset']          = 'admin/fitur/kartu_reset';
 $route['admin/fitur-akses/sidebar-simpan']       = 'admin/fitur/sidebar_simpan';
 $route['admin/fitur-akses/sidebar-reset']        = 'admin/fitur/sidebar_reset';
 $route['admin/fitur-akses/teks-simpan']          = 'admin/fitur/teks_simpan';

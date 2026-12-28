@@ -22,6 +22,13 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
   <div class="container-xxl px-3 px-lg-4 position-relative" style="z-index:2;">
 
     <!-- Banner Carousel (Bundaran Besar Palangka Raya & Masjid Raya Darussalam) -->
+    <?php
+      $cpb_banner = card_enabled('card_pub_hero_banner', 'public');
+      $cpb_sholat = card_enabled('card_pub_jadwal_sholat', 'public');
+      $cpb_search = card_enabled('card_pub_pencarian', 'public');
+      $cpb_quick  = card_enabled('card_pub_quick_cards', 'public');
+    ?>
+    <?php if ($cpb_banner): ?>
     <div id="heroBannerCarousel" class="carousel slide carousel-fade simas-hero-slider mb-4" data-bs-ride="carousel" data-bs-interval="5500">
       <div class="carousel-indicators mb-3">
         <button type="button" data-bs-target="#heroBannerCarousel" data-bs-slide-to="0" class="active" aria-label="Slide 1"></button>
@@ -90,10 +97,11 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
         <span class="visually-hidden">Berikutnya</span>
       </button>
     </div>
+    <?php endif; ?>
 
     <!-- Headline + Jadwal Sholat Kalimantan Tengah (Bersebelahan di Desktop) -->
     <div class="row g-4 align-items-center mb-4">
-      <div class="col-lg-7">
+      <div class="<?= $cpb_sholat ? 'col-lg-7' : 'col-12' ?>">
         <div class="mb-3">
           <h1 class="simas-headline mb-2">
             Direktori &amp; Layanan <span class="simas-headline-accent">Masjid &amp; Mushalla</span> Kalimantan Tengah
@@ -130,6 +138,7 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
       </div>
 
       <!-- Widget Jadwal Sholat Wilayah Kalimantan Tengah -->
+      <?php if ($cpb_sholat): ?>
       <div class="col-lg-5">
         <?php
         $sh_today = isset($sholat_init['today']) ? $sholat_init['today'] : array();
@@ -187,9 +196,11 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
           </div>
         </div>
       </div>
+      <?php endif; ?>
     </div>
 
     <!-- Unified Search Card -->
+    <?php if ($cpb_search): ?>
     <div class="simas-search-card p-3 p-md-4 mb-3">
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div>
@@ -254,8 +265,10 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
         </div>
       </form>
     </div>
+    <?php endif; ?>
 
     <!-- 2 Quick Utility Cards -->
+    <?php if ($cpb_quick): ?>
     <div class="row g-3 align-items-stretch">
       <div class="col-md-6 d-flex">
         <a href="<?= site_url('tayangan') ?>" class="simas-quick-card teal w-100 h-100">
@@ -301,12 +314,13 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
         <?php endif; ?>
       </div>
     </div>
+    <?php endif; ?>
 
   </div>
 </section>
 
 <!-- 2. SOROTAN: ARTIKEL KEMASJIDAN (Tepat di atas Statistik Kalimantan Tengah) -->
-<?php if (!empty($artikels)):
+<?php if (!empty($artikels) && card_enabled('card_pub_artikel', 'public')):
   $feat_artikel = $artikels[0];
   $side_artikels = array_slice($artikels, 1, 4);
 ?>
@@ -377,6 +391,7 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
 <?php endif; ?>
 
 <!-- 3. STATISTIK KALIMANTAN TENGAH -->
+<?php if (card_enabled('card_pub_stat_kpi', 'public')): ?>
 <section class="simas-section-stats">
   <div class="container-xxl px-3 px-lg-4 position-relative" style="z-index:2;">
     <div class="text-center mb-4 simas-reveal">
@@ -440,9 +455,10 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
     </div>
   </div>
 </section>
+<?php endif; ?>
 
 <!-- 3. TAYANGAN DMI PROV KALTENG (YouTube Preview Showcase) -->
-<?php if (!empty($programs)): ?>
+<?php if (!empty($programs) && card_enabled('card_pub_tayangan', 'public')): ?>
 <section class="py-5 bg-white">
   <div class="container-xxl px-3 px-lg-4">
     <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4 simas-reveal">
@@ -499,6 +515,11 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
 <?php endif; ?>
 
 <!-- 4. RINGKASAN DATA PROVINSI -->
+<?php
+  $cpb_ring = card_enabled('card_pub_ringkasan', 'public');
+  $cpb_graf = card_enabled('card_pub_grafik', 'public');
+?>
+<?php if ($cpb_ring || $cpb_graf): ?>
 <section class="simas-section-summary">
   <div class="container-xxl px-3 px-lg-4 position-relative" style="z-index:2;">
     <div class="text-center mb-4 simas-reveal">
@@ -506,6 +527,7 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
       <h2 class="simas-section-heading mb-2">Tipologi, Cakupan Wilayah &amp; Update Terbaru</h2>
     </div>
 
+    <?php if ($cpb_ring): ?>
     <div class="row g-3 g-lg-4">
       <!-- Data Masjid -->
       <div class="col-md-6 col-xl-3 simas-reveal">
@@ -631,8 +653,10 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
         </div>
       </div>
     </div>
+    <?php endif; ?>
 
     <!-- Bar Chart -->
+    <?php if ($cpb_graf): ?>
     <div class="card border-0 rounded-4 mt-4 simas-reveal" style="box-shadow: var(--simas-shadow-sm);">
       <div class="card-body p-3 p-lg-4">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -645,10 +669,13 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
         <div style="position:relative; height:310px;"><canvas id="chartSebaranKabKota"></canvas></div>
       </div>
     </div>
+    <?php endif; ?>
   </div>
 </section>
+<?php endif; ?>
 
 <!-- 5. PETA SEBARAN INTERAKTIF -->
+<?php if (card_enabled('card_pub_peta', 'public')): ?>
 <section class="py-5 bg-white">
   <div class="container-xxl px-3 px-lg-4">
     <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4 simas-reveal">
@@ -711,8 +738,10 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
     </div>
   </div>
 </section>
+<?php endif; ?>
 
 <!-- 6. CTA LAYANAN / PANEL ADMIN -->
+<?php if (card_enabled('card_pub_cta', 'public')): ?>
 <section class="py-4 bg-white">
   <div class="container-xxl px-3 px-lg-4 simas-reveal">
     <div class="simas-cta-banner p-4 p-lg-5">
@@ -764,10 +793,17 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
     </div>
   </div>
 </section>
+<?php endif; ?>
 
 <!-- 7. MASJID UNGGULAN & INFO TERKINI -->
+<?php
+  $cpb_ungg = card_enabled('card_pub_unggulan', 'public');
+  $cpb_brt  = !empty($berita) && card_enabled('card_pub_berita', 'public');
+?>
+<?php if ($cpb_ungg || $cpb_brt): ?>
 <section class="py-5" style="background:#f8fbfa;">
   <div class="container-xxl px-3 px-lg-4">
+    <?php if ($cpb_ungg): ?>
     <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4 simas-reveal">
       <div><span class="simas-section-eyebrow"><i class="fa-solid fa-star"></i>Profil Pilihan</span><h2 class="simas-section-heading mb-0">Masjid &amp; Mushalla Unggulan Kalteng</h2></div>
       <div class="d-flex gap-2">
@@ -799,8 +835,9 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
         </div>
       <?php endforeach; ?>
     </div>
+    <?php endif; ?>
 
-    <?php if (!empty($berita)): ?>
+    <?php if ($cpb_brt): ?>
       <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4 simas-reveal">
         <div><span class="simas-section-eyebrow"><i class="fa-solid fa-newspaper"></i>Info Terkini</span><h2 class="simas-section-heading mb-0">Berita &amp; Informasi PW DMI Prov Kalteng</h2></div>
         <a href="<?= site_url('info-terkini') ?>" class="btn btn-simas-frost btn-sm">Lihat Semua Berita &rarr;</a>
@@ -826,6 +863,7 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
     <?php endif; ?>
   </div>
 </section>
+<?php endif; ?>
 
 <!-- Modal Jadwal Sholat Sebulan (14 Kabupaten/Kota Kalimantan Tengah) -->
 <div class="modal fade" id="modalJadwalSebulan" tabindex="-1" aria-hidden="true">
@@ -1057,18 +1095,20 @@ $(function() {
   });
   $("#shModalKab, #shModalBulan, #shModalTahun").on("change", loadMonthlySholat);
 
-  try {
-    var savedKab = localStorage.getItem("dmi_sholat_kab");
-    if (savedKab && $("#sholatKabSelect option[value=\"" + savedKab + "\"]").length && String(savedKab) !== String(sholatState.kab_id)) {
-      $("#sholatKabSelect").val(savedKab);
-      fetchSholatCity(savedKab, true);
-    } else {
+  if (document.getElementById("simasSholatWidget")) {
+    try {
+      var savedKab = localStorage.getItem("dmi_sholat_kab");
+      if (savedKab && $("#sholatKabSelect option[value=\"" + savedKab + "\"]").length && String(savedKab) !== String(sholatState.kab_id)) {
+        $("#sholatKabSelect").val(savedKab);
+        fetchSholatCity(savedKab, true);
+      } else {
+        renderSholatTimes();
+      }
+    } catch (e) {
       renderSholatTimes();
     }
-  } catch (e) {
-    renderSholatTimes();
+    setInterval(tickSholatCountdown, 1000);
   }
-  setInterval(tickSholatCountdown, 1000);
 
   SimasApp.bindJenisTipologi("#heroJenis", "#heroTipologi");
   SimasApp.bindWilayahCascade({
@@ -1108,8 +1148,10 @@ $(function() {
     });
   }
 
+  var mapEl = document.getElementById("homeMapSebaran");
+  if (!mapEl) return;
   var defaultCenter = [-1.85, 113.45], defaultZoom = 7;
-  var map = L.map("homeMapSebaran", { scrollWheelZoom: false }).setView(defaultCenter, defaultZoom);
+  var map = L.map(mapEl, { scrollWheelZoom: false }).setView(defaultCenter, defaultZoom);
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19, attribution: "&copy; OpenStreetMap | PW DMI Prov Kalteng"
   }).addTo(map);

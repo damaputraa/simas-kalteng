@@ -31,8 +31,17 @@ $tab_url = function($t) use ($filters) {
 </div>
 
 <!-- 4 Ringkasan Monitoring (Soft Pastel Smooth Cards seperti Kas Keuangan) -->
+<?php
+  $r_lap  = $current_user->role_slug;
+  $clap_m = card_enabled('card_lap_stat_masjid', $r_lap);
+  $clap_k = card_enabled('card_lap_stat_kegiatan', $r_lap);
+  $clap_p = card_enabled('card_lap_stat_pengajuan', $r_lap);
+  $clap_u = card_enabled('card_lap_stat_perubahan', $r_lap);
+?>
+<?php if ($clap_m || $clap_k || $clap_p || $clap_u): ?>
 <div class="row g-3 mb-4">
-  <div class="col-sm-6 col-xl-3">
+  <?php if ($clap_m): ?>
+  <div class="col-sm-6 col-xl">
     <a href="<?= e($tab_url('masjid')) ?>" class="adm-stat-card adm-stat-soft soft-indigo text-decoration-none <?= ($active_tab === 'masjid') ? 'is-active-filter' : '' ?>">
       <svg class="adm-stat-vector" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 12c-8 10-20 18-20 32v6H20v38h60V50H70v-6c0-14-12-22-20-32zm-12 52h8v24h-8V64zm16 0h8v24h-8V64zM10 38c0-6 4-10 4-10s4 4 4 10v50h-8V38zm72 0c0-6 4-10 4-10s4 4 4 10v50h-8V38z"/></svg>
       <div class="adm-stat-top">
@@ -43,7 +52,9 @@ $tab_url = function($t) use ($filters) {
       <div class="adm-stat-foot">Unit sesuai filter wilayah</div>
     </a>
   </div>
-  <div class="col-sm-6 col-xl-3">
+  <?php endif; ?>
+  <?php if ($clap_k): ?>
+  <div class="col-sm-6 col-xl">
     <a href="<?= e($tab_url('kegiatan')) ?>" class="adm-stat-card adm-stat-soft soft-emerald text-decoration-none <?= ($active_tab === 'kegiatan') ? 'is-active-filter' : '' ?>">
       <svg class="adm-stat-vector" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><rect x="16" y="22" width="68" height="62" rx="10" opacity="0.55"/><rect x="16" y="22" width="68" height="18" rx="6"/><circle cx="34" cy="58" r="6"/><circle cx="54" cy="58" r="6"/><circle cx="72" cy="58" r="6"/></svg>
       <div class="adm-stat-top">
@@ -54,7 +65,9 @@ $tab_url = function($t) use ($filters) {
       <div class="adm-stat-foot">Agenda kajian, pembinaan &amp; sosial</div>
     </a>
   </div>
-  <div class="col-sm-6 col-xl-3">
+  <?php endif; ?>
+  <?php if ($clap_p): ?>
+  <div class="col-sm-6 col-xl">
     <a href="<?= e($tab_url('pengajuan')) ?>" class="adm-stat-card adm-stat-soft soft-ocean text-decoration-none <?= ($active_tab === 'pengajuan') ? 'is-active-filter' : '' ?>">
       <svg class="adm-stat-vector" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><rect x="12" y="28" width="76" height="54" rx="10" opacity="0.55"/><rect x="18" y="18" width="58" height="14" rx="6" opacity="0.35"/><rect x="60" y="46" width="28" height="18" rx="6"/></svg>
       <div class="adm-stat-top">
@@ -65,7 +78,9 @@ $tab_url = function($t) use ($filters) {
       <div class="adm-stat-foot">Disetujui: <?= format_rupiah($totals['total_setuju']) ?></div>
     </a>
   </div>
-  <div class="col-sm-6 col-xl-3">
+  <?php endif; ?>
+  <?php if ($clap_u): ?>
+  <div class="col-sm-6 col-xl">
     <a href="<?= e($tab_url('perubahan')) ?>" class="adm-stat-card adm-stat-soft soft-amber text-decoration-none <?= ($active_tab === 'perubahan') ? 'is-active-filter' : '' ?>">
       <svg class="adm-stat-vector" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" aria-hidden="true"><circle cx="50" cy="50" r="34" opacity="0.65"/><polyline points="50 30 50 52 66 60"/></svg>
       <div class="adm-stat-top">
@@ -76,9 +91,12 @@ $tab_url = function($t) use ($filters) {
       <div class="adm-stat-foot">Riwayat pembaruan &amp; verifikasi</div>
     </a>
   </div>
+  <?php endif; ?>
 </div>
+<?php endif; ?>
 
 <!-- Filter Bar (Proporsional Penuh 12 Kolom di Setiap Baris) -->
+<?php if (card_enabled('card_lap_filter', $r_lap)): ?>
 <div class="card mb-4">
   <div class="card-body py-3">
     <form method="get" action="<?= site_url('admin/laporan') ?>" class="row g-2 g-md-3 align-items-end adm-filter-bar">
@@ -146,8 +164,10 @@ $tab_url = function($t) use ($filters) {
     </form>
   </div>
 </div>
+<?php endif; ?>
 
 <!-- Tab Navigation & Detailed Monitoring Table -->
+<?php if (card_enabled('card_lap_tabel', $r_lap)): ?>
 <div class="card">
   <div class="card-header">
     <div class="adm-pill-tabs">
@@ -291,6 +311,7 @@ $tab_url = function($t) use ($filters) {
     <?php endif; ?>
   </div>
 </div>
+<?php endif; ?>
 
 <?php
 $page_script = '<script>

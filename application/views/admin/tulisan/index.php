@@ -17,6 +17,8 @@
 </div>
 
 <!-- Filter per Masjid / Mushalla & Status -->
+<?php $r_tul = $current_user->role_slug; ?>
+<?php if (card_enabled('card_tul_filter', $r_tul)): ?>
 <div class="adm-card mb-4">
   <div class="adm-card-body py-3">
     <form method="get" action="<?= site_url('admin/tulisan') ?>" class="row g-2 g-md-3 align-items-end adm-filter-bar">
@@ -58,7 +60,9 @@
     </form>
   </div>
 </div>
+<?php endif; ?>
 
+<?php if (card_enabled('card_tul_tabel', $r_tul)): ?>
 <div class="adm-card">
   <div class="adm-card-head">
     <h2 class="adm-card-title"><i class="fa-solid fa-book-open text-success"></i>Daftar Artikel (<?= count($items) ?>)</h2>
@@ -116,3 +120,4 @@
     </div>
   </div>
 </div>
+<?php endif; ?>

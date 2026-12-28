@@ -316,6 +316,21 @@ if (!function_exists('feature_enabled')) {
     }
 }
 
+if (!function_exists('card_enabled')) {
+    function card_enabled($card_key, $role_slug = NULL)
+    {
+        $CI =& get_instance();
+        $r = ($role_slug !== NULL) ? $role_slug : current_role();
+        if (empty($r)) {
+            $r = 'public';
+        }
+        if (!isset($CI->Feature_model)) {
+            $CI->load->model('Feature_model');
+        }
+        return $CI->Feature_model->is_card_enabled($r, $card_key);
+    }
+}
+
 if (!function_exists('ui_text')) {
     function ui_text($key, $default = '')
     {

@@ -8,6 +8,7 @@
   </div>
 </div>
 
+<?php if (card_enabled('card_usr_tabel', $current_user->role_slug)): ?>
 <div class="card">
   <div class="card-header">
     <form method="get" action="<?= site_url('admin/users') ?>" class="row g-2 align-items-center w-100 adm-filter-bar">
@@ -77,3 +78,4 @@
     </div>
   </div>
 </div>
+<?php endif; ?>

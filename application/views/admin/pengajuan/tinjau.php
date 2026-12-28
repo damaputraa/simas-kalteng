@@ -160,6 +160,8 @@ $can_submit_revisi = ($is_masjid && in_array($item->status, array('revisi_kabkot
     <?php endif; ?>
 
     <!-- Daftar Berkas Lampiran (RBAC Protected Download) -->
+    <?php $r_pjt = $current_user->role_slug; ?>
+    <?php if (card_enabled('card_pjt_berkas', $r_pjt)): ?>
     <div class="adm-card mb-4">
       <div class="adm-card-head">
         <h2 class="adm-card-title"><i class="fa-solid fa-paperclip text-success"></i>Berkas Lampiran (<?= count($item->berkas) ?>)</h2>
@@ -198,8 +200,9 @@ $can_submit_revisi = ($is_masjid && in_array($item->status, array('revisi_kabkot
         <?php endif; ?>
       </div>
     </div>
+    <?php endif; ?>
 
-    <?php if (!$is_registrasi): ?>
+    <?php if (!$is_registrasi && card_enabled('card_pjt_lpj', $r_pjt)): ?>
       <!-- Bagian Status & Unggah LPJ (Khusus pengajuan bantuan dana; tidak tampil pada registrasi direktori portal) -->
       <div class="adm-card">
         <div class="adm-card-head">
@@ -267,8 +270,11 @@ $can_submit_revisi = ($is_masjid && in_array($item->status, array('revisi_kabkot
   </div>
 
   <!-- Right Column: Panel Berjenjang (Tahap 1 Kab/Kota -> Tahap 2 Admin Prov. PW DMI) -->
+  <?php $cpjt_1 = card_enabled('card_pjt_tahap1', $r_pjt); $cpjt_2 = card_enabled('card_pjt_tahap2', $r_pjt); ?>
+  <?php if ($cpjt_1 || $cpjt_2): ?>
   <div class="col-lg-5">
     <!-- Tahap 1: Verifikasi PD DMI Kabupaten/Kota -->
+    <?php if ($cpjt_1): ?>
     <div class="adm-card mb-4">
       <div class="adm-card-head">
         <h2 class="adm-card-title"><i class="fa-solid fa-share-from-square text-primary"></i>Tahap 1: Proses PD DMI Kab/Kota</h2>
@@ -309,8 +315,10 @@ $can_submit_revisi = ($is_masjid && in_array($item->status, array('revisi_kabkot
         <?php endif; ?>
       </div>
     </div>
+    <?php endif; ?>
 
     <!-- Tahap 2: Keputusan Akhir Admin Prov. (PW DMI) -->
+    <?php if ($cpjt_2): ?>
     <div class="adm-card sticky-lg-top" style="top:84px;">
       <div class="adm-card-head">
         <h2 class="adm-card-title">
@@ -401,5 +409,7 @@ $can_submit_revisi = ($is_masjid && in_array($item->status, array('revisi_kabkot
         <?php endif; ?>
       </div>
     </div>
+    <?php endif; ?>
   </div>
+  <?php endif; ?>
 </div>
