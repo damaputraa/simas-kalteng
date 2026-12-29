@@ -68,7 +68,7 @@ $wa_link = function($hp, $msg) {
               <th>Khatib, Imam &amp; Muadzin</th>
               <th>Tema Khutbah</th>
               <th>Status</th>
-              <th class="text-end" data-no-sort="true">Pengingat WA &amp; Aksi</th>
+              <th class="text-end" data-no-sort="true"><?= !empty($can_wa) ? 'Pengingat WA &amp; Aksi' : 'Aksi' ?></th>
             </tr>
           </thead>
           <tbody>
@@ -103,10 +103,10 @@ $wa_link = function($hp, $msg) {
                 <td class="text-nowrap"><span class="badge border <?= $stm[0] ?>"><?= $stm[1] ?></span></td>
                 <td class="text-end text-nowrap">
                   <div class="d-inline-flex flex-wrap gap-1 justify-content-end">
-                    <?php if ($wa_k): ?>
+                    <?php if (!empty($can_wa) && $wa_k): ?>
                       <a href="<?= e($wa_k) ?>" target="_blank" rel="noopener" class="btn btn-success btn-sm py-1 px-2" title="Kirim Pengingat WA ke Khatib"><i class="fa-brands fa-whatsapp me-1"></i>WA Khatib</a>
                     <?php endif; ?>
-                    <?php if ($wa_i): ?>
+                    <?php if (!empty($can_wa) && $wa_i): ?>
                       <a href="<?= e($wa_i) ?>" target="_blank" rel="noopener" class="btn btn-outline-success btn-sm py-1 px-2" title="Kirim Pengingat WA ke Imam"><i class="fa-brands fa-whatsapp"></i></a>
                     <?php endif; ?>
                     <?php if ($it->status_konfirmasi !== 'butuh_pengganti'): ?>
@@ -191,7 +191,7 @@ $wa_link = function($hp, $msg) {
                 <?php if ($b->masjid_asal): ?><div class="text-muted"><i class="fa-solid fa-mosque me-1"></i>Asal: <?= e($b->masjid_asal) ?></div><?php endif; ?>
               </div>
               <div class="d-flex flex-wrap gap-2 pt-2 border-top">
-                <?php if ($wa_b): ?>
+                <?php if (!empty($can_wa) && $wa_b): ?>
                   <a href="<?= e($wa_b) ?>" target="_blank" rel="noopener" class="btn btn-success btn-sm flex-fill">
                     <i class="fa-brands fa-whatsapp me-1"></i>Hubungi via WA
                   </a>

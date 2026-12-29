@@ -245,10 +245,15 @@ $st_link  = function($val) use ($base_qs) {
           </div>
           <div class="row g-3">
             <div class="col-sm-4">
-              <label class="form-label small fw-semibold">Kategori</label>
-              <select name="kategori" class="form-select form-select-sm">
-                <?php foreach ($categories as $cat): ?><option value="<?= e($cat) ?>"><?= e($cat) ?></option><?php endforeach; ?>
+              <label class="form-label small fw-semibold">Kategori <span class="text-danger">*</span></label>
+              <select name="kategori" id="selKategoriKegiatan" class="form-select form-select-sm" required>
+                <?php $modal_cats = isset($default_cats) ? $default_cats : $categories; ?>
+                <?php foreach ($modal_cats as $cat): ?><option value="<?= e($cat) ?>"><?= e($cat) ?></option><?php endforeach; ?>
+                <option value="__lainnya__">Lainnya (Isi Sendiri)...</option>
               </select>
+              <div id="wrapKategoriLainnya" class="mt-2 d-none">
+                <input type="text" name="kategori_lainnya" id="inpKategoriLainnya" class="form-control form-control-sm" maxlength="80" placeholder="Ketik kategori kegiatan lainnya...">
+              </div>
             </div>
             <div class="col-sm-4">
               <label class="form-label small fw-semibold">Tanggal <span class="text-danger">*</span></label>
@@ -309,6 +314,15 @@ $(function() {
     };
     reader.readAsDataURL(f);
   });
+
+  function toggleKategoriLainnya() {
+    var isOther = $("#selKategoriKegiatan").val() === "__lainnya__";
+    $("#wrapKategoriLainnya").toggleClass("d-none", !isOther);
+    $("#inpKategoriLainnya").prop("required", isOther);
+    if (isOther) $("#inpKategoriLainnya").trigger("focus");
+  }
+  $("#selKategoriKegiatan").on("change", toggleKategoriLainnya);
+  toggleKategoriLainnya();
 });
 </script>';
 $this->load->vars(array('page_script' => $page_script));

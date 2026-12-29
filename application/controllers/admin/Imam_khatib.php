@@ -27,8 +27,8 @@ class Imam_khatib extends Admin_Controller
         $tab = trim((string)$this->input->get('tab', TRUE));
         if (!in_array($tab, array('jadwal', 'bursa'), TRUE)) $tab = 'jadwal';
 
-        $can_bursa = feature_enabled('bursa_khatib', $role);
-        if ($tab === 'bursa' && !$can_bursa) $tab = 'jadwal';
+        $can_bursa = TRUE;
+        $can_wa    = feature_enabled('imam_khatib_whatsapp', $role);
 
         $filter_mid = $is_msj ? (int)$this->current_user->rumah_ibadah_id : (int)$this->input->get('rumah_ibadah_id');
         $filter_st  = trim((string)$this->input->get('status', TRUE));
@@ -63,6 +63,7 @@ class Imam_khatib extends Admin_Controller
             'items'        => $items,
             'bursa_items'  => $bursa_items,
             'can_bursa'    => $can_bursa,
+            'can_wa'       => $can_wa,
             'butuh_cnt'    => $butuh_cnt,
             'next_fri'     => $next_fri,
             'sdm_list'     => $sdm_list,
@@ -137,7 +138,7 @@ class Imam_khatib extends Admin_Controller
                 ? 'Status diubah menjadi Butuh Pengganti! Silakan buka tab Bursa Pengganti untuk menghubungi khatib/imam siap isi di wilayah Anda.'
                 : 'Status jadwal berhasil diperbarui.');
         }
-        redirect(($st === 'butuh_pengganti' && feature_enabled('bursa_khatib', $this->current_user->role_slug)) ? 'admin/imam-khatib?tab=bursa' : 'admin/imam-khatib');
+        redirect(($st === 'butuh_pengganti') ? 'admin/imam-khatib?tab=bursa' : 'admin/imam-khatib');
     }
 
     public function hapus($id)
@@ -152,7 +153,6 @@ class Imam_khatib extends Admin_Controller
 
     public function bursa_simpan()
     {
-        $this->require_feature('bursa_khatib');
         if ($this->input->method(TRUE) !== 'POST') { redirect('admin/imam-khatib?tab=bursa'); return; }
         $role = $this->current_user->role_slug;
         $kab_id = in_array($role, array('admin_masjid', 'admin_kabkota'), TRUE)
@@ -191,7 +191,6 @@ class Imam_khatib extends Admin_Controller
 
     public function bursa_status($id)
     {
-        $this->require_feature('bursa_khatib');
         if ($this->input->method(TRUE) !== 'POST') { redirect('admin/imam-khatib?tab=bursa'); return; }
         $row = $this->Takmir_ops_model->get_bursa((int)$id);
         if (!$row) { show_404(); return; }
@@ -206,7 +205,6 @@ class Imam_khatib extends Admin_Controller
 
     public function bursa_hapus($id)
     {
-        $this->require_feature('bursa_khatib');
         if ($this->input->method(TRUE) !== 'POST') { redirect('admin/imam-khatib?tab=bursa'); return; }
         $row = $this->Takmir_ops_model->get_bursa((int)$id);
         if (!$row) { show_404(); return; }

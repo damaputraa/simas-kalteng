@@ -39,16 +39,13 @@ class Jumat_ini extends Public_Controller
         $this->db->limit(40);
         $kajian_list = $this->db->get()->result();
 
-        $zakat_list = $this->Takmir_ops_model->public_zakat_kurban_active($kab_id, 15);
-
         $this->render('public/jumat_ini', array(
             'active_menu'  => 'jumat_ini',
             'page_title'   => 'Info Jumat Ini & Agenda Kajian Lokal - PW DMI Prov Kalteng',
             'kabupatens'   => $this->Wilayah_model->get_all_kabupaten(),
             'selected_kab' => $kab_id,
             'jumat_list'   => $jumat_list,
-            'kajian_list'  => $kajian_list,
-            'zakat_list'   => $zakat_list
+            'kajian_list'  => $kajian_list
         ));
     }
 }

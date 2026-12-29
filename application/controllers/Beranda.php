@@ -51,7 +51,6 @@ class Beranda extends Public_Controller
             ->where('kg.tanggal >=', date('Y-m-d'))
             ->order_by('kg.tanggal', 'ASC')
             ->limit(4)->get()->result();
-        $zakat_preview   = $this->Takmir_ops_model->public_zakat_kurban_active(0, 3);
         $gamifikasi_top  = $this->Takmir_ops_model->get_gamifikasi_leaderboard(4);
         $unggulan_badges = $this->Takmir_ops_model->get_badges_map($unggulan_ids);
 
@@ -67,7 +66,6 @@ class Beranda extends Public_Controller
             'unggulan_badges' => $unggulan_badges,
             'jumat_preview'   => $jumat_preview,
             'kajian_preview'  => $kajian_preview,
-            'zakat_preview'   => $zakat_preview,
             'gamifikasi_top'  => $gamifikasi_top,
             'programs'        => $this->Program_model->list_public('', 4),
             'artikels'        => $this->Konten_model->artikel_list(5, 0),

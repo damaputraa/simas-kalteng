@@ -57,9 +57,22 @@
           </ul>
         </div>
 
-        <button type="button" class="nav-item-link border-0 bg-transparent d-inline-flex align-items-center gap-1 <?= ($active_menu === 'pd_dmi') ? 'active' : '' ?>" data-bs-toggle="offcanvas" data-bs-target="#simasPdDmiSidebar" aria-controls="simasPdDmiSidebar">
-          <i class="fa-solid fa-sitemap" style="font-size:0.82rem; color:#ffe082;"></i><span>Struktur Organisasi</span>
-        </button>
+        <div class="dropdown">
+          <button class="dropdown-toggle <?= ($active_menu === 'pd_dmi') ? 'active' : '' ?>" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            Struktur Organisasi
+          </button>
+          <ul class="dropdown-menu simas-dropdown-menu simas-dropdown-scroll">
+            <li><a class="dropdown-item fw-bold" href="<?= site_url('struktur-organisasi') ?>"><i class="fa-solid fa-layer-group"></i>Semua (Provinsi &amp; 14 Kab/Kota)</a></li>
+            <li><a class="dropdown-item fw-semibold" href="<?= site_url('struktur-organisasi/provinsi') ?>"><i class="fa-solid fa-building-columns"></i>PW DMI Provinsi Kalteng</a></li>
+            <li><hr class="dropdown-divider my-1"></li>
+            <?php
+              $nav_pd_list = isset($public_pd_dmi_list) && is_array($public_pd_dmi_list) ? $public_pd_dmi_list : array();
+              foreach ($nav_pd_list as $npd):
+            ?>
+              <li><a class="dropdown-item" href="<?= site_url('struktur-organisasi/' . (int)$npd->id) ?>"><i class="fa-solid fa-location-dot"></i><?= e($npd->nama) ?></a></li>
+            <?php endforeach; ?>
+          </ul>
+        </div>
 
         <a href="<?= site_url('tayangan') ?>" class="nav-item-link <?= ($active_menu === 'program') ? 'active' : '' ?>">Tayangan DMI</a>
 

@@ -8,7 +8,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
  */
 class Schema_migrator
 {
-    const SCHEMA_VERSION = '2026_12_29_v7';
+    const SCHEMA_VERSION = '2026_12_29_v8';
 
     protected $CI;
 
@@ -629,6 +629,21 @@ class Schema_migrator
               KEY `idx_zkdist_kamp` (`kampanye_id`, `status_ambil`)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
         ");
+
+        // 21. Ubah kolom kegiatan_masjid.kategori dari ENUM ke VARCHAR(80) agar mendukung kategori "Lainnya (Isi Sendiri)" untuk semua role
+        if ($db->table_exists('kegiatan_masjid')) {
+            $col_kg = $db->query("SHOW COLUMNS FROM `kegiatan_masjid` LIKE 'kategori'")->row();
+            if ($col_kg && stripos((string)$col_kg->Type, 'enum') !== FALSE) {
+                $db->query("ALTER TABLE `kegiatan_masjid` MODIFY COLUMN `kategori` VARCHAR(80) NOT NULL DEFAULT 'Kajian Rutin'");
+            }
+        }
+        // Bersihkan pengaturan lama bursa_khatib (kini digabung ke imam_khatib) & reset posisi sidebar imam_khatib agar masuk ke Operasional
+        if ($db->table_exists('feature_settings')) {
+            $db->where('feature_key', 'bursa_khatib')->delete('feature_settings');
+        }
+        if ($db->table_exists('sidebar_settings')) {
+            $db->where('menu_key', 'imam_khatib')->delete('sidebar_settings');
+        }
 
         @file_put_contents($flag_file, date('Y-m-d H:i:s'));
     }

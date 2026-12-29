@@ -21,9 +21,9 @@ $is_kab   = ($current_user->role_slug === 'admin_kabkota');
 <?php if (card_enabled('card_pg_legenda', $r_pg)): ?>
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 small">
   <div class="d-flex flex-wrap gap-2">
-    <span class="badge px-3 py-2" style="background:#fee2e2; color:#991b1b; border:1px solid #fca5a5;"><i class="fa-solid fa-triangle-exclamation me-1"></i>Darurat / Segera</span>
-    <span class="badge px-3 py-2" style="background:#fef3c7; color:#92400e; border:1px solid #fcd34d;"><i class="fa-solid fa-star me-1"></i>Penting</span>
-    <span class="badge px-3 py-2" style="background:#ccfbf1; color:#115e59; border:1px solid #5eead4;"><i class="fa-solid fa-circle-info me-1"></i>Informasi</span>
+    <span class="badge rounded-pill px-3 py-2" style="background:linear-gradient(135deg,#fff5f6,#fde4e7); color:#a3313d; border:1px solid #f6ccd1;"><i class="fa-solid fa-triangle-exclamation me-1"></i>Darurat / Segera</span>
+    <span class="badge rounded-pill px-3 py-2" style="background:linear-gradient(135deg,#fffdf3,#fef2cf); color:#925d0e; border:1px solid #f5dfa2;"><i class="fa-solid fa-star me-1"></i>Penting</span>
+    <span class="badge rounded-pill px-3 py-2" style="background:linear-gradient(135deg,#f3fcf9,#dff6f0); color:#0f6b5e; border:1px solid #bfeae0;"><i class="fa-solid fa-circle-info me-1"></i>Informasi</span>
   </div>
   <?php if (!empty($items)): ?>
     <div style="min-width:260px; max-width:360px;" class="flex-grow-1 flex-md-grow-0">

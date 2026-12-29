@@ -56,13 +56,21 @@ class Kegiatan extends Admin_Controller
             }
         }
 
+        $categories = Kegiatan_model::kategori_options();
+        foreach ($raw_items as $rk) {
+            if (!empty($rk->kategori) && !in_array($rk->kategori, $categories, TRUE)) {
+                $categories[] = $rk->kategori;
+            }
+        }
+
         $this->render_admin('admin/kegiatan/index', array(
             'active_menu'  => 'kegiatan',
             'page_title'   => 'Jadwal Kegiatan & Layanan Sosial',
             'items'        => $items,
             'counts'       => $counts,
             'masjids'      => $this->Rumah_ibadah_model->get_dropdown_list($scope),
-            'categories'   => Kegiatan_model::kategori_options(),
+            'categories'   => $categories,
+            'default_cats' => Kegiatan_model::kategori_options(),
             'filter_mid'   => $mid,
             'filter_jenis' => $jenis,
             'filter_kat'   => $kategori,
@@ -90,9 +98,13 @@ class Kegiatan extends Admin_Controller
 
         $judul    = trim((string)$this->input->post('judul', TRUE));
         $kategori = trim((string)$this->input->post('kategori', TRUE));
+        if ($kategori === '__lainnya__' || strcasecmp($kategori, 'Lainnya') === 0) {
+            $kategori = trim((string)$this->input->post('kategori_lainnya', TRUE));
+        }
+        $kategori = mb_substr(preg_replace('/\s+/', ' ', $kategori), 0, 80);
         $tanggal  = trim((string)$this->input->post('tanggal', TRUE));
 
-        if ($mid <= 0 || mb_strlen($judul) < 4 || !in_array($kategori, Kegiatan_model::kategori_options(), TRUE) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggal)) {
+        if ($mid <= 0 || mb_strlen($judul) < 4 || mb_strlen($kategori) < 2 || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggal)) {
             $this->session->set_flashdata('error', 'Masjid/Mushalla, judul, kategori, dan tanggal kegiatan wajib diisi dengan benar.');
             redirect('admin/kegiatan');
             return;

@@ -181,40 +181,55 @@ foreach ($tipologis as $t) {
   </div>
   <?php endif; ?>
 
-  <!-- Apresiasi & Gamifikasi Masjid (Data Terlengkap & Pelaporan Kas Rutin) -->
+  <!-- Apresiasi & Gamifikasi Masjid (Data Terlengkap & Pelaporan Kas Rutin - Gambar 4) -->
   <?php if (!empty($public_gamifikasi_enabled) && !empty($gamifikasi_top)): ?>
-  <div class="card border-0 shadow-sm rounded-4 mt-4">
-    <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <div class="card border-0 shadow-sm rounded-4 mt-4 simas-award-section">
+    <div class="card-header bg-transparent border-bottom py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
       <div>
-        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle mb-1"><i class="fa-solid fa-trophy me-1"></i>Apresiasi Transparansi &amp; Kelengkapan Data</span>
+        <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle mb-1"><i class="fa-solid fa-trophy me-1"></i>Apresiasi Transparansi &amp; Kelengkapan Data</span>
         <h2 class="h6 fw-bold text-success mb-0">Peringkat Masjid Terbaik PW DMI Prov Kalteng</h2>
         <small class="text-muted">Penghargaan bagi pengurus masjid yang aktif melengkapi profil, dokumentasi, struktur SDM, dan pelaporan buku kas rutin.</small>
       </div>
     </div>
-    <div class="card-body p-3">
-      <div class="row g-3">
+    <div class="card-body p-3 p-md-4">
+      <div class="row g-3 g-lg-4">
         <?php foreach ($gamifikasi_top as $gidx => $gm):
-          $medal_bg = ($gidx === 0) ? '#fef3c7' : (($gidx === 1) ? '#f1f5f9' : (($gidx === 2) ? '#ffedd5' : '#f8fafc'));
-          $medal_clr = ($gidx === 0) ? '#b45309' : (($gidx === 1) ? '#475569' : (($gidx === 2) ? '#c2410c' : '#0f766e'));
+          $rk_cls = ($gidx === 0) ? 'rank-1' : (($gidx === 1) ? 'rank-2' : (($gidx === 2) ? 'rank-3' : ''));
+          $rk_bg  = ($gidx === 0) ? 'linear-gradient(135deg,#f59e0b,#d97706); color:#fff;' : (($gidx === 1) ? 'linear-gradient(135deg,#0d9488,#0f766e); color:#fff;' : (($gidx === 2) ? 'linear-gradient(135deg,#ea580c,#c2410c); color:#fff;' : 'background:#0f172a; color:#fff;'));
+          $rk_ico = ($gidx === 0) ? 'fa-crown' : 'fa-medal';
+          $has_foto = !empty($gm->cnt_foto) && (int)$gm->cnt_foto > 0;
+          $has_sdm  = !empty($gm->cnt_sdm) && (int)$gm->cnt_sdm > 0;
+          $has_kas  = !empty($gm->cnt_kas) && (int)$gm->cnt_kas > 0;
+          $has_keg  = !empty($gm->cnt_keg) && (int)$gm->cnt_keg > 0;
+          $bar_w    = max(6, (int)$gm->skor_kelengkapan);
         ?>
           <div class="col-md-6 col-lg-3">
-            <a href="<?= e(masjid_public_url($gm)) ?>" class="text-decoration-none d-block h-100 p-3 rounded-4 border" style="background:#ffffff; transition:transform .16s ease;">
-              <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-                <span class="badge rounded-pill px-2 py-1 fw-bold" style="background:<?= $medal_bg ?>; color:<?= $medal_clr ?>;">
-                  <i class="fa-solid fa-medal me-1"></i>#<?= $gidx + 1 ?>
+            <a href="<?= e(masjid_public_url($gm)) ?>" class="simas-award-card <?= $rk_cls ?>">
+              <div class="simas-award-banner">
+                <img src="<?= e(foto_url($gm->foto_utama)) ?>" alt="<?= e($gm->nama) ?>" loading="lazy">
+                <span class="simas-award-rank-pill" style="<?= $rk_bg ?>">
+                  <i class="fa-solid <?= $rk_ico ?>"></i>#<?= $gidx + 1 ?>
                 </span>
-                <span class="small fw-bold text-success"><?= (int)$gm->skor_kelengkapan ?>% Lengkap</span>
+                <span class="simas-award-score-pill"><?= (int)$gm->skor_kelengkapan ?>%</span>
               </div>
-              <div class="fw-bold text-dark small mb-1 text-truncate" title="<?= e($gm->nama) ?>"><?= e($gm->nama) ?></div>
-              <div class="text-muted mb-2 text-truncate" style="font-size:0.74rem;"><i class="fa-solid fa-location-dot me-1 text-success"></i><?= e($gm->kabupaten_nama) ?></div>
-              <div class="progress mb-2" style="height:5px;"><div class="progress-bar bg-success" style="width:<?= (int)$gm->skor_kelengkapan ?>%;"></div></div>
-              <?php if (!empty($gm->badges)): ?>
-                <div class="d-flex flex-wrap gap-1">
-                  <?php foreach ($gm->badges as $bd): ?>
-                    <span class="badge border <?= e($bd['cls']) ?>" style="font-size:0.68rem;"><i class="<?= e($bd['icon']) ?> me-1"></i><?= e($bd['label']) ?></span>
-                  <?php endforeach; ?>
+              <div class="p-3 d-flex flex-column flex-grow-1">
+                <div class="fw-bold text-dark small mb-1 text-truncate" title="<?= e($gm->nama) ?>"><?= e($gm->nama) ?></div>
+                <div class="text-muted mb-2 text-truncate" style="font-size:0.74rem;"><i class="fa-solid fa-location-dot me-1 text-success"></i><?= e($gm->kabupaten_nama) ?></div>
+                <div class="progress mb-2" style="height:6px; border-radius:99px;"><div class="progress-bar" style="width:<?= $bar_w ?>%; border-radius:99px; background:linear-gradient(90deg,#0d9488,#f59e0b);"></div></div>
+                <div class="d-flex flex-wrap gap-1 mb-2">
+                  <span class="simas-award-chip <?= $has_foto ? 'is-done' : 'is-pending' ?>"><i class="fa-solid <?= $has_foto ? 'fa-check' : 'fa-minus' ?>"></i>Foto</span>
+                  <span class="simas-award-chip <?= $has_sdm ? 'is-done' : 'is-pending' ?>"><i class="fa-solid <?= $has_sdm ? 'fa-check' : 'fa-minus' ?>"></i>SDM</span>
+                  <span class="simas-award-chip <?= $has_kas ? 'is-done' : 'is-pending' ?>"><i class="fa-solid <?= $has_kas ? 'fa-check' : 'fa-minus' ?>"></i>Kas</span>
+                  <span class="simas-award-chip <?= $has_keg ? 'is-done' : 'is-pending' ?>"><i class="fa-solid <?= $has_keg ? 'fa-check' : 'fa-minus' ?>"></i>Agenda</span>
                 </div>
-              <?php endif; ?>
+                <?php if (!empty($gm->badges)): ?>
+                  <div class="d-flex flex-wrap gap-1 pt-2 mt-auto border-top">
+                    <?php foreach ($gm->badges as $bd): ?>
+                      <span class="badge rounded-pill border <?= e($bd['cls']) ?>" style="font-size:0.67rem;"><i class="<?= e($bd['icon']) ?> me-1"></i><?= e($bd['label']) ?></span>
+                    <?php endforeach; ?>
+                  </div>
+                <?php endif; ?>
+              </div>
             </a>
           </div>
         <?php endforeach; ?>
