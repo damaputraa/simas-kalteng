@@ -35,6 +35,39 @@ $is_masjid  = ($role === 'admin_masjid');
   </div>
 </div>
 
+<!-- Pengingat Kantor Digital Takmir: Jadwal Perawatan Aset & Khatib Pengganti -->
+<?php if (feature_enabled('inventaris', $role) && !empty($due_inventaris)): ?>
+  <div class="alert alert-warning border-0 rounded-3 small mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2 shadow-sm">
+    <div class="d-flex align-items-start gap-2">
+      <i class="fa-solid fa-screwdriver-wrench text-warning mt-1"></i>
+      <div>
+        <div class="fw-bold text-dark">Pengingat Perawatan Aset Masjid (<?= count($due_inventaris) ?> aset butuh perhatian)</div>
+        <div>
+          <?php
+            $inv_names = array();
+            foreach (array_slice($due_inventaris, 0, 3) as $di) {
+                $inv_names[] = e($di->nama_aset) . ($di->jadwal_servis_berikutnya ? ' (servis: ' . e(format_tanggal_indo($di->jadwal_servis_berikutnya)) . ')' : ' (' . e($di->kondisi) . ')');
+            }
+            echo implode(' &bull; ', $inv_names);
+            if (count($due_inventaris) > 3) echo ' &hellip;';
+          ?>
+        </div>
+      </div>
+    </div>
+    <a href="<?= site_url('admin/inventaris') ?>" class="btn btn-warning btn-sm fw-semibold text-dark px-3"><i class="fa-solid fa-boxes-stacked me-1"></i>Buka Inventaris</a>
+  </div>
+<?php endif; ?>
+
+<?php if (feature_enabled('imam_khatib', $role) && !empty($butuh_khatib_cnt)): ?>
+  <div class="alert alert-danger border-0 rounded-3 small mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2 shadow-sm">
+    <div>
+      <i class="fa-solid fa-mosque me-1"></i>
+      <strong><?= (int)$butuh_khatib_cnt ?> Jadwal Shalat Jumat</strong> berstatus <span class="badge bg-danger">Butuh Pengganti</span>. Segera koordinasikan dengan Bursa Imam &amp; Khatib.
+    </div>
+    <a href="<?= site_url('admin/imam-khatib?status=butuh_pengganti') ?>" class="btn btn-danger btn-sm px-3"><i class="fa-solid fa-people-arrows me-1"></i>Cari Pengganti</a>
+  </div>
+<?php endif; ?>
+
 <!-- Pengumuman Terbaru Banner (Untuk PD DMI Kab/Kota & Admin Masjid) -->
 <?php if (!$is_super && !empty($pengumuman) && card_enabled('card_dash_pengumuman', $role)): ?>
   <div class="adm-card adm-card-accent mb-4">
@@ -181,6 +214,50 @@ $is_masjid  = ($role === 'admin_masjid');
           </div>
         </a>
       </div>
+      <?php if (feature_enabled('imam_khatib', $role)): ?>
+      <div class="col-6 col-lg-3">
+        <a href="<?= site_url('admin/imam-khatib') ?>" class="adm-quick-tile">
+          <span class="adm-stat-icon teal"><i class="fa-solid fa-person-praying"></i></span>
+          <div class="min-w-0">
+            <div class="fw-bold small text-truncate">Imam &amp; Khatib Jumat</div>
+            <div class="text-muted text-truncate" style="font-size:0.75rem;">Jadwal WA &amp; bursa pengganti</div>
+          </div>
+        </a>
+      </div>
+      <?php endif; ?>
+      <?php if (feature_enabled('surat_otomatis', $role)): ?>
+      <div class="col-6 col-lg-3">
+        <a href="<?= site_url('admin/surat') ?>" class="adm-quick-tile">
+          <span class="adm-stat-icon blue"><i class="fa-solid fa-file-signature"></i></span>
+          <div class="min-w-0">
+            <div class="fw-bold small text-truncate">Buat Surat PDF</div>
+            <div class="text-muted text-truncate" style="font-size:0.75rem;">SK, undangan &amp; kop masjid</div>
+          </div>
+        </a>
+      </div>
+      <?php endif; ?>
+      <?php if (feature_enabled('zakat_kurban', $role)): ?>
+      <div class="col-6 col-lg-3">
+        <a href="<?= site_url('admin/zakat-kurban') ?>" class="adm-quick-tile">
+          <span class="adm-stat-icon gold"><i class="fa-solid fa-hand-holding-heart"></i></span>
+          <div class="min-w-0">
+            <div class="fw-bold small text-truncate">Zakat &amp; Kurban QR</div>
+            <div class="text-muted text-truncate" style="font-size:0.75rem;">Kalkulator &amp; kupon RT</div>
+          </div>
+        </a>
+      </div>
+      <?php endif; ?>
+      <?php if (feature_enabled('poster_generator', $role)): ?>
+      <div class="col-6 col-lg-3">
+        <a href="<?= site_url('admin/poster') ?>" class="adm-quick-tile">
+          <span class="adm-stat-icon rose"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+          <div class="min-w-0">
+            <div class="fw-bold small text-truncate">Buat Poster Otomatis</div>
+            <div class="text-muted text-truncate" style="font-size:0.75rem;">PNG siap kirim WA &amp; TV</div>
+          </div>
+        </a>
+      </div>
+      <?php endif; ?>
     </div>
     <?php endif; ?>
 

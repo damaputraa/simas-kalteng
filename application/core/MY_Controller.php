@@ -101,6 +101,12 @@ class Public_Controller extends Simas_Controller
         $this->view_data['public_pendaftaran_enabled'] = $this->Feature_model->is_enabled('public', 'public_pendaftaran_masjid');
         $this->view_data['public_pd_wa_enabled']       = $this->Feature_model->is_enabled('public', 'public_pd_whatsapp');
         $this->view_data['public_pd_pc_enabled']       = $this->Feature_model->is_enabled('public', 'public_pd_pc_kecamatan');
+        $this->view_data['public_popup_enabled']       = $this->Feature_model->is_enabled('public', 'public_popup_welcome');
+        $this->view_data['public_travel_enabled']      = $this->Feature_model->is_enabled('public', 'public_travel_banner');
+        $this->view_data['public_jumat_enabled']       = $this->Feature_model->is_enabled('public', 'public_jumat_ini');
+        $this->view_data['public_gamifikasi_enabled']  = $this->Feature_model->is_enabled('public', 'public_gamifikasi');
+        $this->view_data['public_alur_enabled']        = $this->Feature_model->is_enabled('public', 'public_alur_pendaftaran');
+        $this->view_data['public_mobile_dock_enabled'] = $this->Feature_model->is_enabled('public', 'public_mobile_dock');
         $this->view_data['upload_compress_aid']        = $this->Feature_model->is_enabled('public', 'upload_compress_aid');
         $this->view_data['public_pd_dmi_list']         = $this->Rumah_ibadah_model->get_chart_per_kabupaten(NULL, TRUE);
         $this->view_data['public_prov_sosmed']         = $this->Sosmed_model->get_public('provinsi');
@@ -191,6 +197,7 @@ class Admin_Controller extends Simas_Controller
             ? $this->Konten_model->pesan_unread() : 0;
         $compress_role = ($user->role_slug === 'dewaman') ? 'super_admin' : $user->role_slug;
         $this->view_data['upload_compress_aid']     = $this->Feature_model->is_enabled($compress_role, 'upload_compress_aid');
+        $this->view_data['admin_mobile_dock_enabled'] = $this->Feature_model->is_enabled($compress_role, 'admin_mobile_dock');
         $this->view_data['active_menu']             = '';
         $this->view_data['page_title']              = 'Panel Admin - PW DMI Prov Kalteng';
         $this->view_data['csrf_name']               = $this->security->get_csrf_token_name();

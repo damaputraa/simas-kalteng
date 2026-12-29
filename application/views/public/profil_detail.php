@@ -27,6 +27,11 @@ $pin_color  = !empty($item->tipologi_warna) ? $item->tipologi_warna : ($item->je
           <?php if ((int)$item->is_unggulan === 1): ?>
             <span class="badge bg-warning text-dark"><i class="fa-solid fa-star me-1"></i>Unggulan</span>
           <?php endif; ?>
+          <?php if (!empty($public_gamifikasi_enabled) && !empty($gamifikasi_info['badges'])): ?>
+            <?php foreach ($gamifikasi_info['badges'] as $gb): ?>
+              <span class="badge rounded-pill" style="background:<?= e($gb['bg']) ?>; color:<?= e($gb['color']) ?>; border:1px solid rgba(255,255,255,0.45);"><i class="<?= e($gb['icon']) ?> me-1"></i><?= e($gb['label']) ?></span>
+            <?php endforeach; ?>
+          <?php endif; ?>
         </div>
         <h1 class="h2 fw-bold mb-1"><?= e($item->nama) ?></h1>
         <p class="small opacity-90 mb-0">

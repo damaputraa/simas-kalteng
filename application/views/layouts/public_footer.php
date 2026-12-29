@@ -91,6 +91,33 @@
   </div>
 </footer>
 
+<?php if (!empty($public_mobile_dock_enabled)):
+  $ig_init = !empty($logged_name) ? strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $logged_name), 0, 2) ?: 'DM') : '';
+?>
+<!-- Floating Mobile Bottom Navigation Bar ala Instagram (Gambar 11 - On/Off Dewaman) -->
+<nav class="simas-ig-dock" id="simasIgMobileDock" aria-label="Navigasi Mobile Cepat">
+  <a href="<?= site_url() ?>" class="simas-ig-dock-item <?= ($active_menu === 'beranda') ? 'active' : '' ?>" title="Beranda" aria-label="Beranda">
+    <i class="fa-solid fa-house"></i>
+  </a>
+  <a href="<?= site_url('tayangan') ?>" class="simas-ig-dock-item <?= ($active_menu === 'program') ? 'active' : '' ?>" title="Tayangan DMI" aria-label="Tayangan DMI">
+    <i class="fa-regular fa-circle-play"></i>
+  </a>
+  <a href="<?= !empty($public_jumat_enabled) ? site_url('jumat-ini') : site_url('peta') ?>" class="simas-ig-dock-item <?= ($active_menu === 'jumat_ini') ? 'active' : '' ?>" title="<?= !empty($public_jumat_enabled) ? 'Info Jumat Ini & Kajian' : 'Peta Sebaran' ?>" aria-label="<?= !empty($public_jumat_enabled) ? 'Info Jumat Ini' : 'Peta Sebaran' ?>">
+    <i class="fa-regular fa-paper-plane"></i>
+  </a>
+  <a href="<?= site_url('profil/cari') ?>" class="simas-ig-dock-item <?= ($active_menu === 'data') ? 'active' : '' ?>" title="Cari Masjid &amp; Mushalla" aria-label="Cari Masjid dan Mushalla">
+    <i class="fa-solid fa-magnifying-glass"></i>
+  </a>
+  <a href="<?= !empty($is_logged_in) ? site_url('admin/dashboard') : site_url('auth/login') ?>" class="simas-ig-dock-item" title="<?= !empty($is_logged_in) ? 'Dashboard Admin' : 'Login Admin' ?>" aria-label="<?= !empty($is_logged_in) ? 'Dashboard Admin' : 'Login Admin' ?>">
+    <?php if (!empty($is_logged_in) && $ig_init !== ''): ?>
+      <span class="simas-ig-dock-avatar" style="background:linear-gradient(135deg,#0d9488,#004d44); color:#ffffff;"><?= e($ig_init) ?></span>
+    <?php else: ?>
+      <img src="<?= e(logo_dmi_url()) ?>" alt="Akun" class="simas-ig-dock-avatar">
+    <?php endif; ?>
+  </a>
+</nav>
+<?php endif; ?>
+
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>

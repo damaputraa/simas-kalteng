@@ -323,4 +323,125 @@ class Api extends Simas_Controller
             'bulanan'     => $bulanan
         ));
     }
+
+    /**
+     * API Publik Cek ID Masjid / Mushalla (dari tombol "Cek ID Masjid / Mushalla" di Beranda)
+     */
+    public function cek_id()
+    {
+        $q = trim((string)$this->input->get('q', TRUE));
+        if (mb_strlen($q) < 2) {
+            return $this->_json(array('ok' => TRUE, 'count' => 0, 'data' => array()));
+        }
+
+        $this->db->select('ri.id, ri.kode_registrasi, ri.slug, ri.jenis, ri.nama, ri.alamat, ri.status_verifikasi, ri.daya_tampung, t.nama AS tipologi_nama, k.nama AS kabupaten_nama, kc.nama AS kecamatan_nama');
+        $this->db->from('rumah_ibadah ri');
+        $this->db->join('tipologi t', 't.id = ri.tipologi_id', 'left');
+        $this->db->join('kabupaten_kota k', 'k.id = ri.kabupaten_kota_id', 'left');
+        $this->db->join('kecamatan kc', 'kc.id = ri.kecamatan_id', 'left');
+        $this->db->group_start()
+            ->like('ri.kode_registrasi', $q)
+            ->or_like('ri.nama', $q)
+            ->or_like('ri.alamat', $q)
+            ->group_end();
+        $this->db->order_by("FIELD(ri.status_verifikasi, 'disetujui', 'menunggu', 'ditolak')", '', FALSE);
+        $this->db->order_by('ri.nama', 'ASC');
+        $this->db->limit(12);
+        $rows = $this->db->get()->result();
+
+        $out = array();
+        foreach ($rows as $r) {
+            $out[] = array(
+                'id'                => (int)$r->id,
+                'kode_registrasi'   => $r->kode_registrasi,
+                'jenis'             => $r->jenis,
+                'nama'              => $r->nama,
+                'tipologi_nama'     => $r->tipologi_nama ?: $r->jenis,
+                'alamat'            => $r->alamat,
+                'kecamatan_nama'    => $r->kecamatan_nama,
+                'kabupaten_nama'    => $r->kabupaten_nama,
+                'status_verifikasi' => $r->status_verifikasi,
+                'detail_url'        => ($r->status_verifikasi === 'disetujui') ? masjid_public_url($r) : ''
+            );
+        }
+
+        return $this->_json(array('ok' => TRUE, 'count' => count($out), 'data' => $out));
+    }
+
+    /**
+     * API Publik Pencarian Masjid / Mushalla Terdekat berbasis GPS (Haversine km)
+     */
+    public function masjid_terdekat()
+    {
+        $lat_raw = $this->input->get('lat', TRUE);
+        $lng_raw = $this->input->get('lng', TRUE);
+        $jenis   = $this->input->get('jenis', TRUE);
+        $kab_id  = (int)$this->input->get('kabupaten_kota_id');
+        $limit   = (int)$this->input->get('limit');
+        if ($limit < 1 || $limit > 30) $limit = 12;
+
+        $has_gps = ($lat_raw !== NULL && $lat_raw !== '' && $lng_raw !== NULL && $lng_raw !== '' && is_numeric($lat_raw) && is_numeric($lng_raw));
+        $lat = $has_gps ? (float)$lat_raw : -2.2136;
+        $lng = $has_gps ? (float)$lng_raw : 113.9108;
+
+        $lat_expr = 'COALESCE(ri.latitude, kc.latitude, k.latitude)';
+        $lng_expr = 'COALESCE(ri.longitude, kc.longitude, k.longitude)';
+        $select = "ri.id, ri.slug, ri.jenis, ri.nama, ri.alamat, "
+                . "$lat_expr AS eff_lat, $lng_expr AS eff_lng, ri.daya_tampung, "
+                . "t.nama AS tipologi_nama, t.warna AS tipologi_warna, k.nama AS kabupaten_nama, kc.nama AS kecamatan_nama, "
+                . "(SELECT file_path FROM rumah_ibadah_foto f WHERE f.rumah_ibadah_id = ri.id ORDER BY f.is_primary DESC, f.urutan ASC, f.id ASC LIMIT 1) AS foto_utama";
+        if ($has_gps) {
+            $lat_s = sprintf('%.8F', $lat);
+            $lng_s = sprintf('%.8F', $lng);
+            $select .= ", (6371 * ACOS(LEAST(1, GREATEST(-1, COS(RADIANS($lat_s)) * COS(RADIANS($lat_expr)) * COS(RADIANS($lng_expr) - RADIANS($lng_s)) + SIN(RADIANS($lat_s)) * SIN(RADIANS($lat_expr)))))) AS jarak_km";
+        } else {
+            $select .= ", NULL AS jarak_km";
+        }
+
+        $this->db->select($select, FALSE);
+        $this->db->from('rumah_ibadah ri');
+        $this->db->join('tipologi t', 't.id = ri.tipologi_id', 'left');
+        $this->db->join('kabupaten_kota k', 'k.id = ri.kabupaten_kota_id', 'inner');
+        $this->db->join('kecamatan kc', 'kc.id = ri.kecamatan_id', 'left');
+        $this->db->where('ri.status_verifikasi', 'disetujui');
+        $this->db->where("$lat_expr IS NOT NULL", NULL, FALSE);
+        $this->db->where("$lng_expr IS NOT NULL", NULL, FALSE);
+        if (in_array($jenis, array('Masjid', 'Mushalla'), TRUE)) {
+            $this->db->where('ri.jenis', $jenis);
+        }
+        if ($kab_id > 0) {
+            $this->db->where('ri.kabupaten_kota_id', $kab_id);
+        }
+        if ($has_gps) {
+            $this->db->order_by('jarak_km', 'ASC');
+        } else {
+            $this->db->order_by('ri.is_unggulan', 'DESC');
+            $this->db->order_by('ri.nama', 'ASC');
+        }
+        $this->db->limit($limit);
+        $rows = $this->db->get()->result();
+
+        $out = array();
+        foreach ($rows as $r) {
+            $out[] = array(
+                'id'             => (int)$r->id,
+                'jenis'          => $r->jenis,
+                'nama'           => $r->nama,
+                'tipologi_nama'  => $r->tipologi_nama ?: $r->jenis,
+                'warna'          => $r->tipologi_warna ?: ($r->jenis === 'Mushalla' ? '#E8A820' : '#00897B'),
+                'alamat'         => $r->alamat,
+                'kecamatan_nama' => $r->kecamatan_nama,
+                'kabupaten_nama' => $r->kabupaten_nama,
+                'latitude'       => (float)$r->eff_lat,
+                'longitude'      => (float)$r->eff_lng,
+                'daya_tampung'   => (int)$r->daya_tampung,
+                'jarak_km'       => ($r->jarak_km !== NULL) ? round((float)$r->jarak_km, 2) : NULL,
+                'foto_url'       => foto_url($r->foto_utama),
+                'detail_url'     => masjid_public_url($r),
+                'maps_url'       => 'https://www.google.com/maps?q=' . urlencode($r->eff_lat . ',' . $r->eff_lng)
+            );
+        }
+
+        return $this->_json(array('ok' => TRUE, 'has_gps' => $has_gps, 'count' => count($out), 'data' => $out));
+    }
 }

@@ -133,11 +133,12 @@ foreach ($tipologis as $t) {
               <tr class="simas-drilldown-row" data-kab-id="<?= (int)$r['id'] ?>" data-kab-name="<?= e($r['nama']) ?>">
                 <td><?= $idx + 1 ?></td>
                 <td class="text-start">
-                  <div class="d-flex justify-content-between align-items-center gap-2">
-                    <a href="<?= site_url('statistik/kabupaten/' . (int)$r['id']) ?>" class="fw-bold text-success text-decoration-none drilldown-link" data-kab-id="<?= (int)$r['id'] ?>">
-                      <i class="fa-solid fa-chevron-right me-1 small text-warning"></i><?= e($r['nama']) ?>
+                  <div class="d-flex justify-content-between align-items-start gap-2">
+                    <a href="<?= site_url('statistik/kabupaten/' . (int)$r['id']) ?>" class="fw-bold text-success text-decoration-none drilldown-link d-inline-flex align-items-start gap-2" data-kab-id="<?= (int)$r['id'] ?>">
+                      <i class="fa-solid fa-chevron-right small text-warning flex-shrink-0" style="margin-top:0.26rem;"></i>
+                      <span><?= e($r['nama']) ?></span>
                     </a>
-                    <span class="badge bg-light text-muted border"><?= e($r['kode']) ?></span>
+                    <span class="badge bg-light text-muted border flex-shrink-0"><?= e($r['kode']) ?></span>
                   </div>
                 </td>
                 <?php foreach ($tip_masjid as $tm):
@@ -175,6 +176,48 @@ foreach ($tipologis as $t) {
             </tr>
           </tfoot>
         </table>
+      </div>
+    </div>
+  </div>
+  <?php endif; ?>
+
+  <!-- Apresiasi & Gamifikasi Masjid (Data Terlengkap & Pelaporan Kas Rutin) -->
+  <?php if (!empty($public_gamifikasi_enabled) && !empty($gamifikasi_top)): ?>
+  <div class="card border-0 shadow-sm rounded-4 mt-4">
+    <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div>
+        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle mb-1"><i class="fa-solid fa-trophy me-1"></i>Apresiasi Transparansi &amp; Kelengkapan Data</span>
+        <h2 class="h6 fw-bold text-success mb-0">Peringkat Masjid Terbaik PW DMI Prov Kalteng</h2>
+        <small class="text-muted">Penghargaan bagi pengurus masjid yang aktif melengkapi profil, dokumentasi, struktur SDM, dan pelaporan buku kas rutin.</small>
+      </div>
+    </div>
+    <div class="card-body p-3">
+      <div class="row g-3">
+        <?php foreach ($gamifikasi_top as $gidx => $gm):
+          $medal_bg = ($gidx === 0) ? '#fef3c7' : (($gidx === 1) ? '#f1f5f9' : (($gidx === 2) ? '#ffedd5' : '#f8fafc'));
+          $medal_clr = ($gidx === 0) ? '#b45309' : (($gidx === 1) ? '#475569' : (($gidx === 2) ? '#c2410c' : '#0f766e'));
+        ?>
+          <div class="col-md-6 col-lg-3">
+            <a href="<?= e(masjid_public_url($gm)) ?>" class="text-decoration-none d-block h-100 p-3 rounded-4 border" style="background:#ffffff; transition:transform .16s ease;">
+              <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                <span class="badge rounded-pill px-2 py-1 fw-bold" style="background:<?= $medal_bg ?>; color:<?= $medal_clr ?>;">
+                  <i class="fa-solid fa-medal me-1"></i>#<?= $gidx + 1 ?>
+                </span>
+                <span class="small fw-bold text-success"><?= (int)$gm->skor_kelengkapan ?>% Lengkap</span>
+              </div>
+              <div class="fw-bold text-dark small mb-1 text-truncate" title="<?= e($gm->nama) ?>"><?= e($gm->nama) ?></div>
+              <div class="text-muted mb-2 text-truncate" style="font-size:0.74rem;"><i class="fa-solid fa-location-dot me-1 text-success"></i><?= e($gm->kabupaten_nama) ?></div>
+              <div class="progress mb-2" style="height:5px;"><div class="progress-bar bg-success" style="width:<?= (int)$gm->skor_kelengkapan ?>%;"></div></div>
+              <?php if (!empty($gm->badges)): ?>
+                <div class="d-flex flex-wrap gap-1">
+                  <?php foreach ($gm->badges as $bd): ?>
+                    <span class="badge border <?= e($bd['cls']) ?>" style="font-size:0.68rem;"><i class="<?= e($bd['icon']) ?> me-1"></i><?= e($bd['label']) ?></span>
+                  <?php endforeach; ?>
+                </div>
+              <?php endif; ?>
+            </a>
+          </div>
+        <?php endforeach; ?>
       </div>
     </div>
   </div>

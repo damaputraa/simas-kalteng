@@ -82,8 +82,9 @@ foreach ($tipologis as $t) {
               <tr>
                 <td><?= $idx + 1 ?></td>
                 <td class="text-start">
-                  <a href="<?= site_url('statistik/kecamatan/' . (int)$r['id']) ?>" class="fw-bold text-success text-decoration-none">
-                    <i class="fa-solid fa-chevron-right me-1 small text-warning"></i>Kec. <?= e($r['nama']) ?>
+                  <a href="<?= site_url('statistik/kecamatan/' . (int)$r['id']) ?>" class="fw-bold text-success text-decoration-none d-inline-flex align-items-start gap-2">
+                    <i class="fa-solid fa-chevron-right small text-warning flex-shrink-0" style="margin-top:0.26rem;"></i>
+                    <span>Kec. <?= e($r['nama']) ?></span>
                   </a>
                 </td>
                 <?php foreach ($tip_masjid as $tm):

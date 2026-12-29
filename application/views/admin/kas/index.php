@@ -36,6 +36,11 @@ $can_manage = ($current_user->role_slug === 'admin_masjid');
         <i class="fa-solid fa-mosque"></i>Profil
       </a>
     <?php endif; ?>
+    <?php if ($masjid && feature_enabled('kas_laporan_jumat', $current_user->role_slug)): ?>
+      <button type="button" class="btn btn-adm-cta-bright btn-sm" style="height:36px;" data-bs-toggle="modal" data-bs-target="#modalLaporanJumatKas">
+        <i class="fa-solid fa-file-invoice-dollar"></i>Laporan Jumat (PDF / PNG)
+      </button>
+    <?php endif; ?>
     <?php if (feature_enabled('kas_export_excel', $current_user->role_slug)): ?>
       <a href="<?= site_url('admin/kas/export-excel') . ($filters['rumah_ibadah_id'] ? '?rumah_ibadah_id=' . (int)$filters['rumah_ibadah_id'] : '') ?>" class="btn btn-adm-ghost btn-sm" style="height:36px;">
         <i class="fa-solid fa-file-excel text-success"></i>Export Excel (.xlsx)
@@ -197,3 +202,163 @@ $can_manage = ($current_user->role_slug === 'admin_masjid');
   <?php endif; ?>
 </div>
 <?php endif; ?>
+
+<?php if ($masjid && feature_enabled('kas_laporan_jumat', $current_user->role_slug)):
+  $lj_sampai = date('Y-m-d');
+  $lj_dari   = date('Y-m-d', strtotime('-6 days'));
+  $lj_recent = array_slice($items, 0, 8);
+?>
+<!-- Modal Generator Laporan Keuangan Jumat Otomatis (PDF Siap Cetak Mading + PNG Siap Kirim WA) -->
+<div class="modal fade" id="modalLaporanJumatKas" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header text-white" style="background:linear-gradient(135deg,#004d44,#00695c);">
+        <div>
+          <h5 class="modal-title h6 fw-bold mb-0"><i class="fa-solid fa-file-invoice-dollar text-warning me-2"></i>Generator Laporan Keuangan Jumat Otomatis</h5>
+          <div class="small opacity-85" style="font-size:0.76rem;">Siap cetak PDF untuk mading masjid atau unduh gambar PNG siap kirim ke grup WhatsApp jamaah</div>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+      <div class="modal-body p-4 small">
+        <div class="row g-3 align-items-end mb-3 pb-3 border-bottom">
+          <div class="col-sm-4">
+            <label class="form-label fw-semibold mb-1">Dari Tanggal</label>
+            <input type="date" id="ljDari" class="form-control form-control-sm" value="<?= e($lj_dari) ?>">
+          </div>
+          <div class="col-sm-4">
+            <label class="form-label fw-semibold mb-1">Sampai Tanggal</label>
+            <input type="date" id="ljSampai" class="form-control form-control-sm" value="<?= e($lj_sampai) ?>">
+          </div>
+          <div class="col-sm-4 d-flex gap-2">
+            <a id="btnLjPdf" href="<?= site_url('admin/kas/laporan-jumat-pdf?rumah_ibadah_id=' . (int)$masjid->id . '&dari=' . $lj_dari . '&sampai=' . $lj_sampai) ?>" target="_blank" class="btn btn-danger btn-sm flex-fill">
+              <i class="fa-solid fa-file-pdf me-1"></i>Cetak PDF Mading
+            </a>
+          </div>
+        </div>
+
+        <div class="text-center mb-3">
+          <div class="fw-bold text-dark mb-2"><i class="fa-regular fa-image text-success me-1"></i>Pratinjau Gambar Laporan Kas (Siap Kirim WA / Mading)</div>
+          <canvas id="canvasKasJumat" width="1080" height="1350" style="width:100%; max-width:380px; border-radius:14px; border:1px solid #e2e8f0; box-shadow:0 12px 30px -12px rgba(0,61,54,0.28);"></canvas>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+          <button type="button" id="btnUnduhKasPng" class="btn btn-adm-primary btn-sm px-4 py-2">
+            <i class="fa-solid fa-download me-1"></i>Unduh Gambar PNG (HD 1080×1350)
+          </button>
+          <a id="btnShareKasWa" href="#" target="_blank" rel="noopener" class="btn btn-success btn-sm px-4 py-2">
+            <i class="fa-brands fa-whatsapp me-1"></i>Kirim Ringkasan ke WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<?php
+$kas_canvas_data = array(
+    'masjid_id'   => (int)$masjid->id,
+    'nama'        => $masjid->nama,
+    'wilayah'     => trim(($masjid->kecamatan_nama ? 'Kec. ' . $masjid->kecamatan_nama . ', ' : '') . $masjid->kabupaten_nama),
+    'masuk'       => (float)$summary['total_masuk'],
+    'keluar'      => (float)$summary['total_keluar'],
+    'saldo'       => (float)$summary['saldo'],
+    'logo_url'    => logo_dmi_url(),
+    'pdf_base'    => site_url('admin/kas/laporan-jumat-pdf'),
+    'recent'      => array_map(function($r) {
+        return array('tgl' => format_tanggal_indo($r->tanggal), 'kat' => $r->kategori, 'jenis' => $r->jenis, 'nom' => (float)$r->nominal);
+    }, $lj_recent)
+);
+$page_script = '<script>
+(function(){
+  var kd = ' . json_encode($kas_canvas_data) . ';
+  function fmtRp(n){ return "Rp " + Math.round(Number(n)||0).toLocaleString("id-ID"); }
+  function updatePdfHref(){
+    var d = $("#ljDari").val() || "", s = $("#ljSampai").val() || "";
+    $("#btnLjPdf").attr("href", kd.pdf_base + "?rumah_ibadah_id=" + kd.masjid_id + "&dari=" + encodeURIComponent(d) + "&sampai=" + encodeURIComponent(s));
+  }
+  function drawKasCanvas(){
+    var c = document.getElementById("canvasKasJumat");
+    if (!c) return;
+    var ctx = c.getContext("2d");
+    var W = 1080, H = 1350;
+    // Background gradient
+    var g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, "#003d36"); g.addColorStop(0.45, "#005f54"); g.addColorStop(1, "#002621");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // Decorative subtle circles
+    ctx.fillStyle = "rgba(255,224,130,0.08)";
+    ctx.beginPath(); ctx.arc(960, 140, 220, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(100, 1240, 240, 0, Math.PI*2); ctx.fill();
+    // Top gold line
+    ctx.fillStyle = "#e8a820"; ctx.fillRect(0, 0, W, 14);
+    // Header text
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ffe082"; ctx.font = "bold 28px Arial, sans-serif";
+    ctx.fillText("LAPORAN KEUANGAN KAS JUMAT", W/2, 96);
+    ctx.fillStyle = "#ffffff"; ctx.font = "bold 44px Arial, sans-serif";
+    ctx.fillText(kd.nama.slice(0, 34), W/2, 158);
+    ctx.fillStyle = "#b2dfdb"; ctx.font = "24px Arial, sans-serif";
+    ctx.fillText(kd.wilayah + " • " + ($("#ljDari").val() || "") + " s/d " + ($("#ljSampai").val() || ""), W/2, 202);
+    // White card body
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.roundRect(54, 240, W-108, 990, 32); ctx.fill();
+    // 3 KPI boxes inside card
+    function kpiBox(x, y, w, h, bg, bd, lbl, val, col){
+      ctx.fillStyle = bg; ctx.strokeStyle = bd; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(x, y, w, h, 20); ctx.fill(); ctx.stroke();
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#475569"; ctx.font = "bold 22px Arial, sans-serif"; ctx.fillText(lbl, x+24, y+44);
+      ctx.fillStyle = col; ctx.font = "bold 36px Arial, sans-serif"; ctx.fillText(val, x+24, y+98);
+    }
+    kpiBox(92, 276, 434, 130, "#ecfdf5", "#a7f3d0", "TOTAL PEMASUKAN", fmtRp(kd.masuk), "#047857");
+    kpiBox(554, 276, 434, 130, "#fef2f2", "#fecaca", "TOTAL PENGELUARAN", fmtRp(kd.keluar), "#b91c1c");
+    kpiBox(92, 428, 896, 134, "#f0f9ff", "#7dd3fc", "SALDO KAS TERCATAT SAAT INI", fmtRp(kd.saldo), "#0369a1");
+    // Recent transactions table
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#004d44"; ctx.font = "bold 26px Arial, sans-serif";
+    ctx.fillText("Transaksi Terbaru", 96, 616);
+    ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(92, 634); ctx.lineTo(988, 634); ctx.stroke();
+    var y = 682;
+    if (!kd.recent || !kd.recent.length) {
+      ctx.fillStyle = "#64748b"; ctx.font = "24px Arial, sans-serif";
+      ctx.fillText("Belum ada rincian transaksi tercatat.", 96, y);
+    } else {
+      for (var i = 0; i < Math.min(kd.recent.length, 7); i++) {
+        var r = kd.recent[i];
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#0f172a"; ctx.font = "bold 24px Arial, sans-serif";
+        ctx.fillText((r.kat || "-").slice(0, 34), 96, y);
+        ctx.fillStyle = "#64748b"; ctx.font = "20px Arial, sans-serif";
+        ctx.fillText(r.tgl, 96, y + 26);
+        ctx.textAlign = "right";
+        ctx.fillStyle = (r.jenis === "pemasukan") ? "#047857" : "#b91c1c";
+        ctx.font = "bold 25px Arial, sans-serif";
+        ctx.fillText(((r.jenis === "pemasukan") ? "+ " : "- ") + fmtRp(r.nom), 984, y + 10);
+        ctx.strokeStyle = "#f1f5f9"; ctx.beginPath(); ctx.moveTo(92, y + 40); ctx.lineTo(988, y + 40); ctx.stroke();
+        y += 74;
+      }
+    }
+    // Footer stamp
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ffe082"; ctx.font = "bold 24px Arial, sans-serif";
+    ctx.fillText("PW DMI PROVINSI KALIMANTAN TENGAH • TRANSPARANSI KAS MASJID", W/2, 1292);
+    // WA text link
+    var waMsg = "Assalamu\'alaikum Warahmatullahi Wabarakatuh.\\n*LAPORAN KAS JUMAT — " + kd.nama + "*\\n"
+      + "Pemasukan: " + fmtRp(kd.masuk) + "\\nPengeluaran: " + fmtRp(kd.keluar) + "\\n*Saldo Akhir: " + fmtRp(kd.saldo) + "*\\n"
+      + "Jazakumullahu khairan katsiran atas infak & sedekah jamaah.";
+    $("#btnShareKasWa").attr("href", "https://wa.me/?text=" + encodeURIComponent(waMsg));
+  }
+  $("#modalLaporanJumatKas").on("shown.bs.modal", function(){ updatePdfHref(); drawKasCanvas(); });
+  $("#ljDari, #ljSampai").on("change", function(){ updatePdfHref(); drawKasCanvas(); });
+  $("#btnUnduhKasPng").on("click", function(){
+    var c = document.getElementById("canvasKasJumat");
+    if (!c) return;
+    var a = document.createElement("a");
+    a.download = "Laporan-Kas-Jumat-" + kd.nama.replace(/[^a-z0-9]+/gi, "-") + ".png";
+    a.href = c.toDataURL("image/png");
+    a.click();
+  });
+})();
+</script>';
+$this->load->vars(array('page_script' => $page_script));
+endif; ?>

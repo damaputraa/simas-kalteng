@@ -40,6 +40,7 @@ $route['pengajuan/cek-status']          = 'pengajuan/cek_status';
 
 $route['info-terkini']                  = 'berita/index';
 $route['info-terkini/(:any)']           = 'berita/detail/$1';
+$route['jumat-ini']                     = 'jumat_ini/index';
 $route['galeri']                        = 'galeri/index';
 $route['faq']                           = 'faq/index';
 $route['kontak']                        = 'kontak/index';
@@ -53,6 +54,8 @@ $route['api/peta/markers']              = 'api/peta_markers';
 $route['api/statistik/drilldown/(:num)'] = 'api/statistik_drilldown/$1';
 $route['api/geocode']                   = 'api/geocode';
 $route['api/jadwal-sholat']             = 'api/jadwal_sholat';
+$route['api/cek-id']                    = 'api/cek_id';
+$route['api/masjid-terdekat']           = 'api/masjid_terdekat';
 
 // Auth Routes & Undangan Khusus Pembuatan Akun Pengurus Masjid
 $route['login']                         = 'auth/login';
@@ -125,11 +128,44 @@ $route['admin/sdm/template-excel']             = 'admin/sdm/template_excel';
 $route['admin/sdm/template-csv']               = 'admin/sdm/template_csv';
 $route['admin/sdm/import']                     = 'admin/sdm/import';
 
-// Buku Kas Digital Masjid (Super Admin & Admin Masjid)
+// Buku Kas Digital Masjid (Super Admin, Admin Kab/Kota & Admin Masjid)
 $route['admin/kas']                            = 'admin/kas/index';
 $route['admin/kas/simpan']                     = 'admin/kas/simpan';
 $route['admin/kas/hapus/(:num)']               = 'admin/kas/hapus/$1';
 $route['admin/kas/export-excel']               = 'admin/kas/export_excel';
+$route['admin/kas/laporan-jumat-pdf']          = 'admin/kas/laporan_jumat_pdf';
+
+// Pusat Operasional Harian Takmir ("Kantor Digital Masjid" — Terkontrol ON/OFF Dewaman)
+$route['admin/imam-khatib']                       = 'admin/imam_khatib/index';
+$route['admin/imam-khatib/simpan']                = 'admin/imam_khatib/simpan';
+$route['admin/imam-khatib/status/(:num)']         = 'admin/imam_khatib/status/$1';
+$route['admin/imam-khatib/hapus/(:num)']          = 'admin/imam_khatib/hapus/$1';
+$route['admin/imam-khatib/bursa-simpan']          = 'admin/imam_khatib/bursa_simpan';
+$route['admin/imam-khatib/bursa-status/(:num)']   = 'admin/imam_khatib/bursa_status/$1';
+$route['admin/imam-khatib/bursa-hapus/(:num)']    = 'admin/imam_khatib/bursa_hapus/$1';
+
+$route['admin/surat']                             = 'admin/surat/index';
+$route['admin/surat/simpan']                      = 'admin/surat/simpan';
+$route['admin/surat/pdf/(:num)']                  = 'admin/surat/pdf/$1';
+$route['admin/surat/hapus/(:num)']                = 'admin/surat/hapus/$1';
+
+$route['admin/inventaris']                        = 'admin/inventaris/index';
+$route['admin/inventaris/simpan']                 = 'admin/inventaris/simpan';
+$route['admin/inventaris/servis/(:num)']          = 'admin/inventaris/servis/$1';
+$route['admin/inventaris/hapus/(:num)']           = 'admin/inventaris/hapus/$1';
+
+$route['admin/zakat-kurban']                      = 'admin/zakat_kurban/index';
+$route['admin/zakat-kurban/kampanye-simpan']      = 'admin/zakat_kurban/kampanye_simpan';
+$route['admin/zakat-kurban/kampanye-hapus/(:num)'] = 'admin/zakat_kurban/kampanye_hapus/$1';
+$route['admin/zakat-kurban/detail/(:num)']        = 'admin/zakat_kurban/detail/$1';
+$route['admin/zakat-kurban/donatur-simpan/(:num)'] = 'admin/zakat_kurban/donatur_simpan/$1';
+$route['admin/zakat-kurban/donatur-hapus/(:num)']  = 'admin/zakat_kurban/donatur_hapus/$1';
+$route['admin/zakat-kurban/distribusi-simpan/(:num)'] = 'admin/zakat_kurban/distribusi_simpan/$1';
+$route['admin/zakat-kurban/distribusi-ambil/(:num)']  = 'admin/zakat_kurban/distribusi_ambil/$1';
+$route['admin/zakat-kurban/distribusi-hapus/(:num)']  = 'admin/zakat_kurban/distribusi_hapus/$1';
+$route['admin/zakat-kurban/kupon/(:num)']         = 'admin/zakat_kurban/kupon/$1';
+
+$route['admin/poster']                            = 'admin/poster/index';
 
 // Jadwal Kegiatan & Kajian Masjid (Super Admin & Admin Masjid)
 $route['admin/kegiatan']                       = 'admin/kegiatan/index';

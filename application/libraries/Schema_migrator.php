@@ -8,7 +8,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
  */
 class Schema_migrator
 {
-    const SCHEMA_VERSION = '2026_12_28_v6';
+    const SCHEMA_VERSION = '2026_12_29_v7';
 
     protected $CI;
 
@@ -478,6 +478,157 @@ class Schema_migrator
                 }
             }
         }
+
+        // 20. Modul Operasional Harian Takmir ("Kantor Digital Masjid"):
+        // 20a. Jadwal Imam, Khatib & Muadzin Jumat (dengan pengingat WhatsApp & penanda butuh pengganti)
+        $db->query("
+            CREATE TABLE IF NOT EXISTS `jadwal_imam_khatib` (
+              `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+              `rumah_ibadah_id` INT UNSIGNED NOT NULL,
+              `tanggal_jumat` DATE NOT NULL,
+              `nama_khatib` VARCHAR(150) NOT NULL,
+              `hp_khatib` VARCHAR(35) DEFAULT NULL,
+              `nama_imam` VARCHAR(150) DEFAULT NULL,
+              `hp_imam` VARCHAR(35) DEFAULT NULL,
+              `nama_muadzin` VARCHAR(150) DEFAULT NULL,
+              `hp_muadzin` VARCHAR(35) DEFAULT NULL,
+              `tema_khutbah` VARCHAR(220) DEFAULT NULL,
+              `status_konfirmasi` ENUM('terjadwal','terkonfirmasi','butuh_pengganti','digantikan') NOT NULL DEFAULT 'terjadwal',
+              `catatan` VARCHAR(255) DEFAULT NULL,
+              `created_by` INT UNSIGNED DEFAULT NULL,
+              `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+              `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+              PRIMARY KEY (`id`),
+              KEY `idx_jik_masjid_tgl` (`rumah_ibadah_id`, `tanggal_jumat`),
+              KEY `idx_jik_tgl` (`tanggal_jumat`, `status_konfirmasi`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ");
+
+        // 20b. Bursa / Koordinasi Imam & Khatib Pengganti antar-Masjid se-Kabupaten/Kota
+        $db->query("
+            CREATE TABLE IF NOT EXISTS `bursa_khatib` (
+              `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+              `kabupaten_kota_id` INT UNSIGNED NOT NULL,
+              `rumah_ibadah_id` INT UNSIGNED DEFAULT NULL,
+              `nama_lengkap` VARCHAR(150) NOT NULL,
+              `peran` ENUM('Khatib','Imam','Imam & Khatib') NOT NULL DEFAULT 'Imam & Khatib',
+              `no_hp` VARCHAR(35) NOT NULL,
+              `wilayah_jangkauan` VARCHAR(180) DEFAULT NULL,
+              `spesialisasi` VARCHAR(180) DEFAULT NULL,
+              `status_siap` ENUM('siap','terjadwal','nonaktif') NOT NULL DEFAULT 'siap',
+              `catatan` VARCHAR(255) DEFAULT NULL,
+              `created_by` INT UNSIGNED DEFAULT NULL,
+              `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+              `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+              PRIMARY KEY (`id`),
+              KEY `idx_bk_kab_st` (`kabupaten_kota_id`, `status_siap`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ");
+
+        // 20c. Bank Template Surat & Administrasi Otomatis (Kop Surat Masjid -> PDF)
+        $db->query("
+            CREATE TABLE IF NOT EXISTS `surat_masjid` (
+              `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+              `rumah_ibadah_id` INT UNSIGNED NOT NULL,
+              `jenis_surat` VARCHAR(40) NOT NULL DEFAULT 'undangan_rapat',
+              `nomor_surat` VARCHAR(120) NOT NULL,
+              `tanggal_surat` DATE NOT NULL,
+              `perihal` VARCHAR(220) NOT NULL,
+              `kepada` VARCHAR(200) DEFAULT NULL,
+              `isi_data_json` LONGTEXT DEFAULT NULL,
+              `penandatangan_nama` VARCHAR(150) DEFAULT NULL,
+              `penandatangan_jabatan` VARCHAR(120) DEFAULT NULL,
+              `sekretaris_nama` VARCHAR(150) DEFAULT NULL,
+              `created_by` INT UNSIGNED DEFAULT NULL,
+              `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+              `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+              PRIMARY KEY (`id`),
+              KEY `idx_sm_ri_tgl` (`rumah_ibadah_id`, `tanggal_surat`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ");
+
+        // 20d. Inventaris & Pengingat Perawatan Aset Masjid
+        $db->query("
+            CREATE TABLE IF NOT EXISTS `inventaris_masjid` (
+              `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+              `rumah_ibadah_id` INT UNSIGNED NOT NULL,
+              `kode_aset` VARCHAR(50) DEFAULT NULL,
+              `nama_aset` VARCHAR(160) NOT NULL,
+              `kategori` VARCHAR(60) NOT NULL DEFAULT 'Elektronik & AC',
+              `jumlah` INT UNSIGNED NOT NULL DEFAULT 1,
+              `kondisi` ENUM('Baik','Perlu Servis','Rusak') NOT NULL DEFAULT 'Baik',
+              `lokasi_ruang` VARCHAR(120) DEFAULT NULL,
+              `interval_hari` INT UNSIGNED NOT NULL DEFAULT 90,
+              `terakhir_servis` DATE DEFAULT NULL,
+              `jadwal_servis_berikutnya` DATE DEFAULT NULL,
+              `catatan` VARCHAR(255) DEFAULT NULL,
+              `created_by` INT UNSIGNED DEFAULT NULL,
+              `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+              `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+              PRIMARY KEY (`id`),
+              KEY `idx_inv_ri_due` (`rumah_ibadah_id`, `jadwal_servis_berikutnya`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ");
+
+        // 20e. Kalkulator & Distribusi Zakat / Kurban + Kupon Antrean QR Code
+        $db->query("
+            CREATE TABLE IF NOT EXISTS `zakat_kurban_kampanye` (
+              `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+              `rumah_ibadah_id` INT UNSIGNED NOT NULL,
+              `tipe` ENUM('zakat_fitrah','zakat_mal','kurban') NOT NULL DEFAULT 'zakat_fitrah',
+              `judul` VARCHAR(180) NOT NULL,
+              `tahun_hijriah` VARCHAR(30) DEFAULT NULL,
+              `tanggal_pelaksanaan` DATE DEFAULT NULL,
+              `harga_beras_per_kg` DECIMAL(12,2) NOT NULL DEFAULT 15000.00,
+              `berat_fitrah_kg` DECIMAL(5,2) NOT NULL DEFAULT 2.50,
+              `jumlah_rt` INT UNSIGNED NOT NULL DEFAULT 4,
+              `tampil_publik` TINYINT(1) NOT NULL DEFAULT 1,
+              `catatan` VARCHAR(255) DEFAULT NULL,
+              `created_by` INT UNSIGNED DEFAULT NULL,
+              `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+              `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+              PRIMARY KEY (`id`),
+              KEY `idx_zkk_ri_tipe` (`rumah_ibadah_id`, `tipe`, `tampil_publik`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ");
+
+        $db->query("
+            CREATE TABLE IF NOT EXISTS `zakat_kurban_donatur` (
+              `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+              `kampanye_id` INT UNSIGNED NOT NULL,
+              `rumah_ibadah_id` INT UNSIGNED NOT NULL,
+              `nama` VARCHAR(150) NOT NULL,
+              `no_hp` VARCHAR(35) DEFAULT NULL,
+              `rt_rw` VARCHAR(40) DEFAULT NULL,
+              `jumlah_jiwa` INT UNSIGNED NOT NULL DEFAULT 1,
+              `jenis_hewan` VARCHAR(40) NOT NULL DEFAULT 'Beras',
+              `berat_kg` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+              `nominal_rp` DECIMAL(14,2) NOT NULL DEFAULT 0.00,
+              `keterangan` VARCHAR(255) DEFAULT NULL,
+              `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+              PRIMARY KEY (`id`),
+              KEY `idx_zkd_kamp` (`kampanye_id`, `rumah_ibadah_id`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ");
+
+        $db->query("
+            CREATE TABLE IF NOT EXISTS `zakat_kurban_distribusi` (
+              `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+              `kampanye_id` INT UNSIGNED NOT NULL,
+              `rumah_ibadah_id` INT UNSIGNED NOT NULL,
+              `kode_kupon` VARCHAR(40) NOT NULL,
+              `nama_penerima` VARCHAR(150) NOT NULL,
+              `rt_rw` VARCHAR(40) DEFAULT NULL,
+              `kategori_mustahik` VARCHAR(50) NOT NULL DEFAULT 'Warga Umum',
+              `jatah_paket` VARCHAR(80) DEFAULT NULL,
+              `status_ambil` ENUM('belum','sudah') NOT NULL DEFAULT 'belum',
+              `diambil_at` DATETIME DEFAULT NULL,
+              `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+              PRIMARY KEY (`id`),
+              UNIQUE KEY `uq_zkdist_kode` (`kode_kupon`),
+              KEY `idx_zkdist_kamp` (`kampanye_id`, `status_ambil`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ");
 
         @file_put_contents($flag_file, date('Y-m-d H:i:s'));
     }

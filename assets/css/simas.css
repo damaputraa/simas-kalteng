@@ -448,52 +448,71 @@ body {
   color: var(--simas-ink);
 }
 
-/* --- 4 Accent KPI Cards --- */
+/* --- 4 Accent KPI Cards (SIMAS Gradient Soft Corner Glow Style) --- */
 .simas-kpi-card {
   position: relative;
   background: #ffffff;
-  border-radius: 1.1rem;
-  padding: 1.35rem;
-  border: 1px solid rgba(0, 61, 54, 0.08);
-  box-shadow: var(--simas-shadow-sm);
+  border-radius: 1.25rem;
+  padding: 1.4rem 1.45rem 1.35rem;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  box-shadow: 0 12px 30px -18px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.04);
   overflow: hidden;
   height: 100%;
-  transition: transform 0.22s ease, box-shadow 0.22s ease;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
 }
+
+.simas-kpi-card.kpi-teal  { background: radial-gradient(circle at 90% 10%, rgba(16, 185, 129, 0.20) 0%, rgba(255, 255, 255, 0) 64%), #ffffff; }
+.simas-kpi-card.kpi-gold  { background: radial-gradient(circle at 90% 10%, rgba(245, 158, 11, 0.24) 0%, rgba(255, 255, 255, 0) 64%), #ffffff; }
+.simas-kpi-card.kpi-blue  { background: radial-gradient(circle at 90% 10%, rgba(14, 165, 233, 0.20) 0%, rgba(255, 255, 255, 0) 64%), #ffffff; }
+.simas-kpi-card.kpi-terra { background: radial-gradient(circle at 90% 10%, rgba(234, 88, 12, 0.19) 0%, rgba(255, 255, 255, 0) 64%), #ffffff; }
 
 .simas-kpi-card:hover {
   transform: translateY(-4px);
-  box-shadow: var(--simas-shadow-md);
+  box-shadow: 0 20px 38px -18px rgba(15, 23, 42, 0.24);
+  border-color: rgba(0, 137, 123, 0.22);
 }
-
-.simas-kpi-card::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 4px;
-}
-
-.simas-kpi-card.kpi-teal::after  { background: linear-gradient(90deg, #00897b, #4db6ac); }
-.simas-kpi-card.kpi-gold::after  { background: linear-gradient(90deg, #c8941a, #ffd54f); }
-.simas-kpi-card.kpi-blue::after  { background: linear-gradient(90deg, #0277bd, #4fc3f7); }
-.simas-kpi-card.kpi-terra::after { background: linear-gradient(90deg, #d84315, #ff8a65); }
 
 .simas-kpi-icon {
   width: 52px;
   height: 52px;
-  border-radius: 0.9rem;
+  border-radius: 1rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-size: 1.35rem;
+  color: #ffffff;
+  transition: transform 0.24s ease;
 }
 
-.kpi-teal .simas-kpi-icon  { background: linear-gradient(135deg, #e0f2f1, #b2dfdb); color: #00695c; }
-.kpi-gold .simas-kpi-icon  { background: linear-gradient(135deg, #fff8e1, #ffe082); color: #8b6914; }
-.kpi-blue .simas-kpi-icon  { background: linear-gradient(135deg, #e1f5fe, #b3e5fc); color: #0277bd; }
-.kpi-terra .simas-kpi-icon { background: linear-gradient(135deg, #fbe9e7, #ffccbc); color: #d84315; }
+.simas-kpi-card:hover .simas-kpi-icon {
+  transform: rotate(-4deg) scale(1.04);
+}
+
+.kpi-teal .simas-kpi-icon  { background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%); box-shadow: 0 10px 20px -8px rgba(13, 148, 136, 0.55); }
+.kpi-gold .simas-kpi-icon  { background: linear-gradient(135deg, #d99b16 0%, #b47709 100%); box-shadow: 0 10px 20px -8px rgba(180, 119, 9, 0.55); }
+.kpi-blue .simas-kpi-icon  { background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); box-shadow: 0 10px 20px -8px rgba(2, 132, 199, 0.52); }
+.kpi-terra .simas-kpi-icon { background: linear-gradient(135deg, #dc4c1f 0%, #b83710 100%); box-shadow: 0 10px 20px -8px rgba(220, 76, 31, 0.52); }
+
+.simas-kpi-bar {
+  margin-top: auto;
+  padding-top: 1rem;
+}
+.simas-kpi-bar-track {
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(15, 23, 42, 0.07);
+  overflow: hidden;
+}
+.simas-kpi-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+}
+.kpi-teal .simas-kpi-bar-fill  { width: 64%; background: linear-gradient(90deg, #0d9488, #5eead4); }
+.kpi-gold .simas-kpi-bar-fill  { width: 76%; background: linear-gradient(90deg, #ca8a04, #fde047); }
+.kpi-blue .simas-kpi-bar-fill  { width: 58%; background: linear-gradient(90deg, #0284c7, #7dd3fc); }
+.kpi-terra .simas-kpi-bar-fill { width: 52%; background: linear-gradient(90deg, #dc4c1f, #fdba74); }
 
 .simas-live-dot {
   display: inline-block;
@@ -1567,4 +1586,607 @@ img[data-preview-src]:hover {
   background: #ecfdf5;
   color: #065f46;
   border: 1px solid #86efac;
+}
+
+/* ============================================================================
+   1. Animated "Sedang di Perjalanan?" Travel Strip (simas.kemenag.go.id style)
+   ============================================================================ */
+.simas-travel-strip {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #02493d 0%, #013930 58%, #012b24 100%);
+  color: #ffffff;
+  padding: 1.15rem 1.5rem 1.9rem;
+  box-shadow: 0 18px 34px -18px rgba(0, 52, 44, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.simas-travel-stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(2px 2px at 18% 24%, rgba(255, 245, 190, 0.85), transparent),
+    radial-gradient(2px 2px at 34% 18%, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(2.5px 2.5px at 51% 22%, rgba(253, 224, 71, 0.9), transparent),
+    radial-gradient(2px 2px at 66% 15%, rgba(255, 255, 255, 0.65), transparent),
+    radial-gradient(2px 2px at 78% 28%, rgba(255, 245, 190, 0.8), transparent),
+    radial-gradient(2px 2px at 90% 18%, rgba(255, 255, 255, 0.65), transparent);
+  animation: simasTwinkle 3.2s ease-in-out infinite alternate;
+}
+
+@keyframes simasTwinkle {
+  0%   { opacity: 0.45; }
+  100% { opacity: 1; }
+}
+
+.simas-travel-inner {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.35rem;
+}
+
+.simas-travel-mosque {
+  width: 112px;
+  height: auto;
+  flex-shrink: 0;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.3));
+  margin-bottom: -14px;
+}
+
+.simas-travel-cta {
+  background: linear-gradient(135deg, #fcd34d 0%, #f5be36 100%);
+  color: #0b2c25 !important;
+  font-weight: 800;
+  border: none;
+  border-radius: 13px;
+  padding: 0.72rem 1.35rem;
+  font-size: 0.9rem;
+  box-shadow: 0 10px 24px -8px rgba(245, 190, 54, 0.65);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  white-space: nowrap;
+}
+
+.simas-travel-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -8px rgba(245, 190, 54, 0.8);
+  color: #051c17 !important;
+}
+
+.simas-travel-road {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 22px;
+  background: #27363e;
+  border-top: 2px solid rgba(255, 255, 255, 0.75);
+  z-index: 2;
+  overflow: hidden;
+}
+
+.simas-travel-road::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: -64px;
+  top: 50%;
+  height: 3px;
+  margin-top: -1.5px;
+  background: repeating-linear-gradient(90deg, #ffffff 0 26px, transparent 26px 54px);
+  animation: simasRoadDash 1.4s linear infinite;
+  opacity: 0.9;
+}
+
+@keyframes simasRoadDash {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-54px); }
+}
+
+.simas-travel-car {
+  position: absolute;
+  bottom: 8px;
+  left: -80px;
+  width: 62px;
+  height: auto;
+  z-index: 4;
+  pointer-events: none;
+  animation: simasDriveCar 12s linear infinite;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35));
+}
+
+@keyframes simasDriveCar {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(calc(100vw + 160px)); }
+}
+
+@media (max-width: 767.98px) {
+  .simas-travel-strip { padding: 1rem 1.05rem 1.85rem; }
+  .simas-travel-mosque { width: 74px; margin-bottom: -6px; }
+  .simas-travel-cta { width: 100%; justify-content: center; }
+}
+
+/* ============================================================================
+   2. Welcome Pop-up Modal ("Masjid Ramah Pemudik & Jamaah")
+   ============================================================================ */
+.simas-welcome-modal .modal-content {
+  border: none;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 28px 65px -16px rgba(0, 34, 28, 0.55);
+}
+
+.simas-welcome-left {
+  background: linear-gradient(180deg, #dcf1ff 0%, #eef9f4 58%, #cdeed8 100%);
+  padding: 1.5rem 1.45rem 1.2rem;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.simas-welcome-right {
+  background: linear-gradient(155deg, #065242 0%, #023b31 58%, #012720 100%);
+  color: #ffffff;
+  padding: 2rem 1.8rem 2.6rem;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.simas-welcome-facility-box {
+  background: linear-gradient(145deg, #1b7f46 0%, #156738 100%);
+  color: #ffffff;
+  border-radius: 14px;
+  padding: 0.85rem 0.9rem;
+  border: 2px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 10px 22px -12px rgba(6, 78, 59, 0.55);
+}
+
+.simas-welcome-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  background: rgba(1, 45, 38, 0.85);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.16s ease, background 0.16s ease;
+}
+
+.simas-welcome-close:hover {
+  background: #005f54;
+  transform: scale(1.06);
+}
+
+/* ============================================================================
+   3. Top Horizontal Map Filter Card & Compact Bottom Legend (Image 5)
+   ============================================================================ */
+.simas-map-panel {
+  background: #ffffff;
+  border: 1px solid #dfeae7;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 14px 36px -22px rgba(0, 61, 54, 0.25);
+}
+
+.simas-map-filter-head {
+  padding: 0.9rem 1.25rem;
+  border-bottom: 1px solid #ebf2f0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: #ffffff;
+}
+
+.simas-map-filter-body {
+  padding: 1rem 1.25rem 1.1rem;
+  background: #ffffff;
+  border-bottom: 1px solid #e6efed;
+}
+
+.simas-map-filter-body .form-label {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #64748b;
+  margin-bottom: 0.35rem;
+}
+
+.simas-map-filter-body .form-select,
+.simas-map-filter-body .form-control {
+  border-radius: 10px;
+  border-color: #dbe6e3;
+  font-size: 0.84rem;
+  min-height: 39px;
+}
+
+.simas-map-legend-bar {
+  padding: 0.75rem 1.25rem;
+  background: #f9fcfb;
+  border-top: 1px solid #e6efed;
+  font-size: 0.76rem;
+}
+
+.simas-map-legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.65rem;
+}
+
+.simas-map-legend-label {
+  font-size: 0.67rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #64748b;
+  min-width: 112px;
+}
+
+.simas-map-legend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  color: #334155;
+  font-weight: 600;
+  font-size: 0.75rem;
+}
+
+/* ============================================================================
+   4. "Sudahkah Masjid/Mushalla Anda Terdaftar?" Section (Image 6)
+   ============================================================================ */
+.simas-reg-illus-card {
+  position: relative;
+  border-radius: 22px;
+  padding: 2rem 1.5rem 1.4rem;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.25) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.25) 1px, transparent 1px),
+    linear-gradient(135deg, #6ecbc2 0%, #a9dfcf 52%, #dce5b2 100%);
+  background-size: 24px 24px, 24px 24px, 100% 100%;
+  box-shadow: 0 22px 42px -20px rgba(0, 95, 84, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 295px;
+}
+
+.simas-reg-doc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem;
+  padding: 0.85rem 1.05rem;
+  border-radius: 14px;
+  border: 1px solid #e6efec;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.simas-reg-doc-row:hover {
+  transform: translateX(3px);
+  box-shadow: 0 8px 20px -14px rgba(0, 77, 68, 0.25);
+}
+
+.simas-reg-doc-row.doc-teal { background: linear-gradient(90deg, #ffffff 0%, #eefaf7 100%); }
+.simas-reg-doc-row.doc-gold { background: linear-gradient(90deg, #ffffff 0%, #fff9eb 100%); }
+.simas-reg-doc-row.doc-blue { background: linear-gradient(90deg, #ffffff 0%, #eef6ff 100%); }
+
+.simas-reg-doc-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+
+/* ============================================================================
+   5. Pilih Tipe, Persyaratan 01-04 & Alur Pendaftaran Timeline (Images 8-10)
+   ============================================================================ */
+.simas-alur-section {
+  background: linear-gradient(180deg, #f5fbf9 0%, #fdfcf5 55%, #f6faf8 100%);
+  padding: 4rem 0;
+}
+
+.simas-type-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 2rem 1.85rem;
+  color: #ffffff;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 20px 38px -20px rgba(0, 56, 48, 0.45);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.simas-type-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 26px 46px -20px rgba(0, 56, 48, 0.55);
+}
+
+.simas-type-card.type-masjid {
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(135deg, #007760 0%, #005548 55%, #00433a 100%);
+  background-size: 28px 28px, 28px 28px, 100% 100%;
+}
+
+.simas-type-card.type-mushalla {
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(135deg, #c69116 0%, #a9770c 55%, #8d6107 100%);
+  background-size: 28px 28px, 28px 28px, 100% 100%;
+}
+
+.simas-type-icon-box {
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.55rem;
+  color: #ffffff;
+  margin-bottom: 1.35rem;
+}
+
+.simas-step-num-card {
+  position: relative;
+  background: #ffffff;
+  border: 1px solid #e7efec;
+  border-radius: 18px;
+  padding: 1.35rem 1.3rem;
+  height: 100%;
+  box-shadow: 0 10px 24px -18px rgba(15, 23, 42, 0.18);
+  overflow: hidden;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.simas-step-num-card:hover {
+  transform: translateY(-3px);
+  border-color: #a7dfd2;
+}
+
+.simas-step-watermark {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.9rem;
+  font-size: 2.75rem;
+  font-weight: 800;
+  line-height: 1;
+  color: rgba(0, 121, 107, 0.08);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Vertical Zig-Zag Timeline (Alur Pendaftaran) */
+.simas-timeline {
+  position: relative;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0.5rem 0;
+}
+
+.simas-timeline::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #007760 0%, #c69116 55%, #007760 100%);
+  opacity: 0.45;
+}
+
+.simas-tl-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-bottom: 1.6rem;
+}
+
+.simas-tl-row:last-child {
+  margin-bottom: 0;
+}
+
+.simas-tl-card {
+  width: calc(50% - 42px);
+  background: #ffffff;
+  border: 1px solid #e5eeec;
+  border-radius: 16px;
+  padding: 1.15rem 1.25rem;
+  position: relative;
+  box-shadow: 0 12px 26px -18px rgba(0, 61, 54, 0.22);
+}
+
+.simas-tl-row.is-right {
+  justify-content: flex-end;
+}
+
+.simas-tl-row.is-left .simas-tl-card {
+  text-align: right;
+}
+
+.simas-tl-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #007760, #005446);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  box-shadow: 0 0 0 6px #f6faf8, 0 8px 18px -6px rgba(0, 77, 68, 0.5);
+  z-index: 2;
+}
+
+.simas-tl-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #e8a820;
+  color: #1c1200;
+  font-size: 0.68rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #ffffff;
+}
+
+@media (max-width: 767.98px) {
+  .simas-timeline::before { left: 22px; transform: none; }
+  .simas-tl-dot { left: 22px; transform: translate(-50%, -50%); width: 38px; height: 38px; font-size: 0.92rem; }
+  .simas-tl-row, .simas-tl-row.is-right { justify-content: flex-end; }
+  .simas-tl-card { width: calc(100% - 56px); text-align: left !important; }
+}
+
+.simas-cekid-banner {
+  background: linear-gradient(135deg, #004c41 0%, #006c5b 55%, #005348 100%);
+  border-radius: 22px;
+  padding: 2.35rem 1.5rem;
+  color: #ffffff;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 22px 42px -20px rgba(0, 61, 54, 0.55);
+}
+
+.simas-help-bar {
+  background: #ffffff;
+  border: 1px solid #e4eeec;
+  border-radius: 16px;
+  padding: 1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  text-decoration: none;
+  color: inherit;
+  box-shadow: 0 8px 20px -16px rgba(15, 23, 42, 0.16);
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+
+.simas-help-bar:hover {
+  transform: translateY(-2px);
+  border-color: #00897b;
+}
+
+/* ============================================================================
+   6. Instagram-Style Floating Mobile Bottom Navigation Dock (Image 11)
+   ============================================================================ */
+.simas-ig-dock {
+  display: none;
+}
+
+@media (max-width: 991.98px) {
+  body.has-simas-ig-dock {
+    padding-bottom: 88px;
+  }
+
+  .simas-ig-dock {
+    position: fixed;
+    left: 50%;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 1080;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem;
+    width: min(calc(100vw - 26px), 410px);
+    padding: 0.42rem 0.52rem;
+    border-radius: 999px;
+    background: rgba(20, 24, 28, 0.94);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow: 0 18px 40px -8px rgba(0, 0, 0, 0.52), 0 4px 12px rgba(0, 0, 0, 0.28);
+  }
+
+  .simas-ig-dock-item {
+    flex: 1 1 0;
+    height: 46px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.88) !important;
+    text-decoration: none;
+    border: none;
+    background: transparent;
+    font-size: 1.24rem;
+    position: relative;
+    transition: background-color 0.18s ease, transform 0.15s ease, color 0.18s ease;
+  }
+
+  .simas-ig-dock-item:active {
+    transform: scale(0.92);
+  }
+
+  .simas-ig-dock-item.active {
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff !important;
+  }
+
+  .simas-ig-dock-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    background: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #004d44;
+  }
+
+  .simas-ig-dock-item.active .simas-ig-dock-avatar {
+    border-color: #fcd34d;
+    box-shadow: 0 0 0 2px rgba(252, 211, 77, 0.35);
+  }
 }

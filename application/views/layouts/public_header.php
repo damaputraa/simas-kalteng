@@ -22,7 +22,7 @@
   <link href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" rel="stylesheet">
   <link href="<?= e(base_url('assets/css/simas.css')) ?>?v=<?= e(@filemtime(FCPATH . 'assets/css/simas.css') ?: '20261223') ?>" rel="stylesheet">
 </head>
-<body class="d-flex flex-column min-vh-100">
+<body class="d-flex flex-column min-vh-100<?= !empty($public_mobile_dock_enabled) ? ' has-simas-ig-dock' : '' ?>">
 
 <!-- Sticky Header PW DMI Prov Kalteng -->
 <header class="simas-header">
@@ -62,6 +62,10 @@
         </button>
 
         <a href="<?= site_url('tayangan') ?>" class="nav-item-link <?= ($active_menu === 'program') ? 'active' : '' ?>">Tayangan DMI</a>
+
+        <?php if (!empty($public_jumat_enabled)): ?>
+          <a href="<?= site_url('jumat-ini') ?>" class="nav-item-link <?= ($active_menu === 'jumat_ini') ? 'active' : '' ?>">Jumat Ini</a>
+        <?php endif; ?>
 
         <?php if (!empty($public_pendaftaran_enabled)): ?>
           <div class="dropdown">
@@ -139,6 +143,9 @@
     </button>
 
     <div class="text-warning text-uppercase fw-bold px-3 pt-2" style="font-size:0.7rem; letter-spacing:0.08em;">Tayangan &amp; Layanan</div>
+    <?php if (!empty($public_jumat_enabled)): ?>
+      <a href="<?= site_url('jumat-ini') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3 <?= ($active_menu === 'jumat_ini') ? 'bg-white bg-opacity-10 text-warning' : '' ?>"><i class="fa-solid fa-person-praying fa-fw me-2 text-warning"></i>Info Jumat Ini &amp; Kajian</a>
+    <?php endif; ?>
     <a href="<?= site_url('tayangan') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-brands fa-youtube fa-fw me-2 text-warning"></i>Tayangan DMI</a>
     <?php if (!empty($public_pendaftaran_enabled)): ?>
       <a href="<?= site_url('pengajuan') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-mosque fa-fw me-2 text-warning"></i>Pendaftaran Masjid / Mushalla</a>

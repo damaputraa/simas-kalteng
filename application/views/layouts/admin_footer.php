@@ -11,6 +11,31 @@ $can_f  = function ($k) use ($role_f) { return feature_enabled($k, $role_f); };
   </div>
 </div>
 
+<?php if (!empty($admin_mobile_dock_enabled)):
+  $adm_dock_init = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', (string)$current_user->nama_lengkap), 0, 2) ?: 'AD');
+  $adm_dock_masjid_url = ($role_f === 'admin_masjid') ? site_url('admin/masjid-saya') : site_url('admin/rumah-ibadah');
+  $adm_dock_mid_url = $can_f('kas') ? site_url('admin/kas') : ($can_f('pengumuman') ? site_url('admin/pengumuman') : site_url('admin/dashboard'));
+?>
+<!-- Floating Mobile Bottom Navigation Dock ala Instagram (Panel Admin - On/Off Dewaman) -->
+<nav class="adm-ig-dock" id="admIgMobileDock" aria-label="Navigasi Mobile Panel Admin">
+  <a href="<?= site_url('admin/dashboard') ?>" class="adm-ig-dock-item <?= ($active_menu === 'dashboard') ? 'active' : '' ?>" title="Dashboard" aria-label="Dashboard">
+    <i class="fa-solid fa-house"></i>
+  </a>
+  <a href="<?= $adm_dock_masjid_url ?>" class="adm-ig-dock-item <?= in_array($active_menu, array('rumah_ibadah', 'masjid_saya'), TRUE) ? 'active' : '' ?>" title="Masjid &amp; Mushalla" aria-label="Masjid dan Mushalla">
+    <i class="fa-solid fa-mosque"></i>
+  </a>
+  <a href="<?= $adm_dock_mid_url ?>" class="adm-ig-dock-item <?= in_array($active_menu, array('kas', 'pengumuman'), TRUE) ? 'active' : '' ?>" title="<?= $can_f('kas') ? 'Kas Keuangan' : 'Pengumuman' ?>" aria-label="<?= $can_f('kas') ? 'Kas Keuangan' : 'Pengumuman' ?>">
+    <i class="fa-regular fa-paper-plane"></i>
+  </a>
+  <button type="button" class="adm-ig-dock-item" data-bs-toggle="modal" data-bs-target="#admCommandModal" title="Pencarian Cepat" aria-label="Pencarian Cepat">
+    <i class="fa-solid fa-magnifying-glass"></i>
+  </button>
+  <a href="<?= site_url('admin/akun') ?>" class="adm-ig-dock-item <?= ($active_menu === 'akun') ? 'active' : '' ?>" title="Profil &amp; Akun" aria-label="Profil dan Akun">
+    <span class="adm-ig-dock-avatar"><?= e($adm_dock_init) ?></span>
+  </a>
+</nav>
+<?php endif; ?>
+
 <!-- Global Confirmation Modal -->
 <div class="modal fade" id="admConfirmModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-sm" style="max-width:410px;">
@@ -87,6 +112,11 @@ $can_f  = function ($k) use ($role_f) { return feature_enabled($k, $role_f); };
             <?php if ($can_f('users')): ?><a href="<?= site_url('admin/users') ?>"><span><i class="fa-solid fa-users-gear fa-fw me-2 text-muted"></i>Manajemen User</span><span class="small text-muted">RBAC</span></a><?php endif; ?>
             <?php if ($can_f('audit')): ?><a href="<?= site_url('admin/audit') ?>"><span><i class="fa-solid fa-shield-halved fa-fw me-2 text-muted"></i>Audit Log Keamanan</span><span class="small text-muted">Log</span></a><?php endif; ?>
           <?php endif; ?>
+          <?php if ($can_f('imam_khatib')): ?><a href="<?= site_url('admin/imam-khatib') ?>"><span><i class="fa-solid fa-person-praying fa-fw me-2 text-success"></i>Jadwal Imam &amp; Khatib / Bursa</span><span class="small text-muted">Takmir</span></a><?php endif; ?>
+          <?php if ($can_f('surat_otomatis')): ?><a href="<?= site_url('admin/surat') ?>"><span><i class="fa-solid fa-file-signature fa-fw me-2 text-primary"></i>Bank Template Surat Otomatis (PDF)</span><span class="small text-muted">Takmir</span></a><?php endif; ?>
+          <?php if ($can_f('zakat_kurban')): ?><a href="<?= site_url('admin/zakat-kurban') ?>"><span><i class="fa-solid fa-hand-holding-heart fa-fw me-2 text-warning"></i>Kalkulator &amp; Distribusi Zakat / Kurban</span><span class="small text-muted">Takmir</span></a><?php endif; ?>
+          <?php if ($can_f('poster_generator')): ?><a href="<?= site_url('admin/poster') ?>"><span><i class="fa-solid fa-wand-magic-sparkles fa-fw me-2 text-danger"></i>Generator Banner / Poster Otomatis</span><span class="small text-muted">Takmir</span></a><?php endif; ?>
+          <?php if ($can_f('inventaris')): ?><a href="<?= site_url('admin/inventaris') ?>"><span><i class="fa-solid fa-boxes-stacked fa-fw me-2 text-info"></i>Inventaris &amp; Perawatan Aset</span><span class="small text-muted">Takmir</span></a><?php endif; ?>
           <a href="<?= site_url('admin/akun') ?>"><span><i class="fa-solid fa-key fa-fw me-2 text-muted"></i>Keamanan Akun</span><span class="small text-muted">Password</span></a>
         </div>
       </div>

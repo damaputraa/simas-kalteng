@@ -14,6 +14,7 @@ class Dashboard extends Admin_Controller
         $this->load->model('Kas_model');
         $this->load->model('Kegiatan_model');
         $this->load->model('Konten_model');
+        $this->load->model('Takmir_ops_model');
     }
 
     public function index()
@@ -85,12 +86,32 @@ class Dashboard extends Admin_Controller
             }
         }
 
+        $due_inventaris = array();
+        $butuh_khatib_cnt = 0;
+        if ($this->db->table_exists('inventaris_masjid')) {
+            $due_inventaris = $this->Takmir_ops_model->list_due_inventaris($scope, 7);
+        }
+        if ($this->db->table_exists('jadwal_imam_khatib')) {
+            $this->db->from('jadwal_imam_khatib j');
+            $this->db->join('rumah_ibadah ri', 'ri.id = j.rumah_ibadah_id', 'inner');
+            if (!empty($scope['rumah_ibadah_id'])) {
+                $this->db->where('ri.id', (int)$scope['rumah_ibadah_id']);
+            } elseif (!empty($scope['kabupaten_kota_id'])) {
+                $this->db->where('ri.kabupaten_kota_id', (int)$scope['kabupaten_kota_id']);
+            }
+            $this->db->where('j.status_konfirmasi', 'butuh_pengganti');
+            $this->db->where('j.tanggal_jumat >=', date('Y-m-d'));
+            $butuh_khatib_cnt = (int)$this->db->count_all_results();
+        }
+
         $data = array(
             'active_menu'    => 'dashboard',
             'page_title'     => 'Dashboard',
             'stats_approved' => $stats_approved,
             'stats_all'      => $stats_all,
             'pengumuman'     => $pengumuman,
+            'due_inventaris' => $due_inventaris,
+            'butuh_khatib_cnt' => $butuh_khatib_cnt,
             'recent_logs'    => $is_prov ? $this->Rumah_ibadah_model->get_recent_activity($scope, 8) : array(),
             'pending_items'  => $is_prov ? $this->Rumah_ibadah_model->get_verification_queue($scope, 'menunggu') : array(),
             'open_tickets'   => $is_prov

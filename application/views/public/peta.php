@@ -11,96 +11,129 @@ foreach ($tipologis as $tp) {
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
       <div>
         <h1 class="h4 fw-bold mb-0"><i class="fa-solid fa-map-location-dot me-2" style="color:#ffe082;"></i>Peta Sebaran Masjid &amp; Mushalla Kalimantan Tengah</h1>
-        <small class="opacity-85">Filter berdasarkan Kabupaten/Kota, Kecamatan, Tipe, Tipologi, dan Status Tanah</small>
+        <small class="opacity-85">Telusuri titik geografis masjid dan mushalla terverifikasi di 14 Kabupaten/Kota Kalimantan Tengah</small>
       </div>
-      <span class="badge bg-white px-3 py-2 fw-bold" id="mapCountBadge" style="color:#004d44;">
-        <i class="fa-solid fa-location-dot me-1"></i>Memuat titik...
-      </span>
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-simas-gold btn-sm quick-focus-btn" data-kab="1" data-kec=""><i class="fa-solid fa-crosshairs me-1"></i>Palangka Raya</button>
+        <button type="button" class="btn btn-outline-light btn-sm quick-focus-btn" data-kab="1" data-kec="1"><i class="fa-solid fa-crosshairs me-1"></i>Jekan Raya</button>
+      </div>
     </div>
   </div>
 </section>
 
 <section class="container-xxl px-3 px-lg-4 mt-3 mb-4">
-  <div class="card border-0 shadow-sm rounded-4 mb-3">
-    <div class="card-body py-3">
-      <form id="petaFilterForm" class="row g-2 align-items-end">
-        <div class="col-sm-6 col-lg-2">
-          <label for="petaKab" class="form-label small fw-semibold mb-1">Kabupaten / Kota</label>
-          <select id="petaKab" class="form-select form-select-sm">
-            <option value="">Seluruh Kalteng (14)</option>
-            <?php foreach ($kabupatens as $k): ?>
-              <option value="<?= (int)$k->id ?>" data-lat="<?= e($k->latitude) ?>" data-lng="<?= e($k->longitude) ?>" <?= ((int)$selected_kab === (int)$k->id) ? 'selected' : '' ?>>
-                <?= e($k->nama) ?>
-              </option>
-            <?php endforeach; ?>
-          </select>
+  <div class="simas-map-panel">
+    <!-- Filter Header (Image 5 Style) -->
+    <div class="simas-map-filter-head">
+      <div class="d-flex align-items-center gap-2 fw-bold" style="color:#004d44;">
+        <span class="rounded-3 d-inline-flex align-items-center justify-content-center" style="width:32px;height:32px;background:#e6f6f3;color:#00796b;">
+          <i class="fa-solid fa-filter"></i>
+        </span>
+        <span>Filter Data Peta</span>
+      </div>
+      <span class="badge rounded-pill px-3 py-2 fw-bold" id="mapCountBadge" style="background:#e6f6f3; color:#00695c; border:1px solid #b2dfdb;">
+        <span class="simas-live-dot me-1"></span>Memuat titik...
+      </span>
+    </div>
+
+    <!-- 2 Rows x 3 Columns Filter Controls -->
+    <div class="simas-map-filter-body">
+      <form id="petaFilterForm">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label for="petaKab" class="form-label">Kabupaten / Kota</label>
+            <select id="petaKab" class="form-select">
+              <option value="">Seluruh Kalimantan Tengah (14)</option>
+              <?php foreach ($kabupatens as $k): ?>
+                <option value="<?= (int)$k->id ?>" data-lat="<?= e($k->latitude) ?>" data-lng="<?= e($k->longitude) ?>" <?= ((int)$selected_kab === (int)$k->id) ? 'selected' : '' ?>>
+                  <?= e($k->nama) ?>
+                </option>
+              <?php endforeach; ?>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label for="petaKec" class="form-label">Kecamatan</label>
+            <select id="petaKec" class="form-select" data-selected="<?= (int)$selected_kec ?>">
+              <option value="">Pilih kabupaten dulu</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label for="petaKel" class="form-label">Kelurahan / Desa</label>
+            <select id="petaKel" class="form-select">
+              <option value="">Pilih kecamatan dulu</option>
+            </select>
+          </div>
+
+          <div class="col-md-4">
+            <label for="petaJenis" class="form-label">Tipe</label>
+            <select id="petaJenis" class="form-select">
+              <option value="">Masjid &amp; Mushalla</option>
+              <option value="Masjid" <?= ($selected_jenis === 'Masjid') ? 'selected' : '' ?>>Masjid</option>
+              <option value="Mushalla" <?= ($selected_jenis === 'Mushalla') ? 'selected' : '' ?>>Mushalla</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label for="petaTipologi" class="form-label">Tipologi</label>
+            <select id="petaTipologi" class="form-select">
+              <option value="">Semua Tipologi</option>
+              <?php foreach ($tipologis as $t): ?>
+                <option value="<?= (int)$t->id ?>" data-jenis="<?= e($t->jenis) ?>"><?= e($t->nama) ?></option>
+              <?php endforeach; ?>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label for="petaStatusTanah" class="form-label">Status Tanah</label>
+            <select id="petaStatusTanah" class="form-select">
+              <option value="">Pilih Status Tanah</option>
+              <?php foreach ($status_tanah as $st): ?>
+                <option value="<?= (int)$st->id ?>"><?= e($st->nama) ?></option>
+              <?php endforeach; ?>
+            </select>
+          </div>
         </div>
 
-        <div class="col-sm-6 col-lg-2">
-          <label for="petaKec" class="form-label small fw-semibold mb-1">Kecamatan</label>
-          <select id="petaKec" class="form-select form-select-sm" data-selected="<?= (int)$selected_kec ?>">
-            <option value="">Semua Kecamatan</option>
-          </select>
-        </div>
-
-        <div class="col-sm-4 col-lg-1">
-          <label for="petaJenis" class="form-label small fw-semibold mb-1">Tipe</label>
-          <select id="petaJenis" class="form-select form-select-sm">
-            <option value="">Semua</option>
-            <option value="Masjid" <?= ($selected_jenis === 'Masjid') ? 'selected' : '' ?>>Masjid</option>
-            <option value="Mushalla" <?= ($selected_jenis === 'Mushalla') ? 'selected' : '' ?>>Mushalla</option>
-          </select>
-        </div>
-
-        <div class="col-sm-4 col-lg-2">
-          <label for="petaTipologi" class="form-label small fw-semibold mb-1">Tipologi</label>
-          <select id="petaTipologi" class="form-select form-select-sm">
-            <option value="">Semua Tipologi</option>
-            <?php foreach ($tipologis as $t): ?>
-              <option value="<?= (int)$t->id ?>" data-jenis="<?= e($t->jenis) ?>"><?= e($t->nama) ?></option>
-            <?php endforeach; ?>
-          </select>
-        </div>
-
-        <div class="col-sm-4 col-lg-2">
-          <label for="petaStatusTanah" class="form-label small fw-semibold mb-1">Status Tanah</label>
-          <select id="petaStatusTanah" class="form-select form-select-sm">
-            <option value="">Semua Status</option>
-            <?php foreach ($status_tanah as $st): ?>
-              <option value="<?= (int)$st->id ?>"><?= e($st->nama) ?></option>
-            <?php endforeach; ?>
-          </select>
-        </div>
-
-        <div class="col-sm-8 col-lg-2">
-          <label for="petaQ" class="form-label small fw-semibold mb-1">Cari Nama / ID</label>
-          <input type="text" id="petaQ" class="form-control form-control-sm" placeholder="Ketik nama...">
-        </div>
-
-        <div class="col-sm-4 col-lg-1 d-flex gap-1">
-          <button type="submit" class="btn btn-simas-teal btn-sm flex-grow-1" title="Terapkan Filter"><i class="fa-solid fa-filter"></i></button>
-          <button type="button" id="btnResetPeta" class="btn btn-outline-secondary btn-sm" title="Reset"><i class="fa-solid fa-rotate-left"></i></button>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-3 border-top">
+          <div class="d-flex align-items-center gap-2 flex-grow-1" style="max-width:440px;">
+            <input type="text" id="petaQ" class="form-control form-control-sm" placeholder="Cari cepat nama masjid / mushalla / alamat...">
+          </div>
+          <div class="d-flex gap-2">
+            <button type="button" id="btnResetPeta" class="btn btn-outline-secondary btn-sm px-3">
+              <i class="fa-solid fa-rotate-left me-1"></i>Reset
+            </button>
+            <button type="submit" class="btn btn-simas-teal btn-sm px-4 fw-bold">
+              <i class="fa-solid fa-layer-group me-1"></i>Tampilkan Data
+            </button>
+          </div>
         </div>
       </form>
+    </div>
 
-      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2 pt-2 border-top small">
-        <div class="d-flex flex-wrap gap-1">
-          <?php foreach ($tip_masjid as $tm): ?>
-            <span class="simas-legend-pill"><span class="simas-color-dot" style="background:<?= e($tm->warna ?: '#00897B') ?>;"></span><?= e(str_replace('Masjid ', '', $tm->nama)) ?></span>
-          <?php endforeach; ?>
-          <?php foreach ($tip_mushalla as $tmu): ?>
-            <span class="simas-legend-pill"><span class="simas-color-dot" style="background:<?= e($tmu->warna ?: '#E8A820') ?>;"></span><?= e(str_replace('Mushalla ', 'M. ', $tmu->nama)) ?></span>
-          <?php endforeach; ?>
+    <!-- Full-Width Leaflet Map -->
+    <div id="mapSebaranKalteng" class="simas-map-fullscreen" style="border-radius:0; border:none;"></div>
+
+    <!-- Compact Bottom Legend Bar (Image 5 Style) -->
+    <div class="simas-map-legend-bar">
+      <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-2">
+        <div class="d-grid gap-1">
+          <div class="simas-map-legend-row">
+            <span class="simas-map-legend-label">Legend Masjid</span>
+            <?php foreach ($tip_masjid as $tm): ?>
+              <span class="simas-map-legend-chip"><span class="simas-color-dot" style="background:<?= e($tm->warna ?: '#00897B') ?>;"></span><?= e(str_replace('Masjid ', '', $tm->nama)) ?></span>
+            <?php endforeach; ?>
+          </div>
+          <div class="simas-map-legend-row">
+            <span class="simas-map-legend-label">Legend Mushalla</span>
+            <?php foreach ($tip_mushalla as $tmu): ?>
+              <span class="simas-map-legend-chip"><span class="simas-color-dot" style="background:<?= e($tmu->warna ?: '#E8A820') ?>;"></span><?= e(str_replace('Mushalla ', '', $tmu->nama)) ?></span>
+            <?php endforeach; ?>
+          </div>
         </div>
-        <div class="d-flex gap-1">
-          <button type="button" class="btn btn-outline-success btn-sm py-0 px-2 quick-focus-btn" data-kab="1" data-kec="1"><i class="fa-solid fa-crosshairs me-1"></i>Jekan Raya</button>
-          <button type="button" class="btn btn-outline-success btn-sm py-0 px-2 quick-focus-btn" data-kab="1" data-kec=""><i class="fa-solid fa-crosshairs me-1"></i>Palangka Raya</button>
+        <div class="small text-muted text-nowrap">
+          <i class="fa-solid fa-location-dot me-1"></i>Klik marker untuk detail &bull; Scroll untuk zoom
         </div>
       </div>
     </div>
   </div>
-
-  <div id="mapSebaranKalteng" class="simas-map-fullscreen shadow-sm"></div>
 </section>
 
 <?php
@@ -121,10 +154,11 @@ $(function() {
   SimasApp.bindJenisTipologi("#petaJenis", "#petaTipologi");
 
   function loadMarkers() {
-    $("#mapCountBadge").html("<i class=\"fa-solid fa-spinner fa-spin me-1\"></i>Memuat lokasi...");
+    $("#mapCountBadge").html("<i class=\"fa-solid fa-spinner fa-spin me-1\"></i>Memuat titik...");
     var params = {
       kabupaten_kota_id: $("#petaKab").val(),
       kecamatan_id: $("#petaKec").val() || $("#petaKec").data("selected") || "",
+      kelurahan_id: $("#petaKel").val() || "",
       jenis: $("#petaJenis").val(),
       tipologi_id: $("#petaTipologi").val(),
       status_tanah_id: $("#petaStatusTanah").val(),
@@ -157,11 +191,11 @@ $(function() {
         bounds.push([m.latitude, m.longitude]);
       }
 
-      $("#mapCountBadge").html("<i class=\"fa-solid fa-location-dot me-1\"></i>Menampilkan " + items.length + " Lokasi");
+      $("#mapCountBadge").html("<span class=\"simas-live-dot me-1\"></span>" + items.length + " titik");
 
       if (res && res.focus) {
         map.flyTo([res.focus.lat, res.focus.lng], res.focus.zoom, { duration: 0.9 });
-      } else if (bounds.length > 0 && (params.kabupaten_kota_id || params.kecamatan_id || params.q || params.tipologi_id || params.status_tanah_id)) {
+      } else if (bounds.length > 0 && (params.kabupaten_kota_id || params.kecamatan_id || params.kelurahan_id || params.q || params.tipologi_id || params.status_tanah_id)) {
         map.fitBounds(bounds, { padding: [45, 45], maxZoom: 14 });
       } else if (!params.kabupaten_kota_id && !params.kecamatan_id) {
         map.setView(defaultCenter, defaultZoom);
@@ -172,15 +206,19 @@ $(function() {
   SimasApp.bindWilayahCascade({
     kabSelector: "#petaKab",
     kecSelector: "#petaKec",
+    kelSelector: "#petaKel",
     selectedKab: "' . (int)$selected_kab . '",
-    selectedKec: "' . (int)$selected_kec . '"
+    selectedKec: "' . (int)$selected_kec . '",
+    kecPlaceholder: "Pilih kabupaten dulu",
+    kelPlaceholder: "Pilih kecamatan dulu"
   });
 
   $("#petaFilterForm").on("submit", function(e) { e.preventDefault(); $("#petaKec").data("selected", ""); loadMarkers(); });
-  $("#petaKab, #petaKec, #petaJenis, #petaTipologi, #petaStatusTanah").on("change", function() { $("#petaKec").data("selected", ""); loadMarkers(); });
+  $("#petaKab, #petaKec, #petaKel, #petaJenis, #petaTipologi, #petaStatusTanah").on("change", function() { $("#petaKec").data("selected", ""); loadMarkers(); });
   $("#btnResetPeta").on("click", function() {
     $("#petaKab, #petaJenis, #petaTipologi, #petaStatusTanah, #petaQ").val("");
-    $("#petaKec").html("<option value=\"\">Semua Kecamatan</option>").data("selected", "");
+    $("#petaKec").html("<option value=\"\">Pilih kabupaten dulu</option>").data("selected", "");
+    $("#petaKel").html("<option value=\"\">Pilih kecamatan dulu</option>");
     loadMarkers();
   });
   $(".quick-focus-btn").on("click", function() {
@@ -190,6 +228,7 @@ $(function() {
     SimasApp.bindWilayahCascade({
       kabSelector: "#petaKab",
       kecSelector: "#petaKec",
+      kelSelector: "#petaKel",
       selectedKab: kab,
       selectedKec: kec || "",
       onKecLoaded: function() { loadMarkers(); }

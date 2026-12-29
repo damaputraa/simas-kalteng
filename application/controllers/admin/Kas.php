@@ -200,4 +200,43 @@ class Kas extends Admin_Controller
             $headers, $data
         );
     }
+
+    /**
+     * Generator Laporan Keuangan Mingguan / Jumat Otomatis (PDF siap cetak / tempel mading masjid)
+     */
+    public function laporan_jumat_pdf()
+    {
+        $this->require_feature('kas_laporan_jumat');
+        $this->load->model('Takmir_ops_model');
+        $this->load->library('Pdf_generator');
+
+        $mid = ($this->current_user->role_slug === 'admin_masjid')
+            ? (int)$this->current_user->rumah_ibadah_id
+            : (int)$this->input->get('rumah_ibadah_id');
+        if ($mid <= 0) {
+            $this->session->set_flashdata('error', 'Pilih Masjid / Mushalla terlebih dahulu untuk mencetak Laporan Keuangan Jumat.');
+            redirect('admin/kas');
+            return;
+        }
+        $masjid = $this->Rumah_ibadah_model->get_detail($mid, FALSE);
+        if (!$masjid) { show_404(); return; }
+        $this->assert_record_in_scope($masjid, FALSE);
+
+        $dari   = trim((string)$this->input->get('dari', TRUE));
+        $sampai = trim((string)$this->input->get('sampai', TRUE));
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $sampai)) $sampai = date('Y-m-d');
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $dari))   $dari   = date('Y-m-d', strtotime($sampai . ' -6 days'));
+
+        $laporan = $this->Takmir_ops_model->get_kas_periode($mid, $dari, $sampai);
+        $this->audit('kas_laporan_jumat_pdf', 'Cetak Laporan Keuangan Jumat PDF: ' . $masjid->nama . ' (' . $dari . ' s/d ' . $sampai . ')');
+
+        $html = $this->load->view('pdf/kas_laporan_jumat', array(
+            'masjid'     => $masjid,
+            'laporan'    => $laporan,
+            'logo_dmi'   => image_to_base64('assets/img/logo-dmi-kalteng.png'),
+            'printed_at' => date('Y-m-d H:i:s')
+        ), TRUE);
+
+        $this->pdf_generator->stream($html, 'Laporan-Kas-Jumat-' . slugify($masjid->nama) . '-' . date('Ymd') . '.pdf', 'A4', 'portrait');
+    }
 }

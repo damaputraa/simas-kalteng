@@ -99,6 +99,65 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
     </div>
     <?php endif; ?>
 
+    <!-- Strip Animasi "Sedang di Perjalanan?" (Seperti simas.kemenag.go.id - Gambar 2 & 3) -->
+    <?php if (!empty($public_travel_enabled) && card_enabled('card_pub_travel_banner', 'public')): ?>
+    <div class="simas-travel-strip mb-4" id="simasTravelStrip">
+      <div class="simas-travel-stars" aria-hidden="true"></div>
+      <div class="simas-travel-inner">
+        <div class="d-flex align-items-center gap-3 flex-grow-1 min-w-0">
+          <svg class="simas-travel-mosque" viewBox="0 0 140 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="18" y="34" width="12" height="72" rx="2" fill="#e8dcc8"/>
+            <path d="M16 34 L24 14 L32 34 Z" fill="#38bdf8"/>
+            <circle cx="24" cy="11" r="2.5" fill="#fbbf24"/>
+            <rect x="110" y="34" width="12" height="72" rx="2" fill="#e8dcc8"/>
+            <path d="M108 34 L116 14 L124 34 Z" fill="#38bdf8"/>
+            <circle cx="116" cy="11" r="2.5" fill="#fbbf24"/>
+            <path d="M38 60 C38 30, 102 30, 102 60 Z" fill="url(#travelDomeGrad)"/>
+            <rect x="69" y="18" width="2" height="14" fill="#fbbf24"/>
+            <circle cx="70" cy="17" r="3" fill="#fbbf24"/>
+            <rect x="30" y="58" width="80" height="48" rx="4" fill="#f3ead9"/>
+            <path d="M58 106 V78 C58 70, 82 70, 82 78 V106 Z" fill="#92400e"/>
+            <path d="M62 106 V81 C62 75, 78 75, 78 81 V106 Z" fill="#b45309"/>
+            <rect x="38" y="72" width="10" height="18" rx="5" fill="#0f766e"/>
+            <rect x="92" y="72" width="10" height="18" rx="5" fill="#0f766e"/>
+            <rect x="96" y="78" width="16" height="16" rx="3" fill="#15803d" stroke="#ffffff" stroke-width="1.5"/>
+            <path d="M100 90 V84 C100 81, 108 81, 108 84 V90 Z" fill="#ffffff"/>
+            <defs>
+              <linearGradient id="travelDomeGrad" x1="38" y1="30" x2="102" y2="60" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#67e8f9"/>
+                <stop offset="1" stop-color="#0e7490"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="min-w-0">
+            <h2 class="h4 fw-bold text-white mb-1" style="letter-spacing:-0.02em;">Sedang di Perjalanan?</h2>
+            <p class="mb-0 small" style="color:rgba(255,255,255,0.9); font-size:0.93rem;">
+              <strong style="color:#fde047; font-weight:800;"><?= format_angka($stats['total_semua']) ?></strong> masjid dan mushalla Kalimantan Tengah siap jadi tempat Anda shalat dan beristirahat.
+            </p>
+          </div>
+        </div>
+        <button type="button" class="simas-travel-cta" data-bs-toggle="modal" data-bs-target="#modalMasjidTerdekat">
+          <i class="fa-solid fa-location-crosshairs"></i>
+          <span>Cari Masjid Terdekat</span>
+        </button>
+      </div>
+
+      <svg class="simas-travel-car" viewBox="0 0 84 46" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect x="24" y="4" width="26" height="8" rx="3" fill="#475569"/>
+        <rect x="28" y="2" width="12" height="5" rx="2" fill="#f59e0b"/>
+        <path d="M14 24 L22 12 H54 L64 24 H76 C79 24 81 26 81 29 V36 H7 V29 C7 26 10 24 14 24 Z" fill="#ef4444"/>
+        <path d="M24 14 H37 V23 H17 Z" fill="#bae6fd"/>
+        <path d="M40 14 H52 L59 23 H40 Z" fill="#bae6fd"/>
+        <circle cx="23" cy="36" r="7" fill="#1e293b"/>
+        <circle cx="23" cy="36" r="3" fill="#cbd5e1"/>
+        <circle cx="62" cy="36" r="7" fill="#1e293b"/>
+        <circle cx="62" cy="36" r="3" fill="#cbd5e1"/>
+        <rect x="74" y="27" width="6" height="4" rx="1.5" fill="#fef08a"/>
+      </svg>
+      <div class="simas-travel-road" aria-hidden="true"></div>
+    </div>
+    <?php endif; ?>
+
     <!-- Headline + Jadwal Sholat Kalimantan Tengah (Bersebelahan di Desktop) -->
     <div class="row g-4 align-items-center mb-4">
       <div class="<?= $cpb_sholat ? 'col-lg-7' : 'col-12' ?>">
@@ -407,11 +466,12 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
         <div class="simas-kpi-card kpi-teal">
           <div class="d-flex justify-content-between align-items-start mb-3">
             <span class="simas-kpi-icon"><i class="fa-solid fa-mosque"></i></span>
-            <span class="badge rounded-pill" style="background:#e0f2f1; color:#00695c;">Terverifikasi</span>
+            <span class="badge rounded-pill" style="background:#e0f2f1; color:#00695c;"><i class="fa-solid fa-arrow-trend-up me-1"></i>Terverifikasi</span>
           </div>
-          <div class="display-6 fw-bold tabular-nums mb-1" style="color:#004d44;" data-countup="<?= (int)$stats['total_masjid'] ?>"><?= format_angka($stats['total_masjid']) ?></div>
+          <div class="display-6 fw-bold tabular-nums mb-1" style="color:#0f2924;" data-countup="<?= (int)$stats['total_masjid'] ?>"><?= format_angka($stats['total_masjid']) ?></div>
           <div class="fw-bold small">Masjid Terdaftar</div>
-          <div class="text-muted" style="font-size:0.78rem;">Menyelenggarakan shalat Jumat &amp; syiar</div>
+          <div class="text-muted" style="font-size:0.78rem;">Bangunan utama dengan shalat Jumat &amp; syiar</div>
+          <div class="simas-kpi-bar"><div class="simas-kpi-bar-track"><div class="simas-kpi-bar-fill"></div></div></div>
         </div>
       </div>
 
@@ -419,11 +479,12 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
         <div class="simas-kpi-card kpi-gold">
           <div class="d-flex justify-content-between align-items-start mb-3">
             <span class="simas-kpi-icon"><i class="fa-solid fa-star-and-crescent"></i></span>
-            <span class="badge rounded-pill" style="background:#fff8e1; color:#8b6914;">Terverifikasi</span>
+            <span class="badge rounded-pill" style="background:#fff8e1; color:#8b6914;"><i class="fa-solid fa-arrow-trend-up me-1"></i>Terverifikasi</span>
           </div>
-          <div class="display-6 fw-bold tabular-nums mb-1" style="color:#8b6914;" data-countup="<?= (int)$stats['total_mushalla'] ?>"><?= format_angka($stats['total_mushalla']) ?></div>
+          <div class="display-6 fw-bold tabular-nums mb-1" style="color:#0f2924;" data-countup="<?= (int)$stats['total_mushalla'] ?>"><?= format_angka($stats['total_mushalla']) ?></div>
           <div class="fw-bold small">Mushalla Terdaftar</div>
           <div class="text-muted" style="font-size:0.78rem;">Perumahan, perkantoran, pendidikan &amp; publik</div>
+          <div class="simas-kpi-bar"><div class="simas-kpi-bar-track"><div class="simas-kpi-bar-fill"></div></div></div>
         </div>
       </div>
 
@@ -435,9 +496,10 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
               <span class="simas-live-dot"></span>Live
             </span>
           </div>
-          <div class="display-6 fw-bold tabular-nums mb-1" style="color:#0277bd;" data-countup="<?= (int)$stats['total_semua'] ?>"><?= format_angka($stats['total_semua']) ?></div>
+          <div class="display-6 fw-bold tabular-nums mb-1" style="color:#0f2924;" data-countup="<?= (int)$stats['total_semua'] ?>"><?= format_angka($stats['total_semua']) ?></div>
           <div class="fw-bold small">Total Masjid &amp; Mushalla</div>
           <div class="text-muted" style="font-size:0.78rem;">Akumulasi <?= format_angka($stats['total_jamaah']) ?> kapasitas jamaah</div>
+          <div class="simas-kpi-bar"><div class="simas-kpi-bar-track"><div class="simas-kpi-bar-fill"></div></div></div>
         </div>
       </div>
 
@@ -445,11 +507,105 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
         <div class="simas-kpi-card kpi-terra">
           <div class="d-flex justify-content-between align-items-start mb-3">
             <span class="simas-kpi-icon"><i class="fa-solid fa-people-group"></i></span>
-            <span class="badge rounded-pill" style="background:#fbe9e7; color:#d84315;">Aktif</span>
+            <span class="badge rounded-pill" style="background:#fbe9e7; color:#d84315;"><i class="fa-solid fa-arrow-trend-up me-1"></i>Aktif</span>
           </div>
-          <div class="display-6 fw-bold tabular-nums mb-1" style="color:#d84315;" data-countup="<?= $total_pengurus ?>"><?= format_angka($total_pengurus) ?></div>
+          <div class="display-6 fw-bold tabular-nums mb-1" style="color:#0f2924;" data-countup="<?= $total_pengurus ?>"><?= format_angka($total_pengurus) ?></div>
           <div class="fw-bold small">Pengurus &amp; Takmir Aktif</div>
           <div class="text-muted" style="font-size:0.78rem;">DKM, Imam, Khatib &amp; Kaum/Marbot</div>
+          <div class="simas-kpi-bar"><div class="simas-kpi-bar-track"><div class="simas-kpi-bar-fill"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<?php endif; ?>
+
+<!-- 3B. INFO "JUMAT INI" & AGENDA KAJIAN LOKAL -->
+<?php if (!empty($public_jumat_enabled) && card_enabled('card_pub_jumat_ini', 'public')): ?>
+<section class="py-5" id="secInfoJumatIni" style="background:#f8fbfa; border-top:1px solid #ebf2f0; border-bottom:1px solid #ebf2f0;">
+  <div class="container-xxl px-3 px-lg-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4 simas-reveal">
+      <div>
+        <span class="simas-section-eyebrow"><i class="fa-solid fa-person-praying"></i>Info Rutin Jamaah</span>
+        <h2 class="simas-section-heading mb-1">Info &ldquo;Jumat Ini&rdquo;, Kajian Lokal &amp; Zakat/Kurban</h2>
+        <p class="text-muted small mb-0">Jadwal khatib Shalat Jumat, kajian pengajian terdekat, dan penyaluran zakat/kurban di masjid Kalimantan Tengah.</p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-simas-gold btn-sm px-3" data-bs-toggle="modal" data-bs-target="#modalMasjidTerdekat">
+          <i class="fa-solid fa-location-crosshairs me-1"></i>Masjid Terdekat
+        </button>
+        <a href="<?= site_url('jumat-ini') ?>" class="btn btn-simas-teal btn-sm px-3">Buka Info Jumat Ini &rarr;</a>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-6 simas-reveal">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+          <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h3 class="h6 fw-bold mb-0" style="color:#004d44;"><i class="fa-solid fa-mosque me-2 text-success"></i>Jadwal Khatib &amp; Imam Jumat</h3>
+            <a href="<?= site_url('jumat-ini') ?>" class="small fw-bold text-success text-decoration-none">Lihat Semua &rarr;</a>
+          </div>
+          <div class="card-body p-3">
+            <?php if (empty($jumat_preview)): ?>
+              <div class="text-center py-4 small text-muted">
+                <i class="fa-regular fa-calendar fa-lg mb-2 d-block opacity-50"></i>
+                Jadwal Khatib Jumat terbaru akan tampil otomatis saat pengurus masjid memperbarui jadwal di Panel Admin Masjid.
+              </div>
+            <?php else: ?>
+              <div class="d-grid gap-2">
+                <?php foreach ($jumat_preview as $jp): ?>
+                  <a href="<?= !empty($jp->masjid_slug) ? site_url('masjid/' . e($jp->masjid_slug)) : site_url('profil/detail/' . (int)$jp->rumah_ibadah_id) ?>" class="p-3 rounded-3 border text-decoration-none d-block" style="background:#f9fcfb;">
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                      <strong class="text-dark small"><?= e($jp->masjid_nama) ?></strong>
+                      <span class="badge bg-success-subtle text-success border"><?= e(format_tanggal_indo($jp->tanggal_jumat)) ?></span>
+                    </div>
+                    <div class="small text-secondary">Khatib: <strong class="text-dark"><?= e($jp->nama_khatib) ?></strong><?= !empty($jp->nama_imam) ? ' &bull; Imam: ' . e($jp->nama_imam) : '' ?></div>
+                    <?php if (!empty($jp->tema_khutbah)): ?>
+                      <div class="text-success mt-1" style="font-size:0.75rem;"><i class="fa-solid fa-quote-left me-1 opacity-50"></i><?= e($jp->tema_khutbah) ?></div>
+                    <?php endif; ?>
+                  </a>
+                <?php endforeach; ?>
+              </div>
+            <?php endif; ?>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6 simas-reveal">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+          <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h3 class="h6 fw-bold mb-0" style="color:#004d44;"><i class="fa-solid fa-book-quran me-2 text-warning"></i>Agenda Kajian &amp; Penyaluran Zakat/Kurban</h3>
+            <a href="<?= site_url('jumat-ini') ?>" class="small fw-bold text-success text-decoration-none">Lihat Semua &rarr;</a>
+          </div>
+          <div class="card-body p-3">
+            <?php if (empty($kajian_preview) && empty($zakat_preview)): ?>
+              <div class="text-center py-4 small text-muted">
+                <i class="fa-solid fa-book-open fa-lg mb-2 d-block opacity-50"></i>
+                Belum ada agenda kajian atau info penyaluran zakat/kurban mendatang saat ini.
+              </div>
+            <?php else: ?>
+              <div class="d-grid gap-2">
+                <?php foreach ($kajian_preview as $kp): ?>
+                  <a href="<?= !empty($kp->masjid_slug) ? site_url('masjid/' . e($kp->masjid_slug)) : site_url('profil/detail/' . (int)$kp->rumah_ibadah_id) ?>" class="p-2 px-3 rounded-3 border text-decoration-none d-flex justify-content-between align-items-center gap-2" style="background:#ffffff;">
+                    <div class="min-w-0">
+                      <div class="fw-bold small text-dark text-truncate"><?= e($kp->judul) ?></div>
+                      <div class="text-muted text-truncate" style="font-size:0.74rem;"><i class="fa-solid fa-mosque me-1 text-success"></i><?= e($kp->masjid_nama) ?><?= !empty($kp->penceramah) ? ' &bull; ' . e($kp->penceramah) : '' ?></div>
+                    </div>
+                    <span class="badge bg-warning-subtle text-warning-emphasis border flex-shrink-0"><?= e(format_tanggal_indo($kp->tanggal)) ?></span>
+                  </a>
+                <?php endforeach; ?>
+                <?php foreach ($zakat_preview as $zp): ?>
+                  <a href="<?= site_url('jumat-ini') ?>" class="p-2 px-3 rounded-3 border text-decoration-none d-flex justify-content-between align-items-center gap-2" style="background:#fffbeb; border-color:#fde68a !important;">
+                    <div class="min-w-0">
+                      <div class="fw-bold small text-dark text-truncate"><i class="fa-solid fa-hand-holding-heart text-warning me-1"></i><?= e($zp->judul) ?></div>
+                      <div class="text-muted text-truncate" style="font-size:0.74rem;"><?= e($zp->masjid_nama) ?> &bull; <?= format_angka($zp->total_donatur) ?> donatur &bull; <?= format_angka($zp->total_kupon) ?> kupon</div>
+                    </div>
+                    <span class="badge bg-warning text-dark flex-shrink-0">Aktif</span>
+                  </a>
+                <?php endforeach; ?>
+              </div>
+            <?php endif; ?>
+          </div>
         </div>
       </div>
     </div>
@@ -674,7 +830,7 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
 </section>
 <?php endif; ?>
 
-<!-- 5. PETA SEBARAN INTERAKTIF -->
+<!-- 5. PETA SEBARAN INTERAKTIF (Top Filter 2x3 + Full-Width Map + Compact Bottom Legend - Gambar 5) -->
 <?php if (card_enabled('card_pub_peta', 'public')): ?>
 <section class="py-5 bg-white">
   <div class="container-xxl px-3 px-lg-4">
@@ -682,56 +838,97 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
       <div>
         <span class="simas-section-eyebrow"><i class="fa-solid fa-map-location-dot"></i>Peta Geografis</span>
         <h2 class="simas-section-heading mb-1">Sebaran Masjid &amp; Mushalla Kalimantan Tengah</h2>
-        <p class="text-muted small mb-0">Filter berdasarkan Kabupaten/Kota, Kecamatan, tipe, tipologi, atau status tanah.</p>
+        <p class="text-muted small mb-0">Filter berdasarkan Kabupaten/Kota, Kecamatan, Kelurahan, tipe, tipologi, atau status tanah.</p>
       </div>
       <a href="<?= site_url('peta') ?>" class="btn btn-simas-teal btn-simas-shimmer btn-sm px-3 py-2"><i class="fa-solid fa-expand me-1"></i>Buka Peta Layar Penuh</a>
     </div>
 
-    <div class="row g-3 g-lg-4 simas-reveal">
-      <div class="col-lg-4 col-xl-3">
-        <div class="card border-0 rounded-4 h-100" style="background:#f8fbfa; border:1px solid var(--simas-border) !important;">
-          <div class="card-body p-3">
-            <div class="fw-bold small mb-3 d-flex align-items-center justify-content-between" style="color:#004d44;">
-              <span><i class="fa-solid fa-sliders me-2 text-success"></i>Filter Peta</span>
-              <span class="badge rounded-pill" id="homeMapCount" style="background:#005f54;">Memuat...</span>
+    <div class="simas-map-panel simas-reveal">
+      <div class="simas-map-filter-head">
+        <div class="d-flex align-items-center gap-2 fw-bold" style="color:#004d44;">
+          <span class="rounded-3 d-inline-flex align-items-center justify-content-center" style="width:32px;height:32px;background:#e6f6f3;color:#00796b;">
+            <i class="fa-solid fa-filter"></i>
+          </span>
+          <span>Filter Data Peta</span>
+        </div>
+        <span class="badge rounded-pill px-3 py-2 fw-bold" id="homeMapCount" style="background:#e6f6f3; color:#00695c; border:1px solid #b2dfdb;">
+          <span class="simas-live-dot me-1"></span>Memuat...
+        </span>
+      </div>
+
+      <div class="simas-map-filter-body">
+        <form id="homeMapFilter">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label for="hmKab" class="form-label">Kabupaten / Kota</label>
+              <select id="hmKab" class="form-select">
+                <option value="">Seluruh Kalteng (14)</option>
+                <?php foreach ($kabupatens as $k): ?><option value="<?= (int)$k->id ?>"><?= e($k->nama) ?></option><?php endforeach; ?>
+              </select>
             </div>
-            <form id="homeMapFilter" class="d-grid gap-2">
-              <div><label for="hmKab" class="form-label small fw-semibold mb-1">Kabupaten / Kota</label><select id="hmKab" class="form-select form-select-sm"><option value="">Seluruh Kalteng (14)</option><?php foreach ($kabupatens as $k): ?><option value="<?= (int)$k->id ?>"><?= e($k->nama) ?></option><?php endforeach; ?></select></div>
-              <div><label for="hmKec" class="form-label small fw-semibold mb-1">Kecamatan</label><select id="hmKec" class="form-select form-select-sm"><option value="">Semua Kecamatan</option></select></div>
-              <div><label for="hmJenis" class="form-label small fw-semibold mb-1">Tipe</label><select id="hmJenis" class="form-select form-select-sm"><option value="">Masjid &amp; Mushalla</option><option value="Masjid">Masjid</option><option value="Mushalla">Mushalla</option></select></div>
-              <div><label for="hmTipologi" class="form-label small fw-semibold mb-1">Tipologi</label><select id="hmTipologi" class="form-select form-select-sm"><option value="">Semua Tipologi</option><?php foreach ($tipologis as $tp): ?><option value="<?= (int)$tp->id ?>" data-jenis="<?= e($tp->jenis) ?>"><?= e($tp->nama) ?></option><?php endforeach; ?></select></div>
-              <div><label for="hmStatusTanah" class="form-label small fw-semibold mb-1">Status Tanah</label><select id="hmStatusTanah" class="form-select form-select-sm"><option value="">Semua Status</option><?php foreach ($status_tanah as $st): ?><option value="<?= (int)$st->id ?>"><?= e($st->nama) ?></option><?php endforeach; ?></select></div>
-              <div class="d-flex gap-2 pt-2">
-                <button type="button" id="hmReset" class="btn btn-outline-secondary btn-sm flex-fill">Reset</button>
-                <button type="submit" class="btn btn-simas-teal btn-sm flex-fill">Tampilkan</button>
-              </div>
-            </form>
-            <div class="mt-3 pt-3 border-top">
-              <div class="small fw-semibold mb-2 text-muted">Fokus Cepat:</div>
-              <div class="d-flex flex-wrap gap-1">
-                <button type="button" class="btn btn-outline-success btn-sm py-0 px-2 hm-quick" data-kab="1" data-kec="1">Kec. Jekan Raya</button>
-                <button type="button" class="btn btn-outline-success btn-sm py-0 px-2 hm-quick" data-kab="1" data-kec="">Palangka Raya</button>
-              </div>
+            <div class="col-md-4">
+              <label for="hmKec" class="form-label">Kecamatan</label>
+              <select id="hmKec" class="form-select"><option value="">Pilih kabupaten dulu</option></select>
+            </div>
+            <div class="col-md-4">
+              <label for="hmKel" class="form-label">Kelurahan / Desa</label>
+              <select id="hmKel" class="form-select"><option value="">Pilih kecamatan dulu</option></select>
+            </div>
+
+            <div class="col-md-4">
+              <label for="hmJenis" class="form-label">Tipe</label>
+              <select id="hmJenis" class="form-select">
+                <option value="">Masjid &amp; Mushalla</option>
+                <option value="Masjid">Masjid</option>
+                <option value="Mushalla">Mushalla</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label for="hmTipologi" class="form-label">Tipologi</label>
+              <select id="hmTipologi" class="form-select">
+                <option value="">Semua Tipologi</option>
+                <?php foreach ($tipologis as $tp): ?><option value="<?= (int)$tp->id ?>" data-jenis="<?= e($tp->jenis) ?>"><?= e($tp->nama) ?></option><?php endforeach; ?>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label for="hmStatusTanah" class="form-label">Status Tanah</label>
+              <select id="hmStatusTanah" class="form-select">
+                <option value="">Pilih Status Tanah</option>
+                <?php foreach ($status_tanah as $st): ?><option value="<?= (int)$st->id ?>"><?= e($st->nama) ?></option><?php endforeach; ?>
+              </select>
             </div>
           </div>
-        </div>
+
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-3 border-top">
+            <div class="d-flex flex-wrap align-items-center gap-1 small text-muted">
+              <span class="me-1"><i class="fa-solid fa-circle-info text-success me-1"></i>Fokus cepat:</span>
+              <button type="button" class="btn btn-outline-success btn-sm py-0 px-2 hm-quick" data-kab="1" data-kec="">Palangka Raya</button>
+              <button type="button" class="btn btn-outline-success btn-sm py-0 px-2 hm-quick" data-kab="1" data-kec="1">Kec. Jekan Raya</button>
+            </div>
+            <div class="d-flex gap-2">
+              <button type="button" id="hmReset" class="btn btn-outline-secondary btn-sm px-3"><i class="fa-solid fa-rotate-left me-1"></i>Reset</button>
+              <button type="submit" class="btn btn-simas-teal btn-sm px-4 fw-bold"><i class="fa-solid fa-layer-group me-1"></i>Tampilkan Data</button>
+            </div>
+          </div>
+        </form>
       </div>
-      <div class="col-lg-8 col-xl-9">
-        <div id="homeMapSebaran" class="simas-map-embed mb-3"></div>
-        <div class="p-3 rounded-4 border" style="background:#f8fbfa;">
-          <div class="row g-2 small">
-            <div class="col-md-7">
-              <div class="fw-bold mb-1" style="color:#004d44;">Legenda Masjid</div>
-              <div class="d-flex flex-wrap gap-1">
-                <?php foreach ($tip_masjid_all as $tm): ?><span class="simas-legend-pill"><span class="simas-color-dot" style="background:<?= e($tm->warna ?: '#00897B') ?>;"></span><?= e(str_replace('Masjid ', '', $tm->nama)) ?></span><?php endforeach; ?>
-              </div>
+
+      <div id="homeMapSebaran" class="simas-map-embed" style="border-radius:0; border:none; height:450px;"></div>
+
+      <div class="simas-map-legend-bar">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-2">
+          <div class="d-grid gap-1">
+            <div class="simas-map-legend-row">
+              <span class="simas-map-legend-label">Legend Masjid</span>
+              <?php foreach ($tip_masjid_all as $tm): ?><span class="simas-map-legend-chip"><span class="simas-color-dot" style="background:<?= e($tm->warna ?: '#00897B') ?>;"></span><?= e(str_replace('Masjid ', '', $tm->nama)) ?></span><?php endforeach; ?>
             </div>
-            <div class="col-md-5">
-              <div class="fw-bold mb-1" style="color:#8b6914;">Legenda Mushalla</div>
-              <div class="d-flex flex-wrap gap-1">
-                <?php foreach ($tip_mushalla_all as $tmu): ?><span class="simas-legend-pill"><span class="simas-color-dot" style="background:<?= e($tmu->warna ?: '#E8A820') ?>;"></span><?= e(str_replace('Mushalla ', '', $tmu->nama)) ?></span><?php endforeach; ?>
-              </div>
+            <div class="simas-map-legend-row">
+              <span class="simas-map-legend-label">Legend Mushalla</span>
+              <?php foreach ($tip_mushalla_all as $tmu): ?><span class="simas-map-legend-chip"><span class="simas-color-dot" style="background:<?= e($tmu->warna ?: '#E8A820') ?>;"></span><?= e(str_replace('Mushalla ', '', $tmu->nama)) ?></span><?php endforeach; ?>
             </div>
+          </div>
+          <div class="small text-muted text-nowrap">
+            <i class="fa-solid fa-location-dot me-1"></i>Klik marker untuk detail &bull; Scroll untuk zoom
           </div>
         </div>
       </div>
@@ -740,56 +937,301 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
 </section>
 <?php endif; ?>
 
-<!-- 6. CTA LAYANAN / PANEL ADMIN -->
+<!-- 6. SUDAHKAH MASJID / MUSHALLA ANDA TERDAFTAR? (Gambar 6 - Cek ID & Daftar) -->
 <?php if (card_enabled('card_pub_cta', 'public')): ?>
-<section class="py-4 bg-white">
-  <div class="container-xxl px-3 px-lg-4 simas-reveal">
-    <div class="simas-cta-banner p-4 p-lg-5">
-      <div class="row align-items-center g-4 position-relative" style="z-index:2;">
-        <?php if (!empty($public_pendaftaran_enabled)): ?>
-          <div class="col-lg-5">
-            <span class="badge rounded-pill px-3 py-2 mb-3" style="background:rgba(232,168,32,0.22); color:#ffe082; border:1px solid rgba(232,168,32,0.45);">
-              <i class="fa-solid fa-mosque me-1"></i>Pendaftaran Masjid / Mushalla
-            </span>
-            <h2 class="h3 fw-bold mb-2">Daftarkan Masjid &amp; Mushalla ke Direktori PW DMI Kalteng</h2>
-            <p class="small opacity-85 mb-4">
-              Pengurus Masjid dan Mushalla di seluruh Kalimantan Tengah dapat mendaftarkan profil rumah ibadah baru secara resmi untuk diverifikasi PD DMI Kabupaten/Kota dan PW DMI Prov Kalteng.
-            </p>
-            <div class="d-flex flex-wrap gap-2">
-              <a href="<?= site_url('pengajuan') ?>" class="btn btn-simas-gold btn-simas-shimmer px-3 py-2 small">
-                <i class="fa-solid fa-mosque me-1"></i>Daftar Masjid / Mushalla
-              </a>
-              <a href="<?= site_url('pengajuan/cek-status') ?>" class="btn btn-light fw-bold px-3 py-2 small" style="color:#004d44;">
-                <i class="fa-solid fa-magnifying-glass me-1"></i>Cek Status Pendaftaran
-              </a>
-            </div>
-          </div>
-          <div class="col-lg-7">
-            <div class="row g-3">
-              <div class="col-md-4"><div class="simas-req-card"><i class="fa-solid fa-file-pdf fa-lg mb-2" style="color:#ffe082;"></i><h3 class="h6 fw-bold mb-1">Lampirkan Legalitas</h3><p class="small opacity-85 mb-0">Sertakan SK Takmir, foto masjid/mushalla, dan dokumen pendukung lainnya.</p></div></div>
-              <div class="col-md-4"><div class="simas-req-card"><i class="fa-solid fa-ticket fa-lg mb-2" style="color:#ffe082;"></i><h3 class="h6 fw-bold mb-1">Verifikasi Berjenjang</h3><p class="small opacity-85 mb-0">Diperiksa PD DMI Kabupaten/Kota setempat lalu disahkan Admin Prov. (PW DMI).</p></div></div>
-              <div class="col-md-4"><div class="simas-req-card"><i class="fa-solid fa-shield-halved fa-lg mb-2" style="color:#ffe082;"></i><h3 class="h6 fw-bold mb-1">Data Terjaga Aman</h3><p class="small opacity-85 mb-0">Dokumen sensitif dan data pengurus dilindungi akses khusus panel resmi.</p></div></div>
-            </div>
-          </div>
-        <?php else: ?>
-          <div class="col-lg-5">
-            <span class="badge rounded-pill px-3 py-2 mb-3" style="background:rgba(232,168,32,0.22); color:#ffe082; border:1px solid rgba(232,168,32,0.45);">
-              <i class="fa-solid fa-user-shield me-1"></i>Tata Kelola Resmi PW DMI Prov Kalteng
-            </span>
-            <h2 class="h3 fw-bold mb-2">Kelola Data Masjid &amp; Administrasi Secara Berjenjang</h2>
-            <p class="small opacity-85 mb-0">
-              Pendaftaran Masjid/Mushalla, pembaruan profil &amp; SDM pengurus, pengelolaan buku kas, serta pengajuan berkas berjenjang dilakukan secara resmi oleh PD DMI Kab/Kota dan Pengurus Masjid se-Kalimantan Tengah.
-            </p>
-          </div>
-          <div class="col-lg-7">
-            <div class="row g-3">
-              <div class="col-md-4"><div class="simas-req-card"><i class="fa-solid fa-mosque fa-lg mb-2" style="color:#ffe082;"></i><h3 class="h6 fw-bold mb-1">Pendataan Wilayah</h3><p class="small opacity-85 mb-0">PD DMI 14 Kabupaten/Kota mendaftarkan masjid &amp; mengirimkan undangan akun takmir.</p></div></div>
-              <div class="col-md-4"><div class="simas-req-card"><i class="fa-solid fa-book-quran fa-lg mb-2" style="color:#ffe082;"></i><h3 class="h6 fw-bold mb-1">Transparansi Masjid</h3><p class="small opacity-85 mb-0">Takmir mengelola buku kas, jadwal kegiatan, dan daftar pengurus secara terstruktur.</p></div></div>
-              <div class="col-md-4"><div class="simas-req-card"><i class="fa-solid fa-shield-halved fa-lg mb-2" style="color:#ffe082;"></i><h3 class="h6 fw-bold mb-1">Akses Terverifikasi</h3><p class="small opacity-85 mb-0">Seluruh berkas dan data sensitif hanya dapat diakses oleh pihak berwenang yang terdaftar.</p></div></div>
-            </div>
-          </div>
-        <?php endif; ?>
+<section class="py-5" id="secCekTerdaftar" style="background:linear-gradient(180deg, #f5fbf9 0%, #ffffff 100%);">
+  <div class="container-xxl px-3 px-lg-4">
+    <div class="row g-4 g-lg-5 align-items-center simas-reveal">
+      <div class="col-lg-5">
+        <div class="simas-reg-illus-card">
+          <svg viewBox="0 0 260 215" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:255px; height:auto;" aria-hidden="true">
+            <rect x="44" y="54" width="22" height="128" rx="3" fill="#f6d5a4"/>
+            <rect x="40" y="92" width="30" height="8" rx="3" fill="#e2b478"/>
+            <rect x="40" y="50" width="30" height="7" rx="3" fill="#e2b478"/>
+            <path d="M44 50 L55 18 L66 50 Z" fill="#f59e0b"/>
+            <rect x="54" y="10" width="2" height="10" fill="#d97706"/>
+            <path d="M84 108 C84 54, 186 54, 186 108 Z" fill="url(#regDomeGrad)"/>
+            <rect x="134" y="34" width="2.5" height="22" fill="#d97706"/>
+            <circle cx="135" cy="33" r="4" fill="#f59e0b"/>
+            <rect x="74" y="106" width="122" height="76" rx="5" fill="#f6d5a4"/>
+            <rect x="28" y="168" width="204" height="16" rx="4" fill="#e6be85"/>
+            <path d="M112 182 V136 C112 122, 158 122, 158 136 V182 Z" fill="#8d7265"/>
+            <path d="M123 182 V146 C123 137, 147 137, 147 146 V182 Z" fill="#5e4b43"/>
+            <path d="M88 156 V134 C88 128, 102 128, 102 134 V156 Z" fill="#9c8273"/>
+            <path d="M168 156 V134 C168 128, 182 128, 182 134 V156 Z" fill="#9c8273"/>
+            <defs>
+              <linearGradient id="regDomeGrad" x1="84" y1="54" x2="186" y2="108" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#fbbf24"/>
+                <stop offset="1" stop-color="#d97706"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
       </div>
+
+      <div class="col-lg-7">
+        <h2 class="fw-bold mb-2" style="font-size:clamp(1.6rem, 2.8vw, 2.25rem); letter-spacing:-0.025em; color:#0f2924; line-height:1.2;">
+          Sudahkah Masjid/Mushalla<br><span style="color:#00695c;">Anda Terdaftar?</span>
+        </h2>
+        <p class="text-secondary mb-4" style="font-size:0.95rem; line-height:1.65;">
+          Jika belum, daftarkan segera Masjid dan Mushalla Anda melalui <strong>PD DMI Kabupaten/Kota</strong> atau Sekretariat <strong>PW DMI Prov Kalteng</strong> dengan menyiapkan dokumen berikut:
+        </p>
+
+        <div class="d-grid gap-3 mb-4">
+          <div class="simas-reg-doc-row doc-teal">
+            <div class="d-flex align-items-center gap-3">
+              <span class="simas-reg-doc-icon" style="background:linear-gradient(135deg,#0d9488,#0f766e);"><i class="fa-solid fa-file-lines"></i></span>
+              <div>
+                <div class="fw-bold small text-dark">Dokumen Pendukung</div>
+                <div class="text-muted" style="font-size:0.79rem;">Surat Keputusan Pendirian atau Pembentukan Takmir Masjid/Mushalla</div>
+              </div>
+            </div>
+            <i class="fa-solid fa-arrow-right text-muted opacity-50"></i>
+          </div>
+
+          <div class="simas-reg-doc-row doc-gold">
+            <div class="d-flex align-items-center gap-3">
+              <span class="simas-reg-doc-icon" style="background:linear-gradient(135deg,#d99b16,#b47709);"><i class="fa-solid fa-circle-check"></i></span>
+              <div>
+                <div class="fw-bold small text-dark">Legalitas</div>
+                <div class="text-muted" style="font-size:0.79rem;">Surat Keterangan Status Tanah (wakaf / sertifikat / hibah)</div>
+              </div>
+            </div>
+            <i class="fa-solid fa-arrow-right text-muted opacity-50"></i>
+          </div>
+
+          <div class="simas-reg-doc-row doc-blue">
+            <div class="d-flex align-items-center gap-3">
+              <span class="simas-reg-doc-icon" style="background:linear-gradient(135deg,#0284c7,#0369a1);"><i class="fa-solid fa-cloud-arrow-up"></i></span>
+              <div>
+                <div class="fw-bold small text-dark">Dokumentasi Foto</div>
+                <div class="text-muted" style="font-size:0.79rem;">Foto bangunan masjid/mushalla dalam bentuk softcopy (maks. 500 KB)</div>
+              </div>
+            </div>
+            <i class="fa-solid fa-arrow-right text-muted opacity-50"></i>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" class="btn btn-outline-success fw-bold px-4 py-2 rounded-3" data-bs-toggle="modal" data-bs-target="#modalCekIdMasjid">
+            <i class="fa-solid fa-qrcode me-2"></i>Cek ID Masjid / Mushalla
+          </button>
+          <?php if (!empty($public_pendaftaran_enabled)): ?>
+            <a href="<?= site_url('pengajuan') ?>" class="btn btn-simas-teal btn-simas-shimmer fw-bold px-4 py-2 rounded-3">
+              <i class="fa-solid fa-circle-plus me-2"></i>Daftar Masjid / Mushalla &rarr;
+            </a>
+          <?php else: ?>
+            <a href="<?= !empty($public_alur_enabled) ? '#secAlurPendaftaran' : site_url('kontak') ?>" class="btn btn-simas-teal btn-simas-shimmer fw-bold px-4 py-2 rounded-3">
+              <i class="fa-solid fa-circle-plus me-2"></i>Daftar Masjid / Mushalla &rarr;
+            </a>
+          <?php endif; ?>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<?php endif; ?>
+
+<!-- 6B. PILIH TIPE, PERSYARATAN 01-04, ALUR PENDAFTARAN TIMELINE & CEK ID (Gambar 8, 9, 10) -->
+<?php if (!empty($public_alur_enabled) && card_enabled('card_pub_alur_daftar', 'public')):
+  $daftar_masjid_url   = !empty($public_pendaftaran_enabled) ? site_url('pengajuan?jenis=Masjid') : site_url('kontak');
+  $daftar_mushalla_url = !empty($public_pendaftaran_enabled) ? site_url('pengajuan?jenis=Mushalla') : site_url('kontak');
+?>
+<section class="simas-alur-section" id="secAlurPendaftaran">
+  <div class="container-xxl px-3 px-lg-4">
+    <!-- A. Pilih Tipe yang akan Didaftarkan (Gambar 8) -->
+    <div class="text-center mb-4 simas-reveal">
+      <span class="simas-section-eyebrow"><i class="fa-solid fa-compass"></i>Langkah Awal</span>
+      <h2 class="simas-section-heading mb-1">Pilih Tipe yang akan <span style="color:#00695c;">Didaftarkan</span></h2>
+      <p class="text-muted small mb-0">Pilih salah satu dari opsi berikut untuk memulai proses pendaftaran ke direktori PW DMI Prov Kalteng</p>
+    </div>
+
+    <div class="row g-4 mb-5 simas-reveal">
+      <div class="col-md-6">
+        <div class="simas-type-card type-masjid">
+          <div>
+            <span class="simas-type-icon-box"><i class="fa-solid fa-mosque"></i></span>
+            <h3 class="h3 fw-bold text-white mb-2">Daftar Masjid</h3>
+            <p class="small mb-4" style="color:rgba(255,255,255,0.85); max-width:390px;">Untuk bangunan ibadah utama dengan kapasitas besar, penyelenggaraan Shalat Jumat, dan fasilitas lengkap.</p>
+          </div>
+          <div>
+            <a href="<?= $daftar_masjid_url ?>" class="btn btn-light fw-bold px-4 py-2 rounded-3" style="color:#004d44;">
+              Mulai Daftar &rarr;
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="simas-type-card type-mushalla">
+          <div>
+            <span class="simas-type-icon-box"><i class="fa-solid fa-star-and-crescent"></i></span>
+            <h3 class="h3 fw-bold text-white mb-2">Daftar Mushalla</h3>
+            <p class="small mb-4" style="color:rgba(255,255,255,0.88); max-width:390px;">Untuk tempat ibadah berskala kecil seperti langgar, surau, mushalla perumahan, perkantoran, atau ruang shalat.</p>
+          </div>
+          <div>
+            <a href="<?= $daftar_mushalla_url ?>" class="btn btn-light fw-bold px-4 py-2 rounded-3" style="color:#8d6107;">
+              Mulai Daftar &rarr;
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B. Persyaratan Pendaftaran 01-04 (Gambar 8 & 9) -->
+    <div class="text-center mb-4 pt-2 simas-reveal">
+      <span class="simas-section-eyebrow" style="background:rgba(232,168,32,0.16); color:#8d6107;"><i class="fa-solid fa-clipboard-list"></i>Persiapan</span>
+      <h2 class="simas-section-heading mb-1">Persyaratan <span style="color:#00695c;">Pendaftaran</span></h2>
+      <p class="text-muted small mb-0">Siapkan dokumen-dokumen berikut sebelum mendaftar melalui PD DMI Kabupaten/Kota setempat</p>
+    </div>
+
+    <div class="row g-3 mb-5 simas-reveal">
+      <div class="col-sm-6 col-lg-3">
+        <div class="simas-step-num-card">
+          <span class="simas-step-watermark">01</span>
+          <span class="rounded-3 d-inline-flex align-items-center justify-content-center mb-3" style="width:40px;height:40px;background:#e6f6f3;color:#00695c;"><i class="fa-solid fa-file-lines"></i></span>
+          <h3 class="h6 fw-bold mb-1 text-dark">Siapkan Dokumen</h3>
+          <p class="small text-muted mb-0">SK Pendirian atau SK Pembentukan Takmir Masjid/Mushalla yang sah.</p>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="simas-step-num-card">
+          <span class="simas-step-watermark">02</span>
+          <span class="rounded-3 d-inline-flex align-items-center justify-content-center mb-3" style="width:40px;height:40px;background:#e6f6f3;color:#00695c;"><i class="fa-solid fa-shield-halved"></i></span>
+          <h3 class="h6 fw-bold mb-1 text-dark">Legalitas Tanah</h3>
+          <p class="small text-muted mb-0">Surat Keterangan Status Tanah (wakaf, SHM, hibah, atau yang setara).</p>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="simas-step-num-card">
+          <span class="simas-step-watermark">03</span>
+          <span class="rounded-3 d-inline-flex align-items-center justify-content-center mb-3" style="width:40px;height:40px;background:#e6f6f3;color:#00695c;"><i class="fa-solid fa-cloud-arrow-up"></i></span>
+          <h3 class="h6 fw-bold mb-1 text-dark">Dokumentasi Foto</h3>
+          <p class="small text-muted mb-0">Foto bangunan masjid/mushalla dalam bentuk softcopy (maks. 500 KB per file).</p>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="simas-step-num-card">
+          <span class="simas-step-watermark">04</span>
+          <span class="rounded-3 d-inline-flex align-items-center justify-content-center mb-3" style="width:40px;height:40px;background:#e6f6f3;color:#00695c;"><i class="fa-solid fa-list-check"></i></span>
+          <h3 class="h6 fw-bold mb-1 text-dark">Formulir Pendaftaran</h3>
+          <p class="small text-muted mb-0">Mengisi data identitas masjid dan melengkapi tahapan profil di akun takmir.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- C. Alur Pendaftaran Zig-Zag Timeline (Gambar 9 & 10) -->
+    <div class="text-center mb-4 pt-2 simas-reveal">
+      <span class="simas-section-eyebrow"><i class="fa-solid fa-diagram-project"></i>Proses Pendaftaran</span>
+      <h2 class="simas-section-heading mb-1">Alur <span style="color:#00695c;">Pendaftaran</span></h2>
+      <p class="text-muted small mb-0">4 langkah mudah untuk mendaftarkan masjid/mushalla Anda di PW DMI Prov Kalteng</p>
+    </div>
+
+    <div class="simas-timeline mb-5 simas-reveal">
+      <div class="simas-tl-row is-left">
+        <div class="simas-tl-card">
+          <span class="simas-step-watermark" style="font-size:2.2rem;">01</span>
+          <span class="badge bg-success-subtle text-success border mb-2">Tahap 1</span>
+          <h3 class="h6 fw-bold text-dark mb-1">Hubungi PD DMI Kab/Kota / Daftar</h3>
+          <p class="small text-muted mb-0">Bawa dokumen persyaratan ke Sekretariat PD DMI Kabupaten/Kota setempat sesuai domisili masjid/mushalla Anda.</p>
+        </div>
+        <div class="simas-tl-dot"><i class="fa-solid fa-location-dot"></i><span class="simas-tl-badge">1</span></div>
+      </div>
+
+      <div class="simas-tl-row is-right">
+        <div class="simas-tl-dot"><i class="fa-solid fa-user-check"></i><span class="simas-tl-badge">2</span></div>
+        <div class="simas-tl-card">
+          <span class="simas-step-watermark" style="font-size:2.2rem;">02</span>
+          <span class="badge bg-success-subtle text-success border mb-2">Tahap 2</span>
+          <h3 class="h6 fw-bold text-dark mb-1">Verifikasi Petugas PD &amp; PW DMI</h3>
+          <p class="small text-muted mb-0">Petugas PD DMI Kab/Kota dan Admin Prov. (PW DMI) memverifikasi kelengkapan &amp; keabsahan data masjid Anda.</p>
+        </div>
+      </div>
+
+      <div class="simas-tl-row is-left">
+        <div class="simas-tl-card">
+          <span class="simas-step-watermark" style="font-size:2.2rem;">03</span>
+          <span class="badge bg-success-subtle text-success border mb-2">Tahap 3</span>
+          <h3 class="h6 fw-bold text-dark mb-1">Input Data Sistem &amp; Akun Takmir</h3>
+          <p class="small text-muted mb-0">Operator PD DMI memasukkan data dasar &amp; mengirimkan link pembuatan akun pengurus masjid agar takmir melengkapi profil.</p>
+        </div>
+        <div class="simas-tl-dot"><i class="fa-solid fa-database"></i><span class="simas-tl-badge">3</span></div>
+      </div>
+
+      <div class="simas-tl-row is-right">
+        <div class="simas-tl-dot"><i class="fa-solid fa-circle-check"></i><span class="simas-tl-badge">4</span></div>
+        <div class="simas-tl-card">
+          <span class="simas-step-watermark" style="font-size:2.2rem;">04</span>
+          <span class="badge bg-success-subtle text-success border mb-2">Tahap 4</span>
+          <h3 class="h6 fw-bold text-dark mb-1">Dapat ID Resmi &amp; Terbit Publik</h3>
+          <p class="small text-muted mb-0">Masjid/mushalla Anda memperoleh ID Registrasi resmi PW DMI Prov Kalteng dan tampil pada Direktori &amp; Peta Sebaran.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- D. Dark Emerald Banner "Sudah Pernah Mendaftar?" + Bar "Butuh Bantuan?" (Gambar 10) -->
+    <div class="simas-cekid-banner mb-3 simas-reveal">
+      <div class="d-inline-flex align-items-center justify-content-center rounded-4 mb-3 shadow" style="width:54px;height:54px;background:linear-gradient(135deg,#fbbf24,#d97706);color:#1c1200;font-size:1.45rem;">
+        <i class="fa-regular fa-circle-check"></i>
+      </div>
+      <h3 class="h3 fw-bold text-white mb-2">Sudah Pernah Mendaftar?</h3>
+      <p class="small mb-4 mx-auto" style="color:rgba(255,255,255,0.85); max-width:460px;">
+        Cek apakah ID Masjid/Mushalla Anda sudah terdaftar dan terverifikasi dalam sistem PW DMI Prov Kalteng.
+      </p>
+      <button type="button" class="btn btn-light fw-bold px-4 py-2 rounded-3 shadow-sm" style="color:#004d44;" data-bs-toggle="modal" data-bs-target="#modalCekIdMasjid">
+        <i class="fa-solid fa-location-dot me-2 text-success"></i>Cek ID Sekarang &rarr;
+      </button>
+    </div>
+
+    <a href="<?= site_url('kontak') ?>" class="simas-help-bar simas-reveal">
+      <div class="d-flex align-items-center gap-3">
+        <span class="rounded-3 d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width:42px;height:42px;background:#00695c;color:#ffffff;">
+          <i class="fa-solid fa-phone"></i>
+        </span>
+        <div>
+          <div class="fw-bold small text-dark">Butuh Bantuan?</div>
+          <div class="text-muted" style="font-size:0.78rem;">Hubungi Sekretariat PW DMI Prov Kalteng jika ada pertanyaan seputar pendaftaran atau akun pengurus masjid</div>
+        </div>
+      </div>
+      <i class="fa-solid fa-arrow-right text-success"></i>
+    </a>
+  </div>
+</section>
+<?php endif; ?>
+
+<!-- 6C. APRESIASI TRANSPARANSI & DATA TERLENGKAP (GAMIFIKASI RINGAN) -->
+<?php if (!empty($public_gamifikasi_enabled) && !empty($gamifikasi_top) && card_enabled('card_pub_gamifikasi', 'public')): ?>
+<section class="py-5 bg-white border-top" id="secGamifikasiPublik">
+  <div class="container-xxl px-3 px-lg-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4 simas-reveal">
+      <div>
+        <span class="simas-section-eyebrow" style="background:rgba(232,168,32,0.16); color:#8d6107;"><i class="fa-solid fa-trophy"></i>Transparansi &amp; Apresiasi</span>
+        <h2 class="simas-section-heading mb-1">Masjid Teraktif &amp; Data Terlengkap Kalteng</h2>
+        <p class="text-muted small mb-0">Apresiasi bagi takmir yang rutin melaporkan kas masjid dan melengkapi data profil &amp; kegiatan.</p>
+      </div>
+      <a href="<?= site_url('statistik') ?>" class="btn btn-simas-frost btn-sm">Lihat Peringkat Lengkap &rarr;</a>
+    </div>
+    <div class="row g-3">
+      <?php foreach ($gamifikasi_top as $gi => $gm): ?>
+        <div class="col-md-6 col-xl-3 simas-reveal">
+          <a href="<?= e(masjid_public_url($gm)) ?>" class="card border-0 shadow-sm rounded-4 h-100 text-decoration-none p-3" style="border:1px solid #e6efec !important;">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="badge rounded-pill <?= $gi === 0 ? 'bg-warning text-dark' : 'bg-success-subtle text-success' ?> fw-bold"><i class="fa-solid fa-medal me-1"></i>Peringkat #<?= $gi + 1 ?></span>
+              <span class="small fw-bold text-success"><?= (int)$gm->skor_kelengkapan ?>%</span>
+            </div>
+            <div class="fw-bold text-dark small text-truncate mb-1"><?= e($gm->nama) ?></div>
+            <div class="text-muted text-truncate mb-2" style="font-size:0.74rem;"><i class="fa-solid fa-location-dot text-success me-1"></i><?= e($gm->kabupaten_nama) ?></div>
+            <div class="progress mb-2" style="height:5px;"><div class="progress-bar bg-success" style="width:<?= (int)$gm->skor_kelengkapan ?>%;"></div></div>
+            <?php if (!empty($gm->badges)): ?>
+              <div class="d-flex flex-wrap gap-1 mt-auto">
+                <?php foreach ($gm->badges as $bd): ?>
+                  <span class="badge border <?= e($bd['cls']) ?>" style="font-size:0.67rem;"><i class="<?= e($bd['icon']) ?> me-1"></i><?= e($bd['label']) ?></span>
+                <?php endforeach; ?>
+              </div>
+            <?php endif; ?>
+          </a>
+        </div>
+      <?php endforeach; ?>
     </div>
   </div>
 </section>
@@ -825,7 +1267,17 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
             </div>
             <div class="p-3 d-flex flex-column flex-grow-1">
               <h3 class="h6 fw-bold mb-1"><a href="<?= e(masjid_public_url($item)) ?>" class="text-decoration-none text-dark"><?= e($item->nama) ?></a></h3>
-              <p class="small text-muted mb-3 flex-grow-1"><i class="fa-solid fa-location-dot me-1" style="color:#00897b;"></i><?= e($item->kelurahan_nama) ?>, Kec. <?= e($item->kecamatan_nama) ?>, <?= e($item->kabupaten_nama) ?></p>
+              <p class="small text-muted mb-2 flex-grow-1"><i class="fa-solid fa-location-dot me-1" style="color:#00897b;"></i><?= e($item->kelurahan_nama) ?>, Kec. <?= e($item->kecamatan_nama) ?>, <?= e($item->kabupaten_nama) ?></p>
+              <?php
+                $ub = (!empty($public_gamifikasi_enabled) && isset($unggulan_badges[(int)$item->id]['badges'])) ? $unggulan_badges[(int)$item->id]['badges'] : array();
+                if (!empty($ub)):
+              ?>
+                <div class="d-flex flex-wrap gap-1 mb-2">
+                  <?php foreach ($ub as $b): ?>
+                    <span class="badge rounded-pill" style="background:<?= e($b['bg']) ?>; color:<?= e($b['color']) ?>; font-size:0.68rem; border:1px solid rgba(0,0,0,0.06);"><i class="<?= e($b['icon']) ?> me-1"></i><?= e($b['label']) ?></span>
+                  <?php endforeach; ?>
+                </div>
+              <?php endif; ?>
               <div class="d-flex justify-content-between align-items-center pt-2 border-top small">
                 <span class="text-muted"><i class="fa-solid fa-users me-1" style="color:#00897b;"></i><?= format_angka($item->daya_tampung) ?> jamaah</span>
                 <a href="<?= e(masjid_public_url($item)) ?>" class="btn btn-simas-teal btn-sm px-3">Detail &rarr;</a>
@@ -951,6 +1403,164 @@ $total_pengurus = isset($coverage['pengurus']) ? (int)$coverage['pengurus'] : 0;
       <div class="modal-footer justify-content-between">
         <span class="small text-muted">PW DMI Prov Kalteng</span>
         <a id="ytModalLink" href="#" target="_blank" rel="noopener" class="btn btn-danger btn-sm"><i class="fa-brands fa-youtube me-1"></i>Tonton di YouTube</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 1: WELCOME POP-UP MASJID RAMAH PEMUDIK & JAMAAH (Gambar 1 - On/Off Dewaman) -->
+<?php if (!empty($public_popup_enabled)): ?>
+<div class="modal fade simas-welcome-modal" id="modalMasjidRamah" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered" style="max-width:830px;">
+    <div class="modal-content position-relative">
+      <button type="button" class="simas-welcome-close" data-bs-dismiss="modal" aria-label="Tutup">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="row g-0">
+        <!-- Kiri: Poster Layanan Masjid Ramah -->
+        <div class="col-md-6 simas-welcome-left">
+          <div>
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+              <div class="d-flex align-items-center gap-2">
+                <img src="<?= e(logo_dmi_url()) ?>" alt="Logo PW DMI Kalteng" style="width:32px;height:32px;background:#fff;border-radius:50%;padding:2px;">
+                <span class="fw-bold small" style="color:#065f46;">PW DMI KALTENG</span>
+              </div>
+              <span class="badge rounded-pill px-3 py-1" style="background:#0c4a6e; color:#ffffff; font-size:0.72rem;">Yuk Mampir!</span>
+            </div>
+            <div class="fw-bold mb-1" style="font-size:1.5rem; line-height:1.12; color:#0f5132; letter-spacing:-0.02em;">
+              MASJID RAMAH<br>PEMUDIK &amp; JAMAAH
+            </div>
+            <div class="small fw-semibold mb-2" style="color:#065f46;">Kalimantan Tengah &mdash; 14 Kabupaten / Kota</div>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <span class="badge rounded-pill px-2 py-1" style="background:#157347; color:#fff; font-size:0.72rem;"><i class="fa-solid fa-mosque me-1 text-warning"></i>Masjid &amp; Mushalla: <strong><?= format_angka($stats['total_semua']) ?></strong></span>
+              <span class="badge rounded-pill px-2 py-1" style="background:#d97706; color:#fff; font-size:0.72rem;"><i class="fa-solid fa-map-pin me-1"></i>14 Kab/Kota</span>
+            </div>
+
+            <div class="simas-welcome-facility-box mb-3">
+              <div class="text-center fw-bold small mb-2" style="font-size:0.75rem;">Layanan dan Fasilitas</div>
+              <div class="row g-2 text-center" style="font-size:0.68rem;">
+                <div class="col-4"><i class="fa-regular fa-clock fa-lg d-block mb-1 text-warning"></i>Buka 24 Jam</div>
+                <div class="col-4"><i class="fa-solid fa-square-parking fa-lg d-block mb-1 text-warning"></i>Area Parkir</div>
+                <div class="col-4"><i class="fa-solid fa-restroom fa-lg d-block mb-1 text-warning"></i>Toilet Bersih</div>
+                <div class="col-4"><i class="fa-solid fa-bed fa-lg d-block mb-1 text-warning"></i>Istirahat</div>
+                <div class="col-4"><i class="fa-solid fa-circle-info fa-lg d-block mb-1 text-warning"></i>Informasi</div>
+                <div class="col-4"><i class="fa-solid fa-charging-station fa-lg d-block mb-1 text-warning"></i>Charge HP</div>
+              </div>
+            </div>
+          </div>
+          <div class="small text-center fw-semibold" style="color:#065f46; font-size:0.72rem;">
+            Pimpinan Wilayah Dewan Masjid Indonesia Provinsi Kalimantan Tengah
+          </div>
+        </div>
+
+        <!-- Kanan: Dark Emerald CTA + Ilustrasi Masjid & Mobil -->
+        <div class="col-md-6 simas-welcome-right">
+          <div class="simas-travel-stars" aria-hidden="true"></div>
+          <div class="position-relative" style="z-index:3;">
+            <h3 class="fw-bold text-white mb-2" style="font-size:1.75rem; line-height:1.18; letter-spacing:-0.025em;">
+              Lelah di Jalan?<br>Mampir Dulu.
+            </h3>
+            <p class="small mb-4" style="color:rgba(255,255,255,0.85); line-height:1.6;">
+              Temukan masjid dan mushalla terdekat di Kalimantan Tengah untuk shalat dan beristirahat, lengkap dengan petunjuk arahnya.
+            </p>
+            <div class="d-flex flex-wrap gap-2 mb-4">
+              <button type="button" id="btnWelcomeCariTerdekat" class="simas-travel-cta py-2 px-3" style="font-size:0.86rem;">
+                <i class="fa-solid fa-location-crosshairs"></i><span>Cari Masjid Terdekat</span>
+              </button>
+              <button type="button" class="btn btn-outline-light btn-sm px-3 rounded-3" data-bs-dismiss="modal" style="border-color:rgba(255,255,255,0.35);">
+                Nanti Saja
+              </button>
+            </div>
+          </div>
+
+          <div class="position-relative text-end mt-auto" style="z-index:3;">
+            <svg viewBox="0 0 180 120" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:155px; height:auto; margin-bottom:-22px;" aria-hidden="true">
+              <rect x="24" y="34" width="14" height="76" rx="2" fill="#e8dcc8"/>
+              <path d="M22 34 L31 12 L40 34 Z" fill="#38bdf8"/>
+              <rect x="142" y="34" width="14" height="76" rx="2" fill="#e8dcc8"/>
+              <path d="M140 34 L149 12 L158 34 Z" fill="#38bdf8"/>
+              <path d="M48 64 C48 30, 132 30, 132 64 Z" fill="#38bdf8"/>
+              <rect x="89" y="16" width="2" height="16" fill="#fbbf24"/>
+              <circle cx="90" cy="15" r="3" fill="#fbbf24"/>
+              <rect x="40" y="62" width="100" height="48" rx="4" fill="#f3ead9"/>
+              <path d="M74 110 V80 C74 71, 106 71, 106 80 V110 Z" fill="#b45309"/>
+              <rect x="52" y="75" width="12" height="20" rx="6" fill="#0f766e"/>
+              <rect x="116" y="75" width="12" height="20" rx="6" fill="#0f766e"/>
+            </svg>
+          </div>
+          <div class="simas-travel-road" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<?php endif; ?>
+
+<!-- MODAL 2: CEK ID MASJID / MUSHALLA (Live API Search - Gambar 6 & 10) -->
+<div class="modal fade" id="modalCekIdMasjid" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-0 rounded-4 overflow-hidden shadow-lg">
+      <div class="modal-header text-white py-3" style="background:linear-gradient(135deg,#004d44,#00695c);">
+        <div>
+          <div class="small text-warning fw-bold"><i class="fa-solid fa-qrcode me-1"></i>VERIFIKASI PENDAFTARAN</div>
+          <h5 class="modal-title h6 fw-bold mb-0">Cek ID &amp; Status Masjid / Mushalla</h5>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+      <div class="modal-body p-3 p-md-4">
+        <form id="formCekIdMasjid" class="input-group mb-3">
+          <span class="input-group-text bg-white"><i class="fa-solid fa-magnifying-glass text-success"></i></span>
+          <input type="text" id="inputCekId" class="form-control" placeholder="Ketik Kode ID Registrasi, nama Masjid/Mushalla, atau alamat (min. 2 huruf)...">
+          <button type="submit" class="btn btn-simas-teal fw-bold px-4">Cek ID</button>
+        </form>
+        <div id="cekIdResults" class="small text-muted text-center py-4">
+          Masukkan kode registrasi atau nama masjid/mushalla untuk mengecek apakah sudah terdaftar di direktori PW DMI Prov Kalteng.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 3: CARI MASJID TERDEKAT (Berbasis GPS Haversine - Gambar 1, 2, 3) -->
+<div class="modal fade" id="modalMasjidTerdekat" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-0 rounded-4 overflow-hidden shadow-lg">
+      <div class="modal-header text-white py-3" style="background:linear-gradient(135deg,#02493d,#00695c);">
+        <div>
+          <div class="small text-warning fw-bold"><i class="fa-solid fa-location-crosshairs me-1"></i>MASJID RAMAH JAMAAH &amp; PEMUDIK</div>
+          <h5 class="modal-title h6 fw-bold mb-0">Cari Masjid &amp; Mushalla Terdekat</h5>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+      <div class="modal-body p-3 p-md-4">
+        <div class="row g-2 align-items-end mb-3">
+          <div class="col-md-5">
+            <label class="form-label small fw-semibold mb-1">Filter Wilayah (Opsional)</label>
+            <select id="nearKab" class="form-select form-select-sm">
+              <option value="">Seluruh Kalimantan Tengah</option>
+              <?php foreach ($kabupatens as $kb): ?>
+                <option value="<?= (int)$kb->id ?>"><?= e($kb->nama) ?></option>
+              <?php endforeach; ?>
+            </select>
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label small fw-semibold mb-1">Tipe</label>
+            <select id="nearJenis" class="form-select form-select-sm">
+              <option value="">Semua</option>
+              <option value="Masjid">Masjid</option>
+              <option value="Mushalla">Mushalla</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-4 d-grid">
+            <button type="button" id="btnDetectNearest" class="btn btn-simas-gold btn-sm fw-bold">
+              <i class="fa-solid fa-location-crosshairs me-1"></i>Deteksi Lokasi GPS
+            </button>
+          </div>
+        </div>
+        <div id="nearStatusMsg" class="small text-muted mb-3"></div>
+        <div id="nearResultsList" class="d-grid gap-2">
+          <div class="text-center py-4 text-muted small">Memuat daftar masjid terdekat...</div>
+        </div>
       </div>
     </div>
   </div>
@@ -1148,6 +1758,126 @@ $(function() {
     });
   }
 
+  // ===== WELCOME POP-UP (Gambar 1) =====
+  var welcomeEl = document.getElementById("modalMasjidRamah");
+  if (welcomeEl) {
+    try {
+      if (!sessionStorage.getItem("simas_welcome_seen")) {
+        setTimeout(function() {
+          bootstrap.Modal.getOrCreateInstance(welcomeEl).show();
+          sessionStorage.setItem("simas_welcome_seen", "1");
+        }, 700);
+      }
+    } catch (e) {}
+    $("#btnWelcomeCariTerdekat").on("click", function() {
+      bootstrap.Modal.getOrCreateInstance(welcomeEl).hide();
+      setTimeout(function() {
+        var nearEl = document.getElementById("modalMasjidTerdekat");
+        if (nearEl) bootstrap.Modal.getOrCreateInstance(nearEl).show();
+      }, 280);
+    });
+  }
+
+  // ===== MODAL CEK ID MASJID / MUSHALLA =====
+  function runCekId() {
+    var q = $.trim($("#inputCekId").val());
+    if (q.length < 2) {
+      $("#cekIdResults").html("<div class=\"text-warning py-3\"><i class=\"fa-solid fa-circle-info me-1\"></i>Ketik minimal 2 karakter nama atau kode ID masjid/mushalla.</div>");
+      return;
+    }
+    $("#cekIdResults").html("<div class=\"py-4 text-muted\"><i class=\"fa-solid fa-spinner fa-spin me-2\"></i>Mencari data terdaftar...</div>");
+    $.getJSON(SimasApp.baseUrl + "api/cek-id", { q: q }).done(function(res) {
+      var list = (res && res.data) ? res.data : [];
+      if (!list.length) {
+        $("#cekIdResults").html("<div class=\"alert alert-warning text-start small mb-0\"><i class=\"fa-solid fa-circle-exclamation me-1\"></i>Data dengan kata kunci <strong>" + SimasApp.escapeHtml(q) + "</strong> belum ditemukan. Silakan hubungi PD DMI Kabupaten/Kota setempat untuk pendaftaran.</div>");
+        return;
+      }
+      var html = "<div class=\"d-grid gap-2 text-start\">";
+      for (var i = 0; i < list.length; i++) {
+        var it = list[i];
+        var stBadge = it.status_verifikasi === "disetujui"
+          ? "<span class=\"badge bg-success-subtle text-success border\">Terverifikasi</span>"
+          : (it.status_verifikasi === "menunggu" ? "<span class=\"badge bg-warning-subtle text-warning-emphasis border\">Menunggu Verifikasi</span>" : "<span class=\"badge bg-danger-subtle text-danger border\">Perlu Perbaikan</span>");
+        html += "<div class=\"p-3 rounded-3 border bg-light d-flex flex-wrap justify-content-between align-items-center gap-2\">"
+          + "<div>"
+          + "<div class=\"d-flex flex-wrap align-items-center gap-2 mb-1\"><code class=\"fw-bold text-success\">" + SimasApp.escapeHtml(it.kode_registrasi || "-") + "</code>" + stBadge + "<span class=\"badge bg-white text-dark border\">" + SimasApp.escapeHtml(it.tipologi_nama) + "</span></div>"
+          + "<div class=\"fw-bold text-dark\">" + SimasApp.escapeHtml(it.nama) + "</div>"
+          + "<div class=\"text-muted\" style=\"font-size:0.77rem;\"><i class=\"fa-solid fa-location-dot text-success me-1\"></i>" + SimasApp.escapeHtml(it.alamat) + (it.kecamatan_nama ? ", Kec. " + SimasApp.escapeHtml(it.kecamatan_nama) : "") + (it.kabupaten_nama ? ", " + SimasApp.escapeHtml(it.kabupaten_nama) : "") + "</div>"
+          + "</div>"
+          + (it.detail_url ? "<a href=\"" + SimasApp.escapeHtml(it.detail_url) + "\" class=\"btn btn-simas-teal btn-sm\">Lihat Profil &rarr;</a>" : "")
+          + "</div>";
+      }
+      html += "</div>";
+      $("#cekIdResults").html(html);
+    });
+  }
+  $("#formCekIdMasjid").on("submit", function(e) { e.preventDefault(); runCekId(); });
+
+  // ===== MODAL CARI MASJID TERDEKAT (GPS HAVERSINE) =====
+  var nearCoords = { lat: null, lng: null };
+  function fetchNearestMasjid() {
+    $("#nearResultsList").html("<div class=\"text-center py-4 text-muted small\"><i class=\"fa-solid fa-spinner fa-spin me-2\"></i>Mencari masjid &amp; mushalla terdekat...</div>");
+    var params = {
+      kabupaten_kota_id: $("#nearKab").val() || "",
+      jenis: $("#nearJenis").val() || "",
+      limit: 12
+    };
+    if (nearCoords.lat !== null && nearCoords.lng !== null) {
+      params.lat = nearCoords.lat;
+      params.lng = nearCoords.lng;
+    }
+    $.getJSON(SimasApp.baseUrl + "api/masjid-terdekat", params).done(function(res) {
+      var list = (res && res.data) ? res.data : [];
+      if (!list.length) {
+        $("#nearResultsList").html("<div class=\"alert alert-light border text-center small mb-0\">Tidak ditemukan masjid/mushalla dengan filter ini.</div>");
+        return;
+      }
+      var html = "";
+      for (var i = 0; i < list.length; i++) {
+        var m = list[i];
+        var distBadge = (m.jarak_km !== null && m.jarak_km !== undefined)
+          ? "<span class=\"badge bg-success text-white\"><i class=\"fa-solid fa-route me-1\"></i>" + m.jarak_km + " km</span>"
+          : "<span class=\"badge bg-light text-dark border\">" + SimasApp.escapeHtml(m.tipologi_nama) + "</span>";
+        html += "<div class=\"p-3 rounded-3 border d-flex flex-wrap align-items-center justify-content-between gap-3\" style=\"background:#f9fcfb;\">"
+          + "<div class=\"d-flex align-items-center gap-3 min-w-0 flex-grow-1\">"
+          + "<img src=\"" + SimasApp.escapeHtml(m.foto_url) + "\" alt=\"" + SimasApp.escapeHtml(m.nama) + "\" class=\"rounded-3 flex-shrink-0\" style=\"width:62px;height:50px;object-fit:cover;\">"
+          + "<div class=\"min-w-0\">"
+          + "<div class=\"d-flex flex-wrap align-items-center gap-1 mb-1\">" + distBadge + "<span class=\"badge bg-success-subtle text-success border\" style=\"font-size:0.7rem;\">" + SimasApp.escapeHtml(m.jenis) + "</span></div>"
+          + "<div class=\"fw-bold small text-dark text-truncate\">" + SimasApp.escapeHtml(m.nama) + "</div>"
+          + "<div class=\"text-muted text-truncate\" style=\"font-size:0.74rem;\"><i class=\"fa-solid fa-location-dot text-success me-1\"></i>" + SimasApp.escapeHtml(m.alamat) + ", " + SimasApp.escapeHtml(m.kabupaten_nama) + "</div>"
+          + "</div></div>"
+          + "<div class=\"d-flex gap-1 flex-shrink-0\">"
+          + "<a href=\"" + SimasApp.escapeHtml(m.maps_url) + "\" target=\"_blank\" rel=\"noopener\" class=\"btn btn-outline-success btn-sm\"><i class=\"fa-solid fa-diamond-turn-right me-1\"></i>Rute</a>"
+          + "<a href=\"" + SimasApp.escapeHtml(m.detail_url) + "\" class=\"btn btn-simas-teal btn-sm\">Detail</a>"
+          + "</div></div>";
+      }
+      $("#nearResultsList").html(html);
+    });
+  }
+
+  function detectGpsNearest() {
+    if (!navigator.geolocation) {
+      $("#nearStatusMsg").html("<span class=\"text-warning\"><i class=\"fa-solid fa-circle-info me-1\"></i>GPS tidak tersedia; menampilkan daftar masjid unggulan Kalteng.</span>");
+      fetchNearestMasjid();
+      return;
+    }
+    $("#nearStatusMsg").html("<span class=\"text-muted\"><i class=\"fa-solid fa-spinner fa-spin me-1\"></i>Mendeteksi koordinat Anda...</span>");
+    navigator.geolocation.getCurrentPosition(function(pos) {
+      nearCoords.lat = pos.coords.latitude;
+      nearCoords.lng = pos.coords.longitude;
+      $("#nearStatusMsg").html("<span class=\"text-success fw-semibold\"><i class=\"fa-solid fa-circle-check me-1\"></i>Lokasi terdeteksi — diurutkan dari jarak terdekat Anda.</span>");
+      fetchNearestMasjid();
+    }, function() {
+      nearCoords.lat = null; nearCoords.lng = null;
+      $("#nearStatusMsg").html("<span class=\"text-muted\"><i class=\"fa-solid fa-circle-info me-1\"></i>Izin lokasi tidak aktif — menampilkan rekomendasi masjid di Kalimantan Tengah.</span>");
+      fetchNearestMasjid();
+    }, { enableHighAccuracy: true, timeout: 6000 });
+  }
+
+  $("#modalMasjidTerdekat").on("shown.bs.modal", function() { detectGpsNearest(); });
+  $("#btnDetectNearest").on("click", detectGpsNearest);
+  $("#nearKab, #nearJenis").on("change", fetchNearestMasjid);
+
   var mapEl = document.getElementById("homeMapSebaran");
   if (!mapEl) return;
   var defaultCenter = [-1.85, 113.45], defaultZoom = 7;
@@ -1159,13 +1889,20 @@ $(function() {
   map.addLayer(clusterGroup);
 
   SimasApp.bindJenisTipologi("#hmJenis", "#hmTipologi");
-  SimasApp.bindWilayahCascade({ kabSelector: "#hmKab", kecSelector: "#hmKec", kecPlaceholder: "Semua Kecamatan" });
+  SimasApp.bindWilayahCascade({
+    kabSelector: "#hmKab",
+    kecSelector: "#hmKec",
+    kelSelector: "#hmKel",
+    kecPlaceholder: "Pilih kabupaten dulu",
+    kelPlaceholder: "Pilih kecamatan dulu"
+  });
 
   function loadHomeMap() {
-    $("#homeMapCount").text("Memuat...");
+    $("#homeMapCount").html("<i class=\"fa-solid fa-spinner fa-spin me-1\"></i>Memuat...");
     var params = {
       kabupaten_kota_id: $("#hmKab").val(),
       kecamatan_id: $("#hmKec").val() || $("#hmKec").data("selected") || "",
+      kelurahan_id: $("#hmKel").val() || "",
       jenis: $("#hmJenis").val(),
       tipologi_id: $("#hmTipologi").val(),
       status_tanah_id: $("#hmStatusTanah").val()
@@ -1187,9 +1924,9 @@ $(function() {
         clusterGroup.addLayer(marker);
         bounds.push([m.latitude, m.longitude]);
       }
-      $("#homeMapCount").text(items.length + " Lokasi");
+      $("#homeMapCount").html("<span class=\"simas-live-dot me-1\"></span>" + items.length + " titik");
       if (res && res.focus) map.flyTo([res.focus.lat, res.focus.lng], res.focus.zoom, { duration: 0.8 });
-      else if (bounds.length && (params.kabupaten_kota_id || params.kecamatan_id || params.tipologi_id || params.status_tanah_id)) map.fitBounds(bounds, { padding: [36, 36], maxZoom: 13 });
+      else if (bounds.length && (params.kabupaten_kota_id || params.kecamatan_id || params.kelurahan_id || params.tipologi_id || params.status_tanah_id)) map.fitBounds(bounds, { padding: [36, 36], maxZoom: 13 });
       else if (!params.kabupaten_kota_id && !params.kecamatan_id) map.setView(defaultCenter, defaultZoom);
     });
   }
@@ -1197,14 +1934,15 @@ $(function() {
   $("#homeMapFilter").on("submit", function(e) { e.preventDefault(); $("#hmKec").data("selected", ""); loadHomeMap(); });
   $("#hmReset").on("click", function() {
     $("#hmKab, #hmJenis, #hmTipologi, #hmStatusTanah").val("");
-    $("#hmKec").html("<option value=\"\">Semua Kecamatan</option>").data("selected", "");
+    $("#hmKec").html("<option value=\"\">Pilih kabupaten dulu</option>").data("selected", "");
+    $("#hmKel").html("<option value=\"\">Pilih kecamatan dulu</option>");
     loadHomeMap();
   });
   $(".hm-quick").on("click", function() {
     var kab = $(this).data("kab"), kec = $(this).data("kec");
     $("#hmKab").val(kab);
     $("#hmKec").data("selected", kec || "");
-    SimasApp.bindWilayahCascade({ kabSelector: "#hmKab", kecSelector: "#hmKec", selectedKab: kab, selectedKec: kec || "", onKecLoaded: function() { loadHomeMap(); } });
+    SimasApp.bindWilayahCascade({ kabSelector: "#hmKab", kecSelector: "#hmKec", kelSelector: "#hmKel", selectedKab: kab, selectedKec: kec || "", onKecLoaded: function() { loadHomeMap(); } });
   });
   loadHomeMap();
 });

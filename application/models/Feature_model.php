@@ -32,6 +32,14 @@ class Feature_model extends CI_Model
                     'verifikasi'          => array('label' => 'Verifikasi Profil',           'icon' => 'fa-solid fa-clipboard-check',   'desc' => 'Verifikasi final profil masjid & mushalla'),
                     'kas'                 => array('label' => 'Kas Masjid & Mushalla',       'icon' => 'fa-solid fa-wallet',            'desc' => 'Pantau dan kelola buku kas per masjid/mushalla'),
                     'kegiatan'            => array('label' => 'Jadwal Kegiatan',             'icon' => 'fa-solid fa-calendar-days',     'desc' => 'Kelola dan pantau jadwal kegiatan masjid/mushalla'),
+                    'kas_laporan_jumat'   => array('label' => 'Kas: Laporan Keuangan Jumat (PDF & Gambar)', 'icon' => 'fa-solid fa-file-invoice-dollar', 'desc' => 'Generator laporan keuangan mingguan/Jumat otomatis PDF & gambar PNG mading/WA', 'default' => 1),
+                    'imam_khatib'         => array('label' => 'Jadwal Imam & Khatib Jumat',  'icon' => 'fa-solid fa-microphone-lines',  'desc' => 'Kelola jadwal imam, khatib & muadzin Jumat lengkap dengan pengingat WhatsApp', 'default' => 1),
+                    'bursa_khatib'        => array('label' => 'Bursa Imam & Khatib Pengganti', 'icon' => 'fa-solid fa-people-arrows',   'desc' => 'Koordinasi cepat imam/khatib pengganti siap mengisi antar-masjid se-Kab/Kota', 'default' => 1),
+                    'surat_otomatis'      => array('label' => 'Bank Template Surat Otomatis', 'icon' => 'fa-solid fa-file-signature',   'desc' => 'Generator surat resmi ber-kop masjid otomatis ke PDF (SK, undangan, proposal, marbot)', 'default' => 1),
+                    'zakat_kurban'        => array('label' => 'Kalkulator & Distribusi Zakat / Kurban', 'icon' => 'fa-solid fa-hand-holding-heart', 'desc' => 'Catat muzakki/mudhohi, hitung jatah per RT otomatis, & cetak kupon antrean QR code', 'default' => 1),
+                    'poster_generator'    => array('label' => 'Generator Banner / Poster Otomatis', 'icon' => 'fa-solid fa-wand-magic-sparkles', 'desc' => 'Buat poster kajian & khatib Jumat otomatis format kotak WA, story, & layar TV masjid', 'default' => 1),
+                    'inventaris'          => array('label' => 'Inventaris & Perawatan Aset', 'icon' => 'fa-solid fa-screwdriver-wrench', 'desc' => 'Catat aset masjid & pengingat jadwal servis rutin AC, karpet, audio & fasilitas', 'default' => 1),
+                    'admin_mobile_dock'   => array('label' => 'Tampilan Mobile: Navigasi Dock Gaya Instagram', 'icon' => 'fa-solid fa-mobile-screen-button', 'desc' => 'Tampilkan bilah navigasi melayang bergaya Instagram di bagian bawah layar HP', 'default' => 1),
                     'laporan'             => array('label' => 'Laporan & Export',            'icon' => 'fa-solid fa-file-export',       'desc' => 'Monitoring laporan rinci & ekspor Excel/PDF'),
                     'undangan_akun'          => array('label' => 'Link Buat Akun Masjid',       'icon' => 'fa-solid fa-user-plus',         'desc' => 'Buat tautan khusus pembuatan akun pengurus masjid'),
                     'undangan_akun_whatsapp' => array('label' => 'Link Akun Masjid: Kirim via WhatsApp', 'icon' => 'fa-brands fa-whatsapp', 'desc' => 'Aktifkan/nonaktifkan tombol Kirim via WhatsApp pada menu Buat Link Akun Pengurus Masjid', 'default' => 1),
@@ -74,6 +82,14 @@ class Feature_model extends CI_Model
                     'undangan_akun_whatsapp' => array('label' => 'Link Akun Masjid: Kirim via WhatsApp', 'icon' => 'fa-brands fa-whatsapp', 'desc' => 'Aktifkan/nonaktifkan tombol Kirim via WhatsApp pada menu Buat Link Akun Pengurus Masjid', 'default' => 1),
                     'upload_compress_aid'    => array('label' => 'Upload File: Fitur Kompres PDF/JPG/PNG', 'icon' => 'fa-solid fa-compress', 'desc' => 'Tampilkan atau sembunyikan kotak link kompres PDF, JPG, PNG & panduan bantuan kompres di bawah kolom unggah file', 'default' => 0),
                     'kegiatan'      => array('label' => 'Jadwal Kegiatan Wilayah',    'icon' => 'fa-solid fa-calendar-days',     'desc' => 'Pantau & kelola jadwal kegiatan masjid di wilayah Kab/Kota'),
+                    'kas_laporan_jumat' => array('label' => 'Kas: Laporan Keuangan Jumat (PDF & Gambar)', 'icon' => 'fa-solid fa-file-invoice-dollar', 'desc' => 'Generator laporan keuangan mingguan/Jumat otomatis PDF & gambar PNG mading/WA', 'default' => 1),
+                    'imam_khatib'       => array('label' => 'Jadwal Imam & Khatib Wilayah', 'icon' => 'fa-solid fa-microphone-lines', 'desc' => 'Pantau jadwal khatib/imam Jumat & koordinasikan pengingat WA di wilayah Kab/Kota', 'default' => 1),
+                    'bursa_khatib'      => array('label' => 'Bursa Imam & Khatib Pengganti', 'icon' => 'fa-solid fa-people-arrows',   'desc' => 'Kelola & koordinasikan daftar imam/khatib pengganti siap mengisi di Kab/Kota', 'default' => 1),
+                    'surat_otomatis'    => array('label' => 'Bank Template Surat Otomatis', 'icon' => 'fa-solid fa-file-signature',   'desc' => 'Generator surat resmi otomatis ke PDF untuk wilayah/masjid binaan', 'default' => 1),
+                    'zakat_kurban'      => array('label' => 'Kalkulator & Distribusi Zakat / Kurban', 'icon' => 'fa-solid fa-hand-holding-heart', 'desc' => 'Pantau & kelola kampanye zakat/kurban dan kupon antrean QR di wilayah Kab/Kota', 'default' => 1),
+                    'poster_generator'  => array('label' => 'Generator Banner / Poster Otomatis', 'icon' => 'fa-solid fa-wand-magic-sparkles', 'desc' => 'Buat poster pengumuman & jadwal kegiatan otomatis siap kirim ke grup WhatsApp', 'default' => 1),
+                    'inventaris'        => array('label' => 'Inventaris & Perawatan Aset', 'icon' => 'fa-solid fa-screwdriver-wrench', 'desc' => 'Pantau data inventaris & pengingat perawatan aset masjid di wilayah Kab/Kota', 'default' => 1),
+                    'admin_mobile_dock' => array('label' => 'Tampilan Mobile: Navigasi Dock Gaya Instagram', 'icon' => 'fa-solid fa-mobile-screen-button', 'desc' => 'Tampilkan bilah navigasi melayang bergaya Instagram di bagian bawah layar HP', 'default' => 1),
                     'tulisan'       => array('label' => 'Artikel Kemasjidan',         'icon' => 'fa-solid fa-book-open',         'desc' => 'Kelola & filter artikel per masjid/mushalla di wilayah'),
                     'laporan'       => array('label' => 'Laporan & Export Wilayah',   'icon' => 'fa-solid fa-file-export',       'desc' => 'Monitoring laporan masjid, kegiatan, pengajuan dana & perubahan identitas'),
                     'sosmed'        => array('label' => 'Media Sosial',               'icon' => 'fa-solid fa-share-nodes',       'desc' => 'Tambahkan & kelola tautan media sosial resmi PD DMI Kab/Kota'),
@@ -94,6 +110,14 @@ class Feature_model extends CI_Model
                     'sdm'          => array('label' => 'Pengurus & Marbot',      'icon' => 'fa-solid fa-people-group',  'desc' => 'Kelola data pengurus, imam & marbot masjid'),
                     'kas'          => array('label' => 'Buku Kas Masjid',        'icon' => 'fa-solid fa-wallet',        'desc' => 'Catat pemasukan, pengeluaran & saldo kas'),
                     'kegiatan'     => array('label' => 'Jadwal & Kegiatan',      'icon' => 'fa-solid fa-calendar-days', 'desc' => 'Kelola jadwal kegiatan masjid'),
+                    'kas_laporan_jumat' => array('label' => 'Kas: Laporan Keuangan Jumat (PDF & Gambar)', 'icon' => 'fa-solid fa-file-invoice-dollar', 'desc' => 'Cetak laporan kas Jumat otomatis ke PDF & gambar PNG siap tempel mading / kirim WA', 'default' => 1),
+                    'imam_khatib'       => array('label' => 'Jadwal Imam & Khatib Jumat', 'icon' => 'fa-solid fa-microphone-lines', 'desc' => 'Jadwal rutin imam, khatib & muadzin Jumat lengkap tombol pengingat via WhatsApp', 'default' => 1),
+                    'bursa_khatib'      => array('label' => 'Bursa Imam & Khatib Pengganti', 'icon' => 'fa-solid fa-people-arrows',   'desc' => 'Cari khatib/imam pengganti cepat di kota/kabupaten yang sama saat berhalangan H-1', 'default' => 1),
+                    'surat_otomatis'    => array('label' => 'Bank Template Surat Otomatis', 'icon' => 'fa-solid fa-file-signature',   'desc' => 'Buat surat resmi ber-kop masjid otomatis ke PDF (SK, undangan rapat, proposal, marbot)', 'default' => 1),
+                    'zakat_kurban'      => array('label' => 'Kalkulator & Distribusi Zakat / Kurban', 'icon' => 'fa-solid fa-hand-holding-heart', 'desc' => 'Catat muzakki/mudhohi, hitung jatah per RT otomatis, & cetak kupon QR code', 'default' => 1),
+                    'poster_generator'  => array('label' => 'Generator Banner / Poster Otomatis', 'icon' => 'fa-solid fa-wand-magic-sparkles', 'desc' => 'Buat poster jadwal kajian & khatib Jumat siap kirim WA / Story / TV Masjid', 'default' => 1),
+                    'inventaris'        => array('label' => 'Inventaris & Perawatan Aset', 'icon' => 'fa-solid fa-screwdriver-wrench', 'desc' => 'Catat aset & dapatkan pengingat otomatis jadwal servis AC, karpet, & audio masjid', 'default' => 1),
+                    'admin_mobile_dock' => array('label' => 'Tampilan Mobile: Navigasi Dock Gaya Instagram', 'icon' => 'fa-solid fa-mobile-screen-button', 'desc' => 'Tampilkan bilah navigasi melayang bergaya Instagram di bagian bawah layar HP', 'default' => 1),
                     'tulisan'      => array('label' => 'Artikel Masjid',         'icon' => 'fa-solid fa-book-open',     'desc' => 'Tulis & kelola artikel atas nama masjid sendiri'),
                     'pengajuan'    => array('label' => 'Pengajuan & LPJ',        'icon' => 'fa-solid fa-file-arrow-up', 'desc' => 'Ajukan berkas ke Kab/Kota, unggah LPJ & unduh format'),
                     'sosmed'              => array('label' => 'Media Sosial',           'icon' => 'fa-solid fa-share-nodes',   'desc' => 'Tambahkan & kelola tautan media sosial resmi masjid/mushalla'),
@@ -127,6 +151,42 @@ class Feature_model extends CI_Model
                         'desc'    => 'Tampilkan atau sembunyikan kartu Daftar Pimpinan Cabang (PC DMI) tingkat Kecamatan pada halaman publik Struktur Organisasi.',
                         'default' => 1
                     ),
+                    'public_popup_welcome' => array(
+                        'label'   => 'Pop-up Selamat Datang (Masjid Ramah & Cari Masjid Terdekat)',
+                        'icon'    => 'fa-solid fa-window-restore',
+                        'desc'    => 'Tampilkan pop-up ajakan mampir & pencarian masjid terdekat berbasis lokasi saat pengunjung membuka portal web.',
+                        'default' => 1
+                    ),
+                    'public_travel_banner' => array(
+                        'label'   => 'Banner Animasi "Sedang di Perjalanan? Cari Masjid Terdekat"',
+                        'icon'    => 'fa-solid fa-car-side',
+                        'desc'    => 'Tampilkan strip animasi masjid & mobil berjalan beserta tombol Cari Masjid Terdekat di bawah banner utama Beranda.',
+                        'default' => 1
+                    ),
+                    'public_jumat_ini' => array(
+                        'label'   => 'Info "Jumat Ini", Agenda Kajian Lokal & Penyaluran Zakat/Kurban',
+                        'icon'    => 'fa-solid fa-mosque',
+                        'desc'    => 'Tampilkan menu & halaman khusus jadwal khatib Jumat terdekat (GPS), kajian hari ini, serta info penyaluran zakat/kurban.',
+                        'default' => 1
+                    ),
+                    'public_gamifikasi' => array(
+                        'label'   => 'Transparansi & Apresiasi (Badge & Peringkat Masjid Teladan)',
+                        'icon'    => 'fa-solid fa-award',
+                        'desc'    => 'Tampilkan lencana apresiasi & peringkat masjid dengan laporan kas paling rutin dan kelengkapan profil terbaik.',
+                        'default' => 1
+                    ),
+                    'public_alur_pendaftaran' => array(
+                        'label'   => 'Beranda: Seksi Pilih Tipe, Persyaratan 01–04, Alur Pendaftaran & Cek ID',
+                        'icon'    => 'fa-solid fa-list-check',
+                        'desc'    => 'Tampilkan panduan pendaftaran visual (Daftar Masjid/Mushalla, Persyaratan 01-04, Timeline Tahap 1-4 & Cek ID Masjid) di Beranda.',
+                        'default' => 1
+                    ),
+                    'public_mobile_dock' => array(
+                        'label'   => 'Tampilan Mobile: Navigasi Dock Melayang Gaya Instagram',
+                        'icon'    => 'fa-solid fa-mobile-screen-button',
+                        'desc'    => 'Tampilkan bilah navigasi bawah melayang bergaya Instagram saat Portal Publik dibuka pada perangkat HP/Mobile.',
+                        'default' => 1
+                    ),
                     'upload_compress_aid' => array(
                         'label'   => 'Upload File Publik: Fitur Kompres PDF/JPG/PNG',
                         'icon'    => 'fa-solid fa-compress',
@@ -154,6 +214,11 @@ class Feature_model extends CI_Model
             'pengajuan'           => array('label' => 'Pengajuan & Berkas',         'icon' => 'fa-solid fa-inbox',              'url' => 'admin/pengajuan',                'active' => array('pengajuan'),                   'feature' => 'pengajuan',           'badge' => 'pengajuan_open',    'group' => 'Operasional Provinsi'),
             'laporan'             => array('label' => 'Laporan & Export',           'icon' => 'fa-solid fa-file-export',        'url' => 'admin/laporan',                  'active' => array('laporan'),                     'feature' => 'laporan',             'badge' => NULL,                'group' => 'Operasional Provinsi'),
             'undangan_akun'       => array('label' => 'Buat Link Akun Masjid',      'icon' => 'fa-solid fa-user-plus',          'url' => 'admin/undangan-akun',            'active' => array('undangan_akun'),               'feature' => 'undangan_akun',       'badge' => NULL,                'group' => 'Operasional Provinsi'),
+            'imam_khatib'         => array('label' => 'Imam, Khatib & Bursa',       'icon' => 'fa-solid fa-microphone-lines',   'url' => 'admin/imam-khatib',              'active' => array('imam_khatib'),                 'feature' => 'imam_khatib',         'badge' => NULL,                'group' => 'Kantor Digital Takmir'),
+            'surat_otomatis'      => array('label' => 'Template Surat PDF',         'icon' => 'fa-solid fa-file-signature',     'url' => 'admin/surat',                    'active' => array('surat_otomatis'),              'feature' => 'surat_otomatis',      'badge' => NULL,                'group' => 'Kantor Digital Takmir'),
+            'zakat_kurban'        => array('label' => 'Zakat, Kurban & QR',         'icon' => 'fa-solid fa-hand-holding-heart', 'url' => 'admin/zakat-kurban',             'active' => array('zakat_kurban'),                'feature' => 'zakat_kurban',        'badge' => NULL,                'group' => 'Kantor Digital Takmir'),
+            'poster_generator'    => array('label' => 'Buat Poster Otomatis',       'icon' => 'fa-solid fa-wand-magic-sparkles','url' => 'admin/poster',                   'active' => array('poster_generator'),            'feature' => 'poster_generator',    'badge' => NULL,                'group' => 'Kantor Digital Takmir'),
+            'inventaris'          => array('label' => 'Inventaris & Servis Aset',   'icon' => 'fa-solid fa-screwdriver-wrench', 'url' => 'admin/inventaris',               'active' => array('inventaris'),                  'feature' => 'inventaris',          'badge' => NULL,                'group' => 'Kantor Digital Takmir'),
             'program'             => array('label' => 'Tayangan DMI',               'icon' => 'fa-brands fa-youtube',           'url' => 'admin/program',                  'active' => array('program'),                     'feature' => 'program',             'badge' => NULL,                'group' => 'Tayangan & Konten'),
             'tulisan'             => array('label' => 'Artikel',                    'icon' => 'fa-solid fa-book-open',          'url' => 'admin/tulisan',                  'active' => array('tulisan'),                     'feature' => 'tulisan',             'badge' => NULL,                'group' => 'Tayangan & Konten'),
             'artikel'             => array('label' => 'Info Terkini / Berita',      'icon' => 'fa-solid fa-newspaper',          'url' => 'admin/artikel',                  'active' => array('artikel'),                     'feature' => 'artikel',             'badge' => NULL,                'group' => 'Tayangan & Konten'),
@@ -192,6 +257,11 @@ class Feature_model extends CI_Model
             'tulisan'        => array('label' => 'Artikel',                 'icon' => 'fa-solid fa-book-open',          'url' => 'admin/tulisan',                  'active' => array('tulisan'),        'feature' => 'tulisan',       'badge' => NULL,                'group' => 'Wilayah PD DMI Kab/Kota'),
             'laporan'        => array('label' => 'Laporan & Export',        'icon' => 'fa-solid fa-file-export',        'url' => 'admin/laporan',                  'active' => array('laporan'),        'feature' => 'laporan',       'badge' => NULL,                'group' => 'Wilayah PD DMI Kab/Kota'),
             'sosmed'         => array('label' => 'Media Sosial',            'icon' => 'fa-solid fa-share-nodes',        'url' => 'admin/sosmed',                   'active' => array('sosmed'),         'feature' => 'sosmed',        'badge' => NULL,                'group' => 'Wilayah PD DMI Kab/Kota'),
+            'imam_khatib'    => array('label' => 'Imam, Khatib & Bursa',    'icon' => 'fa-solid fa-microphone-lines',   'url' => 'admin/imam-khatib',              'active' => array('imam_khatib'),    'feature' => 'imam_khatib',   'badge' => NULL,                'group' => 'Kantor Digital Takmir'),
+            'surat_otomatis' => array('label' => 'Template Surat PDF',      'icon' => 'fa-solid fa-file-signature',     'url' => 'admin/surat',                    'active' => array('surat_otomatis'), 'feature' => 'surat_otomatis','badge' => NULL,                'group' => 'Kantor Digital Takmir'),
+            'zakat_kurban'   => array('label' => 'Zakat, Kurban & QR',      'icon' => 'fa-solid fa-hand-holding-heart', 'url' => 'admin/zakat-kurban',             'active' => array('zakat_kurban'),   'feature' => 'zakat_kurban',  'badge' => NULL,                'group' => 'Kantor Digital Takmir'),
+            'poster_generator'=> array('label' => 'Buat Poster Otomatis',   'icon' => 'fa-solid fa-wand-magic-sparkles','url' => 'admin/poster',                   'active' => array('poster_generator'),'feature' => 'poster_generator','badge' => NULL,             'group' => 'Kantor Digital Takmir'),
+            'inventaris'     => array('label' => 'Inventaris & Servis',     'icon' => 'fa-solid fa-screwdriver-wrench', 'url' => 'admin/inventaris',               'active' => array('inventaris'),     'feature' => 'inventaris',    'badge' => NULL,                'group' => 'Kantor Digital Takmir'),
             'akun'           => array('label' => 'Keamanan Akun',           'icon' => 'fa-solid fa-key',                'url' => 'admin/akun',                     'active' => array('akun'),           'feature' => NULL,            'badge' => NULL,                'group' => 'Akun'),
             'portal_publik'  => array('label' => 'Portal Publik',           'icon' => 'fa-solid fa-arrow-up-right-from-square', 'url' => '',                        'active' => array(),                 'feature' => NULL,            'badge' => NULL,                'group' => 'Akun', 'target' => '_blank')
         );
@@ -207,6 +277,11 @@ class Feature_model extends CI_Model
             'pengajuan'      => array('label' => 'Pengajuan & LPJ',         'icon' => 'fa-solid fa-file-arrow-up',      'url' => 'admin/pengajuan',                'active' => array('pengajuan'),      'feature' => 'pengajuan',     'badge' => 'pengajuan_open',    'group' => 'Manajemen Masjid Saya'),
             'format_dokumen' => array('label' => 'Format Pengajuan & LPJ',  'icon' => 'fa-solid fa-file-arrow-down',    'url' => 'admin/pengajuan/format-dokumen', 'active' => array('format_dokumen'), 'feature' => 'pengajuan',     'badge' => NULL,                'group' => 'Manajemen Masjid Saya', 'require_templates' => TRUE),
             'sosmed'         => array('label' => 'Media Sosial',            'icon' => 'fa-solid fa-share-nodes',        'url' => 'admin/sosmed',                   'active' => array('sosmed'),         'feature' => 'sosmed',        'badge' => NULL,                'group' => 'Manajemen Masjid Saya'),
+            'imam_khatib'    => array('label' => 'Imam, Khatib & Bursa',    'icon' => 'fa-solid fa-microphone-lines',   'url' => 'admin/imam-khatib',              'active' => array('imam_khatib'),    'feature' => 'imam_khatib',   'badge' => NULL,                'group' => 'Kantor Digital Takmir'),
+            'surat_otomatis' => array('label' => 'Buat Surat Resmi PDF',    'icon' => 'fa-solid fa-file-signature',     'url' => 'admin/surat',                    'active' => array('surat_otomatis'), 'feature' => 'surat_otomatis','badge' => NULL,                'group' => 'Kantor Digital Takmir'),
+            'zakat_kurban'   => array('label' => 'Zakat, Kurban & QR',      'icon' => 'fa-solid fa-hand-holding-heart', 'url' => 'admin/zakat-kurban',             'active' => array('zakat_kurban'),   'feature' => 'zakat_kurban',  'badge' => NULL,                'group' => 'Kantor Digital Takmir'),
+            'poster_generator'=> array('label' => 'Buat Poster Otomatis',   'icon' => 'fa-solid fa-wand-magic-sparkles','url' => 'admin/poster',                   'active' => array('poster_generator'),'feature' => 'poster_generator','badge' => NULL,             'group' => 'Kantor Digital Takmir'),
+            'inventaris'     => array('label' => 'Inventaris & Servis Aset','icon' => 'fa-solid fa-screwdriver-wrench', 'url' => 'admin/inventaris',               'active' => array('inventaris'),     'feature' => 'inventaris',    'badge' => NULL,                'group' => 'Kantor Digital Takmir'),
             'akun'           => array('label' => 'Keamanan Akun',           'icon' => 'fa-solid fa-key',                'url' => 'admin/akun',                     'active' => array('akun'),           'feature' => NULL,            'badge' => NULL,                'group' => 'Akun'),
             'portal_publik'  => array('label' => 'Portal Publik',           'icon' => 'fa-solid fa-arrow-up-right-from-square', 'url' => '',                        'active' => array(),                 'feature' => NULL,            'badge' => NULL,                'group' => 'Akun', 'target' => '_blank')
         );
@@ -687,16 +762,20 @@ class Feature_model extends CI_Model
                 'menus' => array(
                     'Beranda Publik' => array(
                         'card_pub_hero_banner'   => array('label' => 'Kartu Banner Carousel Hero', 'icon' => 'fa-solid fa-images', 'desc' => 'Slider banner utama di bagian atas Beranda'),
+                        'card_pub_travel_banner' => array('label' => 'Strip Animasi Sedang di Perjalanan', 'icon' => 'fa-solid fa-car-side', 'desc' => 'Banner animasi mobil berjalan & tombol Cari Masjid Terdekat'),
                         'card_pub_jadwal_sholat' => array('label' => 'Kartu Jadwal Sholat Kalteng', 'icon' => 'fa-solid fa-moon', 'desc' => 'Widget jadwal sholat harian & bulanan 14 Kab/Kota'),
                         'card_pub_pencarian'     => array('label' => 'Kartu Pencarian Profil Masjid & Mushalla', 'icon' => 'fa-solid fa-magnifying-glass', 'desc' => 'Kotak pencarian terpadu wilayah, tipe & tipologi'),
                         'card_pub_quick_cards'   => array('label' => '2 Kartu Tautan Cepat (Tayangan & Panel Admin)', 'icon' => 'fa-solid fa-bolt', 'desc' => '2 kartu cepat di bawah kolom pencarian beranda'),
+                        'card_pub_jumat_ini'     => array('label' => 'Seksi Info Jumat Ini, Kajian & Zakat/Kurban', 'icon' => 'fa-solid fa-mosque', 'desc' => 'Ringkasan jadwal khatib Jumat terdekat, kajian lokal & penyaluran'),
                         'card_pub_artikel'       => array('label' => 'Seksi Kartu Artikel Terbaru (Sorotan)', 'icon' => 'fa-solid fa-book-open', 'desc' => 'Blok artikel utama & 4 artikel terbaru di atas statistik'),
-                        'card_pub_stat_kpi'      => array('label' => '4 Kartu Statistik KPI Kalimantan Tengah', 'icon' => 'fa-solid fa-chart-pie', 'desc' => '4 kartu KPI Masjid, Mushalla, Total & Pengurus'),
+                        'card_pub_stat_kpi'      => array('label' => '4 Kartu Statistik KPI Kalimantan Tengah', 'icon' => 'fa-solid fa-chart-pie', 'desc' => '4 kartu KPI bergaya gradien SIMAS'),
+                        'card_pub_gamifikasi'    => array('label' => 'Seksi Apresiasi & Peringkat Masjid Teladan', 'icon' => 'fa-solid fa-award', 'desc' => 'Badge & peringkat masjid pelaporan kas rutin dan profil terlengkap'),
                         'card_pub_tayangan'      => array('label' => 'Seksi Kartu Tayangan DMI (YouTube)', 'icon' => 'fa-brands fa-youtube', 'desc' => 'Deretan kartu video Tayangan DMI Prov Kalteng'),
                         'card_pub_ringkasan'     => array('label' => '4 Kartu Ringkasan Data Provinsi', 'icon' => 'fa-solid fa-layer-group', 'desc' => '4 kartu: Data Masjid, Data Mushalla, Cakupan Wilayah, Update Terbaru'),
                         'card_pub_grafik'        => array('label' => 'Kartu Grafik Sebaran 14 Kab/Kota', 'icon' => 'fa-solid fa-chart-column', 'desc' => 'Kartu grafik batang perbandingan per Kab/Kota'),
                         'card_pub_peta'          => array('label' => 'Seksi Kartu Peta Sebaran Interaktif', 'icon' => 'fa-solid fa-map-location-dot', 'desc' => 'Peta geografis Leaflet & filter sebaran'),
-                        'card_pub_cta'           => array('label' => 'Kartu Banner Tata Kelola / CTA PW DMI', 'icon' => 'fa-solid fa-bullhorn', 'desc' => 'Banner ajakan & 3 kartu tata kelola PW DMI'),
+                        'card_pub_cta'           => array('label' => 'Seksi Sudahkah Masjid Terdaftar & Cek ID', 'icon' => 'fa-solid fa-circle-check', 'desc' => 'Ilustrasi masjid, 3 syarat dokumen, tombol Cek ID & Daftar'),
+                        'card_pub_alur_daftar'   => array('label' => 'Seksi Pilih Tipe, Persyaratan 01–04 & Alur Pendaftaran', 'icon' => 'fa-solid fa-list-check', 'desc' => 'Kartu Daftar Masjid/Mushalla, 4 syarat, timeline Tahap 1-4 & Cek ID'),
                         'card_pub_unggulan'      => array('label' => 'Seksi Kartu Masjid & Mushalla Unggulan', 'icon' => 'fa-solid fa-star', 'desc' => 'Daftar kartu profil Masjid & Mushalla pilihan'),
                         'card_pub_berita'        => array('label' => 'Seksi Kartu Info Terkini / Berita', 'icon' => 'fa-solid fa-newspaper', 'desc' => 'Daftar kartu berita & info terkini PW DMI')
                     ),

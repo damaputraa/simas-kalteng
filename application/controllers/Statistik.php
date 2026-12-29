@@ -8,18 +8,20 @@ class Statistik extends Public_Controller
         parent::__construct();
         $this->load->model('Rumah_ibadah_model');
         $this->load->model('Wilayah_model');
+        $this->load->model('Takmir_ops_model');
     }
 
     public function index()
     {
         $rekap = $this->Rumah_ibadah_model->get_rekap_per_kabupaten(TRUE);
         $data = array(
-            'active_menu' => 'data',
-            'page_title'  => 'Statistik Masjid & Mushalla - PW DMI Prov Kalteng',
-            'stats'       => $this->Rumah_ibadah_model->get_summary_stats(NULL, TRUE),
-            'chart_kab'   => $this->Rumah_ibadah_model->get_chart_per_kabupaten(NULL, TRUE),
-            'tipologis'   => $rekap['tipologis'],
-            'rows'        => $rekap['rows']
+            'active_menu'    => 'data',
+            'page_title'     => 'Statistik Masjid & Mushalla - PW DMI Prov Kalteng',
+            'stats'          => $this->Rumah_ibadah_model->get_summary_stats(NULL, TRUE),
+            'chart_kab'      => $this->Rumah_ibadah_model->get_chart_per_kabupaten(NULL, TRUE),
+            'tipologis'      => $rekap['tipologis'],
+            'rows'           => $rekap['rows'],
+            'gamifikasi_top' => $this->Takmir_ops_model->get_gamifikasi_leaderboard(8)
         );
         $this->render('public/statistik', $data);
     }

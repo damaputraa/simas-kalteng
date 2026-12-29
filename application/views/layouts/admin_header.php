@@ -125,7 +125,7 @@ $css_admin_ver = @filemtime(FCPATH . 'assets/css/admin.css') ?: '20261227';
   <link href="<?= e(base_url('assets/css/simas.css')) ?>?v=<?= e($css_simas_ver) ?>" rel="stylesheet">
   <link href="<?= e(base_url('assets/css/admin.css')) ?>?v=<?= e($css_admin_ver) ?>" rel="stylesheet">
 </head>
-<body class="adm-body">
+<body class="adm-body<?= !empty($admin_mobile_dock_enabled) ? ' has-adm-ig-dock' : '' ?>">
 
 <div class="adm-shell">
   <!-- Crisp Desktop Sidebar -->

@@ -51,7 +51,12 @@
             ?>
               <tr>
                 <td><?= $i + 1 ?></td>
-                <td class="text-start fw-semibold"><?= e($r->jenis_wilayah) ?> <?= e($r->nama) ?></td>
+                <td class="text-start fw-semibold">
+                  <span class="d-inline-flex align-items-start gap-2">
+                    <i class="fa-solid fa-chevron-right small text-warning flex-shrink-0" style="margin-top:0.26rem;"></i>
+                    <span><?= e($r->jenis_wilayah) ?> <?= e($r->nama) ?></span>
+                  </span>
+                </td>
                 <td><span class="badge bg-light text-muted border"><?= e($r->kode) ?></span></td>
                 <td class="fw-bold text-success"><?= (int)$r->total_masjid ?></td>
                 <td class="fw-bold text-warning"><?= (int)$r->total_mushalla ?></td>

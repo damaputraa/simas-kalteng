@@ -2240,3 +2240,80 @@ table.table tbody tr.ri-row-mushalla > td:first-child {
 .adm-pg-toggle:hover {
   filter: brightness(0.985);
 }
+
+/* ============================================================================
+   Instagram-Style Floating Mobile Bottom Navigation Dock (Admin Panel)
+   ============================================================================ */
+.adm-ig-dock {
+  display: none;
+}
+
+@media (max-width: 991.98px) {
+  body.has-adm-ig-dock .adm-main {
+    padding-bottom: 84px;
+  }
+
+  .adm-ig-dock {
+    position: fixed;
+    left: 50%;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 1080;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem;
+    width: min(calc(100vw - 26px), 410px);
+    padding: 0.42rem 0.52rem;
+    border-radius: 999px;
+    background: rgba(20, 24, 28, 0.94);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow: 0 18px 40px -8px rgba(0, 0, 0, 0.52), 0 4px 12px rgba(0, 0, 0, 0.28);
+  }
+
+  .adm-ig-dock-item {
+    flex: 1 1 0;
+    height: 46px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.88) !important;
+    text-decoration: none;
+    border: none;
+    background: transparent;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: background-color 0.18s ease, transform 0.15s ease;
+  }
+
+  .adm-ig-dock-item:active {
+    transform: scale(0.92);
+  }
+
+  .adm-ig-dock-item.active {
+    background: rgba(255, 255, 255, 0.15);
+    color: #ffffff !important;
+  }
+
+  .adm-ig-dock-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    background: linear-gradient(135deg, #0d9488, #004d44);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 800;
+  }
+
+  .adm-ig-dock-item.active .adm-ig-dock-avatar {
+    border-color: #fcd34d;
+    box-shadow: 0 0 0 2px rgba(252, 211, 77, 0.35);
+  }
+}
