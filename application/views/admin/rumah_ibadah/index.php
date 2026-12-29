@@ -188,7 +188,7 @@ $can_lap_exp   = feature_enabled('laporan_export_excel', $cur_role) || feature_e
             </div>
           </div>
 
-          <div class="d-flex flex-wrap justify-content-between gap-2 px-3 py-2 rounded-3 mb-3 small" style="background:rgba(255,255,255,0.78); border:1px solid #fde68a;">
+          <div class="d-flex flex-wrap justify-content-between gap-2 px-3 py-2 rounded-3 mb-3 small" style="background:rgba(255,255,255,0.88); border:1px solid #f4e2b8;">
             <span class="text-secondary"><i class="fa-solid fa-users text-warning me-1"></i>Kapasitas: <strong class="text-dark"><?= format_angka($jenis_cards['Mushalla']['jamaah']) ?></strong> jamaah</span>
             <span class="text-secondary"><i class="fa-solid fa-shield-check text-success me-1"></i>Layak: <strong class="text-success"><?= format_angka($jenis_cards['Mushalla']['layak']) ?></strong></span>
             <span class="text-secondary"><i class="fa-solid fa-screwdriver-wrench text-warning me-1"></i>Renovasi: <strong class="text-dark"><?= format_angka($jenis_cards['Mushalla']['renovasi']) ?></strong></span>
@@ -231,10 +231,6 @@ $can_lap_exp   = feature_enabled('laporan_export_excel', $cur_role) || feature_e
       </div>
     </div>
     <div class="adm-card-body">
-      <div class="d-flex flex-wrap gap-2 mb-3 small">
-        <span class="badge px-2 py-1" style="background:#f0fdf8; color:#0f766e; border:1px solid #99f6e4;"><i class="fa-solid fa-square me-1" style="color:#0d9488;"></i>Baris Hijau Tosca: Masjid</span>
-        <span class="badge px-2 py-1" style="background:#fffbeb; color:#92400e; border:1px solid #fde68a;"><i class="fa-solid fa-square me-1" style="color:#d97706;"></i>Baris Kuning Lembut: Mushalla</span>
-      </div>
       <div class="table-responsive">
         <table id="tblPengajuanDataRI" class="table table-hover align-middle adm-table adm-datatable w-100 small" data-dt-placeholder="Ketik nama masjid/mushalla, wilayah, tipologi, atau pengaju..." data-dt-empty="Belum ada data pengajuan masjid atau mushalla.">
           <thead>
