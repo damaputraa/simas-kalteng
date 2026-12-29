@@ -77,17 +77,17 @@ class Api extends Simas_Controller
         foreach ($result['rows'] as $row) {
             $detail_url = masjid_public_url($row);
             $data[] = array(
-                '<div class="d-flex align-items-center gap-2">'
-                . '<img src="' . e(foto_url($row->foto_utama)) . '" alt="' . e($row->nama) . '" class="rounded" style="width:48px;height:36px;object-fit:cover;" loading="lazy">'
-                . '<div>'
-                . '<a href="' . $detail_url . '" class="fw-bold text-success text-decoration-none d-block">' . e($row->nama) . '</a>'
-                . '<small class="text-muted"><i class="fa-solid fa-location-dot me-1"></i>' . e($row->alamat) . '</small>'
+                '<div class="d-flex align-items-center gap-3">'
+                . '<img src="' . e(foto_url($row->foto_utama)) . '" alt="' . e($row->nama) . '" class="rounded-3 border flex-shrink-0" style="width:54px;height:42px;object-fit:cover;" loading="lazy">'
+                . '<div class="min-w-0">'
+                . '<a href="' . $detail_url . '" class="fw-bold text-dark text-decoration-none d-block lh-sm mb-1" style="font-size:0.9rem;">' . e($row->nama) . '</a>'
+                . '<div class="text-muted text-truncate" style="font-size:0.76rem;max-width:290px;"><i class="fa-solid fa-location-dot text-success me-1"></i>' . e($row->alamat) . '</div>'
                 . '</div></div>',
                 badge_tipologi($row->tipologi_nama, $row->tipologi_badge),
-                '<div class="small"><strong>' . e($row->kabupaten_nama) . '</strong><br><span class="text-muted">Kec. ' . e($row->kecamatan_nama) . ', ' . e($row->kelurahan_nama) . '</span></div>',
-                '<span class="badge bg-light text-dark border">' . e($row->status_tanah_nama ? $row->status_tanah_nama : '-') . '</span>',
-                '<span class="fw-semibold">' . format_angka($row->daya_tampung) . '</span> <small class="text-muted">jamaah</small>',
-                '<a href="' . $detail_url . '" class="btn btn-simas-emerald btn-sm" title="Lihat Detail"><i class="fa-solid fa-eye me-1"></i>Detail</a>'
+                '<div style="font-size:0.82rem;"><strong class="text-dark d-block lh-sm">' . e($row->kabupaten_nama) . '</strong><span class="text-muted" style="font-size:0.75rem;">Kec. ' . e($row->kecamatan_nama) . ', ' . e($row->kelurahan_nama) . '</span></div>',
+                '<span class="badge rounded-pill bg-light text-dark border px-2 py-1" style="font-size:0.74rem;">' . e($row->status_tanah_nama ? $row->status_tanah_nama : '-') . '</span>',
+                '<span class="fw-bold" style="color:#005f54;">' . format_angka($row->daya_tampung) . '</span> <small class="text-muted">jamaah</small>',
+                '<a href="' . $detail_url . '" class="btn btn-simas-teal btn-sm rounded-pill px-3 text-nowrap" title="Lihat Profil">Lihat &rarr;</a>'
             );
         }
 

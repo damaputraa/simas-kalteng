@@ -30,6 +30,8 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 body {
@@ -37,7 +39,8 @@ body {
   background-color: #ffffff;
   color: var(--simas-ink);
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 .tabular-nums {
@@ -2454,6 +2457,11 @@ body:not(.adm-body) .modal-content {
    10. Halaman Publik "Info Jumat Ini & Agenda Kajian Lokal" (Soft & Clean)
    ============================================================================ */
 .simas-jumat-stat-card {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
   border-radius: 20px;
   padding: 1.15rem 1.35rem;
   border: 1px solid transparent;
@@ -2693,4 +2701,407 @@ body:not(.adm-body) .modal-content {
 }
 .simas-person-name-inline::-webkit-scrollbar {
   display: none;
+}
+
+/* ============================================================================
+   11. Public Mobile Responsive Hardening & Modern Direktori Profil Styles
+   ============================================================================ */
+@media (max-width: 575.98px) {
+  .simas-page-banner {
+    padding-top: 1.45rem !important;
+    padding-bottom: 1.45rem !important;
+  }
+  .simas-page-banner h1,
+  .simas-page-banner .h2,
+  .simas-page-banner .h3 {
+    font-size: 1.32rem !important;
+    line-height: 1.28 !important;
+  }
+  .simas-page-banner .breadcrumb {
+    flex-wrap: wrap;
+    row-gap: 0.2rem;
+    font-size: 0.78rem;
+  }
+  .simas-jumat-stat-card {
+    padding: 0.95rem 1rem;
+    border-radius: 16px;
+  }
+  .simas-jumat-stat-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    font-size: 1.05rem;
+  }
+  .simas-jumat-filter-box {
+    padding: 0.95rem 1rem;
+    border-radius: 16px;
+  }
+  .simas-jumat-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    border-radius: 16px;
+    padding: 4px;
+    gap: 4px;
+  }
+  .simas-jumat-tabs .nav-item {
+    display: flex;
+    min-width: 0;
+  }
+  .simas-jumat-tabs .nav-link {
+    width: 100%;
+    justify-content: center;
+    padding: 0.55rem 0.55rem;
+    font-size: 0.78rem;
+    border-radius: 12px !important;
+    text-align: center;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+  .simas-jumat-tabs .nav-link i {
+    margin-right: 0 !important;
+  }
+  .simas-jumat-empty {
+    padding: 2.15rem 1.1rem;
+    border-radius: 18px;
+  }
+  .simas-gps-pill {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+/* --- Modern Direktori Profil Masjid & Mushalla (profil_list.php) --- */
+.simas-dir-section {
+  background: linear-gradient(180deg, #f3faf8 0%, #fafdfc 45%, #ffffff 100%);
+  padding-top: 1.75rem;
+  padding-bottom: 3rem;
+}
+
+.simas-dir-banner-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.36rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 600;
+  backdrop-filter: blur(8px);
+}
+
+.simas-dir-chips-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.48rem;
+  overflow-x: auto;
+  padding-bottom: 0.35rem;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.simas-dir-chips-wrap::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 992px) {
+  .simas-dir-chips-wrap {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}
+
+.simas-dir-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.46rem 0.92rem;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #d5e6e2;
+  color: #1f3b36;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px -8px rgba(0, 61, 54, 0.18);
+  transition: all 0.16s ease;
+}
+
+.simas-dir-chip:hover {
+  border-color: #00897b;
+  color: #005f54;
+  background: #eefaf7;
+  transform: translateY(-1px);
+}
+
+.simas-dir-chip.active {
+  background: linear-gradient(135deg, #00796b 0%, #005448 100%);
+  border-color: #005448;
+  color: #ffffff;
+  box-shadow: 0 8px 18px -8px rgba(0, 84, 72, 0.55);
+}
+
+.simas-dir-chip-cnt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  background: #eef6f4;
+  color: #005f54;
+}
+
+.simas-dir-chip.active .simas-dir-chip-cnt {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fde047;
+}
+
+.simas-dir-filter-card {
+  background: #ffffff;
+  border: 1px solid #dceae6;
+  border-radius: 20px;
+  padding: 1.15rem 1.25rem;
+  box-shadow: 0 14px 32px -22px rgba(0, 61, 54, 0.24);
+}
+
+.simas-dir-filter-card .form-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #4f6b66;
+  margin-bottom: 0.35rem;
+}
+
+.simas-dir-filter-card .form-control,
+.simas-dir-filter-card .form-select {
+  min-height: 41px;
+  font-size: 0.87rem;
+  border-color: #d5e4e0;
+  background-color: #fafdfd;
+}
+
+.simas-dir-filter-card .form-control:focus,
+.simas-dir-filter-card .form-select:focus {
+  background-color: #ffffff;
+  border-color: #00897b;
+  box-shadow: 0 0 0 3px rgba(0, 137, 123, 0.14);
+}
+
+.simas-dir-adv-panel {
+  border-top: 1px dashed #d8e7e3;
+  margin-top: 0.95rem;
+  padding-top: 0.95rem;
+}
+
+.simas-dir-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.simas-dir-view-switch {
+  display: inline-flex;
+  background: #e9f3f0;
+  border: 1px solid #d2e6e1;
+  border-radius: 999px;
+  padding: 4px;
+  gap: 3px;
+}
+
+.simas-dir-view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.38rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #0f4c43;
+  text-decoration: none;
+  transition: all 0.16s ease;
+}
+
+.simas-dir-view-btn:hover {
+  color: #003d36;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.simas-dir-view-btn.active {
+  background: linear-gradient(135deg, #00796b 0%, #005448 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 14px -6px rgba(0, 84, 72, 0.55);
+}
+
+.simas-dir-active-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.25rem 0.68rem;
+  border-radius: 999px;
+  background: #e6f6f2;
+  color: #005f54;
+  border: 1px solid #b5e4d8;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.simas-dir-active-tag:hover {
+  background: #d3f0e8;
+  color: #003d36;
+}
+
+.simas-dir-table-card {
+  background: #ffffff;
+  border: 1px solid #dceae6;
+  border-radius: 20px;
+  box-shadow: 0 14px 32px -22px rgba(0, 61, 54, 0.22);
+  overflow: hidden;
+}
+
+.simas-dir-table thead th {
+  background: linear-gradient(180deg, #f0faf7 0%, #e6f4f0 100%) !important;
+  color: #004d44;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-bottom: 1px solid #cde4de !important;
+  padding: 0.9rem 0.85rem !important;
+  white-space: nowrap;
+}
+
+.simas-dir-table tbody td {
+  padding: 0.85rem 0.85rem !important;
+  border-bottom-color: #eef5f3 !important;
+  vertical-align: middle;
+}
+
+.simas-dir-table tbody tr:hover {
+  background-color: #f6fcfb !important;
+}
+
+.simas-dir-table-card .dataTables_wrapper .dataTables_length label,
+.simas-dir-table-card .dataTables_wrapper .dataTables_filter label {
+  font-size: 0.82rem;
+  color: #516b66;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.simas-dir-table-card .dataTables_wrapper .dataTables_length select,
+.simas-dir-table-card .dataTables_wrapper .dataTables_filter input {
+  border-radius: 12px !important;
+  border: 1px solid #d2e4df;
+  background: #fafdfd;
+  padding: 0.34rem 0.7rem;
+  font-size: 0.83rem;
+}
+
+.simas-dir-table-card .dataTables_wrapper .dataTables_info {
+  font-size: 0.8rem;
+  color: #5f7570;
+  padding-top: 0.5rem;
+}
+
+.simas-dir-table-card .dataTables_wrapper .dataTables_paginate .pagination {
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+}
+
+.simas-dir-table-card .dataTables_wrapper .page-link {
+  border-radius: 10px !important;
+  border: 1px solid #d6e6e2;
+  color: #005f54;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.36rem 0.75rem;
+}
+
+.simas-dir-table-card .dataTables_wrapper .page-item.active .page-link {
+  background: linear-gradient(135deg, #00796b, #005448);
+  border-color: #005448;
+  color: #ffffff;
+}
+
+.simas-dir-table-card .dataTables_wrapper .page-item.disabled .page-link {
+  background: #f5f9f8;
+  color: #94a3b8;
+  border-color: #e4efec;
+}
+
+.simas-dir-empty {
+  background: linear-gradient(160deg, #ffffff 0%, #f3faf8 100%);
+  border: 1px solid #d7e9e4;
+  border-radius: 22px;
+  padding: 3rem 1.5rem;
+  text-align: center;
+  box-shadow: 0 12px 28px -22px rgba(0, 61, 54, 0.22);
+}
+
+.simas-dir-empty-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 22px;
+  margin: 0 auto 1.1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.85rem;
+  background: linear-gradient(135deg, #e0f5ef 0%, #c4ece0 100%);
+  color: #005f54;
+  box-shadow: 0 10px 22px -12px rgba(0, 95, 84, 0.45);
+}
+
+.simas-dir-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+}
+
+.simas-dir-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.56rem;
+  border-radius: 999px;
+  background: #f1f8f6;
+  border: 1px solid #dcece7;
+  color: #34524c;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+@media (max-width: 767.98px) {
+  .simas-dir-filter-card {
+    padding: 0.95rem;
+    border-radius: 16px;
+  }
+  .simas-dir-table-card .dataTables_wrapper .row:first-child > div,
+  .simas-dir-table-card .dataTables_wrapper .row:last-child > div {
+    text-align: left !important;
+    margin-bottom: 0.4rem;
+  }
+  .simas-dir-table-card .dataTables_wrapper .dataTables_filter input {
+    width: 100%;
+    margin-left: 0 !important;
+  }
+  .simas-dir-table-card .dataTables_wrapper .dataTables_filter label {
+    width: 100%;
+    justify-content: space-between;
+  }
 }

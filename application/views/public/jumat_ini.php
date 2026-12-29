@@ -21,7 +21,7 @@ $cnt_kajian = count($kajian_list);
         <p class="small opacity-90 mb-0" style="max-width:680px;">Temukan lokasi masjid, nama Khatib &amp; Imam Shalat Jumat terdekat dari posisi Anda, serta jadwal kajian dan pengajian rutin di Kalimantan Tengah.</p>
       </div>
       <div class="d-flex flex-wrap gap-2">
-        <button type="button" id="btnSortGps" class="btn btn-simas-gold btn-simas-shimmer btn-sm rounded-pill px-4 py-2 fw-bold">
+        <button type="button" id="btnSortGps" class="btn btn-simas-gold btn-simas-shimmer btn-sm rounded-pill px-4 py-2 fw-bold w-100 w-sm-auto">
           <i class="fa-solid fa-location-crosshairs me-1"></i>Urutkan Terdekat dari Lokasi Saya
         </button>
       </div>
@@ -36,16 +36,16 @@ $cnt_kajian = count($kajian_list);
     <div class="row g-3 mb-4">
       <div class="col-md-6">
         <button type="button" class="simas-jumat-stat-card stat-emerald w-100 text-start" data-jump-tab="#tabBtnKhatib">
-          <div class="d-flex align-items-center justify-content-between gap-3">
-            <div class="d-flex align-items-center gap-3 min-w-0">
+          <div class="d-flex align-items-center justify-content-between gap-2 gap-sm-3 w-100">
+            <div class="d-flex align-items-center gap-2 gap-sm-3 min-w-0 flex-grow-1">
               <span class="simas-jumat-stat-icon icon-emerald"><i class="fa-solid fa-person-praying"></i></span>
-              <div class="min-w-0">
-                <div class="small fw-bold text-uppercase" style="color:#047857; letter-spacing:0.05em; font-size:0.71rem;">Shalat Jumat</div>
-                <div class="fw-bold text-dark">Jadwal Khatib &amp; Imam Jumat</div>
-                <div class="text-muted text-truncate" style="font-size:0.78rem;">Daftar khatib, imam &amp; tema khutbah masjid terdekat</div>
+              <div class="min-w-0 flex-grow-1">
+                <div class="small fw-bold text-uppercase" style="color:#047857; letter-spacing:0.05em; font-size:0.7rem;">Shalat Jumat</div>
+                <div class="fw-bold text-dark lh-sm">Jadwal Khatib &amp; Imam Jumat</div>
+                <div class="text-muted mt-1" style="font-size:0.77rem; line-height:1.35;">Daftar khatib, imam &amp; jadwal shalat Jumat masjid terdekat</div>
               </div>
             </div>
-            <div class="text-end flex-shrink-0">
+            <div class="text-end flex-shrink-0 ps-1">
               <div class="h3 fw-bold mb-0 tabular-nums" style="color:#005f54;"><?= format_angka($cnt_jumat) ?></div>
               <div class="text-muted" style="font-size:0.72rem;">Jadwal</div>
             </div>
@@ -54,16 +54,16 @@ $cnt_kajian = count($kajian_list);
       </div>
       <div class="col-md-6">
         <button type="button" class="simas-jumat-stat-card stat-amber w-100 text-start" data-jump-tab="#tabBtnKajian">
-          <div class="d-flex align-items-center justify-content-between gap-3">
-            <div class="d-flex align-items-center gap-3 min-w-0">
+          <div class="d-flex align-items-center justify-content-between gap-2 gap-sm-3 w-100">
+            <div class="d-flex align-items-center gap-2 gap-sm-3 min-w-0 flex-grow-1">
               <span class="simas-jumat-stat-icon icon-amber"><i class="fa-solid fa-book-quran"></i></span>
-              <div class="min-w-0">
-                <div class="small fw-bold text-uppercase" style="color:#b45309; letter-spacing:0.05em; font-size:0.71rem;">Pengajian &amp; Majelis</div>
-                <div class="fw-bold text-dark">Agenda Kajian Lokal</div>
-                <div class="text-muted text-truncate" style="font-size:0.78rem;">Kajian rutin, tabligh &amp; kegiatan hari ini / mendatang</div>
+              <div class="min-w-0 flex-grow-1">
+                <div class="small fw-bold text-uppercase" style="color:#b45309; letter-spacing:0.05em; font-size:0.7rem;">Pengajian &amp; Majelis</div>
+                <div class="fw-bold text-dark lh-sm">Agenda Kajian Lokal</div>
+                <div class="text-muted mt-1" style="font-size:0.77rem; line-height:1.35;">Kajian rutin, tabligh &amp; kegiatan hari ini / mendatang</div>
               </div>
             </div>
-            <div class="text-end flex-shrink-0">
+            <div class="text-end flex-shrink-0 ps-1">
               <div class="h3 fw-bold mb-0 tabular-nums" style="color:#92400e;"><?= format_angka($cnt_kajian) ?></div>
               <div class="text-muted" style="font-size:0.72rem;">Agenda</div>
             </div>

@@ -410,8 +410,8 @@ foreach ($pd_list as $pdi) { $tot_kalteng_all += (int)$pdi->total_semua; }
                       $wa_m = ($can_pub_wa && !empty($m->no_hp)) ? $make_wa_url($m->no_hp, $nama_sebaris, $m->jabatan) : '';
                     ?>
                       <div class="col-12 pub-pg-item" data-search="<?= e(strtolower($m->jabatan . ' ' . $nama_sebaris)) ?>">
-                        <div class="p-3 rounded-3 border h-100 d-flex align-items-center justify-content-between gap-3 bg-light">
-                          <div class="d-flex align-items-center gap-3 min-w-0 flex-grow-1">
+                        <div class="p-3 rounded-3 border h-100 d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-2 gap-sm-3 bg-light">
+                          <div class="d-flex align-items-center gap-3 min-w-0 flex-grow-1 w-100">
                             <?php if ($av): ?>
                               <img src="<?= e($av) ?>" alt="<?= e($nama_sebaris) ?>" class="rounded-circle border flex-shrink-0 simas-photo-preview" data-preview-src="<?= e($av) ?>" data-preview-title="<?= e($nama_sebaris) ?>" data-preview-sub="<?= e($m->jabatan . ' — ' . $org_label) ?>" title="Klik untuk melihat foto profil" style="width:44px;height:44px;object-fit:cover;">
                             <?php else: ?>
@@ -425,7 +425,7 @@ foreach ($pd_list as $pdi) { $tot_kalteng_all += (int)$pdi->total_semua; }
                             </div>
                           </div>
                           <?php if ($wa_m !== ''): ?>
-                            <a href="<?= e($wa_m) ?>" target="_blank" rel="noopener" class="badge rounded-pill bg-success-subtle text-success border border-success-subtle text-decoration-none py-2 px-3 d-inline-flex align-items-center gap-1 flex-shrink-0" style="font-size:0.72rem;">
+                            <a href="<?= e($wa_m) ?>" target="_blank" rel="noopener" class="badge rounded-pill bg-success-subtle text-success border border-success-subtle text-decoration-none py-2 px-3 d-inline-flex align-items-center gap-1 flex-shrink-0 align-self-start align-self-sm-center" style="font-size:0.72rem;">
                               <i class="fa-brands fa-whatsapp"></i><span>Hubungi via WA</span>
                             </a>
                           <?php endif; ?>

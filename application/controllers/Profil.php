@@ -50,7 +50,7 @@ class Profil extends Public_Controller
 
         $view_mode = $this->input->get('view', TRUE);
         if (!in_array($view_mode, array('table', 'grid'), TRUE)) {
-            $view_mode = 'table';
+            $view_mode = 'grid';
         }
 
         $page = max(1, (int)$this->input->get('page'));
@@ -62,19 +62,87 @@ class Profil extends Public_Controller
             ? $this->Rumah_ibadah_model->get_public_list($filters, $per_page, ($page - 1) * $per_page)
             : array();
 
+        // Hitung jumlah terverifikasi per tipologi untuk chip filter cepat
+        $tipologi_counts = array();
+        $total_all_jenis = 0;
+        $this->db->select('tipologi_id, COUNT(*) AS jml')
+            ->from('rumah_ibadah')
+            ->where('status_verifikasi', 'disetujui');
+        if ($fixed_jenis !== '') {
+            $this->db->where('jenis', $fixed_jenis);
+        } elseif (!empty($filters['jenis'])) {
+            $this->db->where('jenis', $filters['jenis']);
+        }
+        if (!empty($filters['kabupaten_kota_id'])) {
+            $this->db->where('kabupaten_kota_id', (int)$filters['kabupaten_kota_id']);
+        }
+        $this->db->group_by('tipologi_id');
+        foreach ($this->db->get()->result() as $tc) {
+            $tipologi_counts[(int)$tc->tipologi_id] = (int)$tc->jml;
+            $total_all_jenis += (int)$tc->jml;
+        }
+
+        $kabupatens   = $this->Wilayah_model->get_all_kabupaten();
+        $tipologis    = $this->Master_model->get_tipologi($fixed_jenis !== '' ? $fixed_jenis : NULL);
+        $status_tanah = $this->Master_model->get_status_tanah();
+
+        // Label aktif untuk chip ringkasan filter
+        $active_labels = array();
+        if (!empty($filters['kabupaten_kota_id'])) {
+            foreach ($kabupatens as $kb) {
+                if ((int)$kb->id === (int)$filters['kabupaten_kota_id']) {
+                    $active_labels['kabupaten_kota_id'] = $kb->nama;
+                    break;
+                }
+            }
+        }
+        if (!empty($filters['kecamatan_id'])) {
+            $kc_row = $this->Wilayah_model->get_kecamatan((int)$filters['kecamatan_id']);
+            if ($kc_row) $active_labels['kecamatan_id'] = 'Kec. ' . $kc_row->nama;
+        }
+        if (!empty($filters['kelurahan_id'])) {
+            $kl_row = $this->Wilayah_model->get_kelurahan((int)$filters['kelurahan_id']);
+            if ($kl_row) $active_labels['kelurahan_id'] = $kl_row->nama;
+        }
+        if (!empty($filters['tipologi_id'])) {
+            foreach ($tipologis as $tp) {
+                if ((int)$tp->id === (int)$filters['tipologi_id']) {
+                    $active_labels['tipologi_id'] = $tp->nama;
+                    break;
+                }
+            }
+        }
+        if (!empty($filters['status_tanah_id'])) {
+            foreach ($status_tanah as $st) {
+                if ((int)$st->id === (int)$filters['status_tanah_id']) {
+                    $active_labels['status_tanah_id'] = 'Tanah: ' . $st->nama;
+                    break;
+                }
+            }
+        }
+        if ($fixed_jenis === '' && !empty($filters['jenis'])) {
+            $active_labels['jenis'] = $filters['jenis'];
+        }
+        if ($filters['q'] !== '') {
+            $active_labels['q'] = '"' . $filters['q'] . '"';
+        }
+
         $data = array(
-            'active_menu'  => $active_menu,
-            'page_title'   => $page_title,
-            'fixed_jenis'  => $fixed_jenis,
-            'filters'      => $filters,
-            'view_mode'    => $view_mode,
-            'grid_items'   => $grid_items,
-            'total_rows'   => $total_rows,
-            'current_page' => $page,
-            'total_pages'  => $total_pages,
-            'kabupatens'   => $this->Wilayah_model->get_all_kabupaten(),
-            'tipologis'    => $this->Master_model->get_tipologi($fixed_jenis !== '' ? $fixed_jenis : NULL),
-            'status_tanah' => $this->Master_model->get_status_tanah()
+            'active_menu'     => $active_menu,
+            'page_title'      => $page_title,
+            'fixed_jenis'     => $fixed_jenis,
+            'filters'         => $filters,
+            'view_mode'       => $view_mode,
+            'grid_items'      => $grid_items,
+            'total_rows'      => $total_rows,
+            'total_all_jenis' => $total_all_jenis,
+            'tipologi_counts' => $tipologi_counts,
+            'active_labels'   => $active_labels,
+            'current_page'    => $page,
+            'total_pages'     => $total_pages,
+            'kabupatens'      => $kabupatens,
+            'tipologis'       => $tipologis,
+            'status_tanah'    => $status_tanah
         );
         $this->render('public/profil_list', $data);
     }
