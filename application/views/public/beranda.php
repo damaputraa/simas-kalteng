@@ -119,15 +119,19 @@ case 'hero_banner': ?>
           </div>
         </div>
         <div class="carousel-item">
-          <div class="simas-hero-slide" style="background-image:url('<?= e(base_url('assets/uploads/rumah_ibadah/masjid-dmi-2.jpg')) ?>');">
-            <div class="simas-hero-slide-overlay">
-              <div style="max-width: 660px;">
-                <span class="badge rounded-pill mb-3 px-3 py-2 shadow-sm" style="background:rgba(220,38,38,0.92); color:#fff;"><i class="fa-brands fa-youtube me-1"></i>Tayangan DMI Prov Kalteng</span>
-                <div class="h2 fw-bold mb-2" style="line-height:1.22;">Saksikan Tayangan DMI, Artikel &amp; Pembinaan Takmir Kalteng</div>
-                <p class="opacity-90 mb-0 d-none d-sm-block" style="font-size:0.95rem; line-height:1.65;">Dokumentasi video penataan akustik, gerakan masjid ramah jamaah, pemberdayaan ekonomi umat, dan info terkini PW DMI Prov Kalteng.</p>
+          <a href="<?= site_url('tayangan') ?>" class="d-block text-decoration-none text-white simas-hero-slide-link" aria-label="Buka halaman Tayangan DMI Prov Kalteng">
+            <div class="simas-hero-slide" style="background-image:url('<?= e(base_url('assets/uploads/rumah_ibadah/masjid-dmi-2.jpg')) ?>');">
+              <div class="simas-hero-slide-overlay">
+                <div style="max-width: 660px;">
+                  <span class="badge rounded-pill mb-3 px-3 py-2 shadow-sm simas-hero-cta-badge d-inline-flex align-items-center gap-1" style="background:rgba(220,38,38,0.95); color:#fff;">
+                    <i class="fa-brands fa-youtube"></i><span>Tayangan DMI Prov Kalteng</span><i class="fa-solid fa-arrow-right ms-1" style="font-size:0.72rem;"></i>
+                  </span>
+                  <div class="h2 fw-bold mb-2 text-white" style="line-height:1.22;">Saksikan Tayangan DMI, Artikel &amp; Pembinaan Takmir Kalteng</div>
+                  <p class="opacity-90 mb-0 d-none d-sm-block text-white" style="font-size:0.95rem; line-height:1.65;">Dokumentasi video penataan akustik, gerakan masjid ramah jamaah, pemberdayaan ekonomi umat, dan info terkini PW DMI Prov Kalteng.</p>
+                </div>
               </div>
             </div>
-          </div>
+          </a>
         </div>
       </div>
       <button class="carousel-control-prev" type="button" data-bs-target="#heroBannerCarousel" data-bs-slide="prev" style="width:48px;">
@@ -213,7 +217,7 @@ case 'hero_headline_sholat':
       <div class="<?= $hs_left_col ?>">
         <div class="mb-3">
           <h1 class="simas-headline mb-2">
-            Direktori dan Layanan <span class="simas-headline-accent">Masjid &amp; Musala</span> Kalimantan Tengah
+            Direktori dan Layanan <span class="simas-headline-accent">Masjid &amp; Mushalla</span> Kalimantan Tengah
           </h1>
           <p class="text-secondary mb-0" style="max-width: 720px; font-size: 0.97rem; line-height: 1.65;">
             <?= e(ui_text('pub_hero_sub', 'Temukan profil masjid & mushalla, data pengurus, imam tetap/pengganti & marbot, tayangan DMI, artikel kemasjidan, serta statistik rumah ibadah melalui portal resmi PW DMI Prov Kalteng.')) ?>

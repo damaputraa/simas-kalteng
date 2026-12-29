@@ -1250,7 +1250,7 @@ class Feature_model extends CI_Model
                 )
             ),
             'hero_search' => array(
-                'label'       => 'Kotak Pencarian Profil Masjid & Musala',
+                'label'       => 'Kotak Pencarian Profil Masjid & Mushalla',
                 'desc'        => 'Formulir pencarian wilayah, tipe, tipologi, dan kata kunci',
                 'icon'        => 'fa-solid fa-magnifying-glass',
                 'group'       => 'Hero Atas',
