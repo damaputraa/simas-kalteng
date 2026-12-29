@@ -2609,3 +2609,42 @@ body:not(.adm-body) .modal-content {
 
 .simas-jumat-empty-icon.icon-emerald { background: linear-gradient(135deg, #e0f7f2, #c7f0e6); color: #00695c; }
 .simas-jumat-empty-icon.icon-amber   { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #b45309; }
+
+/* Distinct Highlighted Navbar Pill for "Jum'at Ini" */
+.simas-desktop-nav .simas-nav-jumat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.44rem 0.9rem !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%) !important;
+  color: #003d36 !important;
+  font-weight: 800 !important;
+  font-size: 0.85rem;
+  border: 1px solid rgba(251, 191, 36, 0.85);
+  box-shadow: 0 6px 16px -6px rgba(251, 191, 36, 0.55);
+  white-space: nowrap;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+.simas-desktop-nav .simas-nav-jumat:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px -6px rgba(251, 191, 36, 0.72);
+  color: #002b26 !important;
+  filter: brightness(1.03);
+}
+
+.simas-desktop-nav .simas-nav-jumat.active {
+  background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%) !important;
+  color: #002621 !important;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.45), 0 8px 20px -4px rgba(245, 158, 11, 0.65);
+}
+
+.simas-nav-jumat-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #059669;
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.25);
+  flex-shrink: 0;
+}

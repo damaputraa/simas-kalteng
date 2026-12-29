@@ -35,14 +35,19 @@
           <img src="<?= e(logo_dmi_url()) ?>" alt="Logo PW DMI Prov Kalteng" title="PW DMI Prov Kalteng" style="background:#fff; border-radius:50%; padding:2px;">
         </span>
         <span class="simas-brand-text ms-1">
-          <span class="brand-main d-block"><?= e(ui_text('pub_brand_main', 'PW DMI Prov Kalteng')) ?></span>
-          <span class="brand-sub d-none d-sm-block"><?= e(ui_text('pub_brand_sub', 'Dewan Masjid Indonesia Kalimantan Tengah')) ?></span>
+          <span class="brand-main d-block text-nowrap"><?= e(ui_text('pub_brand_main', 'PW DMI Prov Kalteng')) ?></span>
         </span>
       </a>
 
       <!-- Centered Desktop Dropdown Navigation -->
       <nav class="simas-desktop-nav d-none d-xl-flex align-items-center gap-1" aria-label="Navigasi utama">
         <a href="<?= site_url() ?>" class="nav-item-link <?= ($active_menu === 'beranda') ? 'active' : '' ?>">Beranda</a>
+
+        <?php if (!empty($public_jumat_enabled)): ?>
+          <a href="<?= site_url('jumat-ini') ?>" class="nav-item-link simas-nav-jumat <?= ($active_menu === 'jumat_ini') ? 'active' : '' ?>">
+            <span class="simas-nav-jumat-dot" aria-hidden="true"></span><span>Jum'at Ini</span>
+          </a>
+        <?php endif; ?>
 
         <div class="dropdown">
           <button class="dropdown-toggle <?= ($active_menu === 'data') ? 'active' : '' ?>" type="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -75,10 +80,6 @@
         </div>
 
         <a href="<?= site_url('tayangan') ?>" class="nav-item-link <?= ($active_menu === 'program') ? 'active' : '' ?>">Tayangan DMI</a>
-
-        <?php if (!empty($public_jumat_enabled)): ?>
-          <a href="<?= site_url('jumat-ini') ?>" class="nav-item-link <?= ($active_menu === 'jumat_ini') ? 'active' : '' ?>">Jumat Ini</a>
-        <?php endif; ?>
 
         <?php if (!empty($public_pendaftaran_enabled)): ?>
           <div class="dropdown">
@@ -143,6 +144,12 @@
       <i class="fa-solid fa-house fa-fw me-2 text-warning"></i>Beranda
     </a>
 
+    <?php if (!empty($public_jumat_enabled)): ?>
+      <a href="<?= site_url('jumat-ini') ?>" class="btn text-start text-decoration-none fw-bold py-2 px-3 rounded-pill mt-1 mb-1 d-flex align-items-center gap-2" style="background:linear-gradient(135deg,#fef3c7,#fde68a); color:#003d36; border:1px solid #f59e0b;">
+        <span class="simas-nav-jumat-dot" aria-hidden="true"></span><span>Jum'at Ini &amp; Kajian Lokal</span>
+      </a>
+    <?php endif; ?>
+
     <div class="text-warning text-uppercase fw-bold px-3 pt-2" style="font-size:0.7rem; letter-spacing:0.08em;">Direktori Masjid &amp; Mushalla</div>
     <a href="<?= site_url('profil/masjid') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-mosque fa-fw me-2 text-warning"></i>Profil Masjid</a>
     <a href="<?= site_url('profil/mushalla') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-star-and-crescent fa-fw me-2 text-warning"></i>Profil Mushalla</a>
@@ -156,9 +163,6 @@
     </button>
 
     <div class="text-warning text-uppercase fw-bold px-3 pt-2" style="font-size:0.7rem; letter-spacing:0.08em;">Tayangan &amp; Layanan</div>
-    <?php if (!empty($public_jumat_enabled)): ?>
-      <a href="<?= site_url('jumat-ini') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3 <?= ($active_menu === 'jumat_ini') ? 'bg-white bg-opacity-10 text-warning' : '' ?>"><i class="fa-solid fa-person-praying fa-fw me-2 text-warning"></i>Info Jumat Ini &amp; Kajian</a>
-    <?php endif; ?>
     <a href="<?= site_url('tayangan') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-brands fa-youtube fa-fw me-2 text-warning"></i>Tayangan DMI</a>
     <?php if (!empty($public_pendaftaran_enabled)): ?>
       <a href="<?= site_url('pengajuan') ?>" class="btn btn-link text-start text-white text-decoration-none py-2 px-3"><i class="fa-solid fa-mosque fa-fw me-2 text-warning"></i>Pendaftaran Masjid / Mushalla</a>
