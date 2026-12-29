@@ -2324,3 +2324,18 @@ table.table tbody tr.ri-row-mushalla > td:first-child {
     box-shadow: 0 0 0 2px rgba(252, 211, 77, 0.35);
   }
 }
+
+/* Nama & Gelar Pengurus Sebaris Bersambung di Panel Admin */
+.adm-person-name {
+  white-space: nowrap;
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  vertical-align: bottom;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  line-height: 1.35;
+}
+.adm-person-name::-webkit-scrollbar {
+  display: none;
+}

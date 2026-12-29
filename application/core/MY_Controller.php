@@ -110,6 +110,9 @@ class Public_Controller extends Simas_Controller
         $this->view_data['upload_compress_aid']        = $this->Feature_model->is_enabled('public', 'upload_compress_aid');
         $this->view_data['public_pd_dmi_list']         = $this->Rumah_ibadah_model->get_chart_per_kabupaten(NULL, TRUE);
         $this->view_data['public_prov_sosmed']         = $this->Sosmed_model->get_public('provinsi');
+        $portal_layout_cfg                             = $this->Feature_model->get_portal_layout();
+        $this->view_data['portal_layout']              = $portal_layout_cfg['sections'];
+        $this->view_data['portal_navbar_order']        = $portal_layout_cfg['navbar'];
     }
 
     protected function render($view, $data = array())

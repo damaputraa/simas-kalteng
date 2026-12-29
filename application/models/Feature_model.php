@@ -15,6 +15,8 @@ class Feature_model extends CI_Model
     private static $text_key_cache = NULL;
     /** @var array|null */
     private static $phrase_cache = NULL;
+    /** @var array|null */
+    private static $portal_layout_cache = NULL;
 
     public static function registry()
     {
@@ -133,17 +135,17 @@ class Feature_model extends CI_Model
                 'label' => 'Portal Publik',
                 'desc'  => 'Kontrol fitur tambahan pada halaman web utama / portal publik.',
                 'items' => array(
+                    'public_pd_whatsapp' => array(
+                        'label'   => 'Hubungi via WhatsApp (Profil PW & PD DMI Publik)',
+                        'icon'    => 'fa-brands fa-whatsapp',
+                        'desc'    => 'Tampilkan atau sembunyikan tombol "Hubungi via WhatsApp" / "Hubungi WA" kepada pengurus saat pengunjung membuka profil PW DMI Provinsi & PD DMI Kab/Kota.',
+                        'default' => 1
+                    ),
                     'public_pendaftaran_masjid' => array(
                         'label'   => 'Halaman Pendaftaran Masjid / Mushalla di Web Publik',
                         'icon'    => 'fa-solid fa-globe',
                         'desc'    => 'Secara default NONAKTIF agar pendaftaran & pengajuan hanya dilakukan melalui Panel Admin.',
                         'default' => 0
-                    ),
-                    'public_pd_whatsapp' => array(
-                        'label'   => 'Struktur Organisasi: Hubungi Pengurus PD DMI via WhatsApp',
-                        'icon'    => 'fa-brands fa-whatsapp',
-                        'desc'    => 'Tampilkan atau sembunyikan tombol Hubungi via WhatsApp kepada pengurus saat pengunjung membuka profil PD DMI Kab/Kota & PW DMI Provinsi.',
-                        'default' => 1
                     ),
                     'public_pd_pc_kecamatan' => array(
                         'label'   => 'Struktur Organisasi: Daftar PC DMI Kecamatan',
@@ -444,10 +446,11 @@ class Feature_model extends CI_Model
 
     public function clear_cache()
     {
-        self::$cache          = NULL;
-        self::$sidebar_cache  = NULL;
-        self::$text_key_cache = NULL;
-        self::$phrase_cache   = NULL;
+        self::$cache               = NULL;
+        self::$sidebar_cache       = NULL;
+        self::$text_key_cache      = NULL;
+        self::$phrase_cache        = NULL;
+        self::$portal_layout_cache = NULL;
     }
 
     public function is_enabled($role_slug, $feature_key)
@@ -1192,5 +1195,393 @@ class Feature_model extends CI_Model
             }
         }
         return implode('', $parts);
+    }
+
+    // ---------- Susunan Tampilan Portal Publik Vertikal & Horizontal (Dewaman) ----------
+
+    public static function portal_navbar_defaults()
+    {
+        return array(
+            'beranda'      => array('label' => 'Beranda',                     'icon' => 'fa-solid fa-house'),
+            'jumat_ini'    => array('label' => "Jum'at Ini",                  'icon' => 'fa-solid fa-person-praying'),
+            'direktori'    => array('label' => 'Direktori Masjid & Mushalla', 'icon' => 'fa-solid fa-mosque'),
+            'struktur'     => array('label' => 'Struktur Organisasi',         'icon' => 'fa-solid fa-sitemap'),
+            'tayangan'     => array('label' => 'Tayangan DMI',                'icon' => 'fa-brands fa-youtube'),
+            'pendaftaran'  => array('label' => 'Pendaftaran & Layanan',       'icon' => 'fa-solid fa-file-signature'),
+            'artikel'      => array('label' => 'Artikel',                     'icon' => 'fa-solid fa-book-open'),
+            'info_terkini' => array('label' => 'Info Terkini',                'icon' => 'fa-solid fa-newspaper'),
+            'tentang'      => array('label' => 'Tentang',                     'icon' => 'fa-solid fa-circle-info')
+        );
+    }
+
+    public static function portal_beranda_defaults()
+    {
+        return array(
+            'hero_banner' => array(
+                'label'       => 'Banner Carousel Hero Utama',
+                'desc'        => 'Slide foto utama Bundaran Besar & Masjid Raya Kalteng',
+                'icon'        => 'fa-solid fa-images',
+                'group'       => 'Hero Atas',
+                'layout_type' => 'none',
+                'default_layout' => 'row',
+                'default_cols'   => ''
+            ),
+            'travel_strip' => array(
+                'label'       => 'Strip Animasi "Sedang di Perjalanan?"',
+                'desc'        => 'Banner animasi masjid & mobil + tombol Cari Masjid Terdekat',
+                'icon'        => 'fa-solid fa-car-side',
+                'group'       => 'Hero Atas',
+                'layout_type' => 'none',
+                'default_layout' => 'row',
+                'default_cols'   => ''
+            ),
+            'hero_headline_sholat' => array(
+                'label'       => 'Headline Utama & Widget Jadwal Sholat',
+                'desc'        => 'Atur posisi horizontal: Headline Kiri + Sholat Kanan, tukar Kanan-Kiri, atau tumpuk Vertikal',
+                'icon'        => 'fa-solid fa-moon',
+                'group'       => 'Hero Atas',
+                'layout_type' => 'split',
+                'default_layout' => 'row',
+                'default_cols'   => '',
+                'split_labels' => array(
+                    'row'         => 'Horizontal: Headline Kiri & Jadwal Sholat Kanan',
+                    'row-reverse' => 'Horizontal (Tukar): Jadwal Sholat Kiri & Headline Kanan',
+                    'column'      => 'Vertikal: Tumpuk 1 Kolom Penuh'
+                )
+            ),
+            'hero_search' => array(
+                'label'       => 'Kotak Pencarian Profil Masjid & Musala',
+                'desc'        => 'Formulir pencarian wilayah, tipe, tipologi, dan kata kunci',
+                'icon'        => 'fa-solid fa-magnifying-glass',
+                'group'       => 'Hero Atas',
+                'layout_type' => 'none',
+                'default_layout' => 'row',
+                'default_cols'   => ''
+            ),
+            'hero_quick_cards' => array(
+                'label'       => '2 Kartu Tautan Cepat (Tayangan & Panel)',
+                'desc'        => 'Atur urutan horizontal kiri-kanan kartu atau ubah menjadi tumpuk vertikal',
+                'icon'        => 'fa-solid fa-bolt',
+                'group'       => 'Hero Atas',
+                'layout_type' => 'cards_2',
+                'default_layout' => 'row',
+                'default_cols'   => '2',
+                'default_items'  => array('tayangan', 'panel'),
+                'item_labels'    => array(
+                    'tayangan' => 'Tayangan DMI Prov Kalteng',
+                    'panel'    => 'Panel Admin / Pendaftaran'
+                )
+            ),
+            'artikel_sorotan' => array(
+                'label'       => 'Sorotan Artikel Kemasjidan Terbaru',
+                'desc'        => 'Atur posisi Artikel Utama vs Daftar 4 Artikel (Kiri-Kanan, Tukar, atau Vertikal)',
+                'icon'        => 'fa-solid fa-book-open',
+                'group'       => 'Konten Beranda',
+                'layout_type' => 'split',
+                'default_layout' => 'row',
+                'default_cols'   => '',
+                'split_labels' => array(
+                    'row'         => 'Horizontal: Artikel Utama Kiri & Daftar 4 Artikel Kanan',
+                    'row-reverse' => 'Horizontal (Tukar): Daftar 4 Artikel Kiri & Utama Kanan',
+                    'column'      => 'Vertikal: Tumpuk 1 Kolom Penuh'
+                )
+            ),
+            'stat_kpi' => array(
+                'label'       => '4 Kartu Statistik KPI Kalteng',
+                'desc'        => 'Susun urutan horizontal 4 kartu KPI & pilih grid 4 Kolom / 2 Kolom / 1 Kolom Vertikal',
+                'icon'        => 'fa-solid fa-chart-pie',
+                'group'       => 'Konten Beranda',
+                'layout_type' => 'cards_4',
+                'default_layout' => 'row',
+                'default_cols'   => '4',
+                'default_items'  => array('masjid', 'mushalla', 'total', 'pengurus'),
+                'item_labels'    => array(
+                    'masjid'   => 'Masjid Terdaftar',
+                    'mushalla' => 'Mushalla Terdaftar',
+                    'total'    => 'Total Masjid & Mushalla',
+                    'pengurus' => 'Pengurus & Takmir Aktif'
+                )
+            ),
+            'jumat_ini' => array(
+                'label'       => 'Info "Jumat Ini" & Agenda Kajian Lokal',
+                'desc'        => 'Atur posisi horizontal Khatib Jumat vs Kajian Lokal (Kiri-Kanan, Tukar, atau Vertikal)',
+                'icon'        => 'fa-solid fa-person-praying',
+                'group'       => 'Konten Beranda',
+                'layout_type' => 'split',
+                'default_layout' => 'row',
+                'default_cols'   => '',
+                'split_labels' => array(
+                    'row'         => 'Horizontal: Khatib Jumat Kiri & Kajian Lokal Kanan',
+                    'row-reverse' => 'Horizontal (Tukar): Kajian Lokal Kiri & Khatib Jumat Kanan',
+                    'column'      => 'Vertikal: Tumpuk 1 Kolom Penuh'
+                )
+            ),
+            'tayangan_dmi' => array(
+                'label'       => 'Tayangan DMI Prov Kalteng (YouTube)',
+                'desc'        => 'Atur susunan horizontal jumlah kolom kartu video (4, 3, 2, atau 1 kolom vertikal)',
+                'icon'        => 'fa-brands fa-youtube',
+                'group'       => 'Konten Beranda',
+                'layout_type' => 'grid_4',
+                'default_layout' => 'row',
+                'default_cols'   => '4'
+            ),
+            'ringkasan_provinsi' => array(
+                'label'       => 'Ringkasan Data Provinsi (4 Kartu + Grafik)',
+                'desc'        => 'Susun urutan horizontal 4 kartu ringkasan (Masjid, Mushalla, Cakupan, Update) & jumlah kolom',
+                'icon'        => 'fa-solid fa-layer-group',
+                'group'       => 'Konten Beranda',
+                'layout_type' => 'cards_4',
+                'default_layout' => 'row',
+                'default_cols'   => '4',
+                'default_items'  => array('data_masjid', 'data_mushalla', 'cakupan', 'update'),
+                'item_labels'    => array(
+                    'data_masjid'   => 'Data Masjid',
+                    'data_mushalla' => 'Data Mushalla',
+                    'cakupan'       => 'Cakupan Wilayah',
+                    'update'        => 'Update Terbaru'
+                )
+            ),
+            'peta_sebaran' => array(
+                'label'       => 'Peta Sebaran Interaktif Kalimantan Tengah',
+                'desc'        => 'Filter wilayah, tipe, tipologi, status tanah & peta Leaflet se-Kalteng',
+                'icon'        => 'fa-solid fa-map-location-dot',
+                'group'       => 'Konten Beranda',
+                'layout_type' => 'none',
+                'default_layout' => 'row',
+                'default_cols'   => ''
+            ),
+            'cek_terdaftar' => array(
+                'label'       => 'Seksi "Sudahkah Masjid/Mushalla Terdaftar?"',
+                'desc'        => 'Atur posisi Ilustrasi Masjid vs Daftar Persyaratan & Cek ID (Kiri-Kanan, Tukar, atau Vertikal)',
+                'icon'        => 'fa-solid fa-qrcode',
+                'group'       => 'Konten Beranda',
+                'layout_type' => 'split',
+                'default_layout' => 'row',
+                'default_cols'   => '',
+                'split_labels' => array(
+                    'row'         => 'Horizontal: Ilustrasi Kiri & Persyaratan/Cek ID Kanan',
+                    'row-reverse' => 'Horizontal (Tukar): Persyaratan/Cek ID Kiri & Ilustrasi Kanan',
+                    'column'      => 'Vertikal: Tumpuk 1 Kolom Penuh'
+                )
+            ),
+            'alur_pendaftaran' => array(
+                'label'       => 'Pilih Tipe, Persyaratan & Alur Pendaftaran 6 Tahap',
+                'desc'        => 'Atur susunan horizontal 2 kartu Pilih Tipe (Masjid & Mushalla) beserta timeline 6 tahap',
+                'icon'        => 'fa-solid fa-diagram-project',
+                'group'       => 'Konten Beranda',
+                'layout_type' => 'split',
+                'default_layout' => 'row',
+                'default_cols'   => '',
+                'split_labels' => array(
+                    'row'         => 'Horizontal: Kartu Masjid Kiri & Kartu Mushalla Kanan',
+                    'row-reverse' => 'Horizontal (Tukar): Kartu Mushalla Kiri & Kartu Masjid Kanan',
+                    'column'      => 'Vertikal: Tumpuk 1 Kolom Penuh'
+                )
+            ),
+            'gamifikasi' => array(
+                'label'       => 'Apresiasi Masjid Teraktif & Data Terlengkap',
+                'desc'        => 'Atur jumlah kolom horizontal kartu peringkat & kelengkapan profil (4, 2, atau 1 kolom)',
+                'icon'        => 'fa-solid fa-trophy',
+                'group'       => 'Konten Beranda',
+                'layout_type' => 'grid_4',
+                'default_layout' => 'row',
+                'default_cols'   => '4'
+            ),
+            'unggulan_berita' => array(
+                'label'       => 'Masjid & Mushalla Unggulan + Info Terkini / Berita',
+                'desc'        => 'Atur jumlah kolom horizontal kartu unggulan & berita (3, 2, atau 1 kolom vertikal)',
+                'icon'        => 'fa-solid fa-newspaper',
+                'group'       => 'Konten Beranda',
+                'layout_type' => 'grid_3',
+                'default_layout' => 'row',
+                'default_cols'   => '3'
+            )
+        );
+    }
+
+    public function get_portal_layout()
+    {
+        if (self::$portal_layout_cache !== NULL) {
+            return self::$portal_layout_cache;
+        }
+
+        $nav_defs = self::portal_navbar_defaults();
+        $sec_defs = self::portal_beranda_defaults();
+
+        $saved_nav = array();
+        $saved_sec = array();
+
+        if ($this->db->table_exists('portal_layout_settings')) {
+            $rows = $this->db->get('portal_layout_settings')->result();
+            foreach ($rows as $row) {
+                $decoded = json_decode((string)$row->config_json, TRUE);
+                if (!is_array($decoded)) continue;
+                if ($row->setting_key === 'navbar_items') {
+                    $saved_nav = $decoded;
+                } elseif ($row->setting_key === 'beranda_sections') {
+                    $saved_sec = $decoded;
+                }
+            }
+        }
+
+        // Bangun urutan horizontal navbar yang valid & lengkap
+        $navbar = array();
+        foreach ($saved_nav as $nk) {
+            if (is_string($nk) && isset($nav_defs[$nk]) && !in_array($nk, $navbar, TRUE)) {
+                $navbar[] = $nk;
+            }
+        }
+        foreach (array_keys($nav_defs) as $nk) {
+            if (!in_array($nk, $navbar, TRUE)) {
+                $navbar[] = $nk;
+            }
+        }
+
+        // Bangun urutan vertikal & opsi horizontal seksi beranda
+        $sections = array();
+        $seen = array();
+        foreach ($saved_sec as $entry) {
+            if (!is_array($entry) || empty($entry['key'])) continue;
+            $k = (string)$entry['key'];
+            if (!isset($sec_defs[$k]) || isset($seen[$k])) continue;
+            $seen[$k] = TRUE;
+            $sections[] = $this->_normalize_portal_section($k, $sec_defs[$k], $entry);
+        }
+        foreach ($sec_defs as $k => $def) {
+            if (!isset($seen[$k])) {
+                $sections[] = $this->_normalize_portal_section($k, $def, array());
+            }
+        }
+
+        self::$portal_layout_cache = array(
+            'navbar'   => $navbar,
+            'sections' => $sections
+        );
+        return self::$portal_layout_cache;
+    }
+
+    private function _normalize_portal_section($key, $def, $raw)
+    {
+        $layout = isset($raw['layout']) ? (string)$raw['layout'] : $def['default_layout'];
+        if (!in_array($layout, array('row', 'row-reverse', 'column'), TRUE)) {
+            $layout = $def['default_layout'];
+        }
+        $cols = isset($raw['cols']) ? (string)$raw['cols'] : (string)$def['default_cols'];
+        $allowed_cols = array();
+        if ($def['layout_type'] === 'cards_2') {
+            $allowed_cols = array('2', '1');
+        } elseif ($def['layout_type'] === 'cards_4') {
+            $allowed_cols = array('4', '2', '1');
+        } elseif ($def['layout_type'] === 'grid_4') {
+            $allowed_cols = array('4', '3', '2', '1');
+        } elseif ($def['layout_type'] === 'grid_3') {
+            $allowed_cols = array('3', '2', '1');
+        }
+        if (!empty($allowed_cols) && !in_array($cols, $allowed_cols, TRUE)) {
+            $cols = (string)$def['default_cols'];
+        }
+
+        $items = array();
+        if (!empty($def['default_items'])) {
+            $raw_items = (isset($raw['items']) && is_array($raw['items'])) ? $raw['items'] : array();
+            foreach ($raw_items as $ik) {
+                if (is_string($ik) && in_array($ik, $def['default_items'], TRUE) && !in_array($ik, $items, TRUE)) {
+                    $items[] = $ik;
+                }
+            }
+            foreach ($def['default_items'] as $ik) {
+                if (!in_array($ik, $items, TRUE)) {
+                    $items[] = $ik;
+                }
+            }
+        }
+
+        return array(
+            'key'    => $key,
+            'layout' => $layout,
+            'cols'   => $cols,
+            'items'  => $items
+        );
+    }
+
+    public function save_portal_layout($sections_order, $layouts_map, $cols_map, $items_map, $navbar_order, $user_id = NULL)
+    {
+        if (!$this->db->table_exists('portal_layout_settings')) {
+            return FALSE;
+        }
+        $nav_defs = self::portal_navbar_defaults();
+        $sec_defs = self::portal_beranda_defaults();
+
+        // Sanitize navbar horizontal order
+        $clean_nav = array();
+        if (is_array($navbar_order)) {
+            foreach ($navbar_order as $nk) {
+                $nk = trim((string)$nk);
+                if (isset($nav_defs[$nk]) && !in_array($nk, $clean_nav, TRUE)) {
+                    $clean_nav[] = $nk;
+                }
+            }
+        }
+        foreach (array_keys($nav_defs) as $nk) {
+            if (!in_array($nk, $clean_nav, TRUE)) {
+                $clean_nav[] = $nk;
+            }
+        }
+
+        // Sanitize vertical section order + horizontal layout options
+        $clean_sec = array();
+        $seen = array();
+        $ordered_keys = is_array($sections_order) ? $sections_order : array();
+        foreach (array_keys($sec_defs) as $dk) {
+            if (!in_array($dk, $ordered_keys, TRUE)) {
+                $ordered_keys[] = $dk;
+            }
+        }
+        foreach ($ordered_keys as $sk) {
+            $sk = trim((string)$sk);
+            if (!isset($sec_defs[$sk]) || isset($seen[$sk])) continue;
+            $seen[$sk] = TRUE;
+            $raw = array(
+                'layout' => (is_array($layouts_map) && isset($layouts_map[$sk])) ? $layouts_map[$sk] : $sec_defs[$sk]['default_layout'],
+                'cols'   => (is_array($cols_map) && isset($cols_map[$sk])) ? $cols_map[$sk] : $sec_defs[$sk]['default_cols'],
+                'items'  => (is_array($items_map) && isset($items_map[$sk]) && is_array($items_map[$sk])) ? $items_map[$sk] : array()
+            );
+            $clean_sec[] = $this->_normalize_portal_section($sk, $sec_defs[$sk], $raw);
+        }
+
+        $pairs = array(
+            'navbar_items'     => json_encode($clean_nav),
+            'beranda_sections' => json_encode($clean_sec)
+        );
+
+        $this->db->trans_start();
+        foreach ($pairs as $skey => $json) {
+            $existing = $this->db->get_where('portal_layout_settings', array('setting_key' => $skey))->row();
+            if ($existing) {
+                $this->db->where('id', (int)$existing->id)->update('portal_layout_settings', array(
+                    'config_json' => $json,
+                    'updated_by'  => $user_id
+                ));
+            } else {
+                $this->db->insert('portal_layout_settings', array(
+                    'setting_key' => $skey,
+                    'config_json' => $json,
+                    'updated_by'  => $user_id
+                ));
+            }
+        }
+        $this->db->trans_complete();
+        $this->clear_cache();
+        return $this->db->trans_status();
+    }
+
+    public function reset_portal_layout()
+    {
+        if (!$this->db->table_exists('portal_layout_settings')) {
+            return TRUE;
+        }
+        $this->db->where_in('setting_key', array('navbar_items', 'beranda_sections'))->delete('portal_layout_settings');
+        $this->clear_cache();
+        return TRUE;
     }
 }

@@ -39,74 +39,91 @@
         </span>
       </a>
 
-      <!-- Centered Desktop Dropdown Navigation -->
+      <!-- Centered Desktop Dropdown Navigation (Susunan Horizontal Terkontrol Dewaman) -->
       <nav class="simas-desktop-nav d-none d-xl-flex align-items-center gap-1" aria-label="Navigasi utama">
-        <a href="<?= site_url() ?>" class="nav-item-link <?= ($active_menu === 'beranda') ? 'active' : '' ?>">Beranda</a>
-
-        <?php if (!empty($public_jumat_enabled)): ?>
-          <a href="<?= site_url('jumat-ini') ?>" class="nav-item-link simas-nav-jumat <?= ($active_menu === 'jumat_ini') ? 'active' : '' ?>">
-            <span class="simas-nav-jumat-dot" aria-hidden="true"></span><span>Jum'at Ini</span>
-          </a>
-        <?php endif; ?>
-
-        <div class="dropdown">
-          <button class="dropdown-toggle <?= ($active_menu === 'data') ? 'active' : '' ?>" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-            Direktori Masjid &amp; Mushalla
-          </button>
-          <ul class="dropdown-menu simas-dropdown-menu">
-            <li><a class="dropdown-item" href="<?= site_url('profil/masjid') ?>"><i class="fa-solid fa-mosque"></i>Profil Masjid</a></li>
-            <li><a class="dropdown-item" href="<?= site_url('profil/mushalla') ?>"><i class="fa-solid fa-star-and-crescent"></i>Profil Mushalla</a></li>
-            <li><a class="dropdown-item" href="<?= site_url('statistik') ?>"><i class="fa-solid fa-chart-column"></i>Statistik Kalteng</a></li>
-            <li><a class="dropdown-item" href="<?= site_url('peta') ?>"><i class="fa-solid fa-map-location-dot"></i>Peta Sebaran</a></li>
-            <li><a class="dropdown-item" href="<?= site_url('galeri') ?>"><i class="fa-solid fa-images"></i>Galeri Foto</a></li>
-          </ul>
-        </div>
-
-        <div class="dropdown">
-          <button class="dropdown-toggle <?= ($active_menu === 'pd_dmi') ? 'active' : '' ?>" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-            Struktur Organisasi
-          </button>
-          <ul class="dropdown-menu simas-dropdown-menu simas-dropdown-scroll">
-            <li><a class="dropdown-item fw-bold" href="<?= site_url('struktur-organisasi') ?>"><i class="fa-solid fa-layer-group"></i>Semua (Provinsi &amp; 14 Kab/Kota)</a></li>
-            <li><a class="dropdown-item fw-semibold" href="<?= site_url('struktur-organisasi/provinsi') ?>"><i class="fa-solid fa-building-columns"></i>PW DMI Provinsi Kalteng</a></li>
-            <li><hr class="dropdown-divider my-1"></li>
-            <?php
-              $nav_pd_list = isset($public_pd_dmi_list) && is_array($public_pd_dmi_list) ? $public_pd_dmi_list : array();
-              foreach ($nav_pd_list as $npd):
-            ?>
-              <li><a class="dropdown-item" href="<?= site_url('struktur-organisasi/' . (int)$npd->id) ?>"><i class="fa-solid fa-location-dot"></i><?= e($npd->nama) ?></a></li>
-            <?php endforeach; ?>
-          </ul>
-        </div>
-
-        <a href="<?= site_url('tayangan') ?>" class="nav-item-link <?= ($active_menu === 'program') ? 'active' : '' ?>">Tayangan DMI</a>
-
-        <?php if (!empty($public_pendaftaran_enabled)): ?>
-          <div class="dropdown">
-            <button class="dropdown-toggle <?= ($active_menu === 'pengajuan') ? 'active' : '' ?>" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-              Pendaftaran &amp; Layanan
-            </button>
-            <ul class="dropdown-menu simas-dropdown-menu">
-              <li><a class="dropdown-item" href="<?= site_url('pengajuan') ?>"><i class="fa-solid fa-mosque"></i>Pendaftaran Masjid / Mushalla</a></li>
-              <li><a class="dropdown-item" href="<?= site_url('pengajuan/cek-status') ?>"><i class="fa-solid fa-magnifying-glass"></i>Cek Status Pendaftaran</a></li>
-            </ul>
-          </div>
-        <?php endif; ?>
-
-        <a href="<?= site_url('artikel') ?>" class="nav-item-link <?= ($active_menu === 'artikel') ? 'active' : '' ?>">Artikel</a>
-
-        <a href="<?= site_url('info-terkini') ?>" class="nav-item-link <?= ($active_menu === 'berita') ? 'active' : '' ?>">Info Terkini</a>
-
-        <div class="dropdown">
-          <button class="dropdown-toggle <?= ($active_menu === 'tentang') ? 'active' : '' ?>" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-            Tentang
-          </button>
-          <ul class="dropdown-menu simas-dropdown-menu">
-            <li><a class="dropdown-item" href="<?= site_url('tentang') ?>"><i class="fa-solid fa-circle-info"></i>Tentang PW DMI Kalteng</a></li>
-            <li><a class="dropdown-item" href="<?= site_url('faq') ?>"><i class="fa-solid fa-circle-question"></i>FAQ</a></li>
-            <li><a class="dropdown-item" href="<?= site_url('kontak') ?>"><i class="fa-solid fa-envelope"></i>Kontak Kami</a></li>
-          </ul>
-        </div>
+        <?php
+        $nav_order = (isset($portal_navbar_order) && is_array($portal_navbar_order) && !empty($portal_navbar_order))
+            ? $portal_navbar_order
+            : array('beranda', 'jumat_ini', 'direktori', 'struktur', 'tayangan', 'pendaftaran', 'artikel', 'info_terkini', 'tentang');
+        $nav_pd_list = isset($public_pd_dmi_list) && is_array($public_pd_dmi_list) ? $public_pd_dmi_list : array();
+        foreach ($nav_order as $nav_key):
+          switch ($nav_key):
+            case 'beranda': ?>
+              <a href="<?= site_url() ?>" data-nav-key="beranda" class="nav-item-link <?= ($active_menu === 'beranda') ? 'active' : '' ?>">Beranda</a>
+            <?php break;
+            case 'jumat_ini':
+              if (!empty($public_jumat_enabled)): ?>
+                <a href="<?= site_url('jumat-ini') ?>" data-nav-key="jumat_ini" class="nav-item-link simas-nav-jumat <?= ($active_menu === 'jumat_ini') ? 'active' : '' ?>">
+                  <span class="simas-nav-jumat-dot" aria-hidden="true"></span><span>Jum'at Ini</span>
+                </a>
+              <?php endif;
+            break;
+            case 'direktori': ?>
+              <div class="dropdown" data-nav-key="direktori">
+                <button class="dropdown-toggle <?= ($active_menu === 'data') ? 'active' : '' ?>" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  Direktori Masjid &amp; Mushalla
+                </button>
+                <ul class="dropdown-menu simas-dropdown-menu">
+                  <li><a class="dropdown-item" href="<?= site_url('profil/masjid') ?>"><i class="fa-solid fa-mosque"></i>Profil Masjid</a></li>
+                  <li><a class="dropdown-item" href="<?= site_url('profil/mushalla') ?>"><i class="fa-solid fa-star-and-crescent"></i>Profil Mushalla</a></li>
+                  <li><a class="dropdown-item" href="<?= site_url('statistik') ?>"><i class="fa-solid fa-chart-column"></i>Statistik Kalteng</a></li>
+                  <li><a class="dropdown-item" href="<?= site_url('peta') ?>"><i class="fa-solid fa-map-location-dot"></i>Peta Sebaran</a></li>
+                  <li><a class="dropdown-item" href="<?= site_url('galeri') ?>"><i class="fa-solid fa-images"></i>Galeri Foto</a></li>
+                </ul>
+              </div>
+            <?php break;
+            case 'struktur': ?>
+              <div class="dropdown" data-nav-key="struktur">
+                <button class="dropdown-toggle <?= ($active_menu === 'pd_dmi') ? 'active' : '' ?>" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  Struktur Organisasi
+                </button>
+                <ul class="dropdown-menu simas-dropdown-menu simas-dropdown-scroll">
+                  <li><a class="dropdown-item fw-bold" href="<?= site_url('struktur-organisasi') ?>"><i class="fa-solid fa-layer-group"></i>Semua (Provinsi &amp; 14 Kab/Kota)</a></li>
+                  <li><a class="dropdown-item fw-semibold" href="<?= site_url('struktur-organisasi/provinsi') ?>"><i class="fa-solid fa-building-columns"></i>PW DMI Provinsi Kalteng</a></li>
+                  <li><hr class="dropdown-divider my-1"></li>
+                  <?php foreach ($nav_pd_list as $npd): ?>
+                    <li><a class="dropdown-item" href="<?= site_url('struktur-organisasi/' . (int)$npd->id) ?>"><i class="fa-solid fa-location-dot"></i><?= e($npd->nama) ?></a></li>
+                  <?php endforeach; ?>
+                </ul>
+              </div>
+            <?php break;
+            case 'tayangan': ?>
+              <a href="<?= site_url('tayangan') ?>" data-nav-key="tayangan" class="nav-item-link <?= ($active_menu === 'program') ? 'active' : '' ?>">Tayangan DMI</a>
+            <?php break;
+            case 'pendaftaran':
+              if (!empty($public_pendaftaran_enabled)): ?>
+                <div class="dropdown" data-nav-key="pendaftaran">
+                  <button class="dropdown-toggle <?= ($active_menu === 'pengajuan') ? 'active' : '' ?>" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    Pendaftaran &amp; Layanan
+                  </button>
+                  <ul class="dropdown-menu simas-dropdown-menu">
+                    <li><a class="dropdown-item" href="<?= site_url('pengajuan') ?>"><i class="fa-solid fa-mosque"></i>Pendaftaran Masjid / Mushalla</a></li>
+                    <li><a class="dropdown-item" href="<?= site_url('pengajuan/cek-status') ?>"><i class="fa-solid fa-magnifying-glass"></i>Cek Status Pendaftaran</a></li>
+                  </ul>
+                </div>
+              <?php endif;
+            break;
+            case 'artikel': ?>
+              <a href="<?= site_url('artikel') ?>" data-nav-key="artikel" class="nav-item-link <?= ($active_menu === 'artikel') ? 'active' : '' ?>">Artikel</a>
+            <?php break;
+            case 'info_terkini': ?>
+              <a href="<?= site_url('info-terkini') ?>" data-nav-key="info_terkini" class="nav-item-link <?= ($active_menu === 'berita') ? 'active' : '' ?>">Info Terkini</a>
+            <?php break;
+            case 'tentang': ?>
+              <div class="dropdown" data-nav-key="tentang">
+                <button class="dropdown-toggle <?= ($active_menu === 'tentang') ? 'active' : '' ?>" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  Tentang
+                </button>
+                <ul class="dropdown-menu simas-dropdown-menu">
+                  <li><a class="dropdown-item" href="<?= site_url('tentang') ?>"><i class="fa-solid fa-circle-info"></i>Tentang PW DMI Kalteng</a></li>
+                  <li><a class="dropdown-item" href="<?= site_url('faq') ?>"><i class="fa-solid fa-circle-question"></i>FAQ</a></li>
+                  <li><a class="dropdown-item" href="<?= site_url('kontak') ?>"><i class="fa-solid fa-envelope"></i>Kontak Kami</a></li>
+                </ul>
+              </div>
+            <?php break;
+          endswitch;
+        endforeach;
+        ?>
       </nav>
 
       <!-- Right Action Button & Mobile Drawer Toggle -->

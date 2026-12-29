@@ -74,12 +74,12 @@ $periode_txt    = $profil
         <?php else: ?>
           <div class="table-responsive">
             <table class="table table-sm table-borderless small mb-0">
-              <tr class="border-bottom"><th class="text-muted py-2" style="width:32%;">Ketua <?= e($entity_prefix) ?></th><td class="py-2 fw-bold text-dark"><?= e($profil->nama_ketua ?: '-') ?><?= !empty($profil->hp_ketua) ? ' <span class="text-muted fw-normal ms-1">(' . e($profil->hp_ketua) . ')</span>' : '' ?></td></tr>
+              <tr class="border-bottom"><th class="text-muted py-2" style="width:32%;">Ketua <?= e($entity_prefix) ?></th><td class="py-2 fw-bold text-dark"><span class="adm-person-name"><?= e(format_nama_gelar($profil->nama_ketua) ?: '-') ?></span><?= !empty($profil->hp_ketua) ? ' <span class="text-muted fw-normal ms-1">(' . e($profil->hp_ketua) . ')</span>' : '' ?></td></tr>
               <?php if (!empty($profil->nama_ketua_harian)): ?>
-                <tr class="border-bottom"><th class="text-muted py-2">Ketua Harian</th><td class="py-2 fw-semibold text-dark"><?= e($profil->nama_ketua_harian) ?><?= !empty($profil->hp_ketua_harian) ? ' <span class="text-muted fw-normal ms-1">(' . e($profil->hp_ketua_harian) . ')</span>' : '' ?></td></tr>
+                <tr class="border-bottom"><th class="text-muted py-2">Ketua Harian</th><td class="py-2 fw-semibold text-dark"><span class="adm-person-name"><?= e(format_nama_gelar($profil->nama_ketua_harian)) ?></span><?= !empty($profil->hp_ketua_harian) ? ' <span class="text-muted fw-normal ms-1">(' . e($profil->hp_ketua_harian) . ')</span>' : '' ?></td></tr>
               <?php endif; ?>
-              <tr class="border-bottom"><th class="text-muted py-2">Sekretaris</th><td class="py-2"><?= e($profil->nama_sekretaris ?: '-') ?><?= !empty($profil->hp_sekretaris) ? ' <span class="text-muted ms-1">(' . e($profil->hp_sekretaris) . ')</span>' : '' ?></td></tr>
-              <tr class="border-bottom"><th class="text-muted py-2">Bendahara</th><td class="py-2"><?= e($profil->nama_bendahara ?: '-') ?><?= !empty($profil->hp_bendahara) ? ' <span class="text-muted ms-1">(' . e($profil->hp_bendahara) . ')</span>' : '' ?></td></tr>
+              <tr class="border-bottom"><th class="text-muted py-2">Sekretaris</th><td class="py-2"><span class="adm-person-name"><?= e(format_nama_gelar($profil->nama_sekretaris) ?: '-') ?></span><?= !empty($profil->hp_sekretaris) ? ' <span class="text-muted ms-1">(' . e($profil->hp_sekretaris) . ')</span>' : '' ?></td></tr>
+              <tr class="border-bottom"><th class="text-muted py-2">Bendahara</th><td class="py-2"><span class="adm-person-name"><?= e(format_nama_gelar($profil->nama_bendahara) ?: '-') ?></span><?= !empty($profil->hp_bendahara) ? ' <span class="text-muted ms-1">(' . e($profil->hp_bendahara) . ')</span>' : '' ?></td></tr>
               <tr class="border-bottom"><th class="text-muted py-2">Nomor &amp; Masa SK</th><td class="py-2"><code><?= e($profil->nomor_sk ?: '-') ?></code><?= !empty($profil->berlaku_sampai) ? (' &bull; Berlaku s/d <strong>' . e(format_tanggal_indo($profil->berlaku_sampai)) . '</strong>') : '' ?></td></tr>
               <tr class="border-bottom"><th class="text-muted py-2">Alamat Sekretariat</th><td class="py-2"><?= nl2br(e($profil->alamat_sekretariat ?: '-')) ?></td></tr>
               <tr><th class="text-muted py-2">Kontak &amp; Email</th><td class="py-2"><?= e($profil->kontak_resmi ?: '-') ?><?= !empty($profil->email) ? (' &bull; ' . e($profil->email)) : '' ?></td></tr>
@@ -148,7 +148,7 @@ $periode_txt    = $profil
               <?php foreach ($admins as $ad): ?>
                 <div class="p-2 rounded-3 border bg-light d-flex justify-content-between align-items-center gap-2">
                   <div class="min-w-0">
-                    <div class="fw-semibold text-dark text-truncate"><?= e($ad->nama_lengkap) ?></div>
+                    <div class="fw-semibold text-dark adm-person-name"><?= e(format_nama_gelar($ad->nama_lengkap)) ?></div>
                     <div class="text-muted" style="font-size:0.74rem;"><code><?= e($ad->username) ?></code> &bull; <?= e($ad->email) ?></div>
                   </div>
                   <span class="badge <?= ((int)$ad->is_active === 1) ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary' ?>"><?= ((int)$ad->is_active === 1) ? 'Aktif' : 'Nonaktif' ?></span>
@@ -211,7 +211,7 @@ $periode_txt    = $profil
                     <?php else: ?>
                       <span class="adm-avatar flex-shrink-0" style="width:34px;height:34px;font-size:0.72rem;"><?= e($ini) ?></span>
                     <?php endif; ?>
-                    <span class="fw-bold text-dark"><?= e($pg->nama_lengkap) ?></span>
+                    <span class="fw-bold text-dark adm-person-name"><?= e(format_nama_gelar($pg->nama_lengkap)) ?></span>
                   </div>
                 </td>
                 <td class="fw-semibold text-secondary"><?= e($pg->jabatan) ?></td>
@@ -242,41 +242,69 @@ $periode_txt    = $profil
 </div>
 <?php endif; ?>
 
-<!-- Kontrol Cepat Dewaman: Toggle ON/OFF Daftar & Akses PC DMI Kecamatan pada PD DMI Kota/Kab -->
-<?php if (!$is_prov_entity && $cur_role === 'dewaman'):
+<!-- Kontrol Cepat Dewaman: Toggle ON/OFF Hubungi via WhatsApp (Publik) & PC DMI Kecamatan -->
+<?php if ($cur_role === 'dewaman'):
   $pc_kab_on  = !empty($pc_kab_enabled);
   $pc_prov_on = !empty($pc_prov_enabled);
+  $pub_wa_on  = !empty($pub_wa_enabled);
 ?>
 <div class="adm-card mb-4" style="border-left:4px solid #1e293b !important; background:linear-gradient(135deg,#f8fafc,#ffffff);">
-  <div class="adm-card-body py-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2 small">
-    <div class="d-flex flex-wrap align-items-center gap-2">
-      <span class="badge bg-dark text-warning px-2 py-1"><i class="fa-solid fa-crown me-1"></i>Kontrol Dewaman</span>
-      <span class="fw-bold text-dark"><i class="fa-solid fa-map-pin text-warning me-1"></i>Daftar &amp; Akses PC DMI Kecamatan:</span>
-      <span class="badge <?= $pc_kab_on ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-danger-subtle text-danger border border-danger-subtle' ?>">
-        PD DMI Kota/Kab: <?= $pc_kab_on ? 'ON (Aktif)' : 'OFF (Nonaktif)' ?>
-      </span>
-      <span class="badge <?= $pc_prov_on ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-danger-subtle text-danger border border-danger-subtle' ?>">
-        Admin Prov.: <?= $pc_prov_on ? 'ON (Aktif)' : 'OFF (Nonaktif)' ?>
-      </span>
+  <div class="adm-card-body py-2 px-3 d-grid gap-2 small">
+    <!-- Baris 1: Toggle ON/OFF Hubungi via WhatsApp (Portal Publik PW & PD DMI) -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="badge bg-dark text-warning px-2 py-1"><i class="fa-solid fa-crown me-1"></i>Kontrol Dewaman</span>
+        <span class="fw-bold text-dark"><i class="fa-brands fa-whatsapp text-success me-1"></i>Tombol &ldquo;Hubungi via WhatsApp&rdquo; (Portal Publik):</span>
+        <span class="badge <?= $pub_wa_on ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-danger-subtle text-danger border border-danger-subtle' ?>">
+          <?= $pub_wa_on ? 'ON (Tampil di Publik)' : 'OFF (Disembunyikan)' ?>
+        </span>
+      </div>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <form action="<?= site_url('admin/pd-dmi/wa-toggle/' . (int)$kab->id) ?>" method="post" class="d-inline">
+          <?= csrf_field() ?>
+          <input type="hidden" name="enabled" value="<?= $pub_wa_on ? '0' : '1' ?>">
+          <button type="submit" class="btn btn-sm <?= $pub_wa_on ? 'btn-outline-danger' : 'btn-success' ?> py-1 px-3" style="font-size:0.76rem;">
+            <i class="fa-solid <?= $pub_wa_on ? 'fa-toggle-off' : 'fa-toggle-on' ?> me-1"></i><?= $pub_wa_on ? 'Matikan Hubungi via WA' : 'Aktifkan Hubungi via WA' ?>
+          </button>
+        </form>
+        <a href="<?= site_url('admin/fitur-akses?section=fitur&role=public') ?>" class="btn btn-adm-ghost btn-sm py-1 px-2" style="font-size:0.75rem;">
+          <i class="fa-solid fa-sliders"></i>Semua Kontrol Publik
+        </a>
+      </div>
     </div>
-    <div class="d-flex flex-wrap align-items-center gap-2">
-      <form action="<?= site_url('admin/pd-dmi/pc-toggle/' . (int)$kab->id) ?>" method="post" class="d-inline">
-        <?= csrf_field() ?>
-        <input type="hidden" name="target_role" value="admin_kabkota">
-        <input type="hidden" name="enabled" value="<?= $pc_kab_on ? '0' : '1' ?>">
-        <button type="submit" class="btn btn-sm <?= $pc_kab_on ? 'btn-outline-danger' : 'btn-success' ?> py-1 px-2" style="font-size:0.76rem;">
-          <i class="fa-solid <?= $pc_kab_on ? 'fa-toggle-off' : 'fa-toggle-on' ?> me-1"></i><?= $pc_kab_on ? 'Matikan di PD DMI Kota' : 'Aktifkan di PD DMI Kota' ?>
-        </button>
-      </form>
-      <form action="<?= site_url('admin/pd-dmi/pc-toggle/' . (int)$kab->id) ?>" method="post" class="d-inline">
-        <?= csrf_field() ?>
-        <input type="hidden" name="target_role" value="super_admin">
-        <input type="hidden" name="enabled" value="<?= $pc_prov_on ? '0' : '1' ?>">
-        <button type="submit" class="btn btn-sm <?= $pc_prov_on ? 'btn-outline-secondary' : 'btn-outline-success' ?> py-1 px-2" style="font-size:0.76rem;">
-          <i class="fa-solid <?= $pc_prov_on ? 'fa-toggle-off' : 'fa-toggle-on' ?> me-1"></i><?= $pc_prov_on ? 'Matikan di Admin Prov.' : 'Aktifkan di Admin Prov.' ?>
-        </button>
-      </form>
+
+    <?php if (!$is_prov_entity): ?>
+    <!-- Baris 2: Toggle ON/OFF Daftar & Akses PC DMI Kecamatan -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top">
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="fw-bold text-dark"><i class="fa-solid fa-map-pin text-warning me-1"></i>Daftar &amp; Akses PC DMI Kecamatan:</span>
+        <span class="badge <?= $pc_kab_on ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-danger-subtle text-danger border border-danger-subtle' ?>">
+          PD DMI Kota/Kab: <?= $pc_kab_on ? 'ON (Aktif)' : 'OFF (Nonaktif)' ?>
+        </span>
+        <span class="badge <?= $pc_prov_on ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-danger-subtle text-danger border border-danger-subtle' ?>">
+          Admin Prov.: <?= $pc_prov_on ? 'ON (Aktif)' : 'OFF (Nonaktif)' ?>
+        </span>
+      </div>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <form action="<?= site_url('admin/pd-dmi/pc-toggle/' . (int)$kab->id) ?>" method="post" class="d-inline">
+          <?= csrf_field() ?>
+          <input type="hidden" name="target_role" value="admin_kabkota">
+          <input type="hidden" name="enabled" value="<?= $pc_kab_on ? '0' : '1' ?>">
+          <button type="submit" class="btn btn-sm <?= $pc_kab_on ? 'btn-outline-danger' : 'btn-success' ?> py-1 px-2" style="font-size:0.76rem;">
+            <i class="fa-solid <?= $pc_kab_on ? 'fa-toggle-off' : 'fa-toggle-on' ?> me-1"></i><?= $pc_kab_on ? 'Matikan di PD DMI Kota' : 'Aktifkan di PD DMI Kota' ?>
+          </button>
+        </form>
+        <form action="<?= site_url('admin/pd-dmi/pc-toggle/' . (int)$kab->id) ?>" method="post" class="d-inline">
+          <?= csrf_field() ?>
+          <input type="hidden" name="target_role" value="super_admin">
+          <input type="hidden" name="enabled" value="<?= $pc_prov_on ? '0' : '1' ?>">
+          <button type="submit" class="btn btn-sm <?= $pc_prov_on ? 'btn-outline-secondary' : 'btn-outline-success' ?> py-1 px-2" style="font-size:0.76rem;">
+            <i class="fa-solid <?= $pc_prov_on ? 'fa-toggle-off' : 'fa-toggle-on' ?> me-1"></i><?= $pc_prov_on ? 'Matikan di Admin Prov.' : 'Aktifkan di Admin Prov.' ?>
+          </button>
+        </form>
+      </div>
     </div>
+    <?php endif; ?>
   </div>
 </div>
 <?php endif; ?>
@@ -368,7 +396,7 @@ $periode_txt    = $profil
                   <tr>
                     <td class="fw-bold text-dark">Kec. <?= e($pc->nama_kecamatan) ?></td>
                     <td>
-                      <div><?= e($pc->nama_ketua) ?></div>
+                      <div class="adm-person-name fw-semibold text-dark"><?= e(format_nama_gelar($pc->nama_ketua)) ?></div>
                       <?php if (!empty($pc->no_hp)): ?><div class="text-muted" style="font-size:0.74rem;"><?= e($pc->no_hp) ?></div><?php endif; ?>
                     </td>
                     <td>

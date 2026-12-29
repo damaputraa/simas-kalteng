@@ -142,8 +142,8 @@ foreach ($pd_list as $pdi) { $tot_kalteng_all += (int)$pdi->total_semua; }
                 </div>
                 <h2 class="h5 fw-bold text-white mb-1">PW DMI Provinsi Kalimantan Tengah</h2>
                 <div class="small opacity-90 d-flex flex-wrap gap-3">
-                  <?php if (!empty($prov_row->nama_ketua)): ?><span><i class="fa-solid fa-user-tie text-warning me-1"></i>Ketua: <strong><?= e($prov_row->nama_ketua) ?></strong></span><?php endif; ?>
-                  <?php if (!empty($prov_row->nama_ketua_harian)): ?><span>Ketua Harian: <strong><?= e($prov_row->nama_ketua_harian) ?></strong></span><?php endif; ?>
+                  <?php if (!empty($prov_row->nama_ketua)): ?><span><i class="fa-solid fa-user-tie text-warning me-1"></i>Ketua: <strong class="simas-person-name-inline"><?= e(format_nama_gelar($prov_row->nama_ketua)) ?></strong></span><?php endif; ?>
+                  <?php if (!empty($prov_row->nama_ketua_harian)): ?><span>Ketua Harian: <strong class="simas-person-name-inline"><?= e(format_nama_gelar($prov_row->nama_ketua_harian)) ?></strong></span><?php endif; ?>
                   <span><i class="fa-solid fa-people-group text-warning me-1"></i><strong><?= (int)$prov_row->total_pengurus ?></strong> Pengurus</span>
                 </div>
               </div>
@@ -167,7 +167,7 @@ foreach ($pd_list as $pdi) { $tot_kalteng_all += (int)$pdi->total_semua; }
                   <h3 class="h6 fw-bold text-dark mb-1">PD DMI <?= e($r->kabupaten_nama) ?></h3>
                   <div class="small text-secondary mb-2">
                     <?php if (!empty($r->nama_ketua)): ?>
-                      <div class="text-truncate"><i class="fa-solid fa-user-tie text-success me-1"></i><strong><?= e($r->nama_ketua) ?></strong></div>
+                      <div class="d-flex align-items-center gap-1 min-w-0"><i class="fa-solid fa-user-tie text-success flex-shrink-0"></i><strong class="simas-person-name"><?= e(format_nama_gelar($r->nama_ketua)) ?></strong></div>
                     <?php else: ?>
                       <div class="text-muted fst-italic">Struktur pengurus belum dilengkapi</div>
                     <?php endif; ?>
@@ -272,13 +272,13 @@ foreach ($pd_list as $pdi) { $tot_kalteng_all += (int)$pdi->total_semua; }
               </div>
             <?php else:
               $has_kh = !empty($profil->nama_ketua_harian);
-              $col_cls = $has_kh ? 'col-sm-6 col-xl-3' : 'col-md-4';
+              $col_cls = 'col-md-6';
             ?>
               <div class="row g-3 small">
                 <div class="<?= $col_cls ?>">
                   <div class="p-3 rounded-3 border h-100 d-flex flex-column" style="background:#f4fbf8; border-color:#cbe9dd !important;">
                     <div class="text-muted text-uppercase fw-bold" style="font-size:0.68rem; letter-spacing:0.06em;">Ketua <?= $is_provinsi ? 'PW DMI' : 'PD DMI' ?></div>
-                    <div class="fw-bold text-dark fs-6 mt-1"><?= e($profil->nama_ketua ?: '-') ?></div>
+                    <div class="fw-bold text-dark mt-1 simas-person-name" style="font-size:0.95rem;"><?= e(format_nama_gelar($profil->nama_ketua) ?: '-') ?></div>
                     <?php if (!empty($profil->hp_ketua)):
                       $wa_k = $can_pub_wa ? $make_wa_url($profil->hp_ketua, $profil->nama_ketua ?: 'Ketua', 'Ketua') : '';
                     ?>
@@ -296,7 +296,7 @@ foreach ($pd_list as $pdi) { $tot_kalteng_all += (int)$pdi->total_semua; }
                   <div class="<?= $col_cls ?>">
                     <div class="p-3 rounded-3 border h-100 d-flex flex-column" style="background:#fffdf4; border-color:#fde68a !important;">
                       <div class="text-muted text-uppercase fw-bold" style="font-size:0.68rem; letter-spacing:0.06em;">Ketua Harian</div>
-                      <div class="fw-bold text-dark fs-6 mt-1"><?= e($profil->nama_ketua_harian) ?></div>
+                      <div class="fw-bold text-dark mt-1 simas-person-name" style="font-size:0.95rem;"><?= e(format_nama_gelar($profil->nama_ketua_harian)) ?></div>
                       <?php if (!empty($profil->hp_ketua_harian)):
                         $wa_kh = $can_pub_wa ? $make_wa_url($profil->hp_ketua_harian, $profil->nama_ketua_harian, 'Ketua Harian') : '';
                       ?>
@@ -314,7 +314,7 @@ foreach ($pd_list as $pdi) { $tot_kalteng_all += (int)$pdi->total_semua; }
                 <div class="<?= $col_cls ?>">
                   <div class="p-3 rounded-3 border h-100 bg-light d-flex flex-column">
                     <div class="text-muted text-uppercase fw-bold" style="font-size:0.68rem; letter-spacing:0.06em;">Sekretaris</div>
-                    <div class="fw-bold text-dark fs-6 mt-1"><?= e($profil->nama_sekretaris ?: '-') ?></div>
+                    <div class="fw-bold text-dark mt-1 simas-person-name" style="font-size:0.95rem;"><?= e(format_nama_gelar($profil->nama_sekretaris) ?: '-') ?></div>
                     <?php if (!empty($profil->hp_sekretaris)):
                       $wa_s = $can_pub_wa ? $make_wa_url($profil->hp_sekretaris, $profil->nama_sekretaris ?: 'Sekretaris', 'Sekretaris') : '';
                     ?>
@@ -331,7 +331,7 @@ foreach ($pd_list as $pdi) { $tot_kalteng_all += (int)$pdi->total_semua; }
                 <div class="<?= $col_cls ?>">
                   <div class="p-3 rounded-3 border h-100 bg-light d-flex flex-column">
                     <div class="text-muted text-uppercase fw-bold" style="font-size:0.68rem; letter-spacing:0.06em;">Bendahara</div>
-                    <div class="fw-bold text-dark fs-6 mt-1"><?= e($profil->nama_bendahara ?: '-') ?></div>
+                    <div class="fw-bold text-dark mt-1 simas-person-name" style="font-size:0.95rem;"><?= e(format_nama_gelar($profil->nama_bendahara) ?: '-') ?></div>
                     <?php if (!empty($profil->hp_bendahara)):
                       $wa_b = $can_pub_wa ? $make_wa_url($profil->hp_bendahara, $profil->nama_bendahara ?: 'Bendahara', 'Bendahara') : '';
                     ?>
@@ -405,29 +405,30 @@ foreach ($pd_list as $pdi) { $tot_kalteng_all += (int)$pdi->total_semua; }
                   <div class="row g-2" id="listPengurusPublik">
                     <?php foreach ($pengurus as $m):
                       $av = avatar_sdm_url($m->foto_path);
-                      $ini = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $m->nama_lengkap), 0, 2) ?: 'DM');
+                      $nama_sebaris = format_nama_gelar($m->nama_lengkap);
+                      $ini = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $nama_sebaris), 0, 2) ?: 'DM');
+                      $wa_m = ($can_pub_wa && !empty($m->no_hp)) ? $make_wa_url($m->no_hp, $nama_sebaris, $m->jabatan) : '';
                     ?>
-                      <div class="col-sm-6 pub-pg-item" data-search="<?= e(strtolower($m->jabatan . ' ' . $m->nama_lengkap)) ?>">
-                        <div class="p-3 rounded-3 border h-100 d-flex align-items-center gap-3 bg-light">
-                          <?php if ($av): ?>
-                            <img src="<?= e($av) ?>" alt="<?= e($m->nama_lengkap) ?>" class="rounded-circle border flex-shrink-0 simas-photo-preview" data-preview-src="<?= e($av) ?>" data-preview-title="<?= e($m->nama_lengkap) ?>" data-preview-sub="<?= e($m->jabatan . ' — ' . $org_label) ?>" title="Klik untuk melihat foto profil" style="width:44px;height:44px;object-fit:cover;">
-                          <?php else: ?>
-                            <span class="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold flex-shrink-0" style="width:42px;height:42px;background:linear-gradient(135deg,#00695c,#004d44);color:#ffe082;font-size:0.8rem;">
-                              <?= e($ini) ?>
-                            </span>
-                          <?php endif; ?>
-                          <div class="min-w-0 flex-grow-1">
-                            <div class="small fw-semibold text-success" style="font-size:0.76rem; line-height:1.25;"><?= e($m->jabatan) ?></div>
-                            <div class="fw-bold text-dark" style="font-size:0.88rem;"><?= e($m->nama_lengkap) ?></div>
-                            <?php if ($can_pub_wa && !empty($m->no_hp)):
-                              $wa_m = $make_wa_url($m->no_hp, $m->nama_lengkap, $m->jabatan);
-                              if ($wa_m !== ''):
-                            ?>
-                              <a href="<?= e($wa_m) ?>" target="_blank" rel="noopener" class="badge rounded-pill bg-success-subtle text-success border border-success-subtle text-decoration-none mt-1 d-inline-flex align-items-center gap-1" style="font-size:0.7rem;">
-                                <i class="fa-brands fa-whatsapp"></i><span>Hubungi via WA</span>
-                              </a>
-                            <?php endif; endif; ?>
+                      <div class="col-12 pub-pg-item" data-search="<?= e(strtolower($m->jabatan . ' ' . $nama_sebaris)) ?>">
+                        <div class="p-3 rounded-3 border h-100 d-flex align-items-center justify-content-between gap-3 bg-light">
+                          <div class="d-flex align-items-center gap-3 min-w-0 flex-grow-1">
+                            <?php if ($av): ?>
+                              <img src="<?= e($av) ?>" alt="<?= e($nama_sebaris) ?>" class="rounded-circle border flex-shrink-0 simas-photo-preview" data-preview-src="<?= e($av) ?>" data-preview-title="<?= e($nama_sebaris) ?>" data-preview-sub="<?= e($m->jabatan . ' — ' . $org_label) ?>" title="Klik untuk melihat foto profil" style="width:44px;height:44px;object-fit:cover;">
+                            <?php else: ?>
+                              <span class="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold flex-shrink-0" style="width:42px;height:42px;background:linear-gradient(135deg,#00695c,#004d44);color:#ffe082;font-size:0.8rem;">
+                                <?= e($ini) ?>
+                              </span>
+                            <?php endif; ?>
+                            <div class="min-w-0 flex-grow-1">
+                              <div class="small fw-semibold text-success" style="font-size:0.76rem; line-height:1.25;"><?= e($m->jabatan) ?></div>
+                              <div class="fw-bold text-dark simas-person-name" style="font-size:0.9rem;" title="<?= e($nama_sebaris) ?>"><?= e($nama_sebaris) ?></div>
+                            </div>
                           </div>
+                          <?php if ($wa_m !== ''): ?>
+                            <a href="<?= e($wa_m) ?>" target="_blank" rel="noopener" class="badge rounded-pill bg-success-subtle text-success border border-success-subtle text-decoration-none py-2 px-3 d-inline-flex align-items-center gap-1 flex-shrink-0" style="font-size:0.72rem;">
+                              <i class="fa-brands fa-whatsapp"></i><span>Hubungi via WA</span>
+                            </a>
+                          <?php endif; ?>
                         </div>
                       </div>
                     <?php endforeach; ?>
@@ -462,7 +463,7 @@ foreach ($pd_list as $pdi) { $tot_kalteng_all += (int)$pdi->total_semua; }
                         <?php foreach ($pc_list as $pc): ?>
                           <tr>
                             <td class="ps-3 fw-semibold text-dark">Kec. <?= e($pc->nama_kecamatan) ?></td>
-                            <td><?= e($pc->nama_ketua) ?></td>
+                            <td><span class="simas-person-name-inline"><?= e(format_nama_gelar($pc->nama_ketua)) ?></span></td>
                             <td><?= e($pc->periode_label ?: '-') ?></td>
                             <td><?= Pd_dmi_model::badge_sk_status($pc->status_aktif) ?></td>
                           </tr>

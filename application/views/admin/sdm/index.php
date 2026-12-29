@@ -109,7 +109,7 @@ $qs_export = http_build_query(array_filter(array(
                     <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white flex-shrink-0" style="width:40px;height:40px;background:#00695c;font-size:0.78rem;"><?= e($ini) ?></div>
                   <?php endif; ?>
                   <div>
-                    <div class="fw-bold text-dark"><?= e($s->nama_lengkap) ?></div>
+                    <div class="fw-bold text-dark adm-person-name"><?= e(format_nama_gelar($s->nama_lengkap)) ?></div>
                     <div class="text-muted" style="font-size:0.73rem;"><?= ($s->jenis_kelamin === 'P') ? 'Perempuan' : 'Laki-laki' ?><?= $s->alamat ? ' &bull; ' . e(mb_strimwidth($s->alamat, 0, 30, '...')) : '' ?></div>
                   </div>
                 </div>

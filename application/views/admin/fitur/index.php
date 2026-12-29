@@ -3,12 +3,12 @@
     <div class="d-flex align-items-center gap-2 mb-1">
       <span class="badge bg-dark text-warning px-3 py-1"><i class="fa-solid fa-crown me-1"></i>Akses Eksklusif Dewaman</span>
     </div>
-    <h1 class="adm-page-title">Kontrol Menu, Kartu, Sidebar &amp; Teks Sistem</h1>
-    <p class="adm-page-sub">Kelola aktif/nonaktif fitur, <strong>ON/OFF seluruh kartu (card) pada setiap menu di semua peran</strong>, atur <strong>susunan &amp; nama menu sidebar</strong>, serta ubah <strong>kalimat / teks menu &amp; tombol</strong> secara real-time.</p>
+    <h1 class="adm-page-title">Kontrol Menu, Kartu, Sidebar, Teks &amp; Susunan Portal</h1>
+    <p class="adm-page-sub">Kelola aktif/nonaktif fitur, <strong>ON/OFF seluruh kartu (card)</strong>, atur <strong>susunan sidebar</strong>, ubah <strong>tulisan web per menu</strong>, serta susun <strong>tampilan Portal Publik secara vertikal &amp; horizontal</strong>.</p>
   </div>
 </div>
 
-<!-- Navigasi 4 Panel Utama Dewaman -->
+<!-- Navigasi 5 Panel Utama Dewaman -->
 <div class="mb-4">
   <div class="adm-pill-tabs">
     <a href="<?= site_url('admin/fitur-akses?section=fitur') ?>" class="adm-pill-tab <?= ($section === 'fitur') ? 'active' : '' ?>">
@@ -25,6 +25,9 @@
       <?php $tot_txt = count($key_overrides) + count($phrase_overrides); if ($tot_txt > 0): ?>
         <span class="badge badge-simas-emerald ms-1"><?= $tot_txt ?></span>
       <?php endif; ?>
+    </a>
+    <a href="<?= site_url('admin/fitur-akses?section=portal_layout') ?>" class="adm-pill-tab <?= ($section === 'portal_layout') ? 'active' : '' ?>">
+      <i class="fa-solid fa-arrows-up-down-left-right"></i>5. Susunan Portal (Vertikal &amp; Horizontal)
     </a>
   </div>
 </div>
@@ -339,6 +342,176 @@
     </div>
   </div>
 
+<?php elseif ($section === 'portal_layout'): ?>
+  <!-- ==================== SECTION 5: SUSUNAN TAMPILAN PORTAL PUBLIK (VERTIKAL & HORIZONTAL) ==================== -->
+  <?php
+    $pl_navbar   = isset($portal_layout['navbar']) ? $portal_layout['navbar'] : array_keys($portal_navbar_defs);
+    $pl_sections = isset($portal_layout['sections']) ? $portal_layout['sections'] : array();
+  ?>
+  <div class="adm-card mb-4">
+    <div class="adm-card-head">
+      <div>
+        <h2 class="adm-card-title"><i class="fa-solid fa-arrows-up-down-left-right text-success"></i>Atur Susunan Tampilan Portal Publik (Vertikal &amp; Horizontal)</h2>
+        <div class="small text-muted mt-1">Seret atau gunakan tombol panah <strong>&uarr; &darr;</strong> (Vertikal) dan <strong>&larr; &rarr;</strong> (Horizontal) untuk menyusun menu navbar, urutan blok Beranda, arah kolom kiri-kanan, jumlah kolom, serta urutan kartu di dalam seksi.</div>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="<?= site_url() ?>" target="_blank" class="btn btn-adm-ghost btn-sm">
+          <i class="fa-solid fa-globe text-primary"></i>Pratinjau Portal Publik
+        </a>
+        <form action="<?= site_url('admin/fitur-akses/portal-layout-reset') ?>" method="post" class="d-inline" data-confirm="Kembalikan seluruh susunan vertikal &amp; horizontal Portal Publik ke pengaturan bawaan?">
+          <?= csrf_field() ?>
+          <button type="submit" class="btn btn-adm-ghost btn-sm"><i class="fa-solid fa-rotate-left text-danger"></i>Reset ke Bawaan</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="adm-card-body">
+      <form action="<?= site_url('admin/fitur-akses/portal-layout-simpan') ?>" method="post" id="formPortalLayout">
+        <?= csrf_field() ?>
+
+        <!-- A. SUSUNAN HORIZONTAL MENU NAVBAR ATAS PORTAL -->
+        <div class="p-3 rounded-4 border mb-4" style="background:linear-gradient(135deg,#f3faf8 0%,#ffffff 100%); border-color:#cbe7e0 !important;">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <div>
+              <div class="fw-bold text-dark small"><i class="fa-solid fa-arrows-left-right text-success me-1"></i>A. Susunan Horizontal Menu Navigasi Atas (Navbar Portal)</div>
+              <div class="text-muted" style="font-size:0.75rem;">Seret kartu ke kiri/kanan atau klik tombol <strong>&larr;</strong> / <strong>&rarr;</strong> untuk mengubah urutan horizontal menu di bagian atas portal.</div>
+            </div>
+            <span class="badge bg-success-subtle text-success border border-success-subtle">Horizontal (Kiri &rarr; Kanan)</span>
+          </div>
+
+          <div id="portalNavSortList" class="d-flex flex-wrap gap-2 pt-1">
+            <?php foreach ($pl_navbar as $nidx => $nkey):
+              if (!isset($portal_navbar_defs[$nkey])) continue;
+              $nmeta = $portal_navbar_defs[$nkey];
+            ?>
+              <div class="adm-hsort-chip d-inline-flex align-items-center gap-2 px-2 py-2 rounded-3 border bg-white shadow-sm" draggable="true" style="cursor:grab;">
+                <input type="hidden" name="navbar_order[]" value="<?= e($nkey) ?>">
+                <span class="badge bg-light text-dark border adm-hsort-num" style="min-width:24px;"><?= $nidx + 1 ?></span>
+                <i class="<?= e($nmeta['icon']) ?> text-success small"></i>
+                <span class="fw-semibold small text-dark text-nowrap"><?= e($nmeta['label']) ?></span>
+                <div class="btn-group btn-group-sm ms-1">
+                  <button type="button" class="btn btn-adm-ghost py-0 px-1 btn-hmove-left" title="Geser ke Kiri"><i class="fa-solid fa-arrow-left" style="font-size:0.7rem;"></i></button>
+                  <button type="button" class="btn btn-adm-ghost py-0 px-1 btn-hmove-right" title="Geser ke Kanan"><i class="fa-solid fa-arrow-right" style="font-size:0.7rem;"></i></button>
+                </div>
+              </div>
+            <?php endforeach; ?>
+          </div>
+        </div>
+
+        <!-- B. SUSUNAN VERTIKAL & HORIZONTAL SEKSI BERANDA -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div>
+            <div class="fw-bold text-dark small"><i class="fa-solid fa-arrows-up-down text-primary me-1"></i>B. Susunan Vertikal (Atas &harr; Bawah) &amp; Tata Letak Horizontal Seksi Beranda</div>
+            <div class="text-muted" style="font-size:0.75rem;">Seret baris ke atas/bawah untuk memindah posisi seksi Beranda. Pada seksi multi-kolom / multi-kartu, Anda juga dapat menukar posisi Kiri&ndash;Kanan, memilih jumlah kolom, atau menggeser urutan kartu secara horizontal.</div>
+          </div>
+          <span class="badge bg-primary-subtle text-primary border border-primary-subtle"><?= count($pl_sections) ?> Seksi Beranda</span>
+        </div>
+
+        <div id="portalSecSortList" class="d-grid gap-2">
+          <?php foreach ($pl_sections as $sidx => $sec):
+            $skey = $sec['key'];
+            if (!isset($portal_beranda_defs[$skey])) continue;
+            $sdef  = $portal_beranda_defs[$skey];
+            $ltype = $sdef['layout_type'];
+            $cur_l = $sec['layout'];
+            $cur_c = $sec['cols'];
+            $cur_items = !empty($sec['items']) ? $sec['items'] : (isset($sdef['default_items']) ? $sdef['default_items'] : array());
+          ?>
+            <div class="adm-vsort-row p-3 rounded-3 border bg-white" draggable="true">
+              <input type="hidden" name="section_order[]" value="<?= e($skey) ?>">
+
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-2 min-w-0 flex-grow-1">
+                  <span class="adm-drag-handle text-muted px-1" style="cursor:grab;" title="Seret naik / turun"><i class="fa-solid fa-grip-vertical"></i></span>
+                  <span class="badge bg-dark text-warning adm-vsort-num" style="min-width:28px;"><?= $sidx + 1 ?></span>
+                  <span class="adm-stat-icon <?= ($sdef['group'] === 'Hero Atas') ? 'gold' : 'emerald' ?> flex-shrink-0" style="width:36px;height:36px;font-size:0.9rem;">
+                    <i class="<?= e($sdef['icon']) ?>"></i>
+                  </span>
+                  <div class="min-w-0">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                      <span class="fw-bold small text-dark"><?= e($sdef['label']) ?></span>
+                      <span class="badge bg-light text-secondary border" style="font-size:0.67rem;"><?= e($sdef['group']) ?></span>
+                    </div>
+                    <div class="text-muted" style="font-size:0.74rem;"><?= e($sdef['desc']) ?></div>
+                  </div>
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center gap-2 flex-shrink-0">
+                  <?php if ($ltype === 'split' && !empty($sdef['split_labels'])): ?>
+                    <div class="d-flex align-items-center gap-1">
+                      <span class="text-muted" style="font-size:0.72rem;" title="Tata letak horizontal/vertikal"><i class="fa-solid fa-table-columns"></i></span>
+                      <select name="section_layout[<?= e($skey) ?>]" class="form-select form-select-sm" style="max-width:300px; font-size:0.77rem;">
+                        <?php foreach ($sdef['split_labels'] as $lk => $llbl): ?>
+                          <option value="<?= e($lk) ?>" <?= ($cur_l === $lk) ? 'selected' : '' ?>><?= e($llbl) ?></option>
+                        <?php endforeach; ?>
+                      </select>
+                    </div>
+                  <?php elseif ($ltype === 'cards_2'): ?>
+                    <select name="section_cols[<?= e($skey) ?>]" class="form-select form-select-sm" style="width:auto; font-size:0.77rem;">
+                      <option value="2" <?= ($cur_c === '2') ? 'selected' : '' ?>>Horizontal (2 Kolom Sejajar)</option>
+                      <option value="1" <?= ($cur_c === '1') ? 'selected' : '' ?>>Vertikal (1 Kolom Bertumpuk)</option>
+                    </select>
+                  <?php elseif ($ltype === 'cards_4'): ?>
+                    <select name="section_cols[<?= e($skey) ?>]" class="form-select form-select-sm" style="width:auto; font-size:0.77rem;">
+                      <option value="4" <?= ($cur_c === '4') ? 'selected' : '' ?>>Horizontal (4 Kolom Sejajar)</option>
+                      <option value="2" <?= ($cur_c === '2') ? 'selected' : '' ?>>Grid (2 Kolom &times; 2 Baris)</option>
+                      <option value="1" <?= ($cur_c === '1') ? 'selected' : '' ?>>Vertikal (1 Kolom Penuh)</option>
+                    </select>
+                  <?php elseif ($ltype === 'grid_4'): ?>
+                    <select name="section_cols[<?= e($skey) ?>]" class="form-select form-select-sm" style="width:auto; font-size:0.77rem;">
+                      <option value="4" <?= ($cur_c === '4') ? 'selected' : '' ?>>Horizontal (4 Kolom)</option>
+                      <option value="3" <?= ($cur_c === '3') ? 'selected' : '' ?>>Horizontal (3 Kolom)</option>
+                      <option value="2" <?= ($cur_c === '2') ? 'selected' : '' ?>>Grid (2 Kolom)</option>
+                      <option value="1" <?= ($cur_c === '1') ? 'selected' : '' ?>>Vertikal (1 Kolom)</option>
+                    </select>
+                  <?php elseif ($ltype === 'grid_3'): ?>
+                    <select name="section_cols[<?= e($skey) ?>]" class="form-select form-select-sm" style="width:auto; font-size:0.77rem;">
+                      <option value="3" <?= ($cur_c === '3') ? 'selected' : '' ?>>Horizontal (3 Kolom)</option>
+                      <option value="2" <?= ($cur_c === '2') ? 'selected' : '' ?>>Grid (2 Kolom)</option>
+                      <option value="1" <?= ($cur_c === '1') ? 'selected' : '' ?>>Vertikal (1 Kolom)</option>
+                    </select>
+                  <?php endif; ?>
+
+                  <div class="btn-group btn-group-sm">
+                    <button type="button" class="btn btn-adm-ghost btn-vmove-up" title="Pindah Seksi ke Atas"><i class="fa-solid fa-arrow-up"></i></button>
+                    <button type="button" class="btn btn-adm-ghost btn-vmove-down" title="Pindah Seksi ke Bawah"><i class="fa-solid fa-arrow-down"></i></button>
+                  </div>
+                </div>
+              </div>
+
+              <?php if (!empty($cur_items) && !empty($sdef['item_labels'])): ?>
+                <div class="mt-2 pt-2 border-top d-flex flex-wrap align-items-center gap-2">
+                  <span class="text-muted fw-semibold" style="font-size:0.72rem;"><i class="fa-solid fa-arrows-left-right text-success me-1"></i>Urutan Horizontal Kartu:</span>
+                  <div class="adm-inner-hsort d-flex flex-wrap gap-2">
+                    <?php foreach ($cur_items as $iidx => $ikey):
+                      if (!isset($sdef['item_labels'][$ikey])) continue;
+                    ?>
+                      <div class="adm-hsort-chip d-inline-flex align-items-center gap-1 px-2 py-1 rounded-3 border bg-light" draggable="true" style="cursor:grab; font-size:0.75rem;">
+                        <input type="hidden" name="section_items[<?= e($skey) ?>][]" value="<?= e($ikey) ?>">
+                        <span class="badge bg-white text-dark border adm-hsort-num" style="min-width:20px; font-size:0.68rem;"><?= $iidx + 1 ?></span>
+                        <span class="fw-semibold text-dark text-nowrap"><?= e($sdef['item_labels'][$ikey]) ?></span>
+                        <button type="button" class="btn btn-adm-ghost py-0 px-1 btn-hmove-left" title="Geser Kiri"><i class="fa-solid fa-chevron-left" style="font-size:0.65rem;"></i></button>
+                        <button type="button" class="btn btn-adm-ghost py-0 px-1 btn-hmove-right" title="Geser Kanan"><i class="fa-solid fa-chevron-right" style="font-size:0.65rem;"></i></button>
+                      </div>
+                    <?php endforeach; ?>
+                  </div>
+                </div>
+              <?php endif; ?>
+            </div>
+          <?php endforeach; ?>
+        </div>
+
+        <div class="pt-4 mt-4 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div class="small text-muted">
+            <i class="fa-solid fa-circle-info text-primary me-1"></i>
+            Perubahan urutan vertikal, susunan kolom horizontal, dan urutan menu navbar langsung tampil di Portal Publik setelah disimpan.
+          </div>
+          <button type="submit" class="btn btn-adm-primary px-4"><i class="fa-solid fa-floppy-disk"></i>Simpan Susunan Portal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
 <?php else: ?>
   <!-- ==================== SECTION 3: UBAH KALIMAT / TEKS DI BERBAGAI MENU & TOMBOL ==================== -->
   <div class="row g-4">
@@ -597,6 +770,105 @@ $(function() {
   }
   $("#inpCariTeksSlot").on("input", filterTeksSlots);
   $("#selMenuTeks").on("change", filterTeksSlots);
+
+  // Section 5: Susunan Portal Publik (Vertikal & Horizontal Drag-Drop + Tombol Panah)
+  function renumberVRows() {
+    $("#portalSecSortList > .adm-vsort-row").each(function(i) {
+      $(this).find(".adm-vsort-num").text(i + 1);
+    });
+  }
+  function renumberHChips($container) {
+    $container.children(".adm-hsort-chip").each(function(i) {
+      $(this).find(".adm-hsort-num").text(i + 1);
+    });
+  }
+  $(document).on("click", ".btn-vmove-up", function() {
+    var $row = $(this).closest(".adm-vsort-row");
+    var $prev = $row.prev(".adm-vsort-row");
+    if ($prev.length) { $row.insertBefore($prev); renumberVRows(); }
+  });
+  $(document).on("click", ".btn-vmove-down", function() {
+    var $row = $(this).closest(".adm-vsort-row");
+    var $next = $row.next(".adm-vsort-row");
+    if ($next.length) { $row.insertAfter($next); renumberVRows(); }
+  });
+  $(document).on("click", ".btn-hmove-left", function() {
+    var $chip = $(this).closest(".adm-hsort-chip");
+    var $prev = $chip.prev(".adm-hsort-chip");
+    if ($prev.length) { $chip.insertBefore($prev); renumberHChips($chip.parent()); }
+  });
+  $(document).on("click", ".btn-hmove-right", function() {
+    var $chip = $(this).closest(".adm-hsort-chip");
+    var $next = $chip.next(".adm-hsort-chip");
+    if ($next.length) { $chip.insertAfter($next); renumberHChips($chip.parent()); }
+  });
+
+  // Vertical Drag & Drop untuk Seksi Beranda
+  var vDragEl = null;
+  var vListEl = document.getElementById("portalSecSortList");
+  if (vListEl) {
+    vListEl.addEventListener("dragstart", function(e) {
+      if (e.target.closest(".adm-hsort-chip")) return;
+      var row = e.target.closest(".adm-vsort-row");
+      if (!row) return;
+      vDragEl = row;
+      row.style.opacity = "0.45";
+      e.dataTransfer.effectAllowed = "move";
+    });
+    vListEl.addEventListener("dragend", function() {
+      if (vDragEl) vDragEl.style.opacity = "";
+      vDragEl = null;
+      renumberVRows();
+    });
+    vListEl.addEventListener("dragover", function(e) {
+      if (!vDragEl) return;
+      e.preventDefault();
+      var target = e.target.closest(".adm-vsort-row");
+      if (!target || target === vDragEl) return;
+      var rect = target.getBoundingClientRect();
+      if (e.clientY < rect.top + rect.height / 2) {
+        vListEl.insertBefore(vDragEl, target);
+      } else {
+        vListEl.insertBefore(vDragEl, target.nextSibling);
+      }
+    });
+  }
+
+  // Horizontal Drag & Drop untuk Navbar & Kartu Multi-Kolom
+  function bindHorizontalSort(container) {
+    if (!container) return;
+    var hDrag = null;
+    container.addEventListener("dragstart", function(e) {
+      var chip = e.target.closest(".adm-hsort-chip");
+      if (!chip || chip.parentElement !== container) return;
+      e.stopPropagation();
+      hDrag = chip;
+      chip.style.opacity = "0.45";
+      e.dataTransfer.effectAllowed = "move";
+    });
+    container.addEventListener("dragend", function(e) {
+      if (!hDrag) return;
+      e.stopPropagation();
+      hDrag.style.opacity = "";
+      hDrag = null;
+      renumberHChips($(container));
+    });
+    container.addEventListener("dragover", function(e) {
+      if (!hDrag) return;
+      e.preventDefault();
+      e.stopPropagation();
+      var target = e.target.closest(".adm-hsort-chip");
+      if (!target || target === hDrag || target.parentElement !== container) return;
+      var rect = target.getBoundingClientRect();
+      if (e.clientX < rect.left + rect.width / 2) {
+        container.insertBefore(hDrag, target);
+      } else {
+        container.insertBefore(hDrag, target.nextSibling);
+      }
+    });
+  }
+  bindHorizontalSort(document.getElementById("portalNavSortList"));
+  document.querySelectorAll(".adm-inner-hsort").forEach(bindHorizontalSort);
 });
 </script>';
 $this->load->vars(array('page_script' => $page_script));

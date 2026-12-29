@@ -81,6 +81,8 @@ $route['admin/fitur-akses/teks-simpan']          = 'admin/fitur/teks_simpan';
 $route['admin/fitur-akses/teks-frasa-tambah']    = 'admin/fitur/teks_frasa_tambah';
 $route['admin/fitur-akses/teks-frasa-hapus/(:num)'] = 'admin/fitur/teks_frasa_hapus/$1';
 $route['admin/fitur-akses/teks-reset']           = 'admin/fitur/teks_reset';
+$route['admin/fitur-akses/portal-layout-simpan'] = 'admin/fitur/portal_layout_simpan';
+$route['admin/fitur-akses/portal-layout-reset']  = 'admin/fitur/portal_layout_reset';
 $route['admin/fitur-akses/reset-data']           = 'admin/fitur/reset_data';
 
 // Manajemen PW DMI Provinsi & PD DMI Kab/Kota & Struktur Organisasi (Admin Prov. & PD DMI Kab/Kota)
@@ -100,6 +102,7 @@ $route['admin/pd-dmi/sk-utama/(:num)']           = 'admin/pd_dmi/sk_utama/$1';
 $route['admin/pd-dmi/pc-simpan/(:num)']          = 'admin/pd_dmi/pc_simpan/$1';
 $route['admin/pd-dmi/pc-hapus/(:num)']           = 'admin/pd_dmi/pc_hapus/$1';
 $route['admin/pd-dmi/pc-toggle/(:num)']          = 'admin/pd_dmi/pc_toggle/$1';
+$route['admin/pd-dmi/wa-toggle/(:num)']          = 'admin/pd_dmi/wa_toggle/$1';
 $route['admin/pd-dmi/export-excel']              = 'admin/pd_dmi/export_excel';
 $route['admin/pd-dmi/export-pdf']                = 'admin/pd_dmi/export_pdf';
 

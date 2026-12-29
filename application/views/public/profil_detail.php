@@ -118,7 +118,7 @@ $pin_color  = !empty($item->tipologi_warna) ? $item->tipologi_warna : ($item->je
                   <tr class="border-bottom"><th class="text-muted py-2">Luas Tanah / Bangunan</th><td class="py-2"><strong><?= format_angka($item->luas_tanah, 2) ?> m&sup2;</strong> / <strong><?= format_angka($item->luas_bangunan, 2) ?> m&sup2;</strong></td></tr>
                   <tr class="border-bottom"><th class="text-muted py-2">Status Tanah</th><td class="py-2"><span class="badge bg-success-subtle text-success border border-success-subtle"><?= e($item->status_tanah_nama ?: '-') ?></span></td></tr>
                   <tr class="border-bottom"><th class="text-muted py-2">Daya Tampung Jamaah</th><td class="py-2"><strong style="color:#005f54;"><?= format_angka($item->daya_tampung) ?></strong> Jamaah</td></tr>
-                  <tr class="border-bottom"><th class="text-muted py-2">Ketua Takmir</th><td class="py-2"><?= e($item->nama_ketua_takmir ?: '-') ?></td></tr>
+                  <tr class="border-bottom"><th class="text-muted py-2">Ketua Takmir</th><td class="py-2"><span class="simas-person-name-inline fw-semibold text-dark"><?= e(format_nama_gelar($item->nama_ketua_takmir) ?: '-') ?></span></td></tr>
                   <tr><th class="text-muted py-2">Kontak &amp; Media Sosial</th><td class="py-2"><?= e($item->no_telp ?: '-') ?><?= $item->email ? ' &bull; ' . e($item->email) : '' ?><?= $item->media_sosial ? ' &bull; <span class="text-success">' . e($item->media_sosial) . '</span>' : '' ?></td></tr>
                 </tbody>
               </table>
@@ -143,16 +143,16 @@ $pin_color  = !empty($item->tipologi_warna) ? $item->tipologi_warna : ($item->je
                   $av = avatar_sdm_url($p->foto_path);
                   $initials = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $p->nama_lengkap), 0, 2) ?: 'DM');
                 ?>
-                  <div class="col-md-6">
-                    <div class="d-flex align-items-start gap-3 p-3 rounded-3 border h-100" style="background:#f8fbfa;">
+                  <div class="col-12">
+                    <div class="d-flex align-items-center gap-3 p-3 rounded-3 border h-100" style="background:#f8fbfa;">
                       <?php if ($av !== ''): ?>
-                        <img src="<?= e($av) ?>" alt="<?= e($p->nama_lengkap) ?>" class="rounded-circle flex-shrink-0 border simas-photo-preview" data-preview-src="<?= e($av) ?>" data-preview-title="<?= e($p->nama_lengkap) ?>" data-preview-sub="<?= e($p->jabatan . ' — ' . $item->nama) ?>" title="Klik untuk melihat foto profil" style="width:52px;height:52px;object-fit:cover;">
+                        <img src="<?= e($av) ?>" alt="<?= e(format_nama_gelar($p->nama_lengkap)) ?>" class="rounded-circle flex-shrink-0 border simas-photo-preview" data-preview-src="<?= e($av) ?>" data-preview-title="<?= e(format_nama_gelar($p->nama_lengkap)) ?>" data-preview-sub="<?= e($p->jabatan . ' — ' . $item->nama) ?>" title="Klik untuk melihat foto profil" style="width:52px;height:52px;object-fit:cover;">
                       <?php else: ?>
                         <div class="rounded-circle flex-shrink-0 d-flex align-items-center justify-content-center fw-bold text-white" style="width:52px;height:52px;background:linear-gradient(135deg,#00897b,#004d44);"><?= e($initials) ?></div>
                       <?php endif; ?>
                       <div class="min-w-0 flex-grow-1">
                         <span class="badge rounded-pill mb-1" style="background:#e0f2f1; color:#005f54; font-size:0.72rem;"><?= e($p->jabatan) ?></span>
-                        <div class="fw-bold small text-dark"><?= e($p->nama_lengkap) ?></div>
+                        <div class="fw-bold small text-dark simas-person-name"><?= e(format_nama_gelar($p->nama_lengkap)) ?></div>
                         <?php if (!empty($p->sertifikasi)): ?>
                           <div class="text-muted" style="font-size:0.75rem;"><i class="fa-solid fa-award text-warning me-1"></i><?= e($p->sertifikasi) ?></div>
                         <?php endif; ?>

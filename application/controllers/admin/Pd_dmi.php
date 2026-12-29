@@ -82,7 +82,8 @@ class Pd_dmi extends Admin_Controller
             'kpi'              => $kpi,
             'filters'          => array('q' => $q, 'status_sk' => $status_sk),
             'status_opts'      => Pd_dmi_model::status_sk_options(),
-            'can_pc_kecamatan' => $this->_can_pc_kecamatan()
+            'can_pc_kecamatan' => $this->_can_pc_kecamatan(),
+            'pub_wa_enabled'   => $this->Feature_model->is_enabled('public', 'public_pd_whatsapp')
         ));
     }
 
@@ -110,7 +111,8 @@ class Pd_dmi extends Admin_Controller
             'kecamatans'       => $kecamatans,
             'can_pc_kecamatan' => $this->_can_pc_kecamatan(),
             'pc_kab_enabled'   => $this->_can_pc_kecamatan('admin_kabkota'),
-            'pc_prov_enabled'  => $this->_can_pc_kecamatan('super_admin')
+            'pc_prov_enabled'  => $this->_can_pc_kecamatan('super_admin'),
+            'pub_wa_enabled'   => $this->Feature_model->is_enabled('public', 'public_pd_whatsapp')
         ));
     }
 
@@ -558,6 +560,30 @@ class Pd_dmi extends Admin_Controller
         $this->audit('dewaman_pc_toggle', 'Dewaman ' . ($enable ? 'mengaktifkan' : 'menonaktifkan') . ' Daftar & Akses PC DMI Kecamatan untuk ' . $role_lbl);
         $this->session->set_flashdata('success', 'Daftar & Akses PC DMI Kecamatan untuk ' . $role_lbl . ' berhasil ' . ($enable ? 'DIAKTIFKAN (ON)' : 'DINONAKTIFKAN (OFF)') . '.');
         redirect('admin/pd-dmi/detail/' . $kab_id . '#tabSk');
+    }
+
+    /**
+     * Quick Toggle ON/OFF fitur "Hubungi via WhatsApp" di halaman publik PW/PD DMI (Khusus Dewaman)
+     */
+    public function wa_toggle($kab_id = 0)
+    {
+        $this->require_dewaman();
+        $kab_id = (int)$kab_id;
+        if ($this->input->method(TRUE) !== 'POST') {
+            redirect($this->_detail_redirect_url($kab_id));
+            return;
+        }
+        $enable = ((int)$this->input->post('enabled') === 1) ? 1 : 0;
+        $this->Feature_model->set_single_setting('public', 'public_pd_whatsapp', $enable, (int)$this->current_user->id);
+
+        $this->audit('dewaman_pub_wa_toggle', 'Dewaman ' . ($enable ? 'mengaktifkan' : 'menonaktifkan') . ' tombol Hubungi via WhatsApp di Portal Publik (PW & PD DMI)');
+        $this->session->set_flashdata('success', 'Fitur "Hubungi via WhatsApp" di Portal Publik (PW & PD DMI) berhasil ' . ($enable ? 'DIAKTIFKAN (ON)' : 'DINONAKTIFKAN (OFF)') . '.');
+        $back = trim((string)$this->input->post('redirect_to', TRUE));
+        if ($back === 'index') {
+            redirect('admin/pd-dmi');
+            return;
+        }
+        redirect($this->_detail_redirect_url($kab_id));
     }
 
     // ---------- Export Excel & PDF (Terkontrol Dewaman) ----------

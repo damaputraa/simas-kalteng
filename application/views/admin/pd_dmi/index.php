@@ -99,6 +99,29 @@ $qs = http_build_query(array_filter($filters));
 <?php endif; ?>
 
 <!-- 1B. Kartu Struktur PW DMI Provinsi Kalimantan Tengah -->
+<?php if ($cur_role === 'dewaman'):
+  $pub_wa_on = !empty($pub_wa_enabled);
+?>
+<div class="adm-card mb-3" style="border-left:4px solid #1e293b !important; background:linear-gradient(135deg,#f8fafc,#ffffff);">
+  <div class="adm-card-body py-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2 small">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <span class="badge bg-dark text-warning px-2 py-1"><i class="fa-solid fa-crown me-1"></i>Kontrol Dewaman</span>
+      <span class="fw-bold text-dark"><i class="fa-brands fa-whatsapp text-success me-1"></i>Tombol &ldquo;Hubungi via WhatsApp&rdquo; (Portal Publik PW &amp; PD DMI):</span>
+      <span class="badge <?= $pub_wa_on ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-danger-subtle text-danger border border-danger-subtle' ?>">
+        <?= $pub_wa_on ? 'ON (Tampil di Publik)' : 'OFF (Disembunyikan)' ?>
+      </span>
+    </div>
+    <form action="<?= site_url('admin/pd-dmi/wa-toggle/0') ?>" method="post" class="d-inline">
+      <?= csrf_field() ?>
+      <input type="hidden" name="enabled" value="<?= $pub_wa_on ? '0' : '1' ?>">
+      <input type="hidden" name="redirect_to" value="index">
+      <button type="submit" class="btn btn-sm <?= $pub_wa_on ? 'btn-outline-danger' : 'btn-success' ?> py-1 px-3" style="font-size:0.76rem;">
+        <i class="fa-solid <?= $pub_wa_on ? 'fa-toggle-off' : 'fa-toggle-on' ?> me-1"></i><?= $pub_wa_on ? 'Matikan Hubungi via WA' : 'Aktifkan Hubungi via WA' ?>
+      </button>
+    </form>
+  </div>
+</div>
+<?php endif; ?>
 <?php if (!empty($prov_row) && card_enabled('card_pd_prov_banner', $cur_role)): ?>
 <div class="adm-card mb-4" style="border-left:5px solid #005f54 !important; background:linear-gradient(135deg, #f4fbf8 0%, #ffffff 70%);">
   <div class="adm-card-body py-3 px-3 px-md-4">
@@ -113,11 +136,11 @@ $qs = http_build_query(array_filter($filters));
         </div>
         <h2 class="h5 fw-bold text-dark mb-1">PW DMI Provinsi Kalimantan Tengah</h2>
         <div class="small text-secondary d-flex flex-wrap gap-3">
-          <span><strong>Ketua:</strong> <?= e($prov_row->nama_ketua ?: '-') ?></span>
+          <span><strong>Ketua:</strong> <span class="adm-person-name"><?= e(format_nama_gelar($prov_row->nama_ketua) ?: '-') ?></span></span>
           <?php if (!empty($prov_row->nama_ketua_harian)): ?>
-            <span><strong>Ketua Harian:</strong> <?= e($prov_row->nama_ketua_harian) ?></span>
+            <span><strong>Ketua Harian:</strong> <span class="adm-person-name"><?= e(format_nama_gelar($prov_row->nama_ketua_harian)) ?></span></span>
           <?php endif; ?>
-          <span><strong>Sekretaris:</strong> <?= e($prov_row->nama_sekretaris ?: '-') ?></span>
+          <span><strong>Sekretaris:</strong> <span class="adm-person-name"><?= e(format_nama_gelar($prov_row->nama_sekretaris) ?: '-') ?></span></span>
           <?php if (!empty($prov_row->nomor_sk)): ?>
             <span><strong>No. SK:</strong> <code><?= e($prov_row->nomor_sk) ?></code></span>
           <?php endif; ?>
@@ -209,13 +232,13 @@ $qs = http_build_query(array_filter($filters));
               <td>
                 <?php if (!empty($r->nama_ketua) || !empty($r->nama_sekretaris)): ?>
                   <div class="fw-semibold text-dark">
-                    <span class="text-muted fw-normal">Ketua:</span> <?= e($r->nama_ketua ?: '-') ?>
+                    <span class="text-muted fw-normal">Ketua:</span> <span class="adm-person-name"><?= e(format_nama_gelar($r->nama_ketua) ?: '-') ?></span>
                     <?php if (!empty($r->hp_ketua)): ?>
                       <span class="text-muted ms-1" style="font-size:0.74rem;"><i class="fa-brands fa-whatsapp text-success"></i> <?= e($r->hp_ketua) ?></span>
                     <?php endif; ?>
                   </div>
                   <div class="text-secondary mt-1" style="font-size:0.76rem;">
-                    <span>Sekr.:</span> <?= e($r->nama_sekretaris ?: '-') ?>
+                    <span>Sekr.:</span> <span class="adm-person-name"><?= e(format_nama_gelar($r->nama_sekretaris) ?: '-') ?></span>
                     <?php if (!empty($r->hp_sekretaris)): ?>
                       <span class="text-muted ms-1">(<?= e($r->hp_sekretaris) ?>)</span>
                     <?php endif; ?>

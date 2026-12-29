@@ -8,7 +8,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
  */
 class Schema_migrator
 {
-    const SCHEMA_VERSION = '2026_12_29_v8';
+    const SCHEMA_VERSION = '2026_12_29_v9';
 
     protected $CI;
 
@@ -644,6 +644,19 @@ class Schema_migrator
         if ($db->table_exists('sidebar_settings')) {
             $db->where('menu_key', 'imam_khatib')->delete('sidebar_settings');
         }
+
+        // 22. Tabel portal_layout_settings (Susunan Portal Publik Vertikal & Horizontal oleh Dewaman)
+        $db->query("
+            CREATE TABLE IF NOT EXISTS `portal_layout_settings` (
+              `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+              `setting_key` VARCHAR(60) NOT NULL,
+              `config_json` MEDIUMTEXT NOT NULL,
+              `updated_by` INT UNSIGNED DEFAULT NULL,
+              `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+              PRIMARY KEY (`id`),
+              UNIQUE KEY `uq_pls_key` (`setting_key`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ");
 
         @file_put_contents($flag_file, date('Y-m-d H:i:s'));
     }

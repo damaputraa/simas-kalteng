@@ -154,7 +154,7 @@ $has_rid_right = ($c_rid_sdm || $c_rid_peta || $c_rid_kas);
             <tr><th class="text-muted">Status Tanah</th><td><?= e($record->status_tanah_nama ?: '-') ?> <?= $record->no_sertifikat_tanah ? '(' . e($record->no_sertifikat_tanah) . ')' : '' ?></td></tr>
             <tr><th class="text-muted">Daya Tampung</th><td><strong><?= format_angka($record->daya_tampung) ?></strong> Jamaah</td></tr>
             <tr><th class="text-muted">Ringkasan Pengurus &amp; Imam</th><td>Pengurus: <?= (int)$record->jumlah_pengurus ?>, Imam Tetap: <strong><?= (int)$record->jumlah_imam ?></strong>, Imam Pengganti: <strong><?= (int)$record->jumlah_imam_pengganti ?></strong>, Khatib: <?= (int)$record->jumlah_khatib ?>, Muadzin: <?= (int)$record->jumlah_muadzin ?>, Marbot/Kaum: <?= (int)$record->jumlah_marbot ?>, Remaja: <?= (int)$record->jumlah_remaja_masjid ?></td></tr>
-            <tr><th class="text-muted">Ketua Takmir / Kontak</th><td><?= e($record->nama_ketua_takmir ?: '-') ?> &bull; <?= e($record->no_telp ?: '-') ?></td></tr>
+            <tr><th class="text-muted">Ketua Takmir / Kontak</th><td><span class="adm-person-name fw-semibold text-dark"><?= e(format_nama_gelar($record->nama_ketua_takmir) ?: '-') ?></span> &bull; <?= e($record->no_telp ?: '-') ?></td></tr>
             <tr>
               <th class="text-muted">Fasilitas</th>
               <td>
@@ -265,7 +265,7 @@ $has_rid_right = ($c_rid_sdm || $c_rid_peta || $c_rid_kas);
           <div class="text-center text-muted py-3">Belum ada personel SDM terdata.</div>
         <?php else: foreach (array_slice($sdm_list, 0, 6) as $s): ?>
           <div class="p-2 px-3 rounded-3 border bg-light d-flex justify-content-between align-items-center gap-2">
-            <div class="min-w-0 flex-grow-1"><div class="fw-semibold text-dark text-truncate"><?= e($s->nama_lengkap) ?></div><div class="text-muted text-truncate" style="font-size:0.75rem;"><?= e($s->jabatan) ?></div></div>
+            <div class="min-w-0 flex-grow-1"><div class="fw-semibold text-dark adm-person-name"><?= e(format_nama_gelar($s->nama_lengkap)) ?></div><div class="text-muted text-truncate" style="font-size:0.75rem;"><?= e($s->jabatan) ?></div></div>
             <span class="badge badge-simas-slate flex-shrink-0"><?= e($s->masa_bakti ?: 'Aktif') ?></span>
           </div>
         <?php endforeach; endif; ?>

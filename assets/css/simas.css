@@ -2610,13 +2610,13 @@ body:not(.adm-body) .modal-content {
 .simas-jumat-empty-icon.icon-emerald { background: linear-gradient(135deg, #e0f7f2, #c7f0e6); color: #00695c; }
 .simas-jumat-empty-icon.icon-amber   { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #b45309; }
 
-/* Distinct Highlighted Navbar Pill for "Jum'at Ini" */
+/* Distinct Highlighted Navbar Box for "Jum'at Ini" (Rounded-rect sejajar Beranda) */
 .simas-desktop-nav .simas-nav-jumat {
   display: inline-flex;
   align-items: center;
   gap: 0.42rem;
-  padding: 0.44rem 0.9rem !important;
-  border-radius: 999px !important;
+  padding: 0.46rem 0.85rem !important;
+  border-radius: 0.6rem !important;
   background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%) !important;
   color: #003d36 !important;
   font-weight: 800 !important;
@@ -2647,4 +2647,30 @@ body:not(.adm-body) .modal-content {
   background: #059669;
   box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.25);
   flex-shrink: 0;
+}
+
+/* Nama & Gelar Pengurus Sebaris Bersambung (tidak patah ke baris 2) */
+.simas-person-name {
+  white-space: nowrap;
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  line-height: 1.35;
+}
+.simas-person-name::-webkit-scrollbar {
+  display: none;
+}
+.simas-person-name-inline {
+  white-space: nowrap;
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  vertical-align: bottom;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.simas-person-name-inline::-webkit-scrollbar {
+  display: none;
 }

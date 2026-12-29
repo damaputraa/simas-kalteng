@@ -23,7 +23,7 @@ class Fitur extends Admin_Controller
         $ui_text_registry = Feature_model::ui_text_registry();
 
         $section = trim((string)$this->input->get('section', TRUE));
-        if (!in_array($section, array('fitur', 'cards', 'sidebar', 'teks'), TRUE)) {
+        if (!in_array($section, array('fitur', 'cards', 'sidebar', 'teks', 'portal_layout'), TRUE)) {
             $section = 'fitur';
         }
 
@@ -55,23 +55,27 @@ class Fitur extends Admin_Controller
         $sidebar_items_edit = $this->Feature_model->get_sidebar_items($sidebar_role);
         $key_overrides      = $this->Feature_model->get_all_key_overrides();
         $phrase_overrides   = $this->Feature_model->get_phrase_overrides();
+        $portal_layout      = $this->Feature_model->get_portal_layout();
 
         $this->render_admin('admin/fitur/index', array(
-            'active_menu'        => 'fitur_akses',
-            'page_title'         => 'Kontrol Menu, Kartu, Sidebar & Teks UI (Dewaman)',
-            'section'            => $section,
-            'registry'           => $registry,
-            'maps'               => $maps,
-            'active_tab'         => $active_tab,
-            'card_registry'      => $card_registry,
-            'card_maps'          => $card_maps,
-            'card_role'          => $card_role,
-            'sidebar_registry'   => $sidebar_registry,
-            'sidebar_role'       => $sidebar_role,
-            'sidebar_items_edit' => $sidebar_items_edit,
-            'ui_text_registry'   => $ui_text_registry,
-            'key_overrides'      => $key_overrides,
-            'phrase_overrides'   => $phrase_overrides
+            'active_menu'         => 'fitur_akses',
+            'page_title'          => 'Kontrol Menu, Kartu, Sidebar, Teks & Susunan Portal (Dewaman)',
+            'section'             => $section,
+            'registry'            => $registry,
+            'maps'                => $maps,
+            'active_tab'          => $active_tab,
+            'card_registry'       => $card_registry,
+            'card_maps'           => $card_maps,
+            'card_role'           => $card_role,
+            'sidebar_registry'    => $sidebar_registry,
+            'sidebar_role'        => $sidebar_role,
+            'sidebar_items_edit'  => $sidebar_items_edit,
+            'ui_text_registry'    => $ui_text_registry,
+            'key_overrides'       => $key_overrides,
+            'phrase_overrides'    => $phrase_overrides,
+            'portal_layout'       => $portal_layout,
+            'portal_beranda_defs' => Feature_model::portal_beranda_defaults(),
+            'portal_navbar_defs'  => Feature_model::portal_navbar_defaults()
         ));
     }
 
@@ -239,6 +243,47 @@ class Fitur extends Admin_Controller
             $this->session->set_flashdata('success', 'Seluruh teks menu dan tombol dikembalikan ke bawaan awal.');
         }
         redirect('admin/fitur-akses?section=teks');
+    }
+
+    public function portal_layout_simpan()
+    {
+        if ($this->input->method(TRUE) !== 'POST') {
+            redirect('admin/fitur-akses?section=portal_layout');
+            return;
+        }
+        $sections_order = $this->input->post('section_order');
+        $layouts_map    = $this->input->post('section_layout');
+        $cols_map       = $this->input->post('section_cols');
+        $items_map      = $this->input->post('section_items');
+        $navbar_order   = $this->input->post('navbar_order');
+
+        if (!is_array($sections_order)) $sections_order = array();
+        if (!is_array($layouts_map))    $layouts_map    = array();
+        if (!is_array($cols_map))       $cols_map       = array();
+        if (!is_array($items_map))      $items_map      = array();
+        if (!is_array($navbar_order))   $navbar_order   = array();
+
+        $this->Feature_model->save_portal_layout(
+            $sections_order,
+            $layouts_map,
+            $cols_map,
+            $items_map,
+            $navbar_order,
+            (int)$this->current_user->id
+        );
+        $this->audit('dewaman_portal_layout_update', 'Dewaman memperbarui susunan vertikal & horizontal tampilan Portal Publik');
+        $this->session->set_flashdata('success', 'Susunan tampilan Portal Publik (Vertikal & Horizontal) berhasil disimpan dan langsung aktif.');
+        redirect('admin/fitur-akses?section=portal_layout');
+    }
+
+    public function portal_layout_reset()
+    {
+        if ($this->input->method(TRUE) === 'POST') {
+            $this->Feature_model->reset_portal_layout();
+            $this->audit('dewaman_portal_layout_reset', 'Dewaman mereset susunan Portal Publik ke bawaan');
+            $this->session->set_flashdata('success', 'Susunan tampilan Portal Publik (Vertikal & Horizontal) berhasil dikembalikan ke bawaan awal.');
+        }
+        redirect('admin/fitur-akses?section=portal_layout');
     }
 
     /**

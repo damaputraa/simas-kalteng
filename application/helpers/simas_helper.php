@@ -26,6 +26,24 @@ if (!function_exists('e')) {
     }
 }
 
+if (!function_exists('format_nama_gelar')) {
+    /**
+     * Pastikan nama lengkap beserta gelar tersambung rapi dalam satu baris
+     * tanpa jeda baris / spasi ganda yang memisahkan gelar.
+     */
+    function format_nama_gelar($nama)
+    {
+        $clean = trim((string)$nama);
+        if ($clean === '') {
+            return '';
+        }
+        $clean = preg_replace('/[\r\n\t]+/u', ' ', $clean);
+        $clean = preg_replace('/\s{2,}/u', ' ', $clean);
+        $clean = preg_replace('/\s+,/u', ',', $clean);
+        return trim($clean);
+    }
+}
+
 if (!function_exists('format_angka')) {
     function format_angka($number, $decimals = 0)
     {
