@@ -28,8 +28,10 @@
         }, 240);
       });
 
-      // Pertahankan posisi scroll sidebar saat klik menu (tidak melompat kembali ke atas)
-      var scrollKey = 'dmi_adm_sidebar_scroll';
+      // Pertahankan posisi scroll sidebar per-role saat klik menu (tidak melompat kembali ke atas)
+      var $sbAside = $('.adm-sidebar-desktop');
+      var sbRole   = $sbAside.attr('data-sidebar-role') || 'default';
+      var scrollKey = 'dmi_adm_sidebar_scroll_' + sbRole;
       var $sbScroll = $('.adm-sidebar-desktop .adm-sidebar-scroll');
       if ($sbScroll.length && window.sessionStorage) {
         var savedTop = sessionStorage.getItem(scrollKey);

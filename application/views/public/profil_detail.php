@@ -98,7 +98,7 @@ $pin_color  = !empty($item->tipologi_warna) ? $item->tipologi_warna : ($item->je
         <div class="card-header bg-white border-bottom pt-3 px-3 px-md-4">
           <ul class="nav nav-tabs card-header-tabs" role="tablist">
             <li class="nav-item"><button class="nav-link active fw-semibold small" data-bs-toggle="tab" data-bs-target="#tabUmum" type="button">Profil &amp; Fisik</button></li>
-            <li class="nav-item"><button class="nav-link fw-semibold small" data-bs-toggle="tab" data-bs-target="#tabSdm" type="button">SDM &amp; Pengurus (<?= count($sdm_list) ?>)</button></li>
+            <li class="nav-item"><button class="nav-link fw-semibold small" data-bs-toggle="tab" data-bs-target="#tabSdm" type="button">Pengurus &amp; Marbot (<?= count($sdm_list) ?>)</button></li>
             <li class="nav-item"><button class="nav-link fw-semibold small" data-bs-toggle="tab" data-bs-target="#tabFasilitas" type="button">Fasilitas (<?= count($item->fasilitas) ?>)</button></li>
             <li class="nav-item"><button class="nav-link fw-semibold small" data-bs-toggle="tab" data-bs-target="#tabKegiatan" type="button">Jadwal &amp; Kegiatan</button></li>
           </ul>
@@ -135,7 +135,7 @@ $pin_color  = !empty($item->tipologi_warna) ? $item->tipologi_warna : ($item->je
           <div class="tab-pane fade" id="tabSdm">
             <?php if (empty($sdm_list)): ?>
               <div class="alert alert-light border small text-muted mb-0">
-                Data rinci personel SDM &amp; Pengurus (Takmir, Imam, Khatib, Muadzin, Kaum/Marbot) belum dilengkapi oleh Admin Masjid.
+                Data rinci Pengurus &amp; Marbot (Takmir, Imam, Khatib, Muadzin, Kaum/Marbot) belum dilengkapi oleh Admin Masjid.
               </div>
             <?php else: ?>
               <div class="row g-3">
@@ -247,7 +247,7 @@ $pin_color  = !empty($item->tipologi_warna) ? $item->tipologi_warna : ($item->je
       <?php if ($cpd_sdm): ?>
       <div class="card border-0 shadow-sm rounded-4 mb-4">
         <div class="card-header text-white fw-bold rounded-top-4" style="background:linear-gradient(100deg,#003d36,#005f54);">
-          <i class="fa-solid fa-people-group me-2" style="color:#ffe082;"></i>Ringkasan SDM &amp; Pengurus
+          <i class="fa-solid fa-people-group me-2" style="color:#ffe082;"></i>Ringkasan Pengurus &amp; Marbot
         </div>
         <div class="card-body">
           <div class="row g-2 text-center">

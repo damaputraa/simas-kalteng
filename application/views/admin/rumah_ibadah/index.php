@@ -98,52 +98,67 @@ $can_lap_exp   = feature_enabled('laporan_export_excel', $cur_role) || feature_e
   ?>
   <?php if ($cri_m || $cri_mu): ?>
   <div class="row g-4 mb-4">
-    <!-- Pilihan 1: Masjid (Soft Pastel Card) -->
+    <!-- Pilihan 1: Data Masjid (Colorful Soft Pastel & User-Friendly) -->
     <?php if ($cri_m): ?>
     <div class="<?= $cri_mu ? 'col-md-6' : 'col-12' ?>">
       <div class="adm-card adm-choice-card choice-masjid h-100">
+        <div class="adm-choice-orb orb-1" aria-hidden="true"></div>
+        <div class="adm-choice-orb orb-2" aria-hidden="true"></div>
         <svg class="adm-choice-vector" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 10c-9 11-22 20-22 35v6H18v39h64V51H72v-6c0-15-13-24-22-35zm-12 54h8v26h-8V64zm16 0h8v26h-8V64zM8 38c0-6 4-10 4-10s4 4 4 10v52H8V38zm76 0c0-6 4-10 4-10s4 4 4 10v52h-8V38z"/></svg>
         <div class="adm-card-body p-4 d-flex flex-column h-100">
           <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
             <div>
-              <h2 class="h4 fw-bold mb-1" style="color:#064e3b;"><?= e(ui_text('ri_card_masjid', 'Data Masjid')) ?></h2>
-              <p class="small mb-0" style="color:#047857;">Masjid Raya, Masjid Agung, Masjid Besar, Masjid Jami, Masjid Bersejarah, Masjid Sekitar Permukiman &amp; Tempat Publik.</p>
+              <span class="adm-choice-pill pill-teal mb-2">
+                <i class="fa-solid fa-mosque"></i>Rumah Ibadah Utama
+              </span>
+              <h2 class="h4 fw-bold mb-1" style="color:#064e3b; letter-spacing:-0.015em;"><?= e(ui_text('ri_card_masjid', 'Data Masjid')) ?></h2>
+              <p class="small mb-0" style="color:#2b6e5f; line-height:1.5;">Masjid Raya, Masjid Agung, Masjid Besar, Masjid Jami, Masjid Bersejarah, Masjid Sekitar Permukiman &amp; Tempat Publik.</p>
             </div>
-            <span class="adm-stat-icon bg-white shadow-sm" style="width:54px;height:54px;font-size:1.35rem;border-radius:14px;color:#059669;border-color:#a7f3d0;">
+            <span class="adm-choice-icon icon-masjid flex-shrink-0">
               <i class="fa-solid fa-mosque"></i>
             </span>
           </div>
 
           <div class="row g-2 my-3">
             <div class="col-4">
-              <div class="p-3 adm-choice-metric text-center">
-                <div class="fs-4 fw-bold tabular-nums" style="color:#064e3b;"><?= format_angka($jenis_cards['Masjid']['total']) ?></div>
-                <div class="small text-muted">Total</div>
-              </div>
+              <a href="<?= site_url('admin/rumah-ibadah?jenis=Masjid') ?>" class="adm-choice-metric metric-sky text-decoration-none d-block text-center">
+                <span class="adm-metric-dot"><i class="fa-solid fa-layer-group"></i></span>
+                <div class="fs-4 fw-bold tabular-nums adm-metric-val"><?= format_angka($jenis_cards['Masjid']['total']) ?></div>
+                <div class="adm-metric-lbl">Total</div>
+              </a>
             </div>
             <div class="col-4">
-              <div class="p-3 adm-choice-metric text-center">
-                <div class="fs-4 fw-bold tabular-nums text-success"><?= format_angka($jenis_cards['Masjid']['disetujui']) ?></div>
-                <div class="small text-muted">Terverifikasi</div>
-              </div>
+              <a href="<?= site_url('admin/rumah-ibadah?jenis=Masjid&status=disetujui') ?>" class="adm-choice-metric metric-emerald text-decoration-none d-block text-center">
+                <span class="adm-metric-dot"><i class="fa-solid fa-circle-check"></i></span>
+                <div class="fs-4 fw-bold tabular-nums adm-metric-val"><?= format_angka($jenis_cards['Masjid']['disetujui']) ?></div>
+                <div class="adm-metric-lbl">Terverifikasi</div>
+              </a>
             </div>
             <div class="col-4">
-              <div class="p-3 adm-choice-metric text-center">
-                <div class="fs-4 fw-bold tabular-nums" style="color:var(--adm-warning);"><?= format_angka($jenis_cards['Masjid']['menunggu']) ?></div>
-                <div class="small text-muted">Menunggu</div>
-              </div>
+              <a href="<?= site_url('admin/rumah-ibadah?jenis=Masjid&status=menunggu') ?>" class="adm-choice-metric metric-amber text-decoration-none d-block text-center">
+                <span class="adm-metric-dot"><i class="fa-solid fa-clock"></i></span>
+                <div class="fs-4 fw-bold tabular-nums adm-metric-val"><?= format_angka($jenis_cards['Masjid']['menunggu']) ?></div>
+                <div class="adm-metric-lbl">Menunggu</div>
+              </a>
             </div>
           </div>
 
-          <div class="d-flex flex-wrap justify-content-between gap-2 px-3 py-2 rounded-3 mb-3 small" style="background:rgba(255,255,255,0.78); border:1px solid #a7f3d0;">
-            <span class="text-secondary"><i class="fa-solid fa-users text-success me-1"></i>Kapasitas: <strong class="text-dark"><?= format_angka($jenis_cards['Masjid']['jamaah']) ?></strong> jamaah</span>
-            <span class="text-secondary"><i class="fa-solid fa-shield-check text-success me-1"></i>Layak: <strong class="text-success"><?= format_angka($jenis_cards['Masjid']['layak']) ?></strong></span>
-            <span class="text-secondary"><i class="fa-solid fa-screwdriver-wrench text-warning me-1"></i>Renovasi: <strong class="text-dark"><?= format_angka($jenis_cards['Masjid']['renovasi']) ?></strong></span>
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            <span class="adm-choice-chip chip-violet flex-fill">
+              <i class="fa-solid fa-users"></i><span>Kapasitas: <strong><?= format_angka($jenis_cards['Masjid']['jamaah']) ?></strong> jamaah</span>
+            </span>
+            <span class="adm-choice-chip chip-mint">
+              <i class="fa-solid fa-shield-check"></i><span>Layak: <strong><?= format_angka($jenis_cards['Masjid']['layak']) ?></strong></span>
+            </span>
+            <span class="adm-choice-chip chip-rose">
+              <i class="fa-solid fa-screwdriver-wrench"></i><span>Renovasi: <strong><?= format_angka($jenis_cards['Masjid']['renovasi']) ?></strong></span>
+            </span>
           </div>
 
-          <div class="mt-auto pt-3 d-flex flex-wrap gap-2" style="border-top:1px solid rgba(5,150,105,0.18);">
-            <a href="<?= site_url('admin/rumah-ibadah?jenis=Masjid') ?>" class="btn btn-adm-primary flex-fill py-2">
-              <i class="fa-solid fa-folder-open"></i>Buka Data Masjid &rarr;
+          <div class="mt-auto pt-2">
+            <a href="<?= site_url('admin/rumah-ibadah?jenis=Masjid') ?>" class="btn adm-choice-cta cta-masjid w-100">
+              <span class="d-inline-flex align-items-center gap-2"><i class="fa-solid fa-folder-open"></i><span>Buka Data Masjid</span></span>
+              <i class="fa-solid fa-arrow-right adm-choice-arrow"></i>
             </a>
           </div>
         </div>
@@ -151,52 +166,67 @@ $can_lap_exp   = feature_enabled('laporan_export_excel', $cur_role) || feature_e
     </div>
     <?php endif; ?>
 
-    <!-- Pilihan 2: Mushalla (Soft Pastel Card) -->
+    <!-- Pilihan 2: Data Mushalla (Colorful Soft Pastel & User-Friendly) -->
     <?php if ($cri_mu): ?>
     <div class="<?= $cri_m ? 'col-md-6' : 'col-12' ?>">
       <div class="adm-card adm-choice-card choice-mushalla h-100">
+        <div class="adm-choice-orb orb-1" aria-hidden="true"></div>
+        <div class="adm-choice-orb orb-2" aria-hidden="true"></div>
         <svg class="adm-choice-vector" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M54 14a36 36 0 1 0 32 52A28 28 0 1 1 54 14z"/><polygon points="73,20 76,29 86,29 78,35 81,44 73,38 65,44 68,35 60,29 70,29"/></svg>
         <div class="adm-card-body p-4 d-flex flex-column h-100">
           <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
             <div>
-              <h2 class="h4 fw-bold mb-1" style="color:#78350f;"><?= e(ui_text('ri_card_mushalla', 'Data Mushalla')) ?></h2>
-              <p class="small mb-0" style="color:#b45309;">Mushalla di Perumahan, Perkantoran, Lembaga Pendidikan, dan Mushalla di Tempat Publik se-Kalteng.</p>
+              <span class="adm-choice-pill pill-amber mb-2">
+                <i class="fa-solid fa-star-and-crescent"></i>Mushalla &amp; Langgar
+              </span>
+              <h2 class="h4 fw-bold mb-1" style="color:#7c2d12; letter-spacing:-0.015em;"><?= e(ui_text('ri_card_mushalla', 'Data Mushalla')) ?></h2>
+              <p class="small mb-0" style="color:#9a5b13; line-height:1.5;">Mushalla di Perumahan, Perkantoran, Lembaga Pendidikan, dan Mushalla di Tempat Publik se-Kalteng.</p>
             </div>
-            <span class="adm-stat-icon bg-white shadow-sm" style="width:54px;height:54px;font-size:1.35rem;border-radius:14px;color:#d97706;border-color:#fde68a;">
+            <span class="adm-choice-icon icon-mushalla flex-shrink-0">
               <i class="fa-solid fa-star-and-crescent"></i>
             </span>
           </div>
 
           <div class="row g-2 my-3">
             <div class="col-4">
-              <div class="p-3 adm-choice-metric text-center">
-                <div class="fs-4 fw-bold tabular-nums" style="color:#78350f;"><?= format_angka($jenis_cards['Mushalla']['total']) ?></div>
-                <div class="small text-muted">Total</div>
-              </div>
+              <a href="<?= site_url('admin/rumah-ibadah?jenis=Mushalla') ?>" class="adm-choice-metric metric-sky text-decoration-none d-block text-center">
+                <span class="adm-metric-dot"><i class="fa-solid fa-layer-group"></i></span>
+                <div class="fs-4 fw-bold tabular-nums adm-metric-val"><?= format_angka($jenis_cards['Mushalla']['total']) ?></div>
+                <div class="adm-metric-lbl">Total</div>
+              </a>
             </div>
             <div class="col-4">
-              <div class="p-3 adm-choice-metric text-center">
-                <div class="fs-4 fw-bold tabular-nums text-success"><?= format_angka($jenis_cards['Mushalla']['disetujui']) ?></div>
-                <div class="small text-muted">Terverifikasi</div>
-              </div>
+              <a href="<?= site_url('admin/rumah-ibadah?jenis=Mushalla&status=disetujui') ?>" class="adm-choice-metric metric-emerald text-decoration-none d-block text-center">
+                <span class="adm-metric-dot"><i class="fa-solid fa-circle-check"></i></span>
+                <div class="fs-4 fw-bold tabular-nums adm-metric-val"><?= format_angka($jenis_cards['Mushalla']['disetujui']) ?></div>
+                <div class="adm-metric-lbl">Terverifikasi</div>
+              </a>
             </div>
             <div class="col-4">
-              <div class="p-3 adm-choice-metric text-center">
-                <div class="fs-4 fw-bold tabular-nums" style="color:var(--adm-warning);"><?= format_angka($jenis_cards['Mushalla']['menunggu']) ?></div>
-                <div class="small text-muted">Menunggu</div>
-              </div>
+              <a href="<?= site_url('admin/rumah-ibadah?jenis=Mushalla&status=menunggu') ?>" class="adm-choice-metric metric-amber text-decoration-none d-block text-center">
+                <span class="adm-metric-dot"><i class="fa-solid fa-clock"></i></span>
+                <div class="fs-4 fw-bold tabular-nums adm-metric-val"><?= format_angka($jenis_cards['Mushalla']['menunggu']) ?></div>
+                <div class="adm-metric-lbl">Menunggu</div>
+              </a>
             </div>
           </div>
 
-          <div class="d-flex flex-wrap justify-content-between gap-2 px-3 py-2 rounded-3 mb-3 small" style="background:rgba(255,255,255,0.88); border:1px solid #f4e2b8;">
-            <span class="text-secondary"><i class="fa-solid fa-users text-warning me-1"></i>Kapasitas: <strong class="text-dark"><?= format_angka($jenis_cards['Mushalla']['jamaah']) ?></strong> jamaah</span>
-            <span class="text-secondary"><i class="fa-solid fa-shield-check text-success me-1"></i>Layak: <strong class="text-success"><?= format_angka($jenis_cards['Mushalla']['layak']) ?></strong></span>
-            <span class="text-secondary"><i class="fa-solid fa-screwdriver-wrench text-warning me-1"></i>Renovasi: <strong class="text-dark"><?= format_angka($jenis_cards['Mushalla']['renovasi']) ?></strong></span>
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            <span class="adm-choice-chip chip-violet flex-fill">
+              <i class="fa-solid fa-users"></i><span>Kapasitas: <strong><?= format_angka($jenis_cards['Mushalla']['jamaah']) ?></strong> jamaah</span>
+            </span>
+            <span class="adm-choice-chip chip-mint">
+              <i class="fa-solid fa-shield-check"></i><span>Layak: <strong><?= format_angka($jenis_cards['Mushalla']['layak']) ?></strong></span>
+            </span>
+            <span class="adm-choice-chip chip-rose">
+              <i class="fa-solid fa-screwdriver-wrench"></i><span>Renovasi: <strong><?= format_angka($jenis_cards['Mushalla']['renovasi']) ?></strong></span>
+            </span>
           </div>
 
-          <div class="mt-auto pt-3 d-flex flex-wrap gap-2" style="border-top:1px solid rgba(217,119,6,0.2);">
-            <a href="<?= site_url('admin/rumah-ibadah?jenis=Mushalla') ?>" class="btn btn-adm-cta-bright flex-fill py-2">
-              <i class="fa-solid fa-folder-open"></i>Buka Data Mushalla &rarr;
+          <div class="mt-auto pt-2">
+            <a href="<?= site_url('admin/rumah-ibadah?jenis=Mushalla') ?>" class="btn adm-choice-cta cta-mushalla w-100">
+              <span class="d-inline-flex align-items-center gap-2"><i class="fa-solid fa-folder-open"></i><span>Buka Data Mushalla</span></span>
+              <i class="fa-solid fa-arrow-right adm-choice-arrow"></i>
             </a>
           </div>
         </div>

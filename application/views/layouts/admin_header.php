@@ -129,7 +129,7 @@ $css_admin_ver = @filemtime(FCPATH . 'assets/css/admin.css') ?: '20261227';
 
 <div class="adm-shell">
   <!-- Crisp Desktop Sidebar -->
-  <aside class="adm-sidebar adm-sidebar-desktop" aria-label="Navigasi Admin">
+  <aside class="adm-sidebar adm-sidebar-desktop" data-sidebar-role="<?= e($role) ?>" aria-label="Navigasi Admin">
     <div class="adm-sidebar-head">
       <a href="<?= site_url('admin/dashboard') ?>" class="d-flex align-items-center gap-2 text-decoration-none min-w-0">
         <span class="adm-brand-logos">
@@ -146,7 +146,9 @@ $css_admin_ver = @filemtime(FCPATH . 'assets/css/admin.css') ?: '20261227';
   <script>
     (function () {
       try {
-        var saved = sessionStorage.getItem('dmi_adm_sidebar_scroll');
+        var aside = document.querySelector('.adm-sidebar-desktop');
+        var r = aside ? (aside.getAttribute('data-sidebar-role') || 'default') : 'default';
+        var saved = sessionStorage.getItem('dmi_adm_sidebar_scroll_' + r);
         if (saved !== null) {
           var el = document.querySelector('.adm-sidebar-desktop .adm-sidebar-scroll');
           if (el) el.scrollTop = parseInt(saved, 10) || 0;
@@ -169,7 +171,7 @@ $css_admin_ver = @filemtime(FCPATH . 'assets/css/admin.css') ?: '20261227';
       </a>
       <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Tutup"></button>
     </div>
-    <div class="d-flex flex-column flex-grow-1 overflow-hidden">
+    <div class="d-flex flex-column flex-grow-1 overflow-hidden" style="min-height:0;">
       <?= $sidebar_body ?>
     </div>
   </div>
